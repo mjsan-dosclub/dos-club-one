@@ -1,0 +1,42 @@
+# SCOPE.md: confirmed decisions for DOS Club One (as of 1 Dec 2026)
+Source: owner's chat decisions, recorded in the scenarios doc (N01-N11) and plan doc. Anything not here is not approved. Change only via a DECISIONS row.
+
+## Product
+One app, `one.descienceosclub.com`, merging OSF (Open Source Friday), SkillsDNA (T-Portal), HackOS (hackathons) and TalentOS. Rs 1000 per student covers 52 weeks. osf.descienceosclub.com stays unchanged except the new join form, payment, result and public certificate verification pages.
+
+## Payments and access
+- Colleges pay offline; the Super Admin activates the chapter and its seats. Individuals pay on the OSF site via Razorpay and get a personal invitation email.
+- No refunds. 18+. 7-day grace. Fridays free until 25 Dec 2026; paid and invite-only from 1 Jan 2027.
+- Invite-only Zoom with a personal join link. One active session per account.
+
+## Roles and sign-in
+- Roles: Student, College admin, Super Admin. Super Admin allow-list: info@descienceosclub.com, karthikeyan@originbi.com.
+- Students: one-touch Google / Microsoft / GitHub sign-in, invite-only (no create-account), one-time first-time registration. No student password or authenticator pages.
+- College admins and Super Admin: username + password + required two-step verification, via unlisted pages. T-Portal auth is the base (argon2, 2FA, sessions, audit log).
+
+## Chapters (N01, N02)
+Every student belongs to exactly one chapter. A student who registers or upgrades after the chapter expired, or has no college chapter, joins the common DOS Club chapter as an individual. Skills, Insights and Internships read students from chapters (batch = chapter; degree and department from the profile). No student upload or maintenance inside Skills.
+
+## Attendance and certificates
+- Attendance: 40+ min = Present + certificate; 30-39 = Present; 10-29 = Partial; under 10 or none = Absent.
+- Certificate: per session, random ID, QR, no speaker details on the certificate. Public verification page lives on the OSF website (N04) and shows the episode and speaker.
+
+## Modules and navigation (N03, N07, N08)
+Super Admin: top bar of modules (Events, Skills, Hackathons, Platform), sidebar shows only the active module's menu, Ctrl K search, favourites; menus come from one registry.
+- Events: Run events (Dashboard, Events, Past events, Trash); People (Speakers, Attendee contacts, Student activity, Speaker pitches); Community (Tips, Hall of fame, Campaigns, Push notifications); Website (Site settings, Domains).
+- Skills: Framework (Skills ontology, Announcements); Programs (Internships, Insights). Students, Upload students, Masters, offline workshop attendance are removed.
+- Hackathons: Overview, Hackathons (Approved/Scraped + manual review, Add event, Bulk upload), Member library. HackOS Students page removed. Scraper and member library stay as they are.
+- Platform: Chapters, Sharing reviews, Issue certificates, Admin users, Audit log, Recycle bin, Account.
+- Admin tables: filters behind one Filters button with active chips (N10). Speaker photos from the shared speaker library, starred first (N11).
+
+## Skills student nudges (N06)
+Push or in-app suggestions on: a new role, a new skill on the target role, a project or internship added (suggest mapped skills), a finished Friday session. One reminder after 7 days of an incomplete profile.
+
+## Member library (N09)
+Shared memory feeding match finder, skill suggestions, hackathon recommendations, career roadmap, limited by consent. ON at launch: those four. OFF: mentor matching, Ask the library. Match finder is free with no limits at the initial stage.
+
+## Schedule
+Beta 5 Dec; fully testable 10 Dec; bug fixes only from 12 Dec; dev closes 15 Dec; production 1 Jan 2027. Mobile app / PWA later.
+
+## Technical
+Next.js, Prisma, PostgreSQL on Supabase (Mumbai), Vercel (bom1). Code base = T-Portal. OSF Express server stays for Zoom and attendance; Events screens ported later if time allows. New tables in schema `one`. Keep-alive: Vercel cron `/api/keepalive` daily.

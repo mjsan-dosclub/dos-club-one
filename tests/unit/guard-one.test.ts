@@ -1,0 +1,37 @@
+import { describe, it, expect } from "vitest";
+import { readdirSync, readFileSync, existsSync } from "node:fs";
+import path from "node:path";
+
+const ROOT = path.resolve(__dirname, "../..");
+// OSF tables must never be created, altered or dropped by this app's migrations (CLAUDE.md §7).
+const OSF_TABLES = ["speakers", "episodes", "episode_speakers", "episode_registrations", "domains", "tips", "hall_of_fame", "speaker_applications", "site_settings"];
+
+describe("DOS Club One guardrails", () => {
+  it("GRD-10 migrations never touch OSF tables", () => {
+    const dir = path.join(ROOT, "prisma/migrations");
+    const hits: string[] = [];
+    for (const d of readdirSync(dir, { withFileTypes: true })) {
+      const f = path.join(dir, d.name, "migration.sql");
+      if (!d.isDirectory() || !existsSync(f)) continue;
+      const sql = readFileSync(f, "utf8").toLowerCase();
+      for (const t of OSF_TABLES) {
+        const re = new RegExp(`(create|alter|drop)\\s+table\\s+(if\\s+(not\\s+)?exists\\s+)?(only\\s+)?("?public"?\\.)?"?${t}"?(\\s|\\()`);
+        if (re.test(sql)) hits.push(`${d.name}: ${t}`);
+      }
+    }
+    expect(hits).toEqual([]);
+  });
+
+  it("GRD-11 required project docs exist and archived rules are not live", () => {
+    for (const f of ["CLAUDE.md", "docs/SCOPE.md", "docs/PLAN.md", "docs/DECISIONS.md", "docs/PROGRESS.md"]) {
+      expect(existsSync(path.join(ROOT, f)), f).toBe(true);
+    }
+    expect(existsSync(path.join(ROOT, "docs/archive/t-portal/CLAUDE.md"))).toBe(true);
+  });
+
+  it("GRD-12 keep-alive route exists and is cron-scheduled", () => {
+    const vercel = JSON.parse(readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
+    expect(vercel.crons?.some((c: { path: string }) => c.path === "/api/keepalive")).toBe(true);
+    expect(existsSync(path.join(ROOT, "src/app/api/keepalive/route.ts"))).toBe(true);
+  });
+});

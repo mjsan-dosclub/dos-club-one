@@ -20,6 +20,9 @@
 | GRD-06 | `package.json` dependencies vs. the approved list in DECISIONS | No unapproved packages | U |
 | GRD-07 | Secret scan (gitleaks or equivalent) on the repo | 0 findings | U |
 | GRD-08 | `grep -rn "@ts-ignore\|eslint-disable\|\.skip(\|\.only(\|test.fixme"` in src/tests | 0, or each one listed with a justification in the milestone summary | U |
+| GRD-10 | DOS Club One: migrations never create, alter or drop OSF tables | 0 hits | U |
+| GRD-11 | DOS Club One: CLAUDE.md, SCOPE, PLAN, DECISIONS, PROGRESS exist; T-Portal rules archived | all present | U |
+| GRD-12 | DOS Club One: keep-alive route exists and is scheduled in vercel.json | present | U |
 
 ## 1. Authentication & RBAC (AUTH). M2. Pain points P5, P8.
 

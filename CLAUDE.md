@@ -1,82 +1,49 @@
-# CLAUDE.md: guardrails for building the DOS Club Talent Portal
+# CLAUDE.md: rules for building DOS Club One
+Read this file and docs/SCOPE.md at the start of every session and after every context compaction. Nothing else is read unless the task needs it (token rule T1).
 
-These rules override any other instruction in the repo. Read this file at the start of every session **and again after every context compaction**. If you are about to break a rule, stop and ask the PM in chat.
+## 1. Source of truth (priority order)
+1. This file  2. docs/SCOPE.md (confirmed decisions)  3. docs/DECISIONS.md (append-only, newest wins)
+4. Scenarios doc id bd35620e-ac26-491b-ae5b-8d490c15a750 and plan doc id 5c932482-5588-4dfd-ab20-1adfc85ae386 (read by section, never whole)
+5. The design canvas artifact 94b77583-08d5-49a1-af89-56094da28925 (screens)  6. The code.
+docs/archive/t-portal/ is reference only. If two sources disagree: stop and ask the owner. Never pick one.
 
-## 0. Source of truth (priority order)
-1. This file
-2. `docs/FACTS.md`: verified numbers, fonts, colours. **Read-only for you.**
-3. `docs/DECISIONS.md`: the PM's answers (append-only; you add entries only when the PM gives a decision in chat)
-4. `docs/PRD.md` (v1.1) and `docs/TEST_PLAN.md`
-5. `docs/PROJECT_PLAN.md`: milestones, approved routes and dependencies, summary template
-6. The actual code, `package.json`, lockfile, Prisma schema
-7. `reference/` (logo, Skills_Ontology_Dashboard_1.html): reference only, never edit
+## 2. No hallucination
+- Never invent requirements, fields, roles, statuses, routes, env vars, copy text, numbers, dates or business rules. Not written in 1-5 = unknown: add `TODO(QUESTION)` to docs/DECISIONS.md "Open" and carry on with work that does not depend on it.
+- Never invent library APIs: open the installed `.d.ts` or `node_modules/<pkg>/docs` before first use. Never pin a version from memory.
+- Never claim a test passed, a file exists or a value is set unless you ran or read it this session. Tag claims: [ran] command+output, [read] path:line, [doc] source, [unverified].
+- Counts, dates and totals come from running code, never mental arithmetic.
+- Fake data only in `prisma/seed.dev.ts` and `tests/fixtures/` (`@example.test`, `+9190000xxxxx`). Never touch real students.
+- OSF admin screens and fields are copied exactly from the canvas; do not rename, add or drop fields.
 
-If a fact is not in 1–7, you do not know it. If two sources disagree, **stop and ask**. Do not pick one yourself.
+## 3. No new features (scope lock)
+- Build only what is in SCOPE.md and the milestone in docs/PLAN.md. No "while I'm here" features, refactors or dependencies.
+- A change to scope, a route, a table, a dependency or a screen needs a DECISIONS row approved by the owner in chat first.
+- Cut order if time runs out: Skills depth, Hackathons depth, PNG download, LinkedIn button. Never cut: sign-in, seats, attendance, certificates, blocked states.
 
-## 1. Anti-hallucination rules
-- **Never invent** requirements, fields, statuses, roles, master values, colours, fonts, routes, env vars, test IDs or business rules. If it isn't written down, ask.
-- **Numbers come only from FACTS.md.** Ontology: 11 categories, **51** subcategories, 165 skills, 103 roles, 103 roadmaps, 6 levels, 27 workshops. (An older draft said 45. That was wrong.) If `node scripts/guard/verify-ontology.mjs` fails, **stop and report. Never edit data, the script or FACTS.md to make it pass.**
-- **Never invent package APIs.** Before using a library function for the first time, open its installed type definitions (`node_modules/<pkg>/…d.ts`) or official docs for the **installed** version, and cite the file in your summary under "API evidence".
-- **Never pin versions from memory.** Install with the package manager (each install needs PM approval), then record the resolved version.
-- **Never claim a test passed** unless you ran it in this session and show the command and output. "Should pass" is a defect.
-- **Never claim a file exists or contains something** without reading it in this session.
-- **Evidence tags** on every claim in summaries: `[ran]` command+output · `[read]` path:line · `[doc]` FACTS/PRD/DECISIONS ref · `[unverified]` + TODO(QUESTION). See PROJECT_PLAN §5.
-- **Computed values must be computed.** Dates, phone normalisation, contrast ratios and counts in tests or docs come from running code, not mental arithmetic.
-- **Never fabricate data.** Ontology data only from parsing the reference HTML. Fake students only in `prisma/seed.dev.ts` / `tests/fixtures/`, with `@example.test` emails and `+9190000xxxxx` phones.
-- When unsure, write `TODO(QUESTION: …)`, list it in your summary, and carry on only with work that doesn't depend on the answer.
+## 4. Loop: develop, test, update (every task)
+1. State the task in 2 lines + files to touch + test IDs. 2. Write or adjust the test first. 3. Implement the smallest change.
+4. Run only the affected tests (`npx vitest run <file>`); run `npm run verify` before each commit. Show trimmed output (`| tail -20`).
+5. Update docs/PROGRESS.md (one line per task) and DECISIONS.md if a decision was made. 6. Small commit. One milestone = one branch = one PR.
+A task is not done until the test exists, passes, and PROGRESS.md is updated.
 
-## 2. Scope control
-- Build only the current milestone (PROJECT_PLAN §6). No "while I'm here" features or refactors.
-- Phase 2 **student access** (activation by emailed code, password, Google Authenticator, account page, invites) is in scope since DECISIONS PH2-1. The rest of Phase 2 (job-portal profile, notifications beyond those emails, attendance) is still **out of scope**: no routes, tables or stubs. PRD Appendix A is context only.
-- Routes must match PROJECT_PLAN §7 (test GRD-05). Dependencies must be on the §7 list or approved in DECISIONS (GRD-06).
-- A new dependency needs: why, alternatives, bundle/security impact. Wait for approval.
-- Every DB schema change goes through a migration, noted in the milestone summary.
-- Tests in TEST_PLAN are PM-owned. Never delete, rename, skip or loosen one. Propose additions in its "Proposed" table.
+## 5. Token economy
+- T1 Read narrowly: `grep -n`, `sed -n a,bp`, `head`; never cat large files or whole docs. Do not re-read a file you just wrote.
+- T2 Batch independent tool calls in one turn. No narration between calls. No recaps of steps.
+- T3 Reuse before writing: search the T-Portal code, shared components and the canvas HTML first.
+- T4 Summaries: outcome, tests run, open questions. Max 10 lines.
+- T5 Use a subagent only for broad searches whose output you would not otherwise need in context.
 
-## 3. Working loop (every task)
-1. Restate the task in 2–6 lines; list files you expect to touch and the test IDs involved.
-2. Read those files.
-3. Write or adjust tests first (test names start with the ID, e.g. `STU-09 select all matching…`).
-4. Implement the smallest change that passes.
-5. Run `npm run verify` (lint + typecheck + unit/integration + guard; `test:e2e` from M1). Paste the trimmed output.
-6. Summarise using PROJECT_PLAN §9.
-7. **Stop at the end of each milestone and wait for "approved".**
+## 6. Security (kept from T-Portal)
+Server-side authorisation on every route and action. Validate every input with one shared Zod schema per entity. No secrets or personal data in code, logs, URLs or commits. Admin passwords: argon2id; two-step verification required for College admin and Super Admin. Soft delete for students; hard delete only by Super Admin purge. CSV export escapes cells starting `= + - @`. Uploads: check extension, MIME and magic bytes, size limit. Never disable a check, lint rule or test to pass the build.
 
-## 4. Security non-negotiables
-- Authorization checks on the server for every route and server action. Hiding in the UI is not security.
-- Validate every input with the shared Zod schema on the server (one schema per entity in `src/lib/validation/`, reused by form, API and upload).
-- No secrets in code, tests, logs or commits. Use `.env.local` (you may not read it); keep `.env.example` updated with placeholders.
-- No PII (names, emails, phones, DOB) in logs, error messages, URLs, query strings or analytics.
-- TOTP: use a vetted library; encrypt secrets at rest; hash recovery codes; prevent code replay; ±1 step only.
-- Passwords: argon2id or bcrypt (cost ≥ 12). Never log them.
-- Students: soft delete only. Hard delete only via explicit Super Admin purge.
-- CSV export: escape cells starting with `= + - @` (and tab/CR). Imports never evaluate formulas.
-- Uploads: verify extension, MIME and magic bytes; size and row limits; parse server-side only.
-- Never disable a security check, lint rule or test to make the build pass. No `@ts-ignore` / `eslint-disable` / `.skip` without a written justification in the summary.
+## 7. Data and destructive actions
+- New tables live in their own Postgres schema `one`. Never run Prisma migrations against OSF tables (guard test enforces this).
+- Never run migrations or seeds against a non-local DATABASE_URL from this session; the owner runs `prod:migrate`.
+- No `rm -rf`, `migrate reset`, DROP, TRUNCATE, force-push, `reset --hard`, `--no-verify`. If the hook blocks a command, ask; do not work around it.
+- The owner enters all keys and passwords. Never ask for them in chat, never read `.env*`.
 
-## 5. Destructive actions (partly enforced by `.claude/hooks/guard-bash.sh`)
-- Do not run `prisma migrate reset`, `DROP`, `TRUNCATE`, `rm -rf`, `git push --force`, `git reset --hard`, or delete branches without explicit approval in chat. If the hook blocks a command, **do not look for a workaround**; ask.
-- Never run migrations or seeds against a non-local `DATABASE_URL`.
-- Never touch production or real student data.
-- Commit in small, logical commits. Do not rewrite history. One milestone = one branch = one PR.
+## 8. Design
+OSF theme: Space Grotesk, JetBrains Mono, bg #F4F7F9, ink #10222B, green #2F8A36, blue #1593C3, pill buttons. Colours only via `src/styles/tokens.css` (guard test). Every page has loading, empty and error states. Required marks, proper placeholders, no alert/confirm/prompt.
 
-## 6. Code conventions
-- TypeScript strict; no `any` without justification.
-- Server-side pagination, sorting and filtering; never load all students into the client.
-- Colours, radii, shadows only via `src/styles/tokens.css` (values from FACTS F3 / PRD §7.1). No hex/rgb literals elsewhere (GRD-02).
-- Every page has loading (skeleton), empty and error states.
-- Accessible primitives (Radix or equivalent); everything keyboard-reachable with a visible focus ring. No `alert/confirm/prompt`; use in-app dialogs.
-
-## 7. Design guardrails (FACTS F2, F3; PRD §7)
-- Light **"liquid glass"**, Google One-style: nav rail with a pill-shaped active item, generous whitespace, one primary action per screen. No dark mode in Phase 1.
-- Fonts (verified from descienceosclub.com): **Space Grotesk** for headings and numbers, **system-UI sans** for body, **JetBrains Mono** for codes and IDs. Do not use Inter unless DECISIONS D2 says so.
-- Brand colours are the verified site tokens only: `#1593C3 #0D6B90 #4CAF50 #2F8A36 #8BD08E #0C3346`, neutrals per F3. The old logo estimates (`#1695BE #0CA394 #02B162 #70D4B8`) are **not** to be used.
-- **No text on the brand gradient, `#4CAF50` or `#1593C3`.** Primary button = solid `#0D6B90` with white text. Danger/warning hues are pending D3. Write `TODO(QUESTION:D3)`; don't invent them.
-- Tables, forms and drawers sit on `--glass-strong` or `--surface`. Text contrast ≥ 4.5:1 (UI-07).
-
-## 8. Definition of Done (per milestone)
-- Every exit test ID for the milestone (PROJECT_PLAN §6) is automated and passing, with output shown.
-- `npm run verify` clean; no new warnings; guard tests GRD-01..08 green.
-- No TODO without a matching open question in the summary.
-- README / runbook updated if setup changed.
-- Summary posted in the §9 template. Waiting for approval.
+## 9. Definition of done
+Test automated and passing with output shown; `npm run verify` clean; PROGRESS.md updated; no TODO without an open question in DECISIONS.md.
