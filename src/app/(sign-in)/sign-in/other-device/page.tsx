@@ -14,6 +14,7 @@ export default async function OtherDevicePage() {
   const other = await describeActiveSession(memberId);
   return (
     <OneShell>
+      <div className="one-main" aria-hidden="true" />
       <div className="one-scrim">
         <div className="one-card one-dialog" role="dialog" aria-modal="true" aria-labelledby="od-title">
           <div className="one-eyebrow">Security</div>

@@ -15,9 +15,44 @@ const DEPARTMENTS: [string, string, string[]][] = [
 const FIRST = ["Arun", "Priya", "Karthik", "Divya", "Vignesh", "Meena", "Rahul", "Sneha", "அருண்", "கவியா", "Lakshmi", "Suresh", "Anjali", "Mohammed", "Fathima", "Joseph"];
 const LAST = ["Kumar", "Raj", "Sharma", "Iyer", "Nair", "குமார்", "Reddy", "Das", "Khan", "Thomas", "Pillai", "Menon"];
 
+/**
+ * `npm run db:seed:dev one`: fake DOS Club One sign-in data (schema `one`). Prints an invite link and test cookies so every
+ * sign-in screen can be opened locally without a real OAuth login. Run with the same APP_ENCRYPTION_KEY as the app.
+ * Needs `--conditions=react-server` (the identity modules import server-only): see the command in docs/PROGRESS.md.
+ */
+async function seedOne() {
+  const { createHash } = await import("node:crypto");
+  const { normaliseEmail } = await import("../src/server/identity/resolve");
+  const { createMemberSession, createTakeoverTicket } = await import("../src/server/identity/session");
+  const { encodeFlash } = await import("../src/server/identity/flash");
+  const db = scriptClient();
+  const sha = (v: string) => createHash("sha256").update(v).digest("hex");
+  await db.$executeRawUnsafe("DELETE FROM one.member_sessions; DELETE FROM one.invites; DELETE FROM one.identity_links; DELETE FROM one.members;");
+  const mk = (name: string, email: string, extra: Record<string, unknown> = {}) => db.member.create({ data: { name, email, emailKey: normaliseEmail(email), college: "Sample College of Engineering", ...extra } });
+  const meena = await mk("Meena Ramesh", "meena.r@example.test"); // invited, has not registered
+  const ravi = await mk("Ravi Kumar", "ravi@example.test", { status: "ACTIVE", activatedAt: new Date(), mobile: "9000012345", yearOfStudy: "3rd year", consentedAt: new Date(), registeredAt: new Date() });
+  await mk("Gone Person", "gone@example.test", { status: "DEACTIVATED", deactivatedAt: new Date("2026-11-12T10:00:00Z") });
+  await db.identityLink.create({ data: { memberId: ravi.id, provider: "GOOGLE", providerUserId: "dev-google-ravi" } });
+  await db.invite.create({ data: { memberId: meena.id, tokenHash: sha("dev-invite-meena"), expiresAt: new Date(Date.now() + 7 * 864e5) } });
+  const chromeWin = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
+  const meenaSession = await createMemberSession(meena.id, { userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15" });
+  const raviOtherDevice = await createMemberSession(ravi.id, { userAgent: chromeWin });
+  const ticket = createTakeoverTicket(ravi.id);
+  const out = (label: string, cookie: string) => console.log(`${label}\n  document.cookie = "${cookie}; path=/"`);
+  console.log("Invite page:   http://localhost:3000/sign-in?invite=dev-invite-meena");
+  out("Meena session (opens first-time registration):", `dos_member_session=${meenaSession}`);
+  out("Ravi 'other device' session (then ticket below):", `dos_member_session=${raviOtherDevice}`);
+  out("Ravi takeover ticket (opens /sign-in/other-device):", `dos_takeover=${ticket}`);
+  out("Flash for 'not enrolled' card:", `dos_flash=${encodeFlash({ kind: "not_enrolled", email: "someone@example.test" })}`);
+  out("Flash for 'deactivated' card:", `dos_flash=${encodeFlash({ kind: "deactivated", email: "gone@example.test", at: "2026-11-12T10:00:00Z" })}`);
+  out("Flash for 'different account' on the invite page:", `dos_flash=${encodeFlash({ kind: "invite_mismatch", email: "meena.work@example.test" })}`);
+  await db.$disconnect();
+}
+
 async function main() {
   const url = process.env.DATABASE_URL ?? "";
   if (!/@(localhost|127\.0\.0\.1)[:/]/.test(url)) throw new Error("seed.dev refuses to run against a non-local DATABASE_URL");
+  if (process.argv[2] === "one") return seedOne();
   const count = Number(process.argv[2] ?? 300);
   const db = scriptClient();
   await seedBase(db);
