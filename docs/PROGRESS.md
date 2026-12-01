@@ -49,3 +49,4 @@
 - 2026-12-02 OSF data copied to schema osf by the owner (owner-run, --apply): inserted equals source on all 28 tables (students 907, episodes 16, episode_registrations 1184, attendance_participants 1166, episode_trash 3). Final pull due 25 Dec 2026.
 - 2026-12-02 Rich text editor live for Events Description (react-quill-new + sanitize-html, cleaned on save, tests RTX01-05, EVT24). Decisions DC-040..042 recorded.
 - 2026-12-02 Events tables follow the OSF Past events structure (Episode, Workshop, Date / time IST, Registrations, Status, Actions: Attendees, Edit, Archive; sortable headers). OQ-33 (missing episodes 17-20 in the copy), OQ-34 (event form parts deferred) opened.
+- 2026-12-02 Source fixed (live OSF DB: 20 episodes, 2056 registrations in the dry run). Added one-time --prune to osf:copy (removes archive rows from the wrong database; dry run counts first; test OSC05).

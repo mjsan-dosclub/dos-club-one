@@ -69,4 +69,26 @@ describe("OSF copy script", () => {
     expect(fks.length).toBeGreaterThan(5);
     for (const f of fks) expect(COPY_ORDER.indexOf(f.parent as never), `${f.parent} before ${f.child}`).toBeLessThan(COPY_ORDER.indexOf(f.child as never));
   });
+  it("OSC05 prune removes archive rows the source does not have, only when asked, and reports them in a dry run", async () => {
+    await fakeSource();
+    await copyOsf(c, c, { apply: true, sourceSchema: SRC }); // archive now has everything
+    await c.query(`INSERT INTO osf.students (id, email, full_name) VALUES (500, 'stale@example.test', 'From the wrong database')`);
+    await c.query(`INSERT INTO osf.episode_registrations (id, student_id, episode_id) VALUES (900, 500, 7)`);
+    // without the flag nothing is removed
+    const plain = await copyOsf(c, c, { apply: true, sourceSchema: SRC });
+    expect(plain.every((r) => !r.pruned)).toBe(true);
+    expect(await count("students")).toBe(3);
+    // a dry run with the flag only counts
+    const dry = await copyOsf(c, c, { apply: false, prune: true, sourceSchema: SRC });
+    expect(dry.find((r) => r.table === "students")).toMatchObject({ pruned: 1 });
+    expect(dry.find((r) => r.table === "episode_registrations")).toMatchObject({ pruned: 1 });
+    expect(await count("students")).toBe(3);
+    // apply removes the child first, then the parent, and keeps everything the source has
+    const done = await copyOsf(c, c, { apply: true, prune: true, sourceSchema: SRC });
+    expect(done.find((r) => r.table === "students")).toMatchObject({ pruned: 1 });
+    expect(done.find((r) => r.table === "students")).toMatchObject({ targetBefore: 3 });
+    expect(await count("students")).toBe(2);
+    expect(await count("episode_registrations")).toBe(2);
+    expect((await c.query(`SELECT 1 FROM osf.students WHERE id = 500`)).rowCount).toBe(0);
+  });
 });

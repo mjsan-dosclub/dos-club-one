@@ -12,26 +12,44 @@ export const COPY_ORDER = [
   "mobile_devices", "push_subscriptions", "push_notification_history", "speaker_applications",
 ] as const;
 
-export type TableReport = { table: string; source: number; targetBefore: number; inserted: number; updated: number };
+export type TableReport = { table: string; source: number; targetBefore: number; inserted: number; updated: number; pruned: number };
 
 const ident = (s: string) => `"${s.replaceAll('"', '""')}"`;
 const BATCH = 200;
 
-export async function copyOsf(source: Client, target: Client, opts: { apply: boolean; sourceSchema?: string }): Promise<TableReport[]> {
+/**
+ * `prune` is a one-time repair (for example after copying from the wrong database): it also removes archive rows whose primary key is not in the source.
+ * Without it the archive only ever grows. A dry run with prune only counts what would go.
+ */
+export async function copyOsf(source: Client, target: Client, opts: { apply: boolean; prune?: boolean; sourceSchema?: string }): Promise<TableReport[]> {
   const sourceSchema = opts.sourceSchema ?? "public";
   const out: TableReport[] = [];
+  const pruned = new Map<string, number>();
+  const pkOf = async (table: string) => (await target.query<{ attname: string }>(
+    `SELECT a.attname FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey) WHERE i.indrelid = $1::regclass AND i.indisprimary ORDER BY array_position(i.indkey::int2[], a.attnum)`,
+    [`osf.${table}`],
+  )).rows.map((r) => r.attname);
   await target.query("BEGIN");
   try {
+    // Counts before anything is changed, so the report shows what the archive held when the run started.
+    const held = new Map<string, number>();
+    for (const table of COPY_ORDER) held.set(table, Number((await target.query<{ n: string }>(`SELECT count(*)::text AS n FROM osf.${ident(table)}`)).rows[0]!.n));
+    if (opts.prune) {
+      // Children first, so a parent is never removed while a row still points at it.
+      for (const table of [...COPY_ORDER].reverse()) {
+        const pk = await pkOf(table);
+        const keys = (await source.query<{ r: unknown }>(`SELECT to_jsonb(t) AS r FROM (SELECT ${pk.map(ident).join(", ")} FROM ${ident(sourceSchema)}.${ident(table)}) t`)).rows.map((x) => x.r);
+        const missing = `FROM osf.${ident(table)} x WHERE NOT EXISTS (SELECT 1 FROM jsonb_populate_recordset(NULL::osf.${ident(table)}, $1::jsonb) s WHERE ${pk.map((c) => `s.${ident(c)} = x.${ident(c)}`).join(" AND ")})`;
+        if (opts.apply) pruned.set(table, (await target.query(`DELETE ${missing}`, [JSON.stringify(keys)])).rowCount ?? 0);
+        else pruned.set(table, Number((await target.query<{ n: string }>(`SELECT count(*)::text AS n ${missing}`, [JSON.stringify(keys)])).rows[0]!.n));
+      }
+    }
     for (const table of COPY_ORDER) {
-      const pk = (await target.query<{ attname: string }>(
-        `SELECT a.attname FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey) WHERE i.indrelid = $1::regclass AND i.indisprimary ORDER BY array_position(i.indkey::int2[], a.attnum)`,
-        [`osf.${table}`],
-      )).rows.map((r) => r.attname);
+      const pk = await pkOf(table);
       if (!pk.length) throw new Error(`osf.${table} has no primary key`);
       const cols = (await target.query<{ column_name: string }>(`SELECT column_name FROM information_schema.columns WHERE table_schema = 'osf' AND table_name = $1 ORDER BY ordinal_position`, [table])).rows.map((r) => r.column_name);
       const src = (await source.query<{ n: string }>(`SELECT count(*)::text AS n FROM ${ident(sourceSchema)}.${ident(table)}`)).rows[0]!.n;
-      const before = (await target.query<{ n: string }>(`SELECT count(*)::text AS n FROM osf.${ident(table)}`)).rows[0]!.n;
-      const rep: TableReport = { table, source: Number(src), targetBefore: Number(before), inserted: 0, updated: 0 };
+      const rep: TableReport = { table, source: Number(src), targetBefore: held.get(table) ?? 0, inserted: 0, updated: 0, pruned: pruned.get(table) ?? 0 };
       if (opts.apply && rep.source > 0) {
         const set = cols.filter((c) => !pk.includes(c)).map((c) => `${ident(c)} = EXCLUDED.${ident(c)}`).join(", ");
         const sql = `INSERT INTO osf.${ident(table)} SELECT * FROM jsonb_populate_recordset(NULL::osf.${ident(table)}, $1::jsonb) ON CONFLICT (${pk.map(ident).join(", ")}) ${set ? `DO UPDATE SET ${set}` : "DO NOTHING"} RETURNING (xmax = 0) AS inserted`;
