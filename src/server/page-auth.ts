@@ -2,6 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Role } from "@/generated/prisma/enums";
+import { homeFor } from "@/lib/super-admin-allowlist";
 import { resolveSession, SESSION_COOKIE, type SessionAdmin } from "./auth/session";
 
 /** The admin roles of the original portal pages. College admins (M2) have their own pages and never reach these. */
@@ -29,3 +30,10 @@ export async function currentSignInState() {
 
 export const canEdit = (a: SessionAdmin) => a.role === "SUPER_ADMIN" || a.role === "ADMIN";
 export const canExport = (a: SessionAdmin) => canEdit(a) || (a.role === "VIEWER" && a.canExport);
+
+/** Where a fully signed-in admin belongs (Super Admin: Chapters, College admin: Seats), or null when nobody is signed in. For the sign-in pages. */
+export async function signedInHome(): Promise<string | null> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const s = await resolveSession(token);
+  return s && s.mfaPassed ? homeFor(s.admin.role) : null;
+}

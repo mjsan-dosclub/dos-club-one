@@ -1,3 +1,4 @@
+import { homeFor } from "@/lib/super-admin-allowlist";
 import { confirmEnrolment, startEnrolment } from "@/server/auth/service";
 import { sessionCookie } from "@/server/auth/session";
 import { errorResponse, json } from "@/server/http";
@@ -16,7 +17,7 @@ export async function POST(req: Request) {
     const r = await confirmEnrolment(pre.token, String(pre.body.code ?? ""), pre.meta);
     if (r.status === "no_session") return json({ error: "Your sign-in expired. Start again." }, { status: 401 });
     if (r.status === "invalid") return json({ error: "That code didn't match. Enter the current 6-digit code from Google Authenticator." }, { status: 400 });
-    return json({ recoveryCodes: r.recoveryCodes, next: "/" }, { headers: { "Set-Cookie": sessionCookie(r.token) } });
+    return json({ recoveryCodes: r.recoveryCodes, next: homeFor(r.role) }, { headers: { "Set-Cookie": sessionCookie(r.token) } });
   } catch (err) {
     return errorResponse(err);
   }

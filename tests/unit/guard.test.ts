@@ -79,7 +79,7 @@ describe("Guardrails", () => {
       // DC-010: M1 student sign-in
       "/sign-in", "/sign-in/pending", "/sign-in/blocked", "/sign-in/first-time", "/sign-in/other-device",
       // DC-015: M2 Super Admin chapters
-      "/chapters", "/chapters/new", "/chapters/[id]",
+      "/chapters", "/chapters/new", "/chapters/[id]", "/ops/sign-in", "/college/sign-in", "/college/password",
       // CP-1 / INT-1..3: career plan split + international internships
       "/student/career-plan", "/student/internships", "/internships", "/internships/[id]",
     ]);

@@ -28,6 +28,12 @@ export async function recordFailure(key: string, now = new Date()): Promise<bool
   return lock;
 }
 
+/** Wrong tries left before the lock (canvas 16: "2 attempts left"). */
+export async function attemptsLeft(key: string): Promise<number> {
+  const r = await db.rateLimit.findUnique({ where: { key } });
+  return Math.max(0, MAX_FAILURES - (r?.count ?? 0));
+}
+
 export async function clearFailures(key: string) {
   await db.rateLimit.deleteMany({ where: { key } });
 }

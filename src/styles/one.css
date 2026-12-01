@@ -130,3 +130,19 @@
   .ops-row { grid-template-columns: 1fr 1fr; }
   .ops-head { display: none; }
 }
+/* admin sign-in family (canvas 15, 16, 17, 18, 22): centred card, 6-box code, recovery codes */
+.one-card-sm { width: min(470px, 100%); padding: 32px; }
+.one-card-md { width: min(560px, 100%); padding: 32px; }
+.one-btn-link { background: transparent; color: var(--dos-accent-dark); border-color: transparent; }
+.one-btn-link:hover { background: var(--one-blue-tint); filter: none; }
+.one-boxes { position: relative; display: flex; gap: 10px; justify-content: center; }
+.one-box { width: 48px; height: 56px; border: 1px solid var(--one-border); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-family: var(--font-code); font-size: 22px; background: var(--surface); }
+.one-box-active { border-color: var(--dos-accent); box-shadow: 0 0 0 2px var(--one-blue-tint); }
+.one-box-error { border-color: var(--one-red); }
+.one-boxes input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: text; font-size: 22px; }
+.one-codegrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; font-family: var(--font-code); font-size: 14px; padding: 0; list-style: none; }
+.one-codegrid li { background: var(--bg); border-radius: 8px; padding: 8px 12px; }
+.one-qr { width: 150px; height: 150px; border: 1px solid var(--one-border); border-radius: 12px; background: var(--surface); flex: none; display: grid; place-items: center; }
+.one-key { font-family: var(--font-code); font-size: 12.5px; background: var(--bg); padding: 3px 8px; border-radius: 6px; word-break: break-all; }
+.one-notice-warn { background: var(--one-amber-tint); border-color: var(--one-amber); }
+.one-notice-warn .one-notice-icon { background: var(--one-amber); }
