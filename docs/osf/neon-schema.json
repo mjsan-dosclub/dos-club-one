@@ -1,0 +1,1982 @@
+[{
+  "table_name": "admin_login_attempts",
+  "ordinal_position": 1,
+  "column_name": "username_key",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "admin_login_attempts",
+  "ordinal_position": 2,
+  "column_name": "failures",
+  "data_type": "smallint",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "admin_login_attempts",
+  "ordinal_position": 3,
+  "column_name": "first_failure_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "admin_login_attempts",
+  "ordinal_position": 4,
+  "column_name": "locked_until",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "admins",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "admins",
+  "ordinal_position": 2,
+  "column_name": "username",
+  "data_type": "character varying",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "admins",
+  "ordinal_position": 3,
+  "column_name": "password_hash",
+  "data_type": "character varying",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "attendance_audit",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": 421
+}, {
+  "table_name": "attendance_audit",
+  "ordinal_position": 2,
+  "column_name": "episode_id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": 421
+}, {
+  "table_name": "attendance_audit",
+  "ordinal_position": 3,
+  "column_name": "registration_id",
+  "data_type": "integer",
+  "is_nullable": "YES",
+  "approx_rows": 421
+}, {
+  "table_name": "attendance_audit",
+  "ordinal_position": 4,
+  "column_name": "action",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 421
+}, {
+  "table_name": "attendance_audit",
+  "ordinal_position": 5,
+  "column_name": "detail",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 421
+}, {
+  "table_name": "attendance_audit",
+  "ordinal_position": 6,
+  "column_name": "admin_id",
+  "data_type": "integer",
+  "is_nullable": "YES",
+  "approx_rows": 421
+}, {
+  "table_name": "attendance_audit",
+  "ordinal_position": 7,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": 421
+}, {
+  "table_name": "attendance_overrides",
+  "ordinal_position": 1,
+  "column_name": "registration_id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "attendance_overrides",
+  "ordinal_position": 2,
+  "column_name": "status",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "attendance_overrides",
+  "ordinal_position": 3,
+  "column_name": "note",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "attendance_overrides",
+  "ordinal_position": 4,
+  "column_name": "updated_by",
+  "data_type": "integer",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "attendance_overrides",
+  "ordinal_position": 5,
+  "column_name": "updated_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "attendance_participants",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 1166
+}, {
+  "table_name": "attendance_participants",
+  "ordinal_position": 2,
+  "column_name": "episode_id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": 1166
+}, {
+  "table_name": "attendance_participants",
+  "ordinal_position": 3,
+  "column_name": "registration_id",
+  "data_type": "integer",
+  "is_nullable": "YES",
+  "approx_rows": 1166
+}, {
+  "table_name": "attendance_participants",
+  "ordinal_position": 4,
+  "column_name": "registrant_id",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 1166
+}, {
+  "table_name": "attendance_participants",
+  "ordinal_position": 5,
+  "column_name": "email",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 1166
+}, {
+  "table_name": "attendance_participants",
+  "ordinal_position": 6,
+  "column_name": "name",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 1166
+}, {
+  "table_name": "attendance_participants",
+  "ordinal_position": 7,
+  "column_name": "join_time",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": 1166
+}, {
+  "table_name": "attendance_participants",
+  "ordinal_position": 8,
+  "column_name": "leave_time",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": 1166
+}, {
+  "table_name": "attendance_participants",
+  "ordinal_position": 9,
+  "column_name": "duration_seconds",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": 1166
+}, {
+  "table_name": "attendance_participants",
+  "ordinal_position": 10,
+  "column_name": "match_method",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 1166
+}, {
+  "table_name": "attendance_participants",
+  "ordinal_position": 11,
+  "column_name": "duplicate_of",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 1166
+}, {
+  "table_name": "attendance_participants",
+  "ordinal_position": 12,
+  "column_name": "review_note",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 1166
+}, {
+  "table_name": "attendance_participants",
+  "ordinal_position": 13,
+  "column_name": "reviewed_by",
+  "data_type": "integer",
+  "is_nullable": "YES",
+  "approx_rows": 1166
+}, {
+  "table_name": "attendance_participants",
+  "ordinal_position": 14,
+  "column_name": "reviewed_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": 1166
+}, {
+  "table_name": "attendance_syncs",
+  "ordinal_position": 1,
+  "column_name": "episode_id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": 15
+}, {
+  "table_name": "attendance_syncs",
+  "ordinal_position": 2,
+  "column_name": "meeting_uuid",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 15
+}, {
+  "table_name": "attendance_syncs",
+  "ordinal_position": 3,
+  "column_name": "threshold_minutes",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": 15
+}, {
+  "table_name": "attendance_syncs",
+  "ordinal_position": 4,
+  "column_name": "source",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 15
+}, {
+  "table_name": "attendance_syncs",
+  "ordinal_position": 5,
+  "column_name": "synced_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": 15
+}, {
+  "table_name": "attendance_syncs",
+  "ordinal_position": 6,
+  "column_name": "synced_by",
+  "data_type": "integer",
+  "is_nullable": "YES",
+  "approx_rows": 15
+}, {
+  "table_name": "attendance_syncs",
+  "ordinal_position": 7,
+  "column_name": "report_complete",
+  "data_type": "boolean",
+  "is_nullable": "NO",
+  "approx_rows": 15
+}, {
+  "table_name": "attendance_tasks",
+  "ordinal_position": 1,
+  "column_name": "episode_id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "attendance_tasks",
+  "ordinal_position": 2,
+  "column_name": "status",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "attendance_tasks",
+  "ordinal_position": 3,
+  "column_name": "next_attempt_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "attendance_tasks",
+  "ordinal_position": 4,
+  "column_name": "attempts",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "attendance_tasks",
+  "ordinal_position": 5,
+  "column_name": "last_error",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 1
+}, {
+  "table_name": "domains",
+  "ordinal_position": 1,
+  "column_name": "key",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "domains",
+  "ordinal_position": 2,
+  "column_name": "label",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "domains",
+  "ordinal_position": 3,
+  "column_name": "sort",
+  "data_type": "smallint",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "domains",
+  "ordinal_position": 4,
+  "column_name": "is_active",
+  "data_type": "boolean",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "domains",
+  "ordinal_position": 5,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "episode_registrations",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": 1184
+}, {
+  "table_name": "episode_registrations",
+  "ordinal_position": 2,
+  "column_name": "student_id",
+  "data_type": "integer",
+  "is_nullable": "YES",
+  "approx_rows": 1184
+}, {
+  "table_name": "episode_registrations",
+  "ordinal_position": 3,
+  "column_name": "episode_id",
+  "data_type": "integer",
+  "is_nullable": "YES",
+  "approx_rows": 1184
+}, {
+  "table_name": "episode_registrations",
+  "ordinal_position": 4,
+  "column_name": "registered_at",
+  "data_type": "timestamp without time zone",
+  "is_nullable": "YES",
+  "approx_rows": 1184
+}, {
+  "table_name": "episode_registrations",
+  "ordinal_position": 5,
+  "column_name": "whatsapp_opt_in",
+  "data_type": "boolean",
+  "is_nullable": "YES",
+  "approx_rows": 1184
+}, {
+  "table_name": "episode_registrations",
+  "ordinal_position": 6,
+  "column_name": "whatsapp_consent_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": 1184
+}, {
+  "table_name": "episode_registrations",
+  "ordinal_position": 7,
+  "column_name": "whatsapp_notice_version",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 1184
+}, {
+  "table_name": "episode_registrations",
+  "ordinal_position": 8,
+  "column_name": "whatsapp_notice_text",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 1184
+}, {
+  "table_name": "episode_registrations",
+  "ordinal_position": 9,
+  "column_name": "whatsapp_consent_number",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 1184
+}, {
+  "table_name": "episode_registrations",
+  "ordinal_position": 10,
+  "column_name": "whatsapp_consent_source",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 1184
+}, {
+  "table_name": "episode_registrations",
+  "ordinal_position": 11,
+  "column_name": "whatsapp_withdrawn_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": 1184
+}, {
+  "table_name": "episode_registrations",
+  "ordinal_position": 12,
+  "column_name": "whatsapp_withdrawn_by",
+  "data_type": "integer",
+  "is_nullable": "YES",
+  "approx_rows": 1184
+}, {
+  "table_name": "episode_registrations",
+  "ordinal_position": 13,
+  "column_name": "whatsapp_withdrawal_source",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 1184
+}, {
+  "table_name": "episode_registrations",
+  "ordinal_position": 14,
+  "column_name": "added_by_admin_id",
+  "data_type": "integer",
+  "is_nullable": "YES",
+  "approx_rows": 1184
+}, {
+  "table_name": "episode_speakers",
+  "ordinal_position": 1,
+  "column_name": "episode_id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "episode_speakers",
+  "ordinal_position": 2,
+  "column_name": "speaker_id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "episode_speakers",
+  "ordinal_position": 3,
+  "column_name": "sort",
+  "data_type": "smallint",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "episode_trash",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "episode_trash",
+  "ordinal_position": 2,
+  "column_name": "episode_id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "episode_trash",
+  "ordinal_position": 3,
+  "column_name": "episode_number",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "episode_trash",
+  "ordinal_position": 4,
+  "column_name": "title",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "episode_trash",
+  "ordinal_position": 5,
+  "column_name": "snapshot",
+  "data_type": "jsonb",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "episode_trash",
+  "ordinal_position": 6,
+  "column_name": "deleted_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "episode_trash",
+  "ordinal_position": 7,
+  "column_name": "deleted_by",
+  "data_type": "integer",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "episode_trash",
+  "ordinal_position": 8,
+  "column_name": "restored_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "episode_trash",
+  "ordinal_position": 9,
+  "column_name": "restored_by",
+  "data_type": "integer",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 2,
+  "column_name": "episode_number",
+  "data_type": "integer",
+  "is_nullable": "YES",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 3,
+  "column_name": "title",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 4,
+  "column_name": "description",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 5,
+  "column_name": "event_date",
+  "data_type": "timestamp without time zone",
+  "is_nullable": "YES",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 6,
+  "column_name": "event_time",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 7,
+  "column_name": "presenter_name",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 8,
+  "column_name": "presenter_designation",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 9,
+  "column_name": "presenter_photo_url",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 10,
+  "column_name": "is_active",
+  "data_type": "boolean",
+  "is_nullable": "YES",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 11,
+  "column_name": "cover_photo_url",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 12,
+  "column_name": "past_cover_photo_url",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 13,
+  "column_name": "meta_description",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 14,
+  "column_name": "event_mode",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 15,
+  "column_name": "reminder_sent",
+  "data_type": "boolean",
+  "is_nullable": "YES",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 16,
+  "column_name": "is_registration_open",
+  "data_type": "boolean",
+  "is_nullable": "YES",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 17,
+  "column_name": "zoom_meeting_id",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 18,
+  "column_name": "is_silent",
+  "data_type": "boolean",
+  "is_nullable": "NO",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 19,
+  "column_name": "starting_now_sent",
+  "data_type": "boolean",
+  "is_nullable": "NO",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 20,
+  "column_name": "is_test",
+  "data_type": "boolean",
+  "is_nullable": "NO",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 21,
+  "column_name": "archived_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 22,
+  "column_name": "domain",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 23,
+  "column_name": "agenda",
+  "data_type": "jsonb",
+  "is_nullable": "NO",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 24,
+  "column_name": "short_blurb",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 25,
+  "column_name": "recap",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 26,
+  "column_name": "lounge_notes",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 27,
+  "column_name": "recording_url",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 17
+}, {
+  "table_name": "episodes",
+  "ordinal_position": 28,
+  "column_name": "materials",
+  "data_type": "jsonb",
+  "is_nullable": "NO",
+  "approx_rows": 17
+}, {
+  "table_name": "hall_of_fame",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "hall_of_fame",
+  "ordinal_position": 2,
+  "column_name": "episode_id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "hall_of_fame",
+  "ordinal_position": 3,
+  "column_name": "award",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "hall_of_fame",
+  "ordinal_position": 4,
+  "column_name": "registration_id",
+  "data_type": "integer",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "hall_of_fame",
+  "ordinal_position": 5,
+  "column_name": "display_name",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "hall_of_fame",
+  "ordinal_position": 6,
+  "column_name": "college",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "hall_of_fame",
+  "ordinal_position": 7,
+  "column_name": "stat",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "hall_of_fame",
+  "ordinal_position": 8,
+  "column_name": "photo_url",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "hall_of_fame",
+  "ordinal_position": 9,
+  "column_name": "consent_confirmed",
+  "data_type": "boolean",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "hall_of_fame",
+  "ordinal_position": 10,
+  "column_name": "is_published",
+  "data_type": "boolean",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "hall_of_fame",
+  "ordinal_position": 11,
+  "column_name": "updated_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "invite_batches",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_batches",
+  "ordinal_position": 2,
+  "column_name": "campaign_id",
+  "data_type": "uuid",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_batches",
+  "ordinal_position": 3,
+  "column_name": "group_id",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_batches",
+  "ordinal_position": 4,
+  "column_name": "provider_campaign_id",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_batches",
+  "ordinal_position": 5,
+  "column_name": "status",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_batches",
+  "ordinal_position": 6,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_batches",
+  "ordinal_position": 7,
+  "column_name": "submitted_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_batches",
+  "ordinal_position": 8,
+  "column_name": "last_error",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_batches",
+  "ordinal_position": 9,
+  "column_name": "provider_diagnostic",
+  "data_type": "jsonb",
+  "is_nullable": "YES",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_campaigns",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "uuid",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_campaigns",
+  "ordinal_position": 2,
+  "column_name": "episode_id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_campaigns",
+  "ordinal_position": 3,
+  "column_name": "subject",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_campaigns",
+  "ordinal_position": 4,
+  "column_name": "body",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_campaigns",
+  "ordinal_position": 5,
+  "column_name": "batch_size",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_campaigns",
+  "ordinal_position": 6,
+  "column_name": "interval_minutes",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_campaigns",
+  "ordinal_position": 7,
+  "column_name": "status",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_campaigns",
+  "ordinal_position": 8,
+  "column_name": "next_batch_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_campaigns",
+  "ordinal_position": 9,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_campaigns",
+  "ordinal_position": 10,
+  "column_name": "created_by",
+  "data_type": "integer",
+  "is_nullable": "YES",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_campaigns",
+  "ordinal_position": 11,
+  "column_name": "last_error",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_campaigns",
+  "ordinal_position": 12,
+  "column_name": "reports_synced_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_campaigns",
+  "ordinal_position": 13,
+  "column_name": "pause_after_first_batch",
+  "data_type": "boolean",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_campaigns",
+  "ordinal_position": 14,
+  "column_name": "pilot_reviewed_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_campaigns",
+  "ordinal_position": 15,
+  "column_name": "deleted_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_campaigns",
+  "ordinal_position": 16,
+  "column_name": "deleted_by",
+  "data_type": "integer",
+  "is_nullable": "YES",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_campaigns",
+  "ordinal_position": 17,
+  "column_name": "started_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_delivery_imports",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "invite_delivery_imports",
+  "ordinal_position": 2,
+  "column_name": "campaign_id",
+  "data_type": "uuid",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "invite_delivery_imports",
+  "ordinal_position": 3,
+  "column_name": "imported_by",
+  "data_type": "integer",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "invite_delivery_imports",
+  "ordinal_position": 4,
+  "column_name": "imported_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "invite_delivery_imports",
+  "ordinal_position": 5,
+  "column_name": "row_count",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "invite_recipients",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_recipients",
+  "ordinal_position": 2,
+  "column_name": "campaign_id",
+  "data_type": "uuid",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_recipients",
+  "ordinal_position": 3,
+  "column_name": "batch_id",
+  "data_type": "uuid",
+  "is_nullable": "YES",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_recipients",
+  "ordinal_position": 4,
+  "column_name": "email",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_recipients",
+  "ordinal_position": 5,
+  "column_name": "full_name",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_recipients",
+  "ordinal_position": 6,
+  "column_name": "college",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_recipients",
+  "ordinal_position": 7,
+  "column_name": "department",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_recipients",
+  "ordinal_position": 8,
+  "column_name": "year",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_recipients",
+  "ordinal_position": 9,
+  "column_name": "send_status",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_recipients",
+  "ordinal_position": 10,
+  "column_name": "skip_reason",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_recipients",
+  "ordinal_position": 11,
+  "column_name": "sent_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_recipients",
+  "ordinal_position": 12,
+  "column_name": "opened_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_recipients",
+  "ordinal_position": 13,
+  "column_name": "clicked_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_recipients",
+  "ordinal_position": 14,
+  "column_name": "hard_bounced_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_recipients",
+  "ordinal_position": 15,
+  "column_name": "soft_bounced_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_recipients",
+  "ordinal_position": 16,
+  "column_name": "unsubscribed_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_recipients",
+  "ordinal_position": 17,
+  "column_name": "complained_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_recipients",
+  "ordinal_position": 18,
+  "column_name": "delivered_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_recipients",
+  "ordinal_position": 19,
+  "column_name": "delivery_source",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 1
+}, {
+  "table_name": "invite_sent_history",
+  "ordinal_position": 1,
+  "column_name": "episode_id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "invite_sent_history",
+  "ordinal_position": 2,
+  "column_name": "email",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "invite_suppressions",
+  "ordinal_position": 1,
+  "column_name": "email",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 2
+}, {
+  "table_name": "invite_suppressions",
+  "ordinal_position": 2,
+  "column_name": "reason",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 2
+}, {
+  "table_name": "invite_suppressions",
+  "ordinal_position": 3,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": 2
+}, {
+  "table_name": "lounge_codes",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "lounge_codes",
+  "ordinal_position": 2,
+  "column_name": "student_id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "lounge_codes",
+  "ordinal_position": 3,
+  "column_name": "code_hash",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "lounge_codes",
+  "ordinal_position": 4,
+  "column_name": "attempts",
+  "data_type": "smallint",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "lounge_codes",
+  "ordinal_position": 5,
+  "column_name": "expires_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "lounge_codes",
+  "ordinal_position": 6,
+  "column_name": "used_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "lounge_codes",
+  "ordinal_position": 7,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "lounge_codes",
+  "ordinal_position": 8,
+  "column_name": "episode_number",
+  "data_type": "integer",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "mobile_devices",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "mobile_devices",
+  "ordinal_position": 2,
+  "column_name": "token",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "mobile_devices",
+  "ordinal_position": 3,
+  "column_name": "platform",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "mobile_devices",
+  "ordinal_position": 4,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "mobile_devices",
+  "ordinal_position": 5,
+  "column_name": "last_seen_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "push_notification_history",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": 14
+}, {
+  "table_name": "push_notification_history",
+  "ordinal_position": 2,
+  "column_name": "title",
+  "data_type": "character varying",
+  "is_nullable": "NO",
+  "approx_rows": 14
+}, {
+  "table_name": "push_notification_history",
+  "ordinal_position": 3,
+  "column_name": "body",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 14
+}, {
+  "table_name": "push_notification_history",
+  "ordinal_position": 4,
+  "column_name": "url",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 14
+}, {
+  "table_name": "push_notification_history",
+  "ordinal_position": 5,
+  "column_name": "type",
+  "data_type": "character varying",
+  "is_nullable": "NO",
+  "approx_rows": 14
+}, {
+  "table_name": "push_notification_history",
+  "ordinal_position": 6,
+  "column_name": "sent_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": 14
+}, {
+  "table_name": "push_subscriptions",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": 29
+}, {
+  "table_name": "push_subscriptions",
+  "ordinal_position": 2,
+  "column_name": "endpoint",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 29
+}, {
+  "table_name": "push_subscriptions",
+  "ordinal_position": 3,
+  "column_name": "p256dh",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 29
+}, {
+  "table_name": "push_subscriptions",
+  "ordinal_position": 4,
+  "column_name": "auth",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 29
+}, {
+  "table_name": "push_subscriptions",
+  "ordinal_position": 5,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": 29
+}, {
+  "table_name": "push_subscriptions",
+  "ordinal_position": 6,
+  "column_name": "welcome_sent",
+  "data_type": "boolean",
+  "is_nullable": "YES",
+  "approx_rows": 29
+}, {
+  "table_name": "registrations",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": 384
+}, {
+  "table_name": "registrations",
+  "ordinal_position": 2,
+  "column_name": "timestamp",
+  "data_type": "timestamp without time zone",
+  "is_nullable": "YES",
+  "approx_rows": 384
+}, {
+  "table_name": "registrations",
+  "ordinal_position": 3,
+  "column_name": "email",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 384
+}, {
+  "table_name": "registrations",
+  "ordinal_position": 4,
+  "column_name": "full_name",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 384
+}, {
+  "table_name": "registrations",
+  "ordinal_position": 5,
+  "column_name": "gender",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 384
+}, {
+  "table_name": "registrations",
+  "ordinal_position": 6,
+  "column_name": "college",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 384
+}, {
+  "table_name": "registrations",
+  "ordinal_position": 7,
+  "column_name": "year_of_study",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 384
+}, {
+  "table_name": "registrations",
+  "ordinal_position": 8,
+  "column_name": "department",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 384
+}, {
+  "table_name": "registrations",
+  "ordinal_position": 9,
+  "column_name": "whatsapp_number",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 384
+}, {
+  "table_name": "registrations",
+  "ordinal_position": 10,
+  "column_name": "is_dos_club_member",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 384
+}, {
+  "table_name": "registrations",
+  "ordinal_position": 11,
+  "column_name": "excited_topic",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 384
+}, {
+  "table_name": "registrations",
+  "ordinal_position": 12,
+  "column_name": "degree",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 384
+}, {
+  "table_name": "registrations",
+  "ordinal_position": 13,
+  "column_name": "episode_number",
+  "data_type": "integer",
+  "is_nullable": "YES",
+  "approx_rows": 384
+}, {
+  "table_name": "site_settings",
+  "ordinal_position": 1,
+  "column_name": "key",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "site_settings",
+  "ordinal_position": 2,
+  "column_name": "value",
+  "data_type": "jsonb",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "site_settings",
+  "ordinal_position": 3,
+  "column_name": "updated_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "site_settings",
+  "ordinal_position": 4,
+  "column_name": "updated_by",
+  "data_type": "integer",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "speaker_applications",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "speaker_applications",
+  "ordinal_position": 2,
+  "column_name": "name",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "speaker_applications",
+  "ordinal_position": 3,
+  "column_name": "email",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "speaker_applications",
+  "ordinal_position": 4,
+  "column_name": "role_company",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "speaker_applications",
+  "ordinal_position": 5,
+  "column_name": "link",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "speaker_applications",
+  "ordinal_position": 6,
+  "column_name": "title",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "speaker_applications",
+  "ordinal_position": 7,
+  "column_name": "domain",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "speaker_applications",
+  "ordinal_position": 8,
+  "column_name": "abstract",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "speaker_applications",
+  "ordinal_position": 9,
+  "column_name": "preferred_fridays",
+  "data_type": "ARRAY",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "speaker_applications",
+  "ordinal_position": 10,
+  "column_name": "status",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "speaker_applications",
+  "ordinal_position": 11,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "speaker_applications",
+  "ordinal_position": 12,
+  "column_name": "updated_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "speaker_applications",
+  "ordinal_position": 13,
+  "column_name": "mobile_number",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "speaker_applications",
+  "ordinal_position": 14,
+  "column_name": "preferred_call_time",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "speaker_applications",
+  "ordinal_position": 15,
+  "column_name": "speaker_role",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "speaker_applications",
+  "ordinal_position": 16,
+  "column_name": "company",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "speaker_applications",
+  "ordinal_position": 17,
+  "column_name": "deleted_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "speaker_applications",
+  "ordinal_position": 18,
+  "column_name": "dedupe_key",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "speaker_applications",
+  "ordinal_position": 19,
+  "column_name": "mobile_dedupe_key",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "speaker_applications",
+  "ordinal_position": 20,
+  "column_name": "thank_you_status",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "speaker_applications",
+  "ordinal_position": 21,
+  "column_name": "thank_you_attempted_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "speaker_applications",
+  "ordinal_position": 22,
+  "column_name": "thank_you_sent_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "speaker_applications",
+  "ordinal_position": 23,
+  "column_name": "thank_you_message_id",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "speaker_applications",
+  "ordinal_position": 24,
+  "column_name": "thank_you_error",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "speakers",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "speakers",
+  "ordinal_position": 2,
+  "column_name": "name",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "speakers",
+  "ordinal_position": 3,
+  "column_name": "honorific",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "speakers",
+  "ordinal_position": 4,
+  "column_name": "designation",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "speakers",
+  "ordinal_position": 5,
+  "column_name": "company",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "speakers",
+  "ordinal_position": 6,
+  "column_name": "bio",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "speakers",
+  "ordinal_position": 7,
+  "column_name": "photo_url",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "speakers",
+  "ordinal_position": 8,
+  "column_name": "linkedin_url",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "speakers",
+  "ordinal_position": 9,
+  "column_name": "domains",
+  "data_type": "ARRAY",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "speakers",
+  "ordinal_position": 10,
+  "column_name": "is_published",
+  "data_type": "boolean",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "speakers",
+  "ordinal_position": 11,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "speakers",
+  "ordinal_position": 12,
+  "column_name": "updated_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "speakers",
+  "ordinal_position": 13,
+  "column_name": "is_featured",
+  "data_type": "boolean",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "students",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": 904
+}, {
+  "table_name": "students",
+  "ordinal_position": 2,
+  "column_name": "email",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 904
+}, {
+  "table_name": "students",
+  "ordinal_position": 3,
+  "column_name": "whatsapp_number",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 904
+}, {
+  "table_name": "students",
+  "ordinal_position": 4,
+  "column_name": "full_name",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 904
+}, {
+  "table_name": "students",
+  "ordinal_position": 5,
+  "column_name": "gender",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 904
+}, {
+  "table_name": "students",
+  "ordinal_position": 6,
+  "column_name": "college",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 904
+}, {
+  "table_name": "students",
+  "ordinal_position": 7,
+  "column_name": "degree",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 904
+}, {
+  "table_name": "students",
+  "ordinal_position": 8,
+  "column_name": "department",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 904
+}, {
+  "table_name": "students",
+  "ordinal_position": 9,
+  "column_name": "year_of_study",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 904
+}, {
+  "table_name": "students",
+  "ordinal_position": 10,
+  "column_name": "is_dos_club_member",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 904
+}, {
+  "table_name": "students",
+  "ordinal_position": 11,
+  "column_name": "excited_topic",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 904
+}, {
+  "table_name": "students",
+  "ordinal_position": 12,
+  "column_name": "created_at",
+  "data_type": "timestamp without time zone",
+  "is_nullable": "YES",
+  "approx_rows": 904
+}, {
+  "table_name": "students",
+  "ordinal_position": 13,
+  "column_name": "country_code",
+  "data_type": "character varying",
+  "is_nullable": "YES",
+  "approx_rows": 904
+}, {
+  "table_name": "tips",
+  "ordinal_position": 1,
+  "column_name": "id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "tips",
+  "ordinal_position": 2,
+  "column_name": "text",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "tips",
+  "ordinal_position": 3,
+  "column_name": "episode_id",
+  "data_type": "integer",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "tips",
+  "ordinal_position": 4,
+  "column_name": "speaker_id",
+  "data_type": "integer",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "tips",
+  "ordinal_position": 5,
+  "column_name": "domain",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "tips",
+  "ordinal_position": 6,
+  "column_name": "is_tip_of_week",
+  "data_type": "boolean",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "tips",
+  "ordinal_position": 7,
+  "column_name": "published_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": -1
+}, {
+  "table_name": "tips",
+  "ordinal_position": 8,
+  "column_name": "created_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "tips",
+  "ordinal_position": 9,
+  "column_name": "updated_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": -1
+}, {
+  "table_name": "zoom_registration_jobs",
+  "ordinal_position": 1,
+  "column_name": "registration_id",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": 105
+}, {
+  "table_name": "zoom_registration_jobs",
+  "ordinal_position": 2,
+  "column_name": "meeting_id",
+  "data_type": "character varying",
+  "is_nullable": "NO",
+  "approx_rows": 105
+}, {
+  "table_name": "zoom_registration_jobs",
+  "ordinal_position": 3,
+  "column_name": "status",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 105
+}, {
+  "table_name": "zoom_registration_jobs",
+  "ordinal_position": 4,
+  "column_name": "attempts",
+  "data_type": "integer",
+  "is_nullable": "NO",
+  "approx_rows": 105
+}, {
+  "table_name": "zoom_registration_jobs",
+  "ordinal_position": 5,
+  "column_name": "next_attempt_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "NO",
+  "approx_rows": 105
+}, {
+  "table_name": "zoom_registration_jobs",
+  "ordinal_position": 6,
+  "column_name": "registrant_id",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 105
+}, {
+  "table_name": "zoom_registration_jobs",
+  "ordinal_position": 7,
+  "column_name": "join_url",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 105
+}, {
+  "table_name": "zoom_registration_jobs",
+  "ordinal_position": 8,
+  "column_name": "last_error",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 105
+}, {
+  "table_name": "zoom_registration_jobs",
+  "ordinal_position": 9,
+  "column_name": "invitation_status",
+  "data_type": "text",
+  "is_nullable": "NO",
+  "approx_rows": 105
+}, {
+  "table_name": "zoom_registration_jobs",
+  "ordinal_position": 10,
+  "column_name": "invitation_sent_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": 105
+}, {
+  "table_name": "zoom_registration_jobs",
+  "ordinal_position": 11,
+  "column_name": "invitation_message_id",
+  "data_type": "text",
+  "is_nullable": "YES",
+  "approx_rows": 105
+}, {
+  "table_name": "zoom_registration_jobs",
+  "ordinal_position": 12,
+  "column_name": "zoom_registered_at",
+  "data_type": "timestamp with time zone",
+  "is_nullable": "YES",
+  "approx_rows": 105
+}]
