@@ -9,3 +9,4 @@
 - 2026-12-01 review notes recorded: OQ-6 forwarded-invite claim risk, OQ-7 stale README/TEST_PLAN. No code changed; OQ-1, OQ-2 still block end-to-end journeys.
 - 2026-12-01 DC-008: invite claim now requires matching verified email (I03). [ran] identity tests + tsc, npm run verify: 174 passed.
 - 2026-12-01 M1 step 3: one-schema tables (members, identity_links, invites, member_sessions) + migrations + RLS lockdown (DC-009). [ran] npm run verify: 181 passed, incl. 7 DB tests I00,I03,I04,I07,I10,I11,I14. Not yet: Auth.js wiring to these tables, session/cookie code, approval screen.
+- 2026-12-01 M1 step 4: DB sign-in service (src/server/identity/service.ts: link, consume invite, activate, single session) + member session store (session.ts) for I01, I03, I07, I10, I11, I14. [ran] 10 new integration tests passed, tsc clean. Not yet: Auth.js route, student sign-in page, approval screen (need route approval), OQ-8 session length.

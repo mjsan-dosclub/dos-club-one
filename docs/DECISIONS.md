@@ -12,6 +12,7 @@
 - OQ-4 OAuth library: the OAuth/OIDC sign-in needs a library (candidates: Auth.js, or `openid-client` with hand-written routes). Neither is on any approved list. Why: hand-rolling OAuth is a security risk. Needs owner approval before install (CLAUDE.md §3). Recommendation: Auth.js with JWT sessions off and our own session table, so single-session and 60-second deactivation checks (I14) stay ours.
 - OQ-6 RESOLVED by DC-008 (forwarded invite).
 - OQ-7 Docs reconcile: README.md and large parts of docs/TEST_PLAN.md still describe the T-Portal (student password, Authenticator, /student/activate), conflicting with SCOPE.md (students OAuth only; password + 2FA only for College admin and Super Admin). Rewrite or archive before test sign-off. Docs only, no code.
+- OQ-8 Student session length is not in SCOPE.md. Provisional 8 h absolute (src/server/identity/session.ts, same as T-Portal admins); no idle timeout yet. Owner to confirm.
 - OQ-5 RESOLVED by DC-009 (multi-schema verified: prisma validate, generate and migrate deploy all ran).
 | 2026-12-01 | DC-004 | OAuth library: Auth.js (`next-auth` 5.0.0-beta.32, exact pin; beta because v5 is the Next 16 line). Used for the provider handshake only; our own session table keeps single-session and 60-second deactivation checks. Resolves OQ-4. | Owner (chat) |
 | 2026-12-01 | DC-005 | Matching: Gmail dots, +tags and googlemail.com normalised; other domains lowercase only. | Owner (chat) |
