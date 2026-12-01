@@ -37,3 +37,4 @@
 - 2026-12-02 Live test 1 and 2: adding a student said the invite email could not be sent. Cause: RESEND_API_KEY, SENDER_API_TOKEN, SENDER_FROM_EMAIL, SENDER_FROM_NAME are not in Vercel (only in local .env.local). Webhook secret loaded (401 on bad signature). Added a plain reason to the failure message (src/lib/email-problem.ts). Not pushed.
 - 2026-12-02 Live bounce test passed after the Resend URL typo (/resen -> /resend) was fixed: status turned Bounced. Fixed seat rule (DC-026): a removed or revoked student can be added to any chapter. Not pushed.
 - 2026-12-01 Certificate: final v4 design added under docs/certificate/ (templates, spec, previews, no signatures). Docs only, no code or tests changed. Open: OQ-17..OQ-21.
+- 2026-12-01 Certificate: signatures required on every issued certificate (DC-028); storage pending OQ-22. Docs only.

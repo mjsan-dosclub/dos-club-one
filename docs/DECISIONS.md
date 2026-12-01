@@ -54,3 +54,5 @@
 - OQ-19 Certificate ID format: one older scenarios line says OSF-EP21-S0001, the rule table says random and not containing the episode. SPEC.md follows the rule table.
 - OQ-20 Recipient name: always printed in capitals (as the sample) or as typed?
 - OQ-21 Certificate colours are not in tokens.css: keep them in one palette file (like the emails) so guard GRD-02/03 stay green.
+| 2026-12-01 | DC-028 | Signatures are printed on every issued certificate, both signatories, as digital images (owner, chat: no manual signing). Images stay server-side only: loaded at render time from private storage, never in git, never a public URL, never in previews or emails. Supersedes any reading of DC-027 that leaves signature areas blank. | Owner (chat) |
+- OQ-22 Where the two signature images are stored (private Supabase Storage bucket recommended). Owner uploads them; Claude Code never sees the files in chat. Until then the renderer uses a clearly marked placeholder in dev and test only.

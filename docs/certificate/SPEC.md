@@ -2,7 +2,7 @@
 
 Two certificates: Participation and Recognition. Templates: `student.template.html`, `speaker.template.html`. Background: `bg.png` (keep beside the template). Previews with blank signature areas: `preview-student.png`, `preview-speaker.png`.
 
-Signature images are NOT in this repo and must never be committed.
+Every issued certificate MUST print both signatures (the certificate is digital; nobody signs by hand). The signature images are NOT in this repo and must never be committed or served from a public URL: the server loads them at render time from private storage (location: OQ-22) and draws them into the PDF and PNG. The previews here have blank signature areas only so the files are safe to share.
 
 ## Layout
 
