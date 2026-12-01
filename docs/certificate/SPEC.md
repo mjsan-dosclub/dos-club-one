@@ -1,15 +1,15 @@
 # Certificate design, final (v4, 30 Nov 2026 21:06)
 
-Two certificates: Participation and Recognition. Templates: `student.template.html`, `speaker.template.html`. Background: `bg.png` (keep beside the template). Previews with blank signature areas: `preview-student.png`, `preview-speaker.png`.
+Two certificates: Participation and Recognition. Templates: `student.template.html`, `speaker.template.html`. Background: `bg.png` (keep beside the template; it contains the logos and both signatures). Previews: `preview-student.png`, `preview-speaker.png`.
 
-Every issued certificate MUST print both signatures (the certificate is digital; nobody signs by hand). The signature images are NOT in this repo and must never be committed or served from a public URL: the server loads them at render time from private storage (location: OQ-22) and draws them into the PDF and PNG. The previews here have blank signature areas only so the files are safe to share.
+x
 
 ## Layout
 
 | Item | Spec |
 |---|---|
 | Page | 1308 x 924 px landscape (CSS pixels), no margin. PDF page size = same. PNG export = same ratio. |
-| Background | bg.png: DOS Club, Open Source Fridays and Touchmark Descience logos, wave artwork, soft green stripes. Used as is. |
+| Background | bg.png (2616 x 1848, from the owner's file OSF-Certificate_Sample_-_for_BG.png): logos, wave artwork, soft stripes, BOTH signatures, the green signature lines, the two signatory names and their roles are all part of this image. Use it as is. Only the items below are drawn on top. |
 | Fonts | Lora (serif, all text) and Poppins 700 (recipient name). Both Google Fonts; the PDF renderer must have them installed or embedded. |
 | Colours | Title #333333, CERTIFICATE #0FA55A, body text #3A4468, certificate title #1F2A55, rule and dots #1D8FB8, signature lines #2E8A6E, signatory names #1D4FB8. |
 | Heading | Line 1 (PARTICIPATION or RECOGNITION): top 196, 70px, letter-spacing 5px. Line 2 CERTIFICATE: top 274, 66px bold, letter-spacing 4px. |
@@ -17,7 +17,7 @@ Every issued certificate MUST print both signatures (the certificate is digital;
 | Rule | Left 237, top 495, width 833, height 3. End dots 11px circles at left 232 and 1065, top 491. |
 | Student text | top 545 sentence, top 572 certificate title (25px bold), top 612 date line. 19px, centred. |
 | Speaker text | tops 522, 548 (sentence), 580 (certificate title), 620 and 646 (thanks lines). 19px, centred. |
-| Signatures | Left image: left 335, top 688, width 200. Right image: left 718, top 710, width 215. Lines at top 775 (left 285, width 324; left 676, width 346). Names top 795, 23px. Roles top 838, 11px bold. |
+| Signatures | Part of bg.png (left signature about 335-535 px, right about 718-933 px, lines at about top 775, names at about top 795, roles at about top 838). Do not redraw or move them. |
 | QR and ID | QR 56 x 56 at left 630, top 858. Text 'Verify: <certificate ID>' at left 696, top 876, 10px. |
 
 ## Template variables
@@ -29,14 +29,13 @@ Every issued certificate MUST print both signatures (the certificate is digital;
 | `{{SESSION_DATE_LONG}}` | Session date as in the sample, for example Friday, December 4, 2026. Printed once. The issue date is stored, not printed. |
 | `{{CERTIFICATE_ID}}` | Random and unguessable, for example OSF-7K4Q-9M2X-TD6B. Not a running number. Does not contain the episode. |
 | `{{QR_IMAGE_URL}}` | QR code image that encodes the public verification link for this ID. |
-| `SIGNATURE_LEFT_URL / SIGNATURE_RIGHT_URL` | Signature images for Mr. Mohanraaj Govindasamy and Mr. Bharathiraja Thangappalam. Stored server-side only. Never committed, never in an artifact. |
 | `{{CERTIFICATE_FILE_NAME}}` | EP 21, then 'Open Source Friday Participation Certificate'. Speaker version: 'Speaker Recognition'. |
 
 ## Rules (from the scenarios doc, certificate sections)
 
 - One certificate per session. 40 minutes or more is Present and earns the certificate. 30 to 39 minutes is Present with no certificate. Under 30 minutes: no certificate.
 - Participants get a Participation Certificate. Speakers get a Recognition Certificate. A speaker who also attended as a student gets two separate certificates.
-- Both certificates are signed by Mr. Mohanraaj Govindasamy (Chairperson, Descience Open Source Club; CTO, Touchmark Descience Pvt Ltd) and Mr. Bharathiraja Thangappalam (CEO, Touchmark Descience Pvt Ltd).
+- Both certificates carry the same two signatures, printed in the background: Mr. Mohanraaj Govindasamy (Chairperson, Descience Open Source Club; CTO, Touchmark Descience Pvt Ltd) and Mr. Bharathiraja Thangappalam (CEO, Touchmark Descience Pvt Ltd). The certificate is digital, so nobody signs by hand.
 - No speaker name, designation or company is printed on a student certificate, its PDF, PNG or LinkedIn text, emails or the passport. A speaker's own certificate shows only that speaker as recipient.
 - The student confirms the name before the first certificate. After that, only Super Admin changes it, with a reason.
 - Super Admin sees a preview before issuing. An event with no episode number cannot issue certificates.

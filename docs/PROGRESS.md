@@ -38,3 +38,4 @@
 - 2026-12-02 Live bounce test passed after the Resend URL typo (/resen -> /resend) was fixed: status turned Bounced. Fixed seat rule (DC-026): a removed or revoked student can be added to any chapter. Not pushed.
 - 2026-12-01 Certificate: final v4 design added under docs/certificate/ (templates, spec, previews, no signatures). Docs only, no code or tests changed. Open: OQ-17..OQ-21.
 - 2026-12-01 Certificate: signatures required on every issued certificate (DC-028); storage pending OQ-22. Docs only.
+- 2026-12-01 Certificate: new background with signatures (DC-029). Templates draw variable content only; SIGNATURE_* variables removed. Docs and assets only, no code or tests changed.
