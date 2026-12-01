@@ -8,3 +8,4 @@
 - 2026-12-01 SEC-10: bumped next to 16.4.6 and audit-fixed zod/mysql2/deepmerge-ts/prisma (DC-007); effect documented as CLI-only exception. [ran] npm run verify: 172 passed.
 - 2026-12-01 review notes recorded: OQ-6 forwarded-invite claim risk, OQ-7 stale README/TEST_PLAN. No code changed; OQ-1, OQ-2 still block end-to-end journeys.
 - 2026-12-01 DC-008: invite claim now requires matching verified email (I03). [ran] identity tests + tsc, npm run verify: 174 passed.
+- 2026-12-01 M1 step 3: one-schema tables (members, identity_links, invites, member_sessions) + migrations + RLS lockdown (DC-009). [ran] npm run verify: 181 passed, incl. 7 DB tests I00,I03,I04,I07,I10,I11,I14. Not yet: Auth.js wiring to these tables, session/cookie code, approval screen.

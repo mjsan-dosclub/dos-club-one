@@ -39,7 +39,7 @@ export async function setup() {
   }
   const c = new pg.Client({ connectionString: URL_ });
   await c.connect();
-  await c.query("DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;");
+  await c.query("DROP SCHEMA IF EXISTS public CASCADE; DROP SCHEMA IF EXISTS one CASCADE; CREATE SCHEMA public;");
   await c.end();
   execSync("npx prisma migrate deploy", { env: { ...process.env, DATABASE_URL: URL_ }, stdio: "pipe" });
   execSync("npx tsx prisma/seed.ts", { env: { ...process.env, DATABASE_URL: URL_ }, stdio: "pipe" });

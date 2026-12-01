@@ -8,6 +8,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  schemas  = ["public", "one"]
 }
 
 // ───────────────────────── Auth & admins ─────────────────────────
@@ -16,6 +17,8 @@ enum Role {
   SUPER_ADMIN
   ADMIN
   VIEWER
+
+  @@schema("public")
 }
 
 model AdminUser {
@@ -39,6 +42,8 @@ model AdminUser {
   sessions       Session[]
 
   @@map("admin_users")
+
+  @@schema("public")
 }
 
 model RecoveryCode {
@@ -50,6 +55,8 @@ model RecoveryCode {
 
   @@index([adminId])
   @@map("recovery_codes")
+
+  @@schema("public")
 }
 
 model Session {
@@ -65,6 +72,8 @@ model Session {
 
   @@index([adminId])
   @@map("sessions")
+
+  @@schema("public")
 }
 
 model RateLimit {
@@ -74,6 +83,8 @@ model RateLimit {
   lockedUntil DateTime?
 
   @@map("rate_limits")
+
+  @@schema("public")
 }
 
 // ───────────────────────── Master tables ─────────────────────────
@@ -92,12 +103,16 @@ model Institution {
   students  Student[]
 
   @@map("institutions")
+
+  @@schema("public")
 }
 
 enum DegreeLevel {
   UG
   PG
   DIPLOMA
+
+  @@schema("public")
 }
 
 model Degree {
@@ -111,6 +126,8 @@ model Degree {
   students  Student[]
 
   @@map("degrees")
+
+  @@schema("public")
 }
 
 model Department {
@@ -125,6 +142,8 @@ model Department {
   students  Student[]
 
   @@map("departments")
+
+  @@schema("public")
 }
 
 model DepartmentAlias {
@@ -136,6 +155,8 @@ model DepartmentAlias {
 
   @@index([departmentId])
   @@map("department_aliases")
+
+  @@schema("public")
 }
 
 model Batch {
@@ -152,6 +173,8 @@ model Batch {
   workshopSessions WorkshopSession[]
 
   @@map("batches")
+
+  @@schema("public")
 }
 
 model ColourTeam {
@@ -165,6 +188,8 @@ model ColourTeam {
   students  Student[]
 
   @@map("colour_teams")
+
+  @@schema("public")
 }
 
 model StudentStatus {
@@ -180,6 +205,8 @@ model StudentStatus {
   students      Student[]
 
   @@map("student_statuses")
+
+  @@schema("public")
 }
 
 // ───────────────────────── Students ─────────────────────────
@@ -189,6 +216,8 @@ enum Gender {
   FEMALE
   OTHER
   PREFER_NOT_TO_SAY
+
+  @@schema("public")
 }
 
 model Student {
@@ -253,6 +282,8 @@ model Student {
   @@index([graduationYear])
   @@index([createdAt])
   @@map("students")
+
+  @@schema("public")
 }
 
 model CodeCounter {
@@ -260,6 +291,8 @@ model CodeCounter {
   last Int @default(0)
 
   @@map("code_counters")
+
+  @@schema("public")
 }
 
 // ───────────────────────── Uploads ─────────────────────────
@@ -269,6 +302,8 @@ enum UploadStatus {
   IMPORTING
   COMPLETED
   FAILED
+
+  @@schema("public")
 }
 
 enum UploadRowStatus {
@@ -276,6 +311,8 @@ enum UploadRowStatus {
   DUPLICATE_FILE
   DUPLICATE_DB
   ERROR
+
+  @@schema("public")
 }
 
 model UploadJob {
@@ -300,6 +337,8 @@ model UploadJob {
 
   @@index([uploadedById, createdAt])
   @@map("upload_jobs")
+
+  @@schema("public")
 }
 
 model UploadRow {
@@ -316,6 +355,8 @@ model UploadRow {
 
   @@unique([jobId, rowNo])
   @@map("upload_rows")
+
+  @@schema("public")
 }
 
 // ───────────────────────── Audit ─────────────────────────
@@ -337,6 +378,8 @@ model AuditLog {
   @@index([actorId])
   @@index([createdAt])
   @@map("audit_logs")
+
+  @@schema("public")
 }
 
 // ───────────────────────── Ontology (read-only, seeded) ─────────────────────────
@@ -348,6 +391,8 @@ model OntCategory {
   roles         OntRole[]
 
   @@map("ontology_categories")
+
+  @@schema("public")
 }
 
 model OntSubcategory {
@@ -359,6 +404,8 @@ model OntSubcategory {
   skills     OntSkill[]
 
   @@map("ontology_subcategories")
+
+  @@schema("public")
 }
 
 model OntSkill {
@@ -377,6 +424,8 @@ model OntSkill {
   studentSkills StudentSkill[]
 
   @@map("ontology_skills")
+
+  @@schema("public")
 }
 
 model OntRole {
@@ -397,6 +446,8 @@ model OntRole {
   students      Student[]
 
   @@map("ontology_roles")
+
+  @@schema("public")
 }
 
 model OntRoleSkill {
@@ -409,6 +460,8 @@ model OntRoleSkill {
   @@id([roleId, skillCode])
   @@index([skillCode])
   @@map("ontology_role_skills")
+
+  @@schema("public")
 }
 
 model OntRoadmapStep {
@@ -424,6 +477,8 @@ model OntRoadmapStep {
 
   @@unique([roleId, sort])
   @@map("ontology_roadmap_steps")
+
+  @@schema("public")
 }
 
 model OntLevel {
@@ -432,6 +487,8 @@ model OntLevel {
   description String
 
   @@map("ontology_levels")
+
+  @@schema("public")
 }
 
 model OntWorkshop {
@@ -442,6 +499,8 @@ model OntWorkshop {
   attendances      Attendance[]
 
   @@map("ontology_workshops")
+
+  @@schema("public")
 }
 
 // ───────────────────────── Phase 2: student portal access (PH2-1..4) ─────────────────────────
@@ -464,6 +523,8 @@ model StudentUser {
   sessions              StudentSession[]
 
   @@map("student_users")
+
+  @@schema("public")
 }
 
 model StudentRecoveryCode {
@@ -475,6 +536,8 @@ model StudentRecoveryCode {
 
   @@index([studentUserId])
   @@map("student_recovery_codes")
+
+  @@schema("public")
 }
 
 model StudentSession {
@@ -490,6 +553,8 @@ model StudentSession {
 
   @@index([studentUserId])
   @@map("student_sessions")
+
+  @@schema("public")
 }
 
 // ───────────────────────── Phase 2 steps 2–4: profile, skills, attendance (PRF-1, PRF-2, ATT-1) ─────────────────────────
@@ -509,6 +574,8 @@ model StudentSkill {
   @@id([studentId, skillCode])
   @@index([skillCode])
   @@map("student_skills")
+
+  @@schema("public")
 }
 
 model StudentProject {
@@ -528,12 +595,16 @@ model StudentProject {
 
   @@index([studentId])
   @@map("student_projects")
+
+  @@schema("public")
 }
 
 enum AttendanceStatus {
   PRESENT
   ABSENT
   EXCUSED
+
+  @@schema("public")
 }
 
 /// One workshop day (1–27) held for one DOS Club batch.
@@ -548,6 +619,8 @@ model WorkshopSession {
 
   @@id([batchId, workshopN])
   @@map("workshop_sessions")
+
+  @@schema("public")
 }
 
 model Attendance {
@@ -562,6 +635,8 @@ model Attendance {
   @@id([studentId, workshopN])
   @@index([workshopN])
   @@map("attendance")
+
+  @@schema("public")
 }
 
 // ───────────────────────── Detailed fresher profile (PRF-3) ─────────────────────────
@@ -583,6 +658,8 @@ model StudentProfile {
   student            Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@map("student_profiles")
+
+  @@schema("public")
 }
 
 model StudentEducation {
@@ -605,6 +682,8 @@ model StudentEducation {
 
   @@index([studentId])
   @@map("student_educations")
+
+  @@schema("public")
 }
 
 model StudentInternship {
@@ -625,6 +704,8 @@ model StudentInternship {
 
   @@index([studentId])
   @@map("student_internships")
+
+  @@schema("public")
 }
 
 model StudentCertification {
@@ -644,6 +725,8 @@ model StudentCertification {
 
   @@index([studentId])
   @@map("student_certifications")
+
+  @@schema("public")
 }
 
 model StudentAccomplishment {
@@ -661,6 +744,8 @@ model StudentAccomplishment {
 
   @@index([studentId])
   @@map("student_accomplishments")
+
+  @@schema("public")
 }
 
 /// Technical skills / tools (free text, like job portals' "IT skills"), alongside structured ontology ratings.
@@ -676,6 +761,8 @@ model StudentTool {
 
   @@unique([studentId, nameKey])
   @@map("student_tools")
+
+  @@schema("public")
 }
 
 model StudentResume {
@@ -687,6 +774,8 @@ model StudentResume {
   student    Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@map("student_resumes")
+
+  @@schema("public")
 }
 
 // ───────────────────────── International internship programs (INT-1..3) ─────────────────────────
@@ -712,6 +801,8 @@ model InternshipProgram {
 
   @@index([status])
   @@map("internship_programs")
+
+  @@schema("public")
 }
 
 model InternshipAssignment {
@@ -728,6 +819,8 @@ model InternshipAssignment {
   @@unique([programId, studentId])
   @@index([studentId])
   @@map("internship_assignments")
+
+  @@schema("public")
 }
 
 model WeeklyReport {
@@ -749,4 +842,89 @@ model WeeklyReport {
 
   @@unique([assignmentId, weekNo])
   @@map("weekly_reports")
+
+  @@schema("public")
+}
+
+// ───────────────────────── DOS Club One: student sign-in (schema `one`, M1) ─────────────────────────
+// Students sign in with Google / Microsoft / GitHub only; no student password or authenticator (SCOPE.md).
+// `Member.id` reuses the T-Portal student ID where one exists (plan doc), so it has no foreign key to `students` yet.
+
+enum MemberStatus {
+  INVITED
+  ACTIVE
+  DEACTIVATED
+
+  @@schema("one")
+}
+
+enum IdentityProvider {
+  GOOGLE
+  MICROSOFT
+  GITHUB
+
+  @@schema("one")
+}
+
+model Member {
+  id            String           @id @default(uuid())
+  name          String
+  email         String
+  emailKey      String           @unique // normaliseEmail(email) (I04); the stored email stays as typed
+  status        MemberStatus     @default(INVITED)
+  activatedAt   DateTime?
+  deactivatedAt DateTime?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  identities    IdentityLink[]
+  invites       Invite[]
+  session       MemberSession?
+
+  @@map("members")
+  @@schema("one")
+}
+
+/// One provider account linked to one member. A provider account is never matched by email once linked (I07).
+model IdentityLink {
+  id             String           @id @default(uuid())
+  memberId       String
+  provider       IdentityProvider
+  providerUserId String
+  createdAt      DateTime         @default(now())
+  member         Member           @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerUserId]) // one person cannot become two members (I10)
+  @@unique([memberId, provider]) // at most one identity per provider per member (I07)
+  @@map("identity_links")
+  @@schema("one")
+}
+
+/// One-time personal invite. Only the hash of the token is stored; claiming also needs a matching verified email (DC-008).
+model Invite {
+  id        String    @id @default(uuid())
+  memberId  String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  member    Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+  @@map("invites")
+  @@schema("one")
+}
+
+/// Own session store (not JWT). `memberId` is unique, so a member has at most one active session: a new sign-in replaces the old row.
+model MemberSession {
+  id         String   @id // sha256(token)
+  memberId   String   @unique
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  expiresAt  DateTime
+  ip         String?
+  userAgent  String?
+  member     Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@map("member_sessions")
+  @@schema("one")
 }
