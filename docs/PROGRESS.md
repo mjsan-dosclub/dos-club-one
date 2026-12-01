@@ -44,3 +44,4 @@
 - 2026-12-02 M2 approved by owner, and the new order approved (M3a Events admin core, M3b Zoom and attendance, M3c student side, then M4+).
 - 2026-12-02 DC-034 recorded (new Zoom meeting each Friday, jobs Friday 8:45 PM IST). M3a proposal written: docs/proposals/M3a-events-admin.md, waiting for owner approval and the Neon schema-only dump.
 - 2026-12-02 OSF schema-only dump received (docs/osf/osf-schema.sql: 30 tables, 0 data rows checked).
+- 2026-12-02 M3a built locally (not pushed): osf schema migration 20261203090000 from the Neon dump (29 tables, RLS), Prisma OSF models, Events admin (/events, /events/new, /events/[id]/edit, /events/[id]/roster, /events/[id]/archive, /events/[id]/trash, /events/past, /events/archived, /events/trash) with OSF rules, Events module in the Super Admin menu, osf-copy script (dry run default, re-runnable for 25 Dec), tests EVT01-23, OSF01-03, OSC01-04.

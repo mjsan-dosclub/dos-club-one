@@ -1,0 +1,36 @@
+import { notFound } from "next/navigation";
+import { splitRange } from "@/lib/events/time";
+import { getEvent } from "@/server/events";
+import { requirePageAdmin } from "@/server/page-auth";
+import { updateEventAction } from "../../actions";
+import { EventForm } from "../../event-form";
+import { PageHead } from "../../ui";
+
+export const metadata = { title: { absolute: "Edit event · DOS Club One" } };
+
+export default async function EditEventPage({ params }: { params: Promise<{ id: string }> }) {
+  const me = await requirePageAdmin(["SUPER_ADMIN"]);
+  const { id } = await params;
+  const n = /^[1-9]\d{0,9}$/.test(id) ? Number(id) : NaN;
+  const e = Number.isSafeInteger(n) && n <= 2147483647 ? await getEvent(n, me) : null;
+  if (!e) notFound();
+  if (e.archived_at) return <PageHead title={`Episode ${e.episode_number}`} sub="Archived events cannot be edited. Unarchive it from Archived events first." />;
+  const r = splitRange(e.event_time);
+  return (
+    <>
+      <PageHead title={`Edit episode ${e.episode_number}`} sub="Fields marked * are required." />
+      <EventForm
+        action={updateEventAction.bind(null, e.id)}
+        editing
+        lockedNote={e.registration_count > 0 ? "Students have registered, so the episode number and Zoom meeting are fixed." : undefined}
+        defaults={{
+          episode_number: String(e.episode_number ?? ""), title: e.title ?? "", event_mode: e.event_mode ?? "Online", zoom_meeting_id: e.zoom_meeting_id ?? "",
+          event_date: e.event_date, startTime: r?.start ?? "", endTime: r?.end ?? "", presenter_name: e.presenter_name ?? "", presenter_designation: e.presenter_designation ?? "",
+          presenter_photo_url: e.presenter_photo_url ?? "", cover_photo_url: e.cover_photo_url ?? "", past_cover_photo_url: e.past_cover_photo_url ?? "",
+          meta_description: e.meta_description ?? "", description: e.description ?? "", is_test: e.is_test ? "on" : "off", is_silent: e.is_silent ? "on" : "off",
+          is_registration_open: e.is_registration_open === false ? "off" : "on",
+        }}
+      />
+    </>
+  );
+}

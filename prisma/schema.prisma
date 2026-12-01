@@ -8,7 +8,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  schemas  = ["public", "one"]
+  schemas  = ["public", "one", "osf"]
 }
 
 // ───────────────────────── Auth & admins ─────────────────────────
@@ -1022,4 +1022,513 @@ model EmailMessage {
   @@index([memberId])
   @@map("email_messages")
   @@schema("one")
+}
+
+// ---- OSF archive (schema osf, DC-033/DC-036). Introspected from the migration; read-mostly, copied from Neon by scripts/osf-copy.ts ----
+
+model OsfAdminLoginAttempts {
+  username_key     String    @id
+  failures         Int       @default(0) @db.SmallInt
+  first_failure_at DateTime  @default(now()) @db.Timestamptz(6)
+  locked_until     DateTime? @db.Timestamptz(6)
+
+  @@map("admin_login_attempts")
+  @@schema("osf")
+}
+
+model OsfAttendanceAudit {
+  id              Int      @id @default(autoincrement())
+  episode_id      Int
+  registration_id Int?
+  action          String
+  detail          String
+  admin_id        Int?
+  created_at      DateTime @default(now()) @db.Timestamptz(6)
+  episodes        OsfEpisodes @relation(fields: [episode_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("attendance_audit")
+  @@schema("osf")
+}
+
+model OsfAttendanceOverrides {
+  registration_id       Int                   @id
+  status                String
+  note                  String
+  updated_by            Int?
+  updated_at            DateTime              @default(now()) @db.Timestamptz(6)
+  episode_registrations OsfEpisodeRegistrations @relation(fields: [registration_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("attendance_overrides")
+  @@schema("osf")
+}
+
+model OsfAttendanceParticipants {
+  id                    String                 @id
+  episode_id            Int
+  registration_id       Int?
+  registrant_id         String?
+  email                 String?
+  name                  String                 @default("")
+  join_time             DateTime?              @db.Timestamptz(6)
+  leave_time            DateTime?              @db.Timestamptz(6)
+  duration_seconds      Int
+  match_method          String                 @default("unmatched")
+  duplicate_of          String?
+  review_note           String?
+  reviewed_by           Int?
+  reviewed_at           DateTime?              @db.Timestamptz(6)
+  episodes              OsfEpisodes               @relation(fields: [episode_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  episode_registrations OsfEpisodeRegistrations? @relation(fields: [registration_id], references: [id], onUpdate: NoAction)
+
+  @@index([episode_id], map: "attendance_participants_episode_idx")
+  @@index([registration_id], map: "attendance_participants_registration_idx")
+  @@map("attendance_participants")
+  @@schema("osf")
+}
+
+model OsfAttendanceSyncs {
+  episode_id        Int      @id
+  meeting_uuid      String
+  threshold_minutes Int      @default(30)
+  source            String
+  synced_at         DateTime @default(now()) @db.Timestamptz(6)
+  synced_by         Int?
+  report_complete   Boolean  @default(false)
+  episodes          OsfEpisodes @relation(fields: [episode_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("attendance_syncs")
+  @@schema("osf")
+}
+
+model OsfAttendanceTasks {
+  episode_id      Int      @id
+  status          String   @default("pending")
+  next_attempt_at DateTime @default(now()) @db.Timestamptz(6)
+  attempts        Int      @default(0)
+  last_error      String?
+  episodes        OsfEpisodes @relation(fields: [episode_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("attendance_tasks")
+  @@schema("osf")
+}
+
+model OsfDomains {
+  key        String   @id
+  label      String
+  sort       Int      @default(0) @db.SmallInt
+  is_active  Boolean  @default(true)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("domains")
+  @@schema("osf")
+}
+
+model OsfEpisodeRegistrations {
+  id                         Int                       @id @default(autoincrement())
+  student_id                 Int?
+  episode_id                 Int?
+  registered_at              DateTime?                 @default(now()) @db.Timestamp(6)
+  whatsapp_opt_in            Boolean?
+  whatsapp_consent_at        DateTime?                 @db.Timestamptz(6)
+  whatsapp_notice_version    String?
+  whatsapp_notice_text       String?
+  whatsapp_consent_number    String?
+  whatsapp_consent_source    String?
+  whatsapp_withdrawn_at      DateTime?                 @db.Timestamptz(6)
+  whatsapp_withdrawn_by      Int?
+  whatsapp_withdrawal_source String?
+  added_by_admin_id          Int?
+  attendance_overrides       OsfAttendanceOverrides?
+  attendance_participants    OsfAttendanceParticipants[]
+  episodes                   OsfEpisodes?                 @relation(fields: [episode_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  students                   OsfStudents?                 @relation(fields: [student_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  zoom_registration_jobs     OsfZoomRegistrationJobs?
+
+  @@index([episode_id, registered_at(sort: Desc), id(sort: Desc)], map: "er_episode_recent_idx")
+  @@index([registered_at(sort: Desc), id(sort: Desc)], map: "er_recent_idx")
+  @@index([student_id, registered_at(sort: Desc)], map: "er_student_activity_idx")
+  @@map("episode_registrations")
+  @@schema("osf")
+}
+
+model OsfEpisodeSpeakers {
+  episode_id Int
+  speaker_id Int
+  sort       Int      @default(0) @db.SmallInt
+  episodes   OsfEpisodes @relation(fields: [episode_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  speakers   OsfSpeakers @relation(fields: [speaker_id], references: [id], onUpdate: NoAction)
+
+  @@id([episode_id, speaker_id])
+  @@index([speaker_id], map: "episode_speakers_speaker_idx")
+  @@map("episode_speakers")
+  @@schema("osf")
+}
+
+model OsfEpisodeTrash {
+  id             String    @id @db.Uuid
+  episode_id     Int
+  episode_number Int
+  title          String
+  snapshot       Json
+  deleted_at     DateTime  @default(now()) @db.Timestamptz(6)
+  deleted_by     Int?
+  restored_at    DateTime? @db.Timestamptz(6)
+  restored_by    Int?
+
+  @@map("episode_trash")
+  @@schema("osf")
+}
+
+model OsfEpisodes {
+  id                      Int                       @id @default(autoincrement())
+  episode_number          Int?                      @unique
+  title                   String?                   @db.VarChar(255)
+  description             String?
+  event_date              DateTime?                 @db.Timestamp(6)
+  event_time              String?                   @db.VarChar(50)
+  presenter_name          String?                   @db.VarChar(255)
+  presenter_designation   String?                   @db.VarChar(255)
+  presenter_photo_url     String?
+  is_active               Boolean?                  @default(true)
+  cover_photo_url         String?
+  past_cover_photo_url    String?
+  meta_description        String?
+  event_mode              String?                   @default("Online") @db.VarChar(50)
+  reminder_sent           Boolean?                  @default(false)
+  is_registration_open    Boolean?                  @default(true)
+  zoom_meeting_id         String?                   @db.VarChar(11)
+  is_silent               Boolean                   @default(false)
+  starting_now_sent       Boolean                   @default(false)
+  is_test                 Boolean                   @default(false)
+  archived_at             DateTime?                 @db.Timestamptz(6)
+  domain                  String?
+  agenda                  Json                      @default("[]")
+  short_blurb             String?
+  recap                   String?
+  lounge_notes            String?
+  recording_url           String?
+  materials               Json                      @default("[]")
+  attendance_audit        OsfAttendanceAudit[]
+  attendance_participants OsfAttendanceParticipants[]
+  attendance_syncs        OsfAttendanceSyncs?
+  attendance_tasks        OsfAttendanceTasks?
+  episode_registrations   OsfEpisodeRegistrations[]
+  episode_speakers        OsfEpisodeSpeakers[]
+  hall_of_fame            OsfHallOfFame[]
+  invite_campaigns        OsfInviteCampaigns[]
+  tips                    OsfTips[]
+
+  @@map("episodes")
+  @@schema("osf")
+}
+
+model OsfHallOfFame {
+  id                Int      @id @default(autoincrement())
+  episode_id        Int
+  award             String
+  registration_id   Int?
+  display_name      String
+  college           String?
+  stat              String?
+  photo_url         String?
+  consent_confirmed Boolean  @default(false)
+  is_published      Boolean  @default(false)
+  updated_at        DateTime @default(now()) @db.Timestamptz(6)
+  episodes          OsfEpisodes @relation(fields: [episode_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([episode_id, award])
+  @@map("hall_of_fame")
+  @@schema("osf")
+}
+
+model OsfInviteBatches {
+  id                   String              @id @db.Uuid
+  campaign_id          String              @db.Uuid
+  group_id             String?
+  provider_campaign_id String?
+  status               String              @default("preparing")
+  created_at           DateTime            @default(now()) @db.Timestamptz(6)
+  submitted_at         DateTime?           @db.Timestamptz(6)
+  last_error           String?
+  provider_diagnostic  Json?
+  invite_campaigns     OsfInviteCampaigns    @relation(fields: [campaign_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  invite_recipients    OsfInviteRecipients[]
+
+  @@map("invite_batches")
+  @@schema("osf")
+}
+
+model OsfInviteCampaigns {
+  id                      String                    @id @db.Uuid
+  episode_id              Int
+  subject                 String
+  body                    String
+  batch_size              Int
+  interval_minutes        Int
+  status                  String                    @default("draft")
+  next_batch_at           DateTime                  @default(now()) @db.Timestamptz(6)
+  created_at              DateTime                  @default(now()) @db.Timestamptz(6)
+  created_by              Int?
+  last_error              String?
+  reports_synced_at       DateTime?                 @db.Timestamptz(6)
+  pause_after_first_batch Boolean                   @default(true)
+  pilot_reviewed_at       DateTime?                 @db.Timestamptz(6)
+  deleted_at              DateTime?                 @db.Timestamptz(6)
+  deleted_by              Int?
+  started_at              DateTime?                 @db.Timestamptz(6)
+  invite_batches          OsfInviteBatches[]
+  episodes                OsfEpisodes                  @relation(fields: [episode_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  invite_delivery_imports OsfInviteDeliveryImports[]
+  invite_recipients       OsfInviteRecipients[]
+
+  @@map("invite_campaigns")
+  @@schema("osf")
+}
+
+model OsfInviteDeliveryImports {
+  id               Int               @id @default(autoincrement())
+  campaign_id      String?           @db.Uuid
+  imported_by      Int?
+  imported_at      DateTime          @default(now()) @db.Timestamptz(6)
+  row_count        Int
+  invite_campaigns OsfInviteCampaigns? @relation(fields: [campaign_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("invite_delivery_imports")
+  @@schema("osf")
+}
+
+model OsfInviteRecipients {
+  id               Int              @id @default(autoincrement())
+  campaign_id      String           @db.Uuid
+  batch_id         String?          @db.Uuid
+  email            String
+  full_name        String           @default("")
+  college          String           @default("")
+  department       String           @default("")
+  year             String           @default("")
+  send_status      String           @default("queued")
+  skip_reason      String?
+  sent_at          DateTime?        @db.Timestamptz(6)
+  opened_at        DateTime?        @db.Timestamptz(6)
+  clicked_at       DateTime?        @db.Timestamptz(6)
+  hard_bounced_at  DateTime?        @db.Timestamptz(6)
+  soft_bounced_at  DateTime?        @db.Timestamptz(6)
+  unsubscribed_at  DateTime?        @db.Timestamptz(6)
+  complained_at    DateTime?        @db.Timestamptz(6)
+  delivered_at     DateTime?        @db.Timestamptz(6)
+  delivery_source  String?
+  invite_batches   OsfInviteBatches?  @relation(fields: [batch_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  invite_campaigns OsfInviteCampaigns @relation(fields: [campaign_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([campaign_id, email])
+  @@index([campaign_id, send_status], map: "invite_recipients_campaign_idx")
+  @@map("invite_recipients")
+  @@schema("osf")
+}
+
+model OsfInviteSentHistory {
+  episode_id Int
+  email      String
+
+  @@id([episode_id, email])
+  @@map("invite_sent_history")
+  @@schema("osf")
+}
+
+model OsfInviteSuppressions {
+  email      String   @id
+  reason     String
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("invite_suppressions")
+  @@schema("osf")
+}
+
+model OsfLoungeCodes {
+  id             Int       @id @default(autoincrement())
+  student_id     Int
+  code_hash      String
+  attempts       Int       @default(0) @db.SmallInt
+  expires_at     DateTime  @db.Timestamptz(6)
+  used_at        DateTime? @db.Timestamptz(6)
+  created_at     DateTime  @default(now()) @db.Timestamptz(6)
+  episode_number Int?
+  students       OsfStudents  @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([student_id, created_at(sort: Desc)], map: "lounge_codes_student_idx")
+  @@map("lounge_codes")
+  @@schema("osf")
+}
+
+model OsfMobileDevices {
+  id           Int      @id @default(autoincrement())
+  token        String   @unique
+  platform     String   @default("android")
+  created_at   DateTime @default(now()) @db.Timestamptz(6)
+  last_seen_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("mobile_devices")
+  @@schema("osf")
+}
+
+model OsfPushNotificationHistory {
+  id      Int       @id @default(autoincrement())
+  title   String    @db.VarChar(255)
+  body    String
+  url     String?
+  type    String    @db.VarChar(50)
+  sent_at DateTime? @default(now()) @db.Timestamptz(6)
+
+  @@map("push_notification_history")
+  @@schema("osf")
+}
+
+model OsfPushSubscriptions {
+  id           Int       @id @default(autoincrement())
+  endpoint     String    @unique
+  p256dh       String
+  auth         String
+  created_at   DateTime? @default(now()) @db.Timestamptz(6)
+  welcome_sent Boolean?  @default(false)
+
+  @@map("push_subscriptions")
+  @@schema("osf")
+}
+
+model OsfRegistrations {
+  id                 Int       @id @default(autoincrement())
+  timestamp          DateTime? @db.Timestamp(6)
+  email              String?   @db.VarChar(255)
+  full_name          String?   @db.VarChar(255)
+  gender             String?   @db.VarChar(50)
+  college            String?   @db.VarChar(255)
+  year_of_study      String?   @db.VarChar(50)
+  department         String?   @db.VarChar(255)
+  whatsapp_number    String?   @db.VarChar(50)
+  is_dos_club_member String?   @db.VarChar(50)
+  excited_topic      String?
+  degree             String?   @db.VarChar(255)
+  episode_number     Int?
+
+  @@map("registrations")
+  @@schema("osf")
+}
+
+model OsfSiteSettings {
+  key        String   @id
+  value      Json
+  updated_at DateTime @default(now()) @db.Timestamptz(6)
+  updated_by Int?
+
+  @@map("site_settings")
+  @@schema("osf")
+}
+
+model OsfSpeakerApplications {
+  id                     Int        @id @default(autoincrement())
+  name                   String
+  email                  String
+  role_company           String
+  link                   String?
+  title                  String
+  domain                 String?
+  abstract               String
+  preferred_fridays      DateTime[] @default([]) @db.Date
+  status                 String     @default("new")
+  created_at             DateTime   @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime   @default(now()) @db.Timestamptz(6)
+  mobile_number          String?
+  preferred_call_time    String?
+  speaker_role           String?
+  company                String?
+  deleted_at             DateTime?  @db.Timestamptz(6)
+  dedupe_key             String?    @unique(map: "speaker_pitch_dedupe_idx")
+  mobile_dedupe_key      String?    @unique(map: "speaker_pitch_mobile_dedupe_idx")
+  thank_you_status       String     @default("not_requested")
+  thank_you_attempted_at DateTime?  @db.Timestamptz(6)
+  thank_you_sent_at      DateTime?  @db.Timestamptz(6)
+  thank_you_message_id   String?
+  thank_you_error        String?
+
+  @@index([status, created_at(sort: Desc)], map: "speaker_applications_status_idx")
+  @@map("speaker_applications")
+  @@schema("osf")
+}
+
+model OsfSpeakers {
+  id               Int                @id @default(autoincrement())
+  name             String
+  honorific        String?
+  designation      String?
+  company          String?
+  bio              String?
+  photo_url        String?
+  linkedin_url     String?
+  domains          String[]           @default([])
+  is_published     Boolean            @default(true)
+  created_at       DateTime           @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime           @default(now()) @db.Timestamptz(6)
+  is_featured      Boolean            @default(false)
+  episode_speakers OsfEpisodeSpeakers[]
+  tips             OsfTips[]
+
+  @@map("speakers")
+  @@schema("osf")
+}
+
+model OsfStudents {
+  id                    Int                     @id @default(autoincrement())
+  email                 String?                 @unique @db.VarChar(255)
+  whatsapp_number       String?                 @unique @db.VarChar(50)
+  full_name             String?                 @db.VarChar(255)
+  gender                String?                 @db.VarChar(50)
+  college               String?                 @db.VarChar(255)
+  degree                String?                 @db.VarChar(255)
+  department            String?                 @db.VarChar(255)
+  year_of_study         String?                 @db.VarChar(50)
+  is_dos_club_member    String?                 @db.VarChar(50)
+  excited_topic         String?
+  created_at            DateTime?               @default(now()) @db.Timestamp(6)
+  country_code          String?                 @default("+91") @db.VarChar(10)
+  episode_registrations OsfEpisodeRegistrations[]
+  lounge_codes          OsfLoungeCodes[]
+
+  @@map("students")
+  @@schema("osf")
+}
+
+model OsfTips {
+  id             Int       @id @default(autoincrement())
+  text           String
+  episode_id     Int?
+  speaker_id     Int?
+  domain         String?
+  is_tip_of_week Boolean   @default(false)
+  published_at   DateTime? @db.Timestamptz(6)
+  created_at     DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime  @default(now()) @db.Timestamptz(6)
+  episodes       OsfEpisodes? @relation(fields: [episode_id], references: [id], onUpdate: NoAction)
+  speakers       OsfSpeakers? @relation(fields: [speaker_id], references: [id], onUpdate: NoAction)
+
+  @@map("tips")
+  @@schema("osf")
+}
+
+model OsfZoomRegistrationJobs {
+  registration_id       Int                   @id
+  meeting_id            String                @db.VarChar(11)
+  status                String                @default("pending")
+  attempts              Int                   @default(0)
+  next_attempt_at       DateTime              @default(now()) @db.Timestamptz(6)
+  registrant_id         String?
+  join_url              String?
+  last_error            String?
+  invitation_status     String                @default("pending")
+  invitation_sent_at    DateTime?             @db.Timestamptz(6)
+  invitation_message_id String?
+  zoom_registered_at    DateTime?             @db.Timestamptz(6)
+  episode_registrations OsfEpisodeRegistrations @relation(fields: [registration_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("zoom_registration_jobs")
+  @@schema("osf")
 }

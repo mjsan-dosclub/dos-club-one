@@ -18,13 +18,13 @@ The guard test is updated so schema `osf` is allowed for this migration only; `p
 ## 4. Routes (ops portal, Super Admin only; same paths as OSF)
 | Route | OSF page ported |
 |---|---|
-| /dashboard | Dashboard (upcoming + event list) |
-| /admin/episodes/new | AdminEpisodeForm (create) |
-| /admin/episodes/edit/[id] | AdminEpisodeForm (edit; locked fields after registrations) |
-| /admin/episodes/[id]/attendees | AttendeesPage (roster) |
-| /admin/past-events | PastEventsPage |
-| /admin/archived-events | PastEventsPage (archived only) |
-| /admin/trash | EventHistoryPage (trash) |
+| /events | Dashboard (event list) |
+| /events/new | AdminEpisodeForm (create) |
+| /events/[id]/edit | AdminEpisodeForm (edit; locked fields after registrations) |
+| /events/[id]/roster | AttendeesPage |
+| /events/past | PastEventsPage |
+| /events/archived | PastEventsPage (archived only) |
+| /events/trash | EventHistoryPage (trash) |
 Server actions replace the Express endpoints (admin-events.js, episode-trash.js, table-query.js pagination), each with server-side Super Admin check and one shared Zod schema per entity.
 
 ## 5. Data copy script (you run it; I never touch Neon or production)

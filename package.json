@@ -23,6 +23,7 @@
     "help:screens": "tsx scripts/capture-help-screens.ts",
     "prod:migrate": "node --env-file=.env.prod.local ./node_modules/prisma/build/index.js migrate deploy",
     "prod:seed": "tsx --env-file=.env.prod.local prisma/seed.ts",
+    "osf:copy": "tsx --env-file=.env.prod.local scripts/osf-copy.ts",
     "prod:admin": "tsx --env-file=.env.prod.local scripts/create-super-admin.ts"
   },
   "dependencies": {
