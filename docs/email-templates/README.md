@@ -6,7 +6,7 @@ All emails are sent through the email module (Resend primary, Sender fallback, D
 ## What exists (10)
 | # | Name | When | Status |
 |---|---|---|---|
-| 0 | Student invite | A chapter invites a student | Reuse in M2 step 5 |
+| 0 | Student invite | A chapter invites a student | Built in M2 step 5 (src/server/email/templates/student-invite.ts) |
 | 1 | Paid welcome | Individual, after Razorpay | Reuse (payment milestone) |
 | 2 | Approved | Student, after approval | On hold: conflicts with DC-011 (invite only) |
 | 3 | Approval request | To college admin | On hold: same conflict |

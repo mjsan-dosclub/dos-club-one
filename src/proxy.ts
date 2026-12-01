@@ -17,7 +17,7 @@ export function proxy(request: NextRequest) {
       if (!STUDENT_PUBLIC.includes(pathname) && !request.cookies.has("dos_student_session")) {
         return withSecurityHeaders(NextResponse.redirect(new URL("/student/login", request.url)), null);
       }
-    } else if (!PUBLIC_PATHS.includes(pathname) && !request.cookies.has("dos_session")) {
+    } else if (!PUBLIC_PATHS.includes(pathname) && !pathname.startsWith("/invite/") && !request.cookies.has("dos_session")) {
       return withSecurityHeaders(NextResponse.redirect(new URL("/login", request.url)), null);
     }
   }

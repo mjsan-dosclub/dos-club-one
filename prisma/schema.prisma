@@ -891,6 +891,7 @@ model Member {
   updatedAt     DateTime         @updatedAt
   identities    IdentityLink[]
   invites       Invite[]
+  emailMessages EmailMessage[]
   session       MemberSession?
 
   @@index([chapterId])
@@ -989,5 +990,34 @@ model ChapterAdmin {
 
   @@index([chapterId])
   @@map("chapter_admins")
+  @@schema("one")
+}
+
+// ───────────────────────── DOS Club One: invite emails and bounces (schema `one`, M2 step 5, DECISIONS DC-022) ─────────────────────────
+
+enum EmailStatus {
+  SENT
+  BOUNCED
+  FAILED
+
+  @@schema("one")
+}
+
+/// One row per email handed to the provider, so a later bounce event (matched by the provider's message id) can set the member's
+/// "Bounced" status on the Seats page. No address and no body are stored here, only who it was for and what happened.
+model EmailMessage {
+  id                String      @id @default(uuid())
+  provider          String // "resend" or "sender"
+  providerMessageId String      @unique
+  kind              String // "invite"
+  memberId          String
+  status            EmailStatus @default(SENT)
+  bounceType        String?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  member            Member      @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+  @@map("email_messages")
   @@schema("one")
 }

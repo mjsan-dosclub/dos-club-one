@@ -37,3 +37,13 @@ export async function signedInHome(): Promise<string | null> {
   const s = await resolveSession(token);
   return s && s.mfaPassed ? homeFor(s.admin.role) : null;
 }
+
+/** For the college admin pages (canvas 20): a fully signed-in College admin, else back to their sign-in. Actions re-check on the server. */
+export async function requireCollegeAdmin(): Promise<SessionAdmin> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const s = await resolveSession(token);
+  if (!s) redirect("/college/sign-in");
+  if (!s.mfaPassed) redirect(s.admin.totpEnabled ? "/login/totp" : "/enrol-2fa");
+  if (s.admin.role !== "COLLEGE_ADMIN") redirect(homeFor(s.admin.role));
+  return s.admin;
+}

@@ -13,7 +13,8 @@ export function maskEmail(email: string): string {
 /** What the invite page may show for a token: masked email and college. Used, expired and unknown tokens show nothing. */
 export async function getInvitePreview(token: string | null | undefined, now = new Date()): Promise<{ maskedEmail: string; college: string | null } | null> {
   if (!token || token.length > 200) return null;
-  const inv = await db.invite.findUnique({ where: { tokenHash: sha256Hex(token) }, include: { member: { select: { email: true, college: true, status: true } } } });
+  const inv = await db.invite.findUnique({ where: { tokenHash: sha256Hex(token) }, include: { member: { select: { email: true, college: true, status: true, chapter: { select: { name: true, kind: true } } } } } });
   if (!inv || inv.usedAt || inv.expiresAt <= now || inv.member.status === "DEACTIVATED") return null;
-  return { maskedEmail: maskEmail(inv.member.email), college: inv.member.college };
+  const chapter = inv.member.chapter?.kind === "COLLEGE" ? inv.member.chapter.name : null;
+  return { maskedEmail: maskEmail(inv.member.email), college: chapter ?? inv.member.college };
 }

@@ -146,3 +146,13 @@
 .one-key { font-family: var(--font-code); font-size: 12.5px; background: var(--bg); padding: 3px 8px; border-radius: 6px; word-break: break-all; }
 .one-notice-warn { background: var(--one-amber-tint); border-color: var(--one-amber); }
 .one-notice-warn .one-notice-icon { background: var(--one-amber); }
+/* college seats (canvas 20) */
+.seat-row { display: grid; grid-template-columns: 1.4fr 1.6fr 0.9fr 2fr; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--one-border); font-size: 13.5px; }
+.seat-row:last-child { border-bottom: 0; }
+.seat-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.seat-actions .one-btn { padding: 8px 14px; }
+.seat-inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.seat-inline .one-input { width: 220px; padding: 8px 12px; }
+.seat-toolbar { display: flex; gap: 10px; margin: 18px 0; flex-wrap: wrap; }
+.seat-copybox { width: 100%; min-height: 90px; font-family: var(--font-code); font-size: 12px; border: 1px solid var(--one-border); border-radius: 12px; padding: 10px; box-sizing: border-box; background: var(--surface); }
+@media (max-width: 900px) { .seat-row { grid-template-columns: 1fr; } }
