@@ -7,3 +7,4 @@
 - 2026-12-01: moved from chat to Claude Code. KICKOFF.md added; T-Portal kickoff archived.
 - 2026-12-01 SEC-10: bumped next to 16.4.6 and audit-fixed zod/mysql2/deepmerge-ts/prisma (DC-007); effect documented as CLI-only exception. [ran] npm run verify: 172 passed.
 - 2026-12-01 review notes recorded: OQ-6 forwarded-invite claim risk, OQ-7 stale README/TEST_PLAN. No code changed; OQ-1, OQ-2 still block end-to-end journeys.
+- 2026-12-01 DC-008: invite claim now requires matching verified email (I03). [ran] identity tests + tsc, npm run verify: 174 passed.

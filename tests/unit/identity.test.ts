@@ -24,8 +24,15 @@ describe("identity resolution", () => {
   it("I03 unverified provider email never matches, even if it equals an enrolled email", () => {
     expect(resolveIdentity({ profile: prof({ email: "ravi@example.test", emailVerified: false }) }, lookups)).toEqual({ kind: "needs_approval", reason: "email_unverified" });
   });
-  it("I03 a valid invite alone proves the claim", () => {
-    expect(resolveIdentity({ profile: prof({ email: "other@x.test", emailVerified: false }), inviteMemberId: "m1" }, lookups)).toEqual({ kind: "signed_in", memberId: "m1", linkNew: true });
+  it("I03 a valid invite plus the invited email, verified by the provider, signs in and links", () => {
+    expect(resolveIdentity({ profile: prof({ email: "Asha.K@college.example.test", emailVerified: true }), inviteMemberId: "m1" }, lookups)).toEqual({ kind: "signed_in", memberId: "m1", linkNew: true });
+  });
+  it("I03 a forwarded invite does not work: a different verified email goes to admin approval (OQ-6)", () => {
+    expect(resolveIdentity({ profile: prof({ email: "other@x.test", emailVerified: true }), inviteMemberId: "m1" }, lookups)).toEqual({ kind: "needs_approval", reason: "invite_email_mismatch" });
+  });
+  it("I03 an invite with an unverified or missing provider email goes to admin approval (OQ-6)", () => {
+    expect(resolveIdentity({ profile: prof({ email: "asha.k@college.example.test", emailVerified: false }), inviteMemberId: "m1" }, lookups)).toEqual({ kind: "needs_approval", reason: "invite_email_mismatch" });
+    expect(resolveIdentity({ profile: prof(), inviteMemberId: "m1" }, lookups)).toEqual({ kind: "needs_approval", reason: "invite_email_mismatch" });
   });
   it("I04 Gmail dots, plus tags and googlemail.com normalise; other domains only lowercase", () => {
     expect(normaliseEmail("A.b+news@Gmail.com")).toBe("ab@gmail.com");

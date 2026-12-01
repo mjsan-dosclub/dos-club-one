@@ -28,7 +28,7 @@ export type Attempt = { profile: ProviderProfile; inviteMemberId?: string | null
 export type Outcome =
   | { kind: "signed_in"; memberId: string; linkNew: boolean }
   | { kind: "blocked"; reason: "deactivated" }
-  | { kind: "needs_approval"; reason: "not_enrolled" | "email_unverified" | "provider_already_linked" } // UI text is the same for both (I01, I15)
+  | { kind: "needs_approval"; reason: "not_enrolled" | "email_unverified" | "provider_already_linked" | "invite_email_mismatch" } // UI text is the same for both (I01, I15)
   | { kind: "refused"; reason: "identity_belongs_to_other_member"; escalateTo: "super_admin" }; // I10
 
 /** I04: match on a normalised email; the stored value stays as typed. Gmail ignores dots and +tags; googlemail.com is gmail.com. */
@@ -55,10 +55,12 @@ export function resolveIdentity(attempt: Attempt, l: Lookups): Outcome {
     return { kind: "signed_in", memberId: linked, linkNew: false };
   }
 
-  // 2. First sign-in with a valid invite: the invite alone proves the claim (I03).
+  // 2. First sign-in with a valid invite (I03, OQ-6): the invite is not enough on its own, because it can be forwarded.
+  // The provider must also report a verified email equal to the invited member's email; otherwise the college admin decides.
   if (inviteMemberId) {
     const m = l.member(inviteMemberId);
     if (!m || !m.active) return { kind: "blocked", reason: "deactivated" };
+    if (!profile.email || !profile.emailVerified || normaliseEmail(profile.email) !== normaliseEmail(m.email)) return { kind: "needs_approval", reason: "invite_email_mismatch" };
     return { kind: "signed_in", memberId: m.memberId, linkNew: true };
   }
 
