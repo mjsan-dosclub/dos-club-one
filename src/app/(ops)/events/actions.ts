@@ -16,16 +16,18 @@ async function meta() {
   return { ip: h.get("x-forwarded-for")?.split(",")[0]?.trim(), userAgent: h.get("user-agent") };
 }
 
-const TEXT = ["episode_number", "title", "event_mode", "zoom_meeting_id", "event_date", "startTime", "endTime", "presenter_name", "presenter_designation", "presenter_photo_url", "cover_photo_url", "past_cover_photo_url", "meta_description", "description"] as const;
+const TEXT = ["episode_number", "title", "event_mode", "zoom_meeting_id", "event_date", "startTime", "endTime", "presenter_name", "presenter_designation", "presenter_photo_url", "cover_photo_url", "past_cover_photo_url", "meta_description", "description", "domain", "short_blurb", "recap", "lounge_notes", "recording_url"] as const;
 
 function raw(fd: FormData, isEdit: boolean) {
   const v = Object.fromEntries(TEXT.map((k) => [k, String(fd.get(k) ?? "")]));
+  const json = (k: string): unknown => { const t = fd.get(k); if (typeof t !== "string") return undefined; try { return JSON.parse(t); } catch { return undefined; } };
   const a = clock12(v.startTime!);
   const b = clock12(v.endTime!);
   return {
     values: v,
     input: {
       ...v, event_time: a && b ? `${a} - ${b}` : "",
+      speaker_ids: json("speaker_ids"), agenda: json("agenda") ?? [], materials: json("materials") ?? [],
       is_test: fd.get("is_test") === "on", is_silent: fd.get("is_silent") === "on", is_registration_open: isEdit ? fd.get("is_registration_open") === "on" : true,
     },
   };

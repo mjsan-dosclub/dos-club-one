@@ -2,15 +2,17 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import type { EventFormState } from "./actions";
+import { LoungeSection, SpeakersSection, type DomainChoice, type SpeakerChoice } from "./event-sections";
 import { RichTextField } from "./rich-text-field";
 
 const Req = () => <span className="one-req" aria-hidden="true"> *</span>;
 const Opt = () => <span className="one-muted" style={{ fontWeight: 400 }}> optional</span>;
 
 export type EventDefaults = Record<string, string> & { is_test?: string; is_silent?: string; is_registration_open?: string };
+export type EventExtras = { speakers: SpeakerChoice[]; domains: DomainChoice[]; speakerIds: number[]; agenda: string[]; materials: { title: string; url: string }[] };
 
 /** One form for Create and Edit event (OSF AdminEpisodeForm). Field names are OSF's. */
-export function EventForm({ action, defaults, editing, lockedNote }: { action: (p: EventFormState, fd: FormData) => Promise<EventFormState>; defaults: EventDefaults; editing: boolean; lockedNote?: string }) {
+export function EventForm({ action, defaults, editing, lockedNote, extras }: { action: (p: EventFormState, fd: FormData) => Promise<EventFormState>; defaults: EventDefaults; editing: boolean; lockedNote?: string; extras: EventExtras }) {
   const [state, run, pending] = useActionState<EventFormState, FormData>(action, {});
   const e = state.errors ?? {};
   const v = { ...defaults, ...(state.values ?? {}) };
@@ -44,9 +46,10 @@ export function EventForm({ action, defaults, editing, lockedNote }: { action: (
         {f("startTime", "Start Time (IST)", true, { type: "time", required: true })}
         {f("endTime", "End Time (IST)", true, { type: "time", required: true }, "Same day, after the start time. Registration closes 30 minutes after the start.")}
       </div>
+      <SpeakersSection speakers={extras.speakers} domains={extras.domains} defaultIds={extras.speakerIds} defaultDomain={v.domain ?? ""} defaultBlurb={v.short_blurb ?? ""} defaultAgenda={extras.agenda} errors={e} />
       <h3 style={{ marginTop: 18 }}>Presenter</h3>
       <div className="one-grid-2">
-        {f("presenter_name", "Name", true, { placeholder: "e.g. Jane Doe", required: true })}
+        {f("presenter_name", "Name", true, { placeholder: "e.g. Jane Doe" })}
         {f("presenter_designation", "Designation", false, { placeholder: "e.g. Senior Software Engineer" })}
         {f("presenter_photo_url", "Profile photo link", false, { placeholder: "https://", inputMode: "url" }, "Photo upload comes later; paste an https link for now.")}
         {f("cover_photo_url", "Event banner link", false, { placeholder: "https://", inputMode: "url" })}
@@ -73,6 +76,7 @@ export function EventForm({ action, defaults, editing, lockedNote }: { action: (
         {e.meta_description && <div className="one-error">{e.meta_description}</div>}
       </div>
       <RichTextField name="description" label="Description (full content)" optional defaultValue={v.description ?? ""} error={e.description} />
+      <LoungeSection defaults={{ recap: v.recap ?? "", lounge_notes: v.lounge_notes ?? "", recording_url: v.recording_url ?? "", materials: extras.materials }} errors={e} />
       <div className="one-actions">
         <button className="one-btn" type="submit" disabled={pending}>{pending ? "Saving…" : editing ? "Save changes" : "Create event"}</button>
         <Link className="one-btn one-btn-ghost" href="/events">Cancel</Link>

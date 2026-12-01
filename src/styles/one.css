@@ -169,3 +169,5 @@
 .rt-box .ql-toolbar.ql-snow { border: 0; border-bottom: 1px solid var(--one-border); }
 .rt-box .ql-container.ql-snow { border: 0; min-height: 220px; font-family: inherit; font-size: 14px; }
 .rt-box .ql-editor { min-height: 220px; }
+.ev-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.ev-chosen { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border: 1px solid var(--one-border); border-radius: 12px; padding: 8px 12px; background: var(--surface); }

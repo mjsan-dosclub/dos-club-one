@@ -28,7 +28,7 @@ export const eventSchema = z
     }),
     event_date: z.string().trim().min(1, "Event Date is required"),
     event_time: z.string().trim().min(1, "Start Time and End Time are required").max(50),
-    presenter_name: text(255).min(1, "Presenter Name is required"),
+    presenter_name: text(255).default(""),
     presenter_designation: optionalText(255),
     presenter_photo_url: optionalUrl,
     cover_photo_url: optionalUrl,
@@ -37,6 +37,18 @@ export const eventSchema = z
     is_silent: z.boolean().default(false),
     is_registration_open: z.boolean().default(true),
     meta_description: optionalText(500),
+    // Speakers and website details (OSF EpisodeSpeakersFields). speaker_ids left out means "leave the list as it is".
+    speaker_ids: z.array(z.number().int().positive()).max(8, "Choose up to 8 different speakers.").refine((a) => new Set(a).size === a.length, "Choose up to 8 different speakers.").optional(),
+    domain: z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? null : v), z.string().trim().max(40).nullable().optional()),
+    short_blurb: optionalText(200),
+    agenda: z.array(z.string()).default([]).transform((a) => a.map((x) => x.trim()).filter(Boolean)).pipe(z.array(z.string().max(200, "Each point must be 200 characters or fewer.")).max(12, "Agenda must be up to 12 items of 200 characters or fewer.")),
+    // After the episode (OSF EpisodeLoungeFields).
+    recap: optionalText(4000),
+    lounge_notes: optionalText(20000),
+    recording_url: z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? null : v), z.string().trim().max(500).refine((u) => /^https:\/\/\S+$/.test(u), "Recording link must be an https:// link.").nullable().optional()),
+    materials: z.array(z.object({ title: z.string().trim().max(120, "Material title must be 120 characters or fewer."), url: z.string().trim().max(500) })).default([]).transform((a) => a.filter((m) => m.title || m.url)).pipe(
+      z.array(z.object({ title: z.string().min(1, "Every material needs a title."), url: z.string().min(1, "Every material needs a link.").refine((u) => /^https:\/\/\S+$/.test(u), "Material links must be https:// links.") })).max(20, "Add up to 20 materials."),
+    ),
     // Rich text (DC-040): cleaned before it is kept. The bound is generous because old OSF descriptions can hold inline images; image upload replaces that.
     description: z.preprocess((v) => (typeof v === "string" ? v : null), z.string().max(400000, "Description is too long.").nullable()).transform((v) => cleanRichText(v)),
   })
@@ -44,6 +56,7 @@ export const eventSchema = z
     if (!validSchedule({ event_date: v.event_date, event_time: v.event_time })) {
       ctx.addIssue({ code: "custom", path: ["event_date"], message: "Use a valid event date and a same-day time range with end time after start time (IST)." });
     }
+    if (!v.presenter_name && !(v.speaker_ids && v.speaker_ids.length)) ctx.addIssue({ code: "custom", path: ["presenter_name"], message: "Presenter Name is required" });
     if (v.zoom_meeting_id && v.event_mode === "Offline") ctx.addIssue({ code: "custom", path: ["zoom_meeting_id"], message: "Zoom meetings can only be linked to online episodes." });
   });
 

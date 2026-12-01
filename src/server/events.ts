@@ -81,7 +81,33 @@ function data(v: EventInput) {
     cover_photo_url: v.cover_photo_url ?? null, past_cover_photo_url: v.past_cover_photo_url ?? null,
     event_mode: v.event_mode, zoom_meeting_id: v.zoom_meeting_id, is_registration_open: v.is_registration_open,
     is_silent: v.is_silent,
+    domain: v.domain ?? null, short_blurb: v.short_blurb ?? null, agenda: v.agenda as Prisma.InputJsonValue,
+    recap: v.recap ?? null, lounge_notes: v.lounge_notes ?? null, recording_url: v.recording_url ?? null, materials: v.materials as Prisma.InputJsonValue,
   };
+}
+
+async function checkDomain(tx: Tx, key: string | null | undefined) {
+  if (!key) return;
+  if (!(await tx.osfDomains.findUnique({ where: { key }, select: { key: true } }))) throw new HttpError(400, "Choose a valid domain.", { fields: { domain: "Choose a valid domain." } });
+}
+
+/** Replaces the speaker list and keeps the presenter fields in step with it (OSF syncPresenterColumns). Empty list: presenter fields stay as typed. */
+async function setSpeakers(tx: Tx, episodeId: number, ids: number[]) {
+  if (ids.length && (await tx.osfSpeakers.count({ where: { id: { in: ids } } })) !== ids.length) throw new HttpError(400, "One or more speakers do not exist.", { fields: { speaker_ids: "One or more speakers do not exist." } });
+  await tx.osfEpisodeSpeakers.deleteMany({ where: { episode_id: episodeId } });
+  if (!ids.length) return;
+  await tx.osfEpisodeSpeakers.createMany({ data: ids.map((speaker_id, sort) => ({ episode_id: episodeId, speaker_id, sort })) });
+  const chosen = await tx.osfSpeakers.findMany({ where: { id: { in: ids } } });
+  const ordered = ids.map((i) => chosen.find((c) => c.id === i)!);
+  const lead = ordered[0]!;
+  await tx.osfEpisodes.update({
+    where: { id: episodeId },
+    data: {
+      presenter_name: ordered.map((x) => [x.honorific, x.name].filter(Boolean).join(" ")).join(" & "),
+      presenter_designation: [lead.designation, lead.company].filter(Boolean).join(", ") || null,
+      ...(lead.photo_url ? { presenter_photo_url: lead.photo_url } : {}),
+    },
+  });
 }
 
 async function numberTaken(tx: Tx, n: number, exceptId?: number) {
@@ -94,7 +120,9 @@ export async function createEvent(raw: unknown, actor: SessionAdmin, meta: Meta 
   const v = parseInput(raw);
   return db.$transaction(async (tx) => {
     await numberTaken(tx, v.episode_number);
+    await checkDomain(tx, v.domain);
     const e = await tx.osfEpisodes.create({ data: { ...data(v), is_test: v.is_test } });
+    if (v.speaker_ids) await setSpeakers(tx, e.id, v.speaker_ids);
     await audit(tx, { actorId: actor.id, action: "event.create", entity: "event", entityId: String(e.id), after: { episode_number: e.episode_number, title: e.title }, ...meta });
     return { id: e.id };
   });
@@ -105,6 +133,35 @@ export async function getEvent(id: number, actor: SessionAdmin): Promise<EventRo
   const e = await db.osfEpisodes.findUnique({ where: { id } });
   if (!e) return null;
   return toRow(e, (await registrationCounts([id])).get(id) ?? 0);
+}
+
+export type EventDetails = EventRow & {
+  speaker_ids: number[]; domain: string | null; short_blurb: string | null; agenda: string[];
+  recap: string | null; lounge_notes: string | null; recording_url: string | null; materials: { title: string; url: string }[];
+};
+
+/** Everything the edit form needs, including speakers, website details and lounge content. */
+export async function getEventDetails(id: number, actor: SessionAdmin): Promise<EventDetails | null> {
+  requireSuperAdmin(actor);
+  const e = await db.osfEpisodes.findUnique({ where: { id }, include: { episode_speakers: { orderBy: [{ sort: "asc" }, { speaker_id: "asc" }] } } });
+  if (!e) return null;
+  const row = toRow(e, (await registrationCounts([id])).get(id) ?? 0);
+  return {
+    ...row, speaker_ids: e.episode_speakers.map((x) => x.speaker_id), domain: e.domain, short_blurb: e.short_blurb,
+    agenda: Array.isArray(e.agenda) ? (e.agenda as string[]) : [], recap: e.recap, lounge_notes: e.lounge_notes, recording_url: e.recording_url,
+    materials: Array.isArray(e.materials) ? (e.materials as { title: string; url: string }[]) : [],
+  };
+}
+
+/** Speakers and domains the form can pick from. */
+export async function listSpeakerChoices(actor: SessionAdmin) {
+  requireSuperAdmin(actor);
+  const rows = await db.osfSpeakers.findMany({ orderBy: [{ name: "asc" }, { id: "asc" }], select: { id: true, name: true, honorific: true, designation: true, company: true } });
+  return rows;
+}
+export async function listDomainChoices(actor: SessionAdmin) {
+  requireSuperAdmin(actor);
+  return db.osfDomains.findMany({ where: { is_active: true }, orderBy: [{ sort: "asc" }, { label: "asc" }], select: { key: true, label: true } });
 }
 
 /** Edit rules are OSF's (server.js PUT /api/episodes/:id). */
@@ -130,10 +187,12 @@ export async function updateEvent(id: number, raw: unknown, actor: SessionAdmin,
     if (cur.zoom_meeting_id && (v.zoom_meeting_id !== cur.zoom_meeting_id || v.event_mode === "Offline") && (await tx.osfEpisodeRegistrations.count({ where: { episode_id: id } }))) {
       conflict("A Zoom meeting cannot be changed or removed after students register. Create a new episode for a different meeting.");
     }
+    await checkDomain(tx, v.domain);
     await tx.osfEpisodes.update({
       where: { id },
       data: { ...data(v), ...(scheduleChanged ? { reminder_sent: false, starting_now_sent: false } : {}) },
     });
+    if (v.speaker_ids) await setSpeakers(tx, id, v.speaker_ids);
     if (scheduleChanged) {
       await tx.osfInviteCampaigns.updateMany({ where: { episode_id: id, status: "running" }, data: { status: "paused", last_error: "Episode schedule changed. Review the message and schedule before resuming." } });
     }

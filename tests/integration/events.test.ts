@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { db } from "@/lib/db";
 import { makeAdmin, resetData } from "../helpers";
-import { archiveEvent, createEvent, getEvent, listEvents, listTrash, purgeTrash, removeRegistration, restoreEvent, roster, setRegistrationOpen, trashEvent, trashPreview, unarchiveEvent, updateEvent, withdrawWhatsapp, dashboardOverview } from "@/server/events";
+import { archiveEvent, createEvent, getEvent, getEventDetails, listSpeakerChoices, listEvents, listTrash, purgeTrash, removeRegistration, restoreEvent, roster, setRegistrationOpen, trashEvent, trashPreview, unarchiveEvent, updateEvent, withdrawWhatsapp, dashboardOverview } from "@/server/events";
 import { eventSchema } from "@/lib/validation/event";
 import { HttpError } from "@/server/http";
 import type { SessionAdmin } from "@/server/auth/session";
@@ -79,6 +79,62 @@ describe("create, edit and rules", () => {
     expect((await getEvent(id, su))!.is_registration_open).toBe(false);
     await archiveEvent(id, "ARCHIVE EPISODE 21", su, {}, Date.parse("2026-12-05T10:00:00+05:30"));
     await expect(setRegistrationOpen(id, true, su)).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+async function speaker(name: string, over: Record<string, unknown> = {}) {
+  return db.osfSpeakers.create({ data: { name, honorific: "Ms", designation: "Engineer", company: "Example Co", photo_url: "https://example.test/p.jpg", ...over } });
+}
+
+describe("speakers, website details and lounge on the event form (OSF AdminEpisodeForm)", () => {
+  beforeEach(async () => {
+    for (const m of [db.osfEpisodeSpeakers, db.osfSpeakers, db.osfDomains]) await (m as unknown as { deleteMany: () => Promise<unknown> }).deleteMany();
+    await db.osfDomains.create({ data: { key: "cloud_computing", label: "Cloud computing" } });
+  });
+  it("EVT25 speakers are saved in order, the lead sets the presenter, and the list can be changed", async () => {
+    const a = await speaker("Asha Rao"), b = await speaker("Ravi K", { honorific: null, designation: "Architect", company: null, photo_url: null });
+    const { id } = await createEvent(form({ presenter_name: "", speaker_ids: [b.id, a.id] }), su);
+    const d = (await getEventDetails(id, su))!;
+    expect(d.speaker_ids).toEqual([b.id, a.id]);
+    expect(d).toMatchObject({ presenter_name: "Ravi K & Ms Asha Rao", presenter_designation: "Architect" });
+    await updateEvent(id, form({ presenter_name: "x", speaker_ids: [a.id] }), su, {}, NOW);
+    const d2 = (await getEventDetails(id, su))!;
+    expect(d2.speaker_ids).toEqual([a.id]);
+    expect(d2).toMatchObject({ presenter_name: "Ms Asha Rao", presenter_designation: "Engineer, Example Co", presenter_photo_url: "https://example.test/p.jpg" });
+    await updateEvent(id, form({ presenter_name: "Guest" }), su, {}, NOW); // list not sent: unchanged
+    expect((await getEventDetails(id, su))!.speaker_ids).toEqual([a.id]);
+    expect((await listSpeakerChoices(su)).map((s) => s.name)).toEqual(["Asha Rao", "Ravi K"]);
+  });
+  it("EVT26 speaker rules: up to 8 different, all must exist; a presenter name is needed when no speaker is chosen", async () => {
+    const a = await speaker("Asha Rao");
+    await expect(createEvent(form({ speaker_ids: [a.id, a.id] }), su)).rejects.toThrow();
+    await expect(createEvent(form({ speaker_ids: [999999] }), su)).rejects.toMatchObject({ status: 400 });
+    const many = await Promise.all(Array.from({ length: 9 }, (_, i) => speaker(`S${i}`)));
+    await expect(createEvent(form({ speaker_ids: many.map((x) => x.id) }), su)).rejects.toThrow();
+    expect(eventSchema.safeParse(form({ presenter_name: "", speaker_ids: [] })).success).toBe(false);
+    expect(eventSchema.safeParse(form({ presenter_name: "", speaker_ids: [a.id] })).success).toBe(true);
+  });
+  it("EVT27 domain, short blurb and agenda follow OSF's limits", async () => {
+    const { id } = await createEvent(form({ domain: "cloud_computing", short_blurb: "One line", agenda: [" Intro ", "", "Demo"] }), su);
+    expect(await getEventDetails(id, su)).toMatchObject({ domain: "cloud_computing", short_blurb: "One line", agenda: ["Intro", "Demo"] });
+    await expect(createEvent(form({ episode_number: "50", domain: "nope" }), su)).rejects.toMatchObject({ status: 400 });
+    const bad = (o: Record<string, unknown>) => eventSchema.safeParse(form(o)).success;
+    expect(bad({ short_blurb: "x".repeat(201) })).toBe(false);
+    expect(bad({ agenda: Array.from({ length: 13 }, (_, i) => `p${i}`) })).toBe(false);
+    expect(bad({ agenda: ["y".repeat(201)] })).toBe(false);
+  });
+  it("EVT28 recap, lounge notes, recording link and materials follow OSF's limits", async () => {
+    const ok = { recap: "What happened", lounge_notes: "Notes", recording_url: "https://youtu.be/abc", materials: [{ title: "Slides", url: "https://drive.example.test/s" }, { title: "", url: "" }] };
+    const { id } = await createEvent(form(ok), su);
+    expect(await getEventDetails(id, su)).toMatchObject({ recap: "What happened", lounge_notes: "Notes", recording_url: "https://youtu.be/abc", materials: [{ title: "Slides", url: "https://drive.example.test/s" }] });
+    const bad = (o: Record<string, unknown>) => eventSchema.safeParse(form(o)).success;
+    expect(bad({ recording_url: "http://insecure.test/x" })).toBe(false);
+    expect(bad({ recap: "r".repeat(4001) })).toBe(false);
+    expect(bad({ lounge_notes: "n".repeat(20001) })).toBe(false);
+    expect(bad({ materials: [{ title: "", url: "https://a.test" }] })).toBe(false);
+    expect(bad({ materials: [{ title: "T", url: "" }] })).toBe(false);
+    expect(bad({ materials: [{ title: "T", url: "javascript:x" }] })).toBe(false);
+    expect(bad({ materials: Array.from({ length: 21 }, (_, i) => ({ title: `t${i}`, url: "https://a.test" })) })).toBe(false);
   });
 });
 
