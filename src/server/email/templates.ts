@@ -6,6 +6,21 @@ const P = palette;
 const FONT = "'Space Grotesk','Segoe UI',Helvetica,Arial,sans-serif";
 const MONO = "'JetBrains Mono','SFMono-Regular',Menlo,Consolas,monospace";
 
+/** Logo image used in the email header. Default: the public asset on this app's origin (APP_ORIGIN must be https in production).
+ *  Mail clients load remote images only from absolute https URLs. Set `emailAssets.logoUrl` to override (preview uses a data URI). */
+export const emailAssets: { logoUrl?: string } = {};
+export const LOGO_PATH = "/brand/dos-club-logo.png";
+function logoSrc(): string | null {
+  if (emailAssets.logoUrl) return emailAssets.logoUrl;
+  const o = process.env.APP_ORIGIN;
+  return o && o.startsWith("https://") ? `${o.replace(/\/$/, "")}${LOGO_PATH}` : null;
+}
+function brandMark(): string {
+  const src = logoSrc();
+  const img = src ? `<td style="padding-right:14px"><img src="${esc(src)}" width="161" height="48" alt="Descience Open Source Club" style="display:block;border:0;outline:none;width:161px;height:48px"></td>` : `<td style="font:700 20px/1 ${FONT};color:${P.deep};letter-spacing:-.01em;padding-right:10px">DOS Club</td>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0"><tr>${img}<td><span style="display:inline-block;padding:5px 11px;border-radius:999px;background:${P.deep};font:700 11px/1 ${MONO};letter-spacing:.16em;color:${P.surface}">ONE</span></td></tr></table>`;
+}
+
 export type Email = { subject: string; preheader: string; html: string; text: string };
 
 export function esc(v: string): string {
@@ -51,7 +66,7 @@ function layout(b: Block, preheader: string): string {
 <body style="margin:0;padding:0;background:${P.bg}"><div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${P.bg}">${esc(preheader)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${P.bg}" style="background:${P.bg}"><tr><td align="center" style="padding:28px 12px 40px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px">
-<tr><td style="padding:0 6px 16px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="font:700 20px/1 ${FONT};color:${P.deep};letter-spacing:-.01em">DOS Club</td><td style="padding-left:8px"><span style="display:inline-block;padding:5px 11px;border-radius:999px;background:${P.deep};font:700 11px/1 ${MONO};letter-spacing:.16em;color:${P.surface}">ONE</span></td></tr></table></td></tr>
+<tr><td style="padding:0 6px 16px">${brandMark()}</td></tr>
 <tr><td style="border-radius:24px;overflow:hidden;background:${P.surface};box-shadow:0 18px 50px ${P.deep}1F"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
 <tr><td height="5" bgcolor="${P.accent}" style="height:5px;line-height:5px;font-size:0;background:${P.accent};background-image:linear-gradient(90deg,${P.accent},${P.primary})">&nbsp;</td></tr>
 ${hero}

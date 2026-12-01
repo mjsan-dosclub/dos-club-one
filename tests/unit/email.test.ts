@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { approvalRequest, approvalResult, certificateIssued, paidWelcome, paymentFailed, renewalReminder, safeUrl, studentInvite, type Email } from "../../src/server/email/templates";
+import { emailAssets, approvalRequest, approvalResult, certificateIssued, paidWelcome, paymentFailed, renewalReminder, safeUrl, studentInvite, type Email } from "../../src/server/email/templates";
 
 const U = "https://one.descienceosclub.com/invite/abc123";
 const all = (): Email[] => [
@@ -53,5 +53,16 @@ describe("emails", () => {
     const e = paidWelcome({ firstName: "R", inviteUrl: U, receiptNo: "R-1", paidOn: "1 Dec 2026", amountRupees: 1000 });
     expect(e.text).toContain("non-refundable");
     expect(e.text).toContain("Rs 1,000");
+  });
+  it("EML-08 the header shows the DOS Club logo image when a logo URL is set, and a text wordmark otherwise", () => {
+    emailAssets.logoUrl = "https://one.descienceosclub.com/brand/dos-club-logo.png";
+    const withLogo = studentInvite({ firstName: "A", chapterName: "C", inviteUrl: U }).html;
+    expect(withLogo).toContain('src="https://one.descienceosclub.com/brand/dos-club-logo.png"');
+    expect(withLogo).toContain('alt="Descience Open Source Club"');
+    emailAssets.logoUrl = undefined;
+    const prev = process.env.APP_ORIGIN;
+    process.env.APP_ORIGIN = "http://localhost:3000";
+    expect(studentInvite({ firstName: "A", chapterName: "C", inviteUrl: U }).html).not.toContain("<img");
+    process.env.APP_ORIGIN = prev;
   });
 });

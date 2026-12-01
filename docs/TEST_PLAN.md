@@ -31,6 +31,7 @@
 | EML-05 | Invite email carries the link, 52 weeks, 14-day expiry, and never asks for credentials | present | U |
 | EML-06 | Certificate email shows no speaker details | none | U |
 | EML-07 | Paid email states no-refund and shows the amount | present | U |
+| EML-08 | Email header shows the DOS Club logo image when a logo URL is set, and a text wordmark otherwise | img present / absent | U |
 
 ## 1. Authentication & RBAC (AUTH). M2. Pain points P5, P8.
 
