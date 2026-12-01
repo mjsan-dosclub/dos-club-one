@@ -50,3 +50,4 @@
 - 2026-12-02 Rich text editor live for Events Description (react-quill-new + sanitize-html, cleaned on save, tests RTX01-05, EVT24). Decisions DC-040..042 recorded.
 - 2026-12-02 Events tables follow the OSF Past events structure (Episode, Workshop, Date / time IST, Registrations, Status, Actions: Attendees, Edit, Archive; sortable headers). OQ-33 (missing episodes 17-20 in the copy), OQ-34 (event form parts deferred) opened.
 - 2026-12-02 Source fixed (live OSF DB: 20 episodes, 2056 registrations in the dry run). Added one-time --prune to osf:copy (removes archive rows from the wrong database; dry run counts first; test OSC05).
+- 2026-12-02 Live OSF schema dump (docs/osf/osf-schema-live.sql, 30 tables, no rows) is identical to the first dump; no structure change needed. The only problem was wrong-database rows; first apply without --prune failed on push_subscriptions_endpoint_key and rolled back (nothing written).
