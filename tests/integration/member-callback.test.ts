@@ -19,14 +19,17 @@ describe("provider callback (maps provider data to a redirect and a session)", (
   it("I03 Google with email_verified false goes to the approval screen even for an enrolled email", async () => {
     await member("asha@college.example.test");
     const r = await handleProviderCallback({ provider: "google", raw: { sub: "g-1", email: "asha@college.example.test", email_verified: false } }, { fetchGithubEmails: noGithub });
-    expect(r).toEqual({ redirect: SIGN_IN_PATHS.pending });
+    expect(r).toMatchObject({ redirect: SIGN_IN_PATHS.pending, flash: { kind: "not_enrolled" } });
   });
 
-  it("I01 Google verified and enrolled signs in and returns a session token", async () => {
+  it("I01 Google verified and enrolled signs in; first time goes to registration, later sign-ins go home", async () => {
     const m = await member("asha@college.example.test");
     const r = await handleProviderCallback({ provider: "google", raw: { sub: "g-1", email: "asha@college.example.test", email_verified: true } }, { fetchGithubEmails: noGithub });
-    expect(r.redirect).toBe(SIGN_IN_PATHS.home);
-    expect((await resolveMemberSession(r.sessionToken))?.memberId).toBe(m.id);
+    expect(r.redirect).toBe(SIGN_IN_PATHS.firstTime);
+    await db.member.update({ where: { id: m.id }, data: { registeredAt: new Date() } });
+    const later = await handleProviderCallback({ provider: "google", raw: { sub: "g-1", email: "asha@college.example.test", email_verified: true } }, { fetchGithubEmails: noGithub }, { currentSessionToken: r.sessionToken });
+    expect(later.redirect).toBe(SIGN_IN_PATHS.home);
+    expect((await resolveMemberSession(later.sessionToken))?.memberId).toBe(m.id);
   });
 
   it("I03 GitHub uses only the primary AND verified address from /user/emails, keyed by the numeric ID (I09)", async () => {
@@ -39,25 +42,25 @@ describe("provider callback (maps provider data to a redirect and a session)", (
       ];
     };
     const blocked = await handleProviderCallback({ provider: "github", raw: { id: 4242 }, accessToken: "gh-token" }, { fetchGithubEmails });
-    expect(blocked).toEqual({ redirect: SIGN_IN_PATHS.pending });
+    expect(blocked).toMatchObject({ redirect: SIGN_IN_PATHS.pending });
     const ok = await handleProviderCallback(
       { provider: "github", raw: { id: 4242 }, accessToken: "gh-token" },
       { fetchGithubEmails: async () => [{ email: "asha@college.example.test", primary: true, verified: true }] },
     );
-    expect(ok.redirect).toBe(SIGN_IN_PATHS.home);
+    expect(ok.redirect).toBe(SIGN_IN_PATHS.firstTime);
     expect((await db.identityLink.findFirstOrThrow({ where: { memberId: m.id } })).providerUserId).toBe("4242");
   });
 
   it("I03 Microsoft never trusts its email: an enrolled email alone goes to approval", async () => {
     await member("asha@college.example.test");
     const r = await handleProviderCallback({ provider: "microsoft", raw: { sub: "ms-1", email: "asha@college.example.test" } }, { fetchGithubEmails: noGithub });
-    expect(r).toEqual({ redirect: SIGN_IN_PATHS.pending });
+    expect(r).toMatchObject({ redirect: SIGN_IN_PATHS.pending, flash: { kind: "not_enrolled" } });
   });
 
   it("I14 a deactivated member is sent to the blocked screen with no session", async () => {
     await member("gone@example.test", "DEACTIVATED");
     const r = await handleProviderCallback({ provider: "google", raw: { sub: "g-9", email: "gone@example.test", email_verified: true } }, { fetchGithubEmails: noGithub });
-    expect(r).toEqual({ redirect: SIGN_IN_PATHS.blocked });
+    expect(r).toMatchObject({ redirect: SIGN_IN_PATHS.blocked });
   });
 
   it("I10 an identity already linked to another member is refused and sent to the blocked screen", async () => {
@@ -67,6 +70,34 @@ describe("provider callback (maps provider data to a redirect and a session)", (
     const { createHash } = await import("node:crypto");
     await db.invite.create({ data: { memberId: b.id, tokenHash: createHash("sha256").update("tok").digest("hex"), expiresAt: new Date(Date.now() + 864e5) } });
     const r = await handleProviderCallback({ provider: "google", raw: { sub: "g-a", email: "b@example.test", email_verified: true }, inviteToken: "tok" }, { fetchGithubEmails: noGithub });
-    expect(r).toEqual({ redirect: SIGN_IN_PATHS.blocked });
+    expect(r).toMatchObject({ redirect: SIGN_IN_PATHS.blocked });
+  });
+
+  it("I03 a forwarded invite returns to the invite page with a different-account note (canvas 05, DC-008)", async () => {
+    const m = await member("asha@college.example.test");
+    const { createHash } = await import("node:crypto");
+    await db.invite.create({ data: { memberId: m.id, tokenHash: createHash("sha256").update("tok-fwd").digest("hex"), expiresAt: new Date(Date.now() + 864e5) } });
+    const r = await handleProviderCallback({ provider: "google", raw: { sub: "g-x", email: "meena.work@gmail.com", email_verified: true }, inviteToken: "tok-fwd" }, { fetchGithubEmails: noGithub });
+    expect(r.redirect).toBe(`${SIGN_IN_PATHS.home}?invite=tok-fwd`);
+    expect(r.flash).toEqual({ kind: "invite_mismatch", email: "meena.work@gmail.com" });
+    expect(r.sessionToken).toBeUndefined();
+  });
+
+  it("I11 signing in while open on another device goes to the other-device prompt with a ticket and no session", async () => {
+    await member("asha@college.example.test");
+    const p = { provider: "google" as const, raw: { sub: "g-1", email: "asha@college.example.test", email_verified: true } };
+    await handleProviderCallback(p, { fetchGithubEmails: noGithub });
+    const r = await handleProviderCallback(p, { fetchGithubEmails: noGithub });
+    expect(r.redirect).toBe(SIGN_IN_PATHS.otherDevice);
+    expect(r.takeoverTicket).toBeTruthy();
+    expect(r.sessionToken).toBeUndefined();
+  });
+
+  it("I14 the blocked screen is told when access was removed", async () => {
+    const m = await member("gone@example.test", "DEACTIVATED");
+    const when = new Date("2026-11-12T10:00:00Z");
+    await db.member.update({ where: { id: m.id }, data: { deactivatedAt: when } });
+    const r = await handleProviderCallback({ provider: "google", raw: { sub: "g-9", email: "gone@example.test", email_verified: true } }, { fetchGithubEmails: noGithub });
+    expect(r.flash).toEqual({ kind: "deactivated", email: "gone@example.test", at: when.toISOString() });
   });
 });

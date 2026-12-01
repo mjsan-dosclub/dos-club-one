@@ -80,14 +80,14 @@ describe("student sign-in service (DB)", () => {
     expect(await db.identityLink.count({ where: { memberId: b.id } })).toBe(0);
   });
 
-  it("I11 a second sign-in replaces the first session; the old one stops working", async () => {
+  it("I11 signing in again from the same browser keeps one session and does not ask", async () => {
     const m = await member("asha@college.example.test");
     const p = prof({ email: "asha@college.example.test", emailVerified: true });
     const first = await signInWithProfile(p);
-    const second = await signInWithProfile(p);
-    expect(second.outcome).toMatchObject({ kind: "signed_in", linkNew: false });
+    const again = await signInWithProfile(p, null, { currentSessionToken: first.sessionToken });
+    expect(again.takeoverTicket).toBeUndefined();
+    expect((await resolveMemberSession(again.sessionToken))?.memberId).toBe(m.id);
     expect(await resolveMemberSession(first.sessionToken)).toBeNull();
-    expect((await resolveMemberSession(second.sessionToken))?.memberId).toBe(m.id);
     expect(await db.memberSession.count({ where: { memberId: m.id } })).toBe(1);
   });
 

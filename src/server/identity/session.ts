@@ -1,19 +1,36 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { randomToken, sha256Hex } from "@/server/auth/crypto";
+import { decrypt, encrypt, randomToken, sha256Hex } from "@/server/auth/crypto";
+import { describeUserAgent } from "./user-agent";
 
 export const MEMBER_SESSION_COOKIE = "dos_member_session";
 // TODO(QUESTION) OQ-8: student session length is not in SCOPE.md. Provisional: the T-Portal admin absolute limit (8 h).
 export const MEMBER_SESSION_MS = 8 * 60 * 60 * 1000;
 const TOUCH_EVERY_MS = 60 * 1000;
+const TICKET_MS = 5 * 60 * 1000;
 
 export type ResolvedMemberSession = { memberId: string; name: string; email: string };
+type Ctx = { ip?: string | null; userAgent?: string | null; now?: Date };
 
-/** One row per member (memberId is unique): a new sign-in replaces any earlier session, so only one stays valid (I11). */
-export async function createMemberSession(memberId: string, opts: { ip?: string | null; userAgent?: string | null; now?: Date } = {}) {
+/**
+ * One row per member (memberId is unique), so only one session is ever valid (I11). When this replaces a session that
+ * was still valid, the old token's hash is kept in `previousId` so that device can be told it was signed out elsewhere.
+ */
+export async function createMemberSession(memberId: string, opts: Ctx = {}) {
   const now = opts.now ?? new Date();
   const token = randomToken();
-  const data = { id: sha256Hex(token), createdAt: now, lastSeenAt: now, expiresAt: new Date(now.getTime() + MEMBER_SESSION_MS), ip: opts.ip ?? null, userAgent: opts.userAgent?.slice(0, 300) ?? null };
+  const old = await db.memberSession.findUnique({ where: { memberId }, select: { id: true, expiresAt: true } });
+  const replaced = old && old.expiresAt > now;
+  const data = {
+    id: sha256Hex(token),
+    createdAt: now,
+    lastSeenAt: now,
+    expiresAt: new Date(now.getTime() + MEMBER_SESSION_MS),
+    ip: opts.ip ?? null,
+    userAgent: opts.userAgent?.slice(0, 300) ?? null,
+    previousId: replaced ? old.id : null,
+    replacedAt: replaced ? now : null,
+  };
   await db.memberSession.upsert({ where: { memberId }, create: { memberId, ...data }, update: data });
   return token;
 }
@@ -34,4 +51,45 @@ export async function resolveMemberSession(token: string | undefined | null, now
 
 export async function endMemberSession(token: string | undefined | null) {
   if (token) await db.memberSession.deleteMany({ where: { id: sha256Hex(token) } });
+}
+
+/** For a token that no longer resolves: was it ended because the account was opened on another device? (canvas 06 "Signed in elsewhere") */
+export async function sessionEndReason(token: string | undefined | null): Promise<{ kind: "replaced"; at: Date } | null> {
+  if (!token || token.length > 200) return null;
+  const s = await db.memberSession.findFirst({ where: { previousId: sha256Hex(token), replacedAt: { not: null } }, select: { replacedAt: true } });
+  return s?.replacedAt ? { kind: "replaced", at: s.replacedAt } : null;
+}
+
+/** The still-valid session on another device, as the prompt shows it: browser and system, and when it was last active. */
+export async function describeActiveSession(memberId: string, now = new Date()): Promise<{ device: string; lastActiveAt: Date } | null> {
+  const s = await db.memberSession.findUnique({ where: { memberId }, select: { userAgent: true, lastSeenAt: true, expiresAt: true } });
+  return s && s.expiresAt > now ? { device: describeUserAgent(s.userAgent), lastActiveAt: s.lastSeenAt } : null;
+}
+
+/** True when the member already has a valid session that is not `currentToken` (the same browser signing in again is not a conflict). */
+export async function hasOtherActiveSession(memberId: string, currentToken: string | null | undefined, now = new Date()): Promise<boolean> {
+  const s = await db.memberSession.findUnique({ where: { memberId }, select: { id: true, expiresAt: true } });
+  return !!s && s.expiresAt > now && s.id !== (currentToken ? sha256Hex(currentToken) : "");
+}
+
+/** Short-lived, tamper-proof note that this browser authenticated as `memberId` and is waiting for "Continue here" (5 min). */
+export function createTakeoverTicket(memberId: string, now = new Date()): string {
+  return encrypt(JSON.stringify({ m: memberId, exp: now.getTime() + TICKET_MS }));
+}
+
+export function readTakeoverTicket(ticket: string | null | undefined, now = new Date()): string | null {
+  if (!ticket || ticket.length > 600) return null;
+  try {
+    const p = JSON.parse(decrypt(ticket)) as { m?: unknown; exp?: unknown };
+    return typeof p.m === "string" && typeof p.exp === "number" && p.exp > now.getTime() ? p.m : null;
+  } catch {
+    return null;
+  }
+}
+
+/** "Continue here": opens the session on this device and ends the other. Refuses a member who has been deactivated meanwhile. */
+export async function completeTakeover(memberId: string, ctx: Ctx = {}): Promise<string | null> {
+  const m = await db.member.findUnique({ where: { id: memberId }, select: { status: true } });
+  if (!m || m.status === "DEACTIVATED") return null;
+  return createMemberSession(memberId, ctx);
 }

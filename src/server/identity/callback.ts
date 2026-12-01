@@ -2,8 +2,17 @@ import "server-only";
 import { fromGithub, fromGoogle, fromMicrosoft, type GithubEmail, type GoogleRaw, type MicrosoftRaw } from "./profile";
 import { signInWithProfile } from "./service";
 
-/** Pages added for M1 (DECISIONS DC-010). `home` is the signed-in landing until the student Home arrives in M3. */
-export const SIGN_IN_PATHS = { home: "/sign-in", pending: "/sign-in/pending", blocked: "/sign-in/blocked" } as const;
+/** Pages for M1 (DECISIONS DC-010, DC-011). `home` is the signed-in landing until the student Home arrives in M3. */
+export const SIGN_IN_PATHS = {
+  home: "/sign-in",
+  pending: "/sign-in/pending", // canvas 06 "Not enrolled yet"
+  blocked: "/sign-in/blocked", // canvas 06 "Account deactivated" (and identity conflicts)
+  firstTime: "/sign-in/first-time", // canvas 02
+  otherDevice: "/sign-in/other-device", // canvas 07
+} as const;
+
+/** One-shot note for the next page, carried in a short-lived encrypted cookie (never in the URL). */
+export type Flash = { kind: "not_enrolled" | "invite_mismatch" | "deactivated" | "conflict"; email?: string | null; at?: string };
 
 export type CallbackInput =
   | { provider: "google"; raw: GoogleRaw; inviteToken?: string | null }
@@ -11,7 +20,7 @@ export type CallbackInput =
   | { provider: "github"; raw: { id: number | string }; accessToken?: string | null; inviteToken?: string | null };
 
 export type CallbackDeps = { fetchGithubEmails: (accessToken: string) => Promise<GithubEmail[]> };
-export type CallbackResult = { redirect: string; sessionToken?: string };
+export type CallbackResult = { redirect: string; sessionToken?: string; takeoverTicket?: string; flash?: Flash };
 
 /** Auth.js does not check GitHub's `verified` flag, so we read the address list ourselves (DC-006). */
 export async function fetchGithubEmails(accessToken: string): Promise<GithubEmail[]> {
@@ -21,7 +30,7 @@ export async function fetchGithubEmails(accessToken: string): Promise<GithubEmai
   return Array.isArray(body) ? (body as GithubEmail[]) : [];
 }
 
-export async function handleProviderCallback(input: CallbackInput, deps: CallbackDeps = { fetchGithubEmails }, ctx: { ip?: string | null; userAgent?: string | null } = {}): Promise<CallbackResult> {
+export async function handleProviderCallback(input: CallbackInput, deps: CallbackDeps = { fetchGithubEmails }, ctx: { ip?: string | null; userAgent?: string | null; currentSessionToken?: string | null } = {}): Promise<CallbackResult> {
   const profile =
     input.provider === "google"
       ? fromGoogle(input.raw)
@@ -29,14 +38,19 @@ export async function handleProviderCallback(input: CallbackInput, deps: Callbac
         ? fromMicrosoft(input.raw)
         : fromGithub(input.raw.id, input.accessToken ? await deps.fetchGithubEmails(input.accessToken) : []);
 
-  const { outcome, sessionToken } = await signInWithProfile(profile, input.inviteToken, ctx);
+  const r = await signInWithProfile(profile, input.inviteToken, ctx);
+  const { outcome } = r;
   switch (outcome.kind) {
     case "signed_in":
-      return { redirect: SIGN_IN_PATHS.home, sessionToken };
+      if (r.takeoverTicket) return { redirect: SIGN_IN_PATHS.otherDevice, takeoverTicket: r.takeoverTicket };
+      return { redirect: r.registered ? SIGN_IN_PATHS.home : SIGN_IN_PATHS.firstTime, sessionToken: r.sessionToken };
     case "needs_approval":
-      return { redirect: SIGN_IN_PATHS.pending }; // same screen for every reason (I01, I15)
+      // A forwarded invite goes back to the invite page, which says "this is a different account" (DC-008, canvas 05).
+      if (outcome.reason === "invite_email_mismatch" && input.inviteToken) return { redirect: `${SIGN_IN_PATHS.home}?invite=${encodeURIComponent(input.inviteToken)}`, flash: { kind: "invite_mismatch", email: profile.email } };
+      return { redirect: SIGN_IN_PATHS.pending, flash: { kind: "not_enrolled", email: profile.email } }; // same card for every reason (I01, I15)
     case "blocked":
+      return { redirect: SIGN_IN_PATHS.blocked, flash: { kind: "deactivated", email: profile.email, at: r.deactivatedAt?.toISOString() } };
     case "refused":
-      return { redirect: SIGN_IN_PATHS.blocked };
+      return { redirect: SIGN_IN_PATHS.blocked, flash: { kind: "conflict", email: profile.email } };
   }
 }

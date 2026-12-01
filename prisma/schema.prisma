@@ -874,6 +874,13 @@ model Member {
   status        MemberStatus     @default(INVITED)
   activatedAt   DateTime?
   deactivatedAt DateTime?
+  // First-time registration (canvas 02-FirstTime). `registeredAt` null = still has to register. Chapter/college link comes in M2.
+  mobile        String?
+  yearOfStudy   String?
+  college       String?
+  whatsappOptIn Boolean          @default(false)
+  consentedAt   DateTime?
+  registeredAt  DateTime?
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
   identities    IdentityLink[]
@@ -923,8 +930,12 @@ model MemberSession {
   expiresAt  DateTime
   ip         String?
   userAgent  String?
+  // Set when this sign-in replaced another device's session, so that device can be told "signed in elsewhere" (canvas 06/07).
+  previousId String?
+  replacedAt DateTime?
   member     Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
 
+  @@index([previousId])
   @@map("member_sessions")
   @@schema("one")
 }

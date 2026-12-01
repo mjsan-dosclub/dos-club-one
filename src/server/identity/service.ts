@@ -2,18 +2,27 @@ import "server-only";
 import { db } from "@/lib/db";
 import { sha256Hex } from "@/server/auth/crypto";
 import { normaliseEmail, resolveIdentity, type Lookups, type Member, type Outcome, type Provider, type ProviderProfile } from "./resolve";
-import { createMemberSession } from "./session";
+import { createMemberSession, createTakeoverTicket, hasOtherActiveSession } from "./session";
 
 const PROVIDER = { google: "GOOGLE", microsoft: "MICROSOFT", github: "GITHUB" } as const satisfies Record<Provider, string>;
 
-export type SignInResult = { outcome: Outcome; sessionToken?: string };
+export type SignInResult = {
+  outcome: Outcome;
+  sessionToken?: string;
+  /** Set instead of a session when the account is already open on another device: the person must choose "Continue here" (I11). */
+  takeoverTicket?: string;
+  /** Whether first-time registration is done (only for a signed-in outcome). */
+  registered?: boolean;
+  /** For a blocked outcome: when access was removed. */
+  deactivatedAt?: Date | null;
+};
 
 /**
  * Database side of student sign-in. Loads what the pure resolver needs, asks it, then applies the outcome
  * (link identity, consume invite, activate member, open the single session) in one transaction.
  * `inviteToken` is the raw one-time token from the invite link; only its hash is stored (I03).
  */
-export async function signInWithProfile(profile: ProviderProfile, inviteToken?: string | null, ctx: { ip?: string | null; userAgent?: string | null; now?: Date } = {}): Promise<SignInResult> {
+export async function signInWithProfile(profile: ProviderProfile, inviteToken?: string | null, ctx: { ip?: string | null; userAgent?: string | null; now?: Date; currentSessionToken?: string | null } = {}): Promise<SignInResult> {
   const now = ctx.now ?? new Date();
   const provider = PROVIDER[profile.provider];
 
@@ -36,6 +45,7 @@ export async function signInWithProfile(profile: ProviderProfile, inviteToken?: 
   };
 
   const outcome = resolveIdentity({ profile, inviteMemberId: invite?.memberId ?? null }, lookups);
+  if (outcome.kind === "blocked") return { outcome, deactivatedAt: rows.find((r) => r.id === (link?.memberId ?? invite?.memberId ?? byEmail?.id))?.deactivatedAt ?? null };
   if (outcome.kind !== "signed_in") return { outcome };
 
   await db.$transaction(async (tx) => {
@@ -43,6 +53,8 @@ export async function signInWithProfile(profile: ProviderProfile, inviteToken?: 
     if (invite && invite.memberId === outcome.memberId) await tx.invite.update({ where: { id: invite.id }, data: { usedAt: now } });
     await tx.member.updateMany({ where: { id: outcome.memberId, status: "INVITED" }, data: { status: "ACTIVE", activatedAt: now } });
   });
+  const registered = !!(await db.member.findUnique({ where: { id: outcome.memberId }, select: { registeredAt: true } }))?.registeredAt;
+  if (await hasOtherActiveSession(outcome.memberId, ctx.currentSessionToken, now)) return { outcome, takeoverTicket: createTakeoverTicket(outcome.memberId, now), registered };
   const sessionToken = await createMemberSession(outcome.memberId, ctx);
-  return { outcome, sessionToken };
+  return { outcome, sessionToken, registered };
 }

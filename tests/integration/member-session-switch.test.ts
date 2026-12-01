@@ -1,0 +1,111 @@
+import { describe, it, expect, beforeEach } from "vitest";
+import { db } from "@/lib/db";
+import { normaliseEmail, type ProviderProfile } from "@/server/identity/resolve";
+import { signInWithProfile } from "@/server/identity/service";
+import { completeTakeover, describeActiveSession, readTakeoverTicket, sessionEndReason, resolveMemberSession } from "@/server/identity/session";
+import { registerMember } from "@/server/identity/register";
+import { YEAR_OPTIONS } from "@/lib/validation/member";
+
+const prof = (o: Partial<ProviderProfile> = {}): ProviderProfile => ({ provider: "google", providerUserId: "g-1", email: "asha@college.example.test", emailVerified: true, ...o });
+const CHROME_WIN = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
+const SAFARI_MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15";
+
+async function member() {
+  return db.member.create({ data: { name: "Asha Test", email: "asha@college.example.test", emailKey: normaliseEmail("asha@college.example.test") } });
+}
+
+beforeEach(async () => {
+  await db.$executeRawUnsafe(`TRUNCATE one.member_sessions, one.invites, one.identity_links, one.members CASCADE`);
+});
+
+describe("one device at a time (canvas 07-Session, 06 'Signed in elsewhere')", () => {
+  it("I11 a second sign-in does not replace the first: it asks first and returns a takeover ticket, no session", async () => {
+    const m = await member();
+    const first = await signInWithProfile(prof(), null, { userAgent: CHROME_WIN });
+    expect(first.sessionToken).toBeTruthy();
+    const second = await signInWithProfile(prof(), null, { userAgent: SAFARI_MAC });
+    expect(second.sessionToken).toBeUndefined();
+    expect(second.takeoverTicket).toBeTruthy();
+    expect((await resolveMemberSession(first.sessionToken))?.memberId).toBe(m.id); // first device still works
+    expect(readTakeoverTicket(second.takeoverTicket!)).toBe(m.id);
+  });
+
+  it("I11 the prompt describes the other device by browser and system and when it was last active", async () => {
+    const m = await member();
+    await signInWithProfile(prof(), null, { userAgent: CHROME_WIN });
+    const d = await describeActiveSession(m.id);
+    expect(d?.device).toBe("Chrome on Windows");
+    expect(d?.lastActiveAt).toBeInstanceOf(Date);
+  });
+
+  it("I11 'Continue here' ends the other device and that device is told it was signed out elsewhere, with the time", async () => {
+    const m = await member();
+    const first = await signInWithProfile(prof(), null, { userAgent: CHROME_WIN });
+    const second = await signInWithProfile(prof(), null, { userAgent: SAFARI_MAC });
+    const memberId = readTakeoverTicket(second.takeoverTicket!)!;
+    const token = await completeTakeover(memberId, { userAgent: SAFARI_MAC });
+    expect((await resolveMemberSession(first.sessionToken))).toBeNull();
+    expect((await resolveMemberSession(token))?.memberId).toBe(m.id);
+    const why = await sessionEndReason(first.sessionToken);
+    expect(why?.kind).toBe("replaced");
+    expect(why?.at).toBeInstanceOf(Date);
+    expect(await sessionEndReason("never-issued-token")).toBeNull();
+    expect(await db.memberSession.count({ where: { memberId: m.id } })).toBe(1);
+  });
+
+  it("I11 a tampered or expired takeover ticket is refused", async () => {
+    await member();
+    await signInWithProfile(prof(), null, { userAgent: CHROME_WIN });
+    const second = await signInWithProfile(prof(), null, { userAgent: SAFARI_MAC });
+    expect(readTakeoverTicket(second.takeoverTicket!.slice(0, -3) + "xyz")).toBeNull();
+    expect(readTakeoverTicket("garbage")).toBeNull();
+    expect(readTakeoverTicket(second.takeoverTicket!, new Date(Date.now() + 6 * 60 * 1000))).toBeNull();
+  });
+
+  it("I11 an expired old session does not block a new sign-in", async () => {
+    const m = await member();
+    await signInWithProfile(prof(), null, { userAgent: CHROME_WIN });
+    await db.memberSession.update({ where: { memberId: m.id }, data: { expiresAt: new Date(Date.now() - 1000) } });
+    const again = await signInWithProfile(prof(), null, { userAgent: SAFARI_MAC });
+    expect(again.sessionToken).toBeTruthy();
+    expect(again.takeoverTicket).toBeUndefined();
+  });
+});
+
+describe("first-time registration (canvas 02-FirstTime)", () => {
+  const form = { fullName: "Asha Kumar", mobile: "9000012345", yearOfStudy: YEAR_OPTIONS[1], college: "Sample College of Engineering", whatsappOptIn: true, consent: true };
+
+  it("REG saves the details once, records consent and marks the member registered", async () => {
+    const m = await member();
+    expect((await db.member.findUniqueOrThrow({ where: { id: m.id } })).registeredAt).toBeNull();
+    const r = await registerMember(m.id, form);
+    expect(r.ok).toBe(true);
+    const saved = await db.member.findUniqueOrThrow({ where: { id: m.id } });
+    expect(saved).toMatchObject({ name: "Asha Kumar", mobile: "9000012345", yearOfStudy: YEAR_OPTIONS[1], whatsappOptIn: true });
+    expect(saved.registeredAt).not.toBeNull();
+    expect(saved.consentedAt).not.toBeNull();
+    expect(saved.email).toBe("asha@college.example.test"); // email comes from the sign-in account and cannot change
+  });
+
+  it("REG invalid input saves nothing and returns field errors", async () => {
+    const m = await member();
+    const r = await registerMember(m.id, { ...form, mobile: "123", consent: false });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(Object.keys(r.errors).sort()).toEqual(["consent", "mobile"]);
+    expect((await db.member.findUniqueOrThrow({ where: { id: m.id } })).registeredAt).toBeNull();
+  });
+
+  it("REG registering twice is refused: it is one time only", async () => {
+    const m = await member();
+    await registerMember(m.id, form);
+    const again = await registerMember(m.id, { ...form, fullName: "Someone Else" });
+    expect(again.ok).toBe(false);
+    expect((await db.member.findUniqueOrThrow({ where: { id: m.id } })).name).toBe("Asha Kumar");
+  });
+
+  it("REG a deactivated member cannot register", async () => {
+    const m = await member();
+    await db.member.update({ where: { id: m.id }, data: { status: "DEACTIVATED" } });
+    expect((await registerMember(m.id, form)).ok).toBe(false);
+  });
+});
