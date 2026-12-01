@@ -23,6 +23,15 @@
 | GRD-10 | DOS Club One: migrations never create, alter or drop OSF tables | 0 hits | U |
 | GRD-11 | DOS Club One: CLAUDE.md, SCOPE, PLAN, DECISIONS, PROGRESS exist; T-Portal rules archived | all present | U |
 | GRD-12 | DOS Club One: keep-alive route exists and is scheduled in vercel.json | present | U |
+| GRD-13 | DOS Club One: every colour in src/server/email/palette.json exists in src/styles/tokens.css | all found | U |
+| EML-01 | Every email template renders subject, html and text with no leftovers | none | U |
+| EML-02 | Names and values in emails are HTML-escaped | no raw markup | U |
+| EML-03 | Only https links are accepted in emails | others throw | U |
+| EML-04 | Renewal reminders differ by days left; end-date email mentions the 7-day grace | 5 distinct subjects | U |
+| EML-05 | Invite email carries the link, 52 weeks, 14-day expiry, and never asks for credentials | present | U |
+| EML-06 | Certificate email shows no speaker details | none | U |
+| EML-07 | Paid email states no-refund and shows the amount | present | U |
+| EML-08 | Email header shows the DOS Club logo image when a logo URL is set, and a text wordmark otherwise | img present / absent | U |
 
 ## 1. Authentication & RBAC (AUTH). M2. Pain points P5, P8.
 

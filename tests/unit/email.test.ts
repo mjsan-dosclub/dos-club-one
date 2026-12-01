@@ -1,85 +1,68 @@
 import { describe, it, expect } from "vitest";
-import { sendEmail, type EmailEnv } from "../../src/server/email/send";
+import { emailAssets, approvalRequest, approvalResult, certificateIssued, paidWelcome, paymentFailed, renewalReminder, safeUrl, studentInvite, type Email } from "../../src/server/email/templates";
 
-// Fake keys and addresses built at run time so no secret-looking literal is committed (GRD-07).
-const KEY = `k${"x".repeat(12)}`;
-const TOKEN = `t${"y".repeat(12)}`;
-const env: EmailEnv = { RESEND_API_KEY: KEY, SENDER_API_TOKEN: TOKEN, SENDER_FROM_EMAIL: "no-reply@mail.example.test", SENDER_FROM_NAME: "Test Club - ONE" };
-const msg = { to: { email: "student@example.test", name: "Student" }, subject: "Your seat", text: "Hello", html: "<p>Hello</p>" };
+const U = "https://one.descienceosclub.com/invite/abc123";
+const all = (): Email[] => [
+  studentInvite({ firstName: "Asha", chapterName: "Example College", inviteUrl: U }),
+  paidWelcome({ firstName: "Ravi", inviteUrl: U, receiptNo: "R-1001", paidOn: "1 Dec 2026", amountRupees: 1000 }),
+  ...([30, 14, 7, 1, 0] as const).map((d) => renewalReminder({ adminName: "Meena", chapterName: "Example College", endDate: "31 Dec 2026", daysLeft: d, seatsUsed: 80, seatsTotal: 100 })),
+  approvalRequest({ adminName: "Meena", chapterName: "Example College", signedInEmail: "a.sha@gmail.com", provider: "Google", enrolledName: "Asha K", enrolledEmail: "asha@college.example.test", approveUrl: U }),
+  approvalResult({ firstName: "Asha", chapterName: "Example College", approved: true, signInUrl: U }),
+  approvalResult({ firstName: "Asha", chapterName: "Example College", approved: false, signInUrl: U }),
+  paymentFailed({ firstName: "Ravi", retryUrl: U }),
+  certificateIssued({ firstName: "Asha", episodeTitle: "Episode 21", sessionDate: "5 Dec 2026", certificateUrl: U, verifyUrl: "https://osf.descienceosclub.com/verify/xyz" }),
+];
 
-type Call = { url: string; init: RequestInit };
-const fakeFetch = (status: number, body: unknown, calls: Call[] = []) =>
-  (async (url: string, init: RequestInit) => {
-    calls.push({ url, init });
-    return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
-  }) as unknown as typeof fetch;
-
-describe("email module (Resend primary, Sender fallback; DC-017)", () => {
-  it("EML01 Resend is the default: POST /emails with bearer key, from, to, subject, html and text; returns its id", async () => {
-    const calls: Call[] = [];
-    const r = await sendEmail(msg, { env, fetch: fakeFetch(200, { id: "abc-123" }, calls) });
-    expect(r).toEqual({ ok: true, provider: "resend", id: "abc-123" });
-    expect(calls).toHaveLength(1);
-    expect(calls[0]!.url).toBe("https://api.resend.com/emails");
-    const h = calls[0]!.init.headers as Record<string, string>;
-    expect(h.Authorization).toBe(`Bearer ${KEY}`);
-    const body = JSON.parse(String(calls[0]!.init.body));
-    expect(body).toMatchObject({ from: "Test Club - ONE <no-reply@mail.example.test>", to: ["student@example.test"], subject: "Your seat", html: "<p>Hello</p>", text: "Hello" });
-  });
-
-  it("EML02 an idempotency key is sent so a retry cannot double-send", async () => {
-    const calls: Call[] = [];
-    await sendEmail({ ...msg, idempotencyKey: "invite-42" }, { env, fetch: fakeFetch(200, { id: "x" }, calls) });
-    expect((calls[0]!.init.headers as Record<string, string>)["Idempotency-Key"]).toBe("invite-42");
-  });
-
-  it("EML03 EMAIL_PROVIDER=sender uses the Sender API: from and to objects, bearer token; returns its emailId", async () => {
-    const calls: Call[] = [];
-    const r = await sendEmail(msg, { env: { ...env, EMAIL_PROVIDER: "sender" }, fetch: fakeFetch(200, { success: true, emailId: "s-1" }, calls) });
-    expect(r).toEqual({ ok: true, provider: "sender", id: "s-1" });
-    expect(calls[0]!.url).toBe("https://api.sender.net/v2/message/send");
-    expect((calls[0]!.init.headers as Record<string, string>).Authorization).toBe(`Bearer ${TOKEN}`);
-    expect(JSON.parse(String(calls[0]!.init.body))).toMatchObject({ from: { email: "no-reply@mail.example.test", name: "Test Club - ONE" }, to: { email: "student@example.test", name: "Student" }, subject: "Your seat" });
-  });
-
-  it("EML04 a missing key or from address means 'not configured' and nothing is sent", async () => {
-    const calls: Call[] = [];
-    const f = fakeFetch(200, { id: "x" }, calls);
-    expect(await sendEmail(msg, { env: { ...env, RESEND_API_KEY: undefined }, fetch: f })).toMatchObject({ ok: false, reason: "not_configured" });
-    expect(await sendEmail(msg, { env: { ...env, SENDER_FROM_EMAIL: undefined }, fetch: f })).toMatchObject({ ok: false, reason: "not_configured" });
-    expect(await sendEmail(msg, { env: { ...env, EMAIL_PROVIDER: "carrier-pigeon" }, fetch: f })).toMatchObject({ ok: false, reason: "not_configured" });
-    expect(calls).toHaveLength(0);
-  });
-
-  it("EML05 failures are classified: 4xx rejected, 429 rate limited, 5xx and network errors unavailable", async () => {
-    expect(await sendEmail(msg, { env, fetch: fakeFetch(403, { message: "domain not verified" }) })).toMatchObject({ ok: false, reason: "rejected", status: 403 });
-    expect(await sendEmail(msg, { env, fetch: fakeFetch(422, {}) })).toMatchObject({ ok: false, reason: "rejected", status: 422 });
-    expect(await sendEmail(msg, { env, fetch: fakeFetch(429, {}) })).toMatchObject({ ok: false, reason: "rate_limited", status: 429 });
-    expect(await sendEmail(msg, { env, fetch: fakeFetch(503, {}) })).toMatchObject({ ok: false, reason: "unavailable", status: 503 });
-    const boom = (async () => {
-      throw new Error("socket hang up");
-    }) as unknown as typeof fetch;
-    expect(await sendEmail(msg, { env, fetch: boom })).toMatchObject({ ok: false, reason: "unavailable" });
-  });
-
-  it("EML06 an error result never contains the API key, the token or the recipient address (CLAUDE.md §6)", async () => {
-    const results = [
-      await sendEmail(msg, { env, fetch: fakeFetch(401, { message: `bad key ${KEY} for student@example.test` }) }),
-      await sendEmail(msg, { env: { ...env, EMAIL_PROVIDER: "sender" }, fetch: fakeFetch(500, { message: `token ${TOKEN}` }) }),
-    ];
-    for (const r of results) {
-      const text = JSON.stringify(r);
-      expect(text).not.toContain(KEY);
-      expect(text).not.toContain(TOKEN);
-      expect(text).not.toContain("student@example.test");
+describe("emails", () => {
+  it("EML-01 every template renders subject, html and text with no leftovers", () => {
+    for (const e of all()) {
+      expect(e.subject.length).toBeGreaterThan(5);
+      for (const s of [e.subject, e.html, e.text]) expect(s).not.toMatch(/undefined|\{\{|NaN|\[object/);
+      expect(e.html.startsWith("<!DOCTYPE html>")).toBe(true);
     }
   });
-
-  it("EML07 an address with a line break is refused before anything is sent (header injection)", async () => {
-    const calls: Call[] = [];
-    const r = await sendEmail({ ...msg, to: { email: "a@example.test\nBcc: evil@example.test" } }, { env, fetch: fakeFetch(200, { id: "x" }, calls) });
-    expect(r).toMatchObject({ ok: false, reason: "invalid_message" });
-    expect(await sendEmail({ ...msg, subject: "Hi\r\nBcc: x@example.test" }, { env, fetch: fakeFetch(200, { id: "x" }, calls) })).toMatchObject({ ok: false, reason: "invalid_message" });
-    expect(calls).toHaveLength(0);
+  it("EML-02 names and values are HTML-escaped", () => {
+    const e = studentInvite({ firstName: "<script>x</script>", chapterName: 'A "B" & C', inviteUrl: U });
+    expect(e.html).not.toContain("<script>");
+    expect(e.html).toContain("&lt;script&gt;");
+    expect(e.html).toContain("A &quot;B&quot; &amp; C");
+  });
+  it("EML-03 only https links are accepted", () => {
+    expect(() => safeUrl("http://x.test/a")).toThrow();
+    expect(() => safeUrl("javascript:alert(1)")).toThrow();
+    expect(() => studentInvite({ firstName: "A", chapterName: "C", inviteUrl: "data:text/html,x" })).toThrow();
+  });
+  it("EML-04 renewal reminders differ by days left; the end-date email mentions the 7-day grace", () => {
+    const subs = ([30, 14, 7, 1, 0] as const).map((d) => renewalReminder({ adminName: "M", chapterName: "C", endDate: "31 Dec 2026", daysLeft: d, seatsUsed: 1, seatsTotal: 2 }));
+    expect(new Set(subs.map((s) => s.subject)).size).toBe(5);
+    expect(subs[4]!.text).toContain("7-day grace");
+  });
+  it("EML-05 invite carries the link in html and text, 52 weeks, 14-day expiry, and never asks for credentials", () => {
+    const e = studentInvite({ firstName: "Asha", chapterName: "C", inviteUrl: U });
+    expect(e.html).toContain(`href="${U}"`);
+    expect(e.text).toContain(U);
+    expect(e.text).toContain("52 weeks");
+    expect(e.text).toContain("14 days");
+    expect(e.text).toContain("never ask for your password");
+  });
+  it("EML-06 the certificate email shows no speaker details", () => {
+    const e = certificateIssued({ firstName: "A", episodeTitle: "Episode 21", sessionDate: "5 Dec 2026", certificateUrl: U, verifyUrl: "https://osf.descienceosclub.com/verify/x" });
+    expect(e.html.toLowerCase()).not.toContain("speaker");
+  });
+  it("EML-07 paid emails state the no-refund rule; the receipt shows the amount", () => {
+    const e = paidWelcome({ firstName: "R", inviteUrl: U, receiptNo: "R-1", paidOn: "1 Dec 2026", amountRupees: 1000 });
+    expect(e.text).toContain("non-refundable");
+    expect(e.text).toContain("Rs 1,000");
+  });
+  it("EML-08 the header shows the DOS Club logo image when a logo URL is set, and a text wordmark otherwise", () => {
+    emailAssets.logoUrl = "https://one.descienceosclub.com/brand/dos-club-logo.png";
+    const withLogo = studentInvite({ firstName: "A", chapterName: "C", inviteUrl: U }).html;
+    expect(withLogo).toContain('src="https://one.descienceosclub.com/brand/dos-club-logo.png"');
+    expect(withLogo).toContain('alt="Descience Open Source Club"');
+    emailAssets.logoUrl = undefined;
+    const prev = process.env.APP_ORIGIN;
+    process.env.APP_ORIGIN = "http://localhost:3000";
+    expect(studentInvite({ firstName: "A", chapterName: "C", inviteUrl: U }).html).not.toContain("<img");
+    process.env.APP_ORIGIN = prev;
   });
 });

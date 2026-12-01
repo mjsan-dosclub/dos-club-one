@@ -34,4 +34,11 @@ describe("DOS Club One guardrails", () => {
     expect(vercel.crons?.some((c: { path: string }) => c.path === "/api/keepalive")).toBe(true);
     expect(existsSync(path.join(ROOT, "src/app/api/keepalive/route.ts"))).toBe(true);
   });
+
+  it("GRD-13 email palette colours all exist in tokens.css", () => {
+    const tokens = readFileSync(path.join(ROOT, "src/styles/tokens.css"), "utf8").toUpperCase();
+    const palette = JSON.parse(readFileSync(path.join(ROOT, "src/server/email/palette.json"), "utf8")) as Record<string, string>;
+    const missing = Object.entries(palette).filter(([, v]) => !tokens.includes(v.toUpperCase())).map(([k]) => k);
+    expect(missing).toEqual([]);
+  });
 });

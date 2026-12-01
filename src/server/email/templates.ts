@@ -1,0 +1,183 @@
+// DOS Club ONE emails. Table layout, inline styles, no remote images (they are blocked by default in many clients).
+// Colours come from palette.json, which mirrors src/styles/tokens.css (guard test GRD-13). Copy is DRAFT until the owner approves it.
+import palette from "./palette.json";
+
+const P = palette;
+const FONT = "'Space Grotesk','Segoe UI',Helvetica,Arial,sans-serif";
+const MONO = "'JetBrains Mono','SFMono-Regular',Menlo,Consolas,monospace";
+
+/** Logo image used in the email header. Default: the public asset on this app's origin (APP_ORIGIN must be https in production).
+ *  Mail clients load remote images only from absolute https URLs. Set `emailAssets.logoUrl` to override (preview uses a data URI). */
+export const emailAssets: { logoUrl?: string } = {};
+export const LOGO_PATH = "/brand/dos-club-logo.png";
+function logoSrc(): string | null {
+  if (emailAssets.logoUrl) return emailAssets.logoUrl;
+  const o = process.env.APP_ORIGIN;
+  return o && o.startsWith("https://") ? `${o.replace(/\/$/, "")}${LOGO_PATH}` : null;
+}
+function brandMark(): string {
+  const src = logoSrc();
+  const img = src ? `<td style="padding-right:14px"><img src="${esc(src)}" width="161" height="48" alt="Descience Open Source Club" style="display:block;border:0;outline:none;width:161px;height:48px"></td>` : `<td style="font:700 20px/1 ${FONT};color:${P.deep};letter-spacing:-.01em;padding-right:10px">DOS Club</td>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0"><tr>${img}<td><span style="display:inline-block;padding:5px 11px;border-radius:999px;background:${P.deep};font:700 11px/1 ${MONO};letter-spacing:.16em;color:${P.surface}">ONE</span></td></tr></table>`;
+}
+
+export type Email = { subject: string; preheader: string; html: string; text: string };
+
+export function esc(v: string): string {
+  return v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+/** Only https links go into an email (no javascript:, data: or plain http). */
+export function safeUrl(u: string): string {
+  const url = new URL(u);
+  // https only. The one exception is a local development address (never in production), so invite emails can be tried on this machine.
+  const local = process.env.NODE_ENV !== "production" && (url.hostname === "localhost" || url.hostname === "127.0.0.1");
+  if (url.protocol !== "https:" && !(local && url.protocol === "http:")) throw new Error("Email links must be https");
+  return url.toString();
+}
+
+type Row = { label: string; value: string };
+type Block = { eyebrow?: string; title: string; lead: string; rows?: Row[]; benefits?: Row[]; cta?: { label: string; url: string }; notes: string[]; footnote?: string; hero?: boolean };
+
+function button(label: string, url: string) {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 8px"><tr><td align="center" bgcolor="${P.accentDark}" style="border-radius:999px;background:${P.accentDark}"><a href="${esc(url)}" style="display:inline-block;padding:15px 34px;font:600 16px/1 ${FONT};color:${P.surface};text-decoration:none;border-radius:999px">${esc(label)}</a></td></tr></table>`;
+}
+
+function rowsTable(rows: Row[]) {
+  const tr = rows.map((r, i) => `<tr><td style="padding:12px 18px;${i ? `border-top:1px solid ${P.bgSoft};` : ""}font:500 12px/1.3 ${FONT};letter-spacing:.08em;text-transform:uppercase;color:${P.textMuted};width:38%">${esc(r.label)}</td><td style="padding:12px 18px;${i ? `border-top:1px solid ${P.bgSoft};` : ""}font:600 15px/1.4 ${FONT};color:${P.text}">${esc(r.value)}</td></tr>`).join("");
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0 4px;background:${P.bg};border-radius:16px;border-left:4px solid ${P.accent}">${tr}</table>`;
+}
+
+function benefitsTable(items: Row[]) {
+  const tr = items.map((b) => `<tr><td width="30" valign="top" style="padding:10px 0"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" width="22" height="22" bgcolor="${P.primaryDark}" style="border-radius:11px;background:${P.primaryDark};color:${P.surface};font:700 13px/22px ${FONT}">&#10003;</td></tr></table></td><td style="padding:10px 0;font:400 15px/1.5 ${FONT};color:${P.text}"><strong style="font-weight:600">${esc(b.label)}</strong><br><span style="color:${P.textMuted}">${esc(b.value)}</span></td></tr>`).join("");
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0 0">${tr}</table>`;
+}
+
+function layout(b: Block, preheader: string): string {
+  const hero = b.hero
+    ? `<tr><td bgcolor="${P.deep}" style="background:${P.deep};padding:42px 40px 38px;border-radius:0">
+        ${b.eyebrow ? `<div style="font:600 12px/1 ${MONO};letter-spacing:.18em;text-transform:uppercase;color:${P.primarySoft};margin-bottom:16px">${esc(b.eyebrow)}</div>` : ""}
+        <div style="font:700 34px/1.15 ${FONT};color:${P.surface};letter-spacing:-.01em">${esc(b.title)}</div>
+        <div style="font:400 17px/1.55 ${FONT};color:${P.bgSoft};margin-top:14px">${esc(b.lead)}</div></td></tr>`
+    : `<tr><td style="padding:38px 40px 0">
+        ${b.eyebrow ? `<div style="font:600 12px/1 ${MONO};letter-spacing:.18em;text-transform:uppercase;color:${P.accentDark};margin-bottom:14px">${esc(b.eyebrow)}</div>` : ""}
+        <div style="font:700 27px/1.2 ${FONT};color:${P.deep};letter-spacing:-.01em">${esc(b.title)}</div>
+        <div style="font:400 16px/1.6 ${FONT};color:${P.text};margin-top:12px">${esc(b.lead)}</div></td></tr>`;
+  const notes = b.notes.map((n) => `<div style="font:400 13px/1.6 ${FONT};color:${P.textMuted};margin-top:8px">${esc(n)}</div>`).join("");
+  const fallback = b.cta ? `<div style="font:400 12px/1.6 ${FONT};color:${P.textMuted};margin-top:10px;word-break:break-all">If the button does not work, copy this address into your browser:<br><span style="font-family:${MONO};color:${P.accentDark}">${esc(b.cta.url)}</span></div>` : "";
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(b.title)}</title></head>
+<body style="margin:0;padding:0;background:${P.bg}"><div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${P.bg}">${esc(preheader)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${P.bg}" style="background:${P.bg}"><tr><td align="center" style="padding:28px 12px 40px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px">
+<tr><td style="padding:0 6px 16px">${brandMark()}</td></tr>
+<tr><td style="border-radius:24px;overflow:hidden;background:${P.surface};box-shadow:0 18px 50px ${P.deep}1F"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td height="5" bgcolor="${P.accent}" style="height:5px;line-height:5px;font-size:0;background:${P.accent};background-image:linear-gradient(90deg,${P.accent},${P.primary})">&nbsp;</td></tr>
+${hero}
+<tr><td style="padding:${b.hero ? "30px" : "6px"} 40px 40px">
+${b.rows ? rowsTable(b.rows) : ""}${b.benefits ? benefitsTable(b.benefits) : ""}${b.cta ? button(b.cta.label, b.cta.url) : ""}${fallback}
+<div style="border-top:1px solid ${P.bgSoft};margin-top:26px;padding-top:6px">${notes}</div>
+${b.footnote ? `<div style="font:400 12px/1.6 ${FONT};color:${P.textMuted};margin-top:14px">${esc(b.footnote)}</div>` : ""}
+</td></tr></table></td></tr>
+<tr><td align="center" style="padding:22px 20px 0;font:400 12px/1.7 ${FONT};color:${P.textMuted}">DOS Club ONE &middot; Descience Open Source Club<br>Open Source Friday, Skills, Hackathons and Talent in one place.<br>We never ask for your password or payment details by email.</td></tr>
+</table></td></tr></table></body></html>`;
+}
+
+function text(b: Block, preheader: string): string {
+  const parts = [b.title, "", b.lead, ""];
+  for (const r of [...(b.rows ?? []), ...(b.benefits ?? [])]) parts.push(`${r.label}: ${r.value}`);
+  if (b.rows || b.benefits) parts.push("");
+  if (b.cta) parts.push(`${b.cta.label}: ${b.cta.url}`, "");
+  parts.push(...b.notes, "");
+  if (b.footnote) parts.push(b.footnote, "");
+  parts.push("DOS Club ONE, Descience Open Source Club", "We never ask for your password or payment details by email.");
+  void preheader;
+  return parts.join("\n");
+}
+
+function make(subject: string, preheader: string, b: Block): Email {
+  if (b.cta) b.cta.url = safeUrl(b.cta.url);
+  return { subject, preheader, html: layout(b, preheader), text: text(b, preheader) };
+}
+
+const BENEFITS: Row[] = [
+  { label: "Open Source Friday", value: "Live sessions with a personal join link, attendance and a certificate for each session you complete." },
+  { label: "Your skills profile", value: "A career plan built on your target role, with nudges when something new fits you." },
+  { label: "Hackathons and internships", value: "Opportunities matched to your skills, in one place." },
+];
+const PERSONAL = (days: number) => `This link is personal to you. It works once and expires in ${days} days. Please do not forward it.`;
+const NOT_YOU = "Did not expect this email? You can ignore it. Nothing happens unless you open the link.";
+
+export function studentInvite(p: { firstName: string; chapterName: string; inviteUrl: string; expiresInDays?: number }): Email {
+  const d = p.expiresInDays ?? 14;
+  return make(`${p.firstName}, your seat at DOS Club ONE is ready`, `You have been accepted through ${p.chapterName}. Claim your seat.`, {
+    hero: true, eyebrow: "You are in",
+    title: `Welcome to DOS Club ONE, ${p.firstName}.`,
+    lead: `${p.chapterName} has reserved a seat for you. Claim it with Google, Microsoft or GitHub. No new password to remember.`,
+    rows: [{ label: "Chapter", value: p.chapterName }, { label: "Access", value: "52 weeks" }],
+    benefits: BENEFITS, cta: { label: "Claim your seat", url: p.inviteUrl }, notes: [PERSONAL(d), NOT_YOU],
+  });
+}
+
+export function paidWelcome(p: { firstName: string; inviteUrl: string; receiptNo: string; paidOn: string; amountRupees: number; expiresInDays?: number }): Email {
+  const d = p.expiresInDays ?? 14;
+  return make(`Payment received. Welcome to DOS Club ONE, ${p.firstName}`, "Your payment is confirmed. Claim your seat to get started.", {
+    hero: true, eyebrow: "Payment confirmed",
+    title: `You are in, ${p.firstName}.`,
+    lead: "Thank you for joining DOS Club ONE. Your seat is reserved. Claim it with Google, Microsoft or GitHub.",
+    rows: [{ label: "Amount paid", value: `Rs ${p.amountRupees.toLocaleString("en-IN")}` }, { label: "Access", value: "52 weeks" }, { label: "Receipt", value: p.receiptNo }, { label: "Paid on", value: p.paidOn }],
+    benefits: BENEFITS, cta: { label: "Claim your seat", url: p.inviteUrl }, notes: [PERSONAL(d), NOT_YOU], footnote: "Payments are non-refundable. Keep this email as your receipt.",
+  });
+}
+
+const TONE: Record<number, { subject: (c: string) => string; lead: (c: string, e: string) => string; label: string }> = {
+  30: { label: "30 days to go", subject: (c) => `${c}: your DOS Club ONE access ends in 30 days`, lead: (c, e) => `Your chapter's access ends on ${e}. A quick renewal keeps every student's seat running without a break.` },
+  14: { label: "14 days to go", subject: (c) => `${c}: 14 days left on DOS Club ONE`, lead: (c, e) => `Two weeks remain. Access for ${c} ends on ${e}.` },
+  7: { label: "7 days to go", subject: (c) => `${c}: 7 days left on DOS Club ONE`, lead: (c, e) => `One week remains. Access for ${c} ends on ${e}. Please arrange renewal so students are not interrupted.` },
+  1: { label: "Ends tomorrow", subject: (c) => `${c}: DOS Club ONE access ends tomorrow`, lead: (c, e) => `Access for ${c} ends tomorrow, ${e}.` },
+  0: { label: "Ended today", subject: (c) => `${c}: DOS Club ONE access has ended`, lead: (c, e) => `Access for ${c} ended on ${e}. A 7-day grace period applies. Students see a message asking them to check with you.` },
+};
+export function renewalReminder(p: { adminName: string; chapterName: string; endDate: string; daysLeft: 30 | 14 | 7 | 1 | 0; seatsUsed: number; seatsTotal: number }): Email {
+  const t = TONE[p.daysLeft]!;
+  return make(t.subject(p.chapterName), t.lead(p.chapterName, p.endDate), {
+    eyebrow: t.label, title: `Hello ${p.adminName}`, lead: t.lead(p.chapterName, p.endDate),
+    rows: [{ label: "Chapter", value: p.chapterName }, { label: "Access ends", value: p.endDate }, { label: "Seats in use", value: `${p.seatsUsed} of ${p.seatsTotal}` }],
+    notes: ["To renew, reply to this email and the DOS Club team will arrange it with you. College payments are handled offline.", "This reminder also goes to the DOS Club team and the chapter contact address."],
+  });
+}
+
+export function approvalRequest(p: { adminName: string; chapterName: string; signedInEmail: string; provider: string; enrolledName: string; enrolledEmail: string; approveUrl: string }): Email {
+  return make("A student is waiting for your approval", `Check the details before you approve: ${p.signedInEmail}`, {
+    eyebrow: "Approval needed", title: `Hello ${p.adminName}`,
+    lead: `Someone signed in to DOS Club ONE with an account that does not match the email on your ${p.chapterName} list. Please compare the details below before you approve.`,
+    rows: [{ label: "Signed in as", value: p.signedInEmail }, { label: "Provider", value: p.provider }, { label: "Enrolled student", value: p.enrolledName }, { label: "Enrolled email", value: p.enrolledEmail }],
+    cta: { label: "Review and approve", url: p.approveUrl }, notes: ["Look closely at the full address. Lookalike emails can differ by one letter.", "If you do not recognise this person, do not approve. Nothing is shared until you do."],
+  });
+}
+
+export function approvalResult(p: { firstName: string; chapterName: string; approved: boolean; signInUrl: string }): Email {
+  return p.approved
+    ? make(`You are approved, ${p.firstName}`, `${p.chapterName} approved your account.`, {
+        hero: true, eyebrow: "Approved", title: `Welcome aboard, ${p.firstName}.`, lead: `${p.chapterName} has approved your account. You can sign in now.`,
+        benefits: BENEFITS, cta: { label: "Sign in", url: p.signInUrl }, notes: ["Sign in with the same account you used before."],
+      })
+    : make("Your DOS Club ONE request needs a check", `${p.chapterName} could not approve your account.`, {
+        eyebrow: "Not approved yet", title: `Hello ${p.firstName}`, lead: `${p.chapterName} could not approve this account. Please check with your college admin and ask them to confirm the email on your enrolment.`,
+        notes: ["You can try again with the email your college has on record."],
+      });
+}
+
+export function paymentFailed(p: { firstName: string; retryUrl: string }): Email {
+  return make("Your DOS Club ONE payment did not go through", "No seat was reserved. You can try again.", {
+    eyebrow: "Payment not completed", title: `Hello ${p.firstName}`, lead: "Your payment was not completed, so no seat has been reserved. If money left your account, your bank usually returns it automatically.",
+    cta: { label: "Try again", url: p.retryUrl }, notes: ["Never share card details or OTPs by email. We will not ask for them."],
+  });
+}
+
+export function certificateIssued(p: { firstName: string; episodeTitle: string; sessionDate: string; certificateUrl: string; verifyUrl: string }): Email {
+  return make(`Your certificate for ${p.episodeTitle}`, "Well done. Your certificate is ready.", {
+    hero: true, eyebrow: "Certificate issued", title: `Well done, ${p.firstName}.`, lead: "You completed the session. Your certificate is ready to download and share.",
+    rows: [{ label: "Session", value: p.episodeTitle }, { label: "Date", value: p.sessionDate }],
+    cta: { label: "View your certificate", url: p.certificateUrl }, notes: [`Anyone can check that it is genuine at ${safeUrl(p.verifyUrl)}`],
+  });
+}
+
+export const ALL = { studentInvite, paidWelcome, renewalReminder, approvalRequest, approvalResult, paymentFailed, certificateIssued };

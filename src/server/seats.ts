@@ -7,7 +7,7 @@ import { audit } from "./audit";
 import { randomToken, sha256Hex } from "./auth/crypto";
 import type { SessionAdmin } from "./auth/session";
 import { sendEmail, type EmailMessage, type SendResult } from "./email/send";
-import { renderStudentInvite } from "./email/templates/student-invite";
+import { emailAssets, studentInvite } from "./email/templates";
 import { HttpError } from "./http";
 import { normaliseEmail } from "./identity/resolve";
 
@@ -53,7 +53,8 @@ export function inviteMessageText(p: { firstName: string; chapterName: string; l
 
 async function sendInviteEmail(deps: SeatDeps, m: { id: string; name: string; email: string }, chapterName: string, invite: { token: string; id: string }): Promise<{ sent: true } | { sent: false; reason: string }> {
   const origin = originOf(deps);
-  const r = renderStudentInvite({ firstName: firstName(m.name), chapterName, link: `${origin}/invite/${invite.token}`, logoUrl: `${origin}/brand/dos-club-logo.png`, days: INVITE_DAYS });
+  emailAssets.logoUrl = origin.startsWith("https://") ? `${origin}/brand/dos-club-logo.png` : undefined; // mail apps load only https images
+  const r = studentInvite({ firstName: firstName(m.name), chapterName, inviteUrl: `${origin}/invite/${invite.token}`, expiresInDays: INVITE_DAYS });
   const res = await (deps.mail ?? sendEmail)({ to: { email: m.email, name: m.name }, subject: r.subject, text: r.text, html: r.html, idempotencyKey: `invite-${invite.id}` });
   if (!res.ok) return { sent: false, reason: res.reason };
   await db.emailMessage.create({ data: { provider: res.provider, providerMessageId: res.id, kind: "invite", memberId: m.id } });
