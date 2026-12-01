@@ -5,7 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
 // 2) Cheap redirect to /login when there's no session cookie. Real authorisation is
 //    always repeated on the server (requirePageAdmin / withAuth). This is only UX.
 
-const PUBLIC_PATHS = ["/login", "/login/totp", "/login/recovery", "/enrol-2fa", "/how-it-works"];
+const PUBLIC_PATHS = ["/login", "/login/totp", "/login/recovery", "/enrol-2fa", "/how-it-works", "/sign-in", "/sign-in/pending", "/sign-in/blocked"];
 // Phase 2 student pages that work before sign-in (PH2-5).
 const STUDENT_PUBLIC = ["/student/login", "/student/activate", "/student/forgot", "/student/totp", "/student/recovery", "/student/enrol"];
 
