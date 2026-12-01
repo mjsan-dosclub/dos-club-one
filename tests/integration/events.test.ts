@@ -82,6 +82,17 @@ describe("create, edit and rules", () => {
   });
 });
 
+describe("rich text description (DC-037)", () => {
+  it("EVT24 the description is cleaned before it is kept; the meta description stays plain", async () => {
+    const { id } = await createEvent(form({ description: '<p onclick="x()"><strong>Hello</strong></p><script>alert(1)</script>', meta_description: "<b>plain</b>" }), su);
+    const row = await db.osfEpisodes.findUniqueOrThrow({ where: { id } });
+    expect(row.description).toBe("<p><strong>Hello</strong></p>");
+    expect(row.meta_description).toBe("<b>plain</b>"); // plain text field: shown as text, never as HTML
+    const { id: id2 } = await createEvent(form({ episode_number: "40", description: "<p><br></p>" }), su);
+    expect((await db.osfEpisodes.findUniqueOrThrow({ where: { id: id2 } })).description).toBeNull();
+  });
+});
+
 describe("lists (Dashboard, Past events, Archived)", () => {
   it("EVT17 upcoming and past are split by the end time in IST; filters, sorting and pages work", async () => {
     await createEvent(form({ episode_number: "20", title: "Past one", event_date: "2026-11-27" }), su);
@@ -93,6 +104,11 @@ describe("lists (Dashboard, Past events, Archived)", () => {
     expect((await listEvents({ period: "upcoming", mode: "Offline" }, su, NOW)).data.map((e) => e.episode_number)).toEqual([22]);
     expect((await listEvents({ period: "upcoming", search: "later" }, su, NOW)).total).toBe(1);
     expect((await listEvents({ period: "upcoming", sort: "number_desc", page_size: "1", page: "2" }, su, NOW)).data.map((e) => e.episode_number)).toEqual([21]);
+    const a = await student(1);
+    const ep21 = (await listEvents({ period: "upcoming" }, su, NOW)).data[0]!;
+    await register(ep21.id, a.id);
+    expect((await listEvents({ period: "upcoming", sort: "registrations_desc" }, su, NOW)).data.map((e) => e.episode_number)).toEqual([21, 22]);
+    expect((await listEvents({ period: "upcoming", sort: "registrations_asc" }, su, NOW)).data.map((e) => e.episode_number)).toEqual([22, 21]);
     await expect(listEvents({ period: "upcoming", from: "2026-12-10", to: "2026-12-01" }, su, NOW)).rejects.toMatchObject({ status: 400 });
     await expect(listEvents({ period: "soon" }, su, NOW)).rejects.toThrow();
   });

@@ -30,7 +30,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       <FilterBar fields={fields} q={q} action="/events/archived" />
       {error && <div role="alert" className="one-error" style={{ margin: "12px 0" }}>{error}</div>}
       <div style={{ marginTop: 16 }}>
-        <EventTable rows={list?.data ?? []} caption="Archived events" empty="No events here yet." />
+        <EventTable rows={list?.data ?? []} caption="Archived events" empty="No events here yet." base="/events/archived" q={q} sort={q.sort ?? "date_desc"} />
         {list && <Pager page={list} base="/events/archived" q={q} />}
       </div>
     </>

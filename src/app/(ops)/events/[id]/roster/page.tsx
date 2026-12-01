@@ -6,7 +6,7 @@ import { requirePageAdmin } from "@/server/page-auth";
 import { FilterBar, PageHead, Pager, parseQuery, type FilterField } from "../../ui";
 import { RosterActions } from "./roster-actions";
 
-export const metadata = { title: { absolute: "Roster · DOS Club One" } };
+export const metadata = { title: { absolute: "Attendees · DOS Club One" } };
 
 const fields: FilterField[] = [
   { key: "search", label: "Search attendees", placeholder: "Name, email or phone" },
@@ -34,7 +34,7 @@ export default async function RosterPage({ params, searchParams }: { params: Pro
   const policy = r?.episode.policy;
   return (
     <>
-      <PageHead title={r ? `Episode ${r.episode.episode_number} · Roster` : "Roster"} sub={r?.episode.title ?? ""}>
+      <PageHead title={r ? `Episode ${r.episode.episode_number} · Attendees` : "Attendees"} sub={r?.episode.title ?? ""}>
         <Link className="one-btn one-btn-ghost" href={policy?.past || policy?.archived ? "/events/past" : "/events"}>Back</Link>
       </PageHead>
       <p className="one-help" style={{ marginBottom: 12 }}>WhatsApp opt-ins cover this event only. A phone number in the roster is not permission to message.</p>
@@ -42,7 +42,7 @@ export default async function RosterPage({ params, searchParams }: { params: Pro
       {error && <div role="alert" className="one-error" style={{ margin: "12px 0" }}>{error}</div>}
       {r && (
         <div style={{ marginTop: 16 }}>
-          <div className="ops-table" role="table" aria-label="Roster">
+          <div className="ops-table" role="table" aria-label="Attendees">
             <div className="ops-row ev-roster ops-head" role="row">
               <div role="columnheader">Student</div><div role="columnheader">College and course</div><div role="columnheader">Registered</div><div role="columnheader">WhatsApp</div><div role="columnheader">Actions</div>
             </div>

@@ -36,6 +36,9 @@
     "@types/react-dom": "types",
     "@types/papaparse": "types",
     "@types/pg": "types",
-    "@types/qrcode": "types"
+    "@types/qrcode": "types",
+    "react-quill-new": "DC-040 rich text editor",
+    "sanitize-html": "DC-040 clean saved rich text",
+    "@types/sanitize-html": "DC-040 types for sanitize-html"
   }
 }

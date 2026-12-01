@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { parseMeetingId, validSchedule } from "@/lib/events/time";
+import { cleanRichText } from "@/lib/rich-text";
 
 // One shared schema for the event form (OSF AdminEpisodeForm). Field names are OSF's, on purpose (DC-033).
-// Text caps follow the OSF columns (title, presenter varchar(255)); description and meta description are plain text in One for now (OQ-30).
+// Text caps follow the OSF columns (title, presenter varchar(255)). Meta description is plain text; Description is rich text (DC-037).
 const text = (max: number) => z.string().trim().max(max);
 const optionalText = (max: number) => z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? null : v), z.string().trim().max(max).nullable().optional());
 const optionalUrl = z.preprocess(
@@ -36,7 +37,8 @@ export const eventSchema = z
     is_silent: z.boolean().default(false),
     is_registration_open: z.boolean().default(true),
     meta_description: optionalText(500),
-    description: optionalText(20000),
+    // Rich text (DC-040): cleaned before it is kept. The bound is generous because old OSF descriptions can hold inline images; image upload replaces that.
+    description: z.preprocess((v) => (typeof v === "string" ? v : null), z.string().max(400000, "Description is too long.").nullable()).transform((v) => cleanRichText(v)),
   })
   .superRefine((v, ctx) => {
     if (!validSchedule({ event_date: v.event_date, event_time: v.event_time })) {
@@ -61,7 +63,7 @@ export const eventListSchema = pageSchema.extend({
   archive: z.enum(["archived", "unarchived"]).optional(),
   from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-  sort: z.enum(["date_desc", "date_asc", "number_desc", "number_asc", "title", "title_desc"]).optional(),
+  sort: z.enum(["date_desc", "date_asc", "number_desc", "number_asc", "title", "title_desc", "registrations_desc", "registrations_asc"]).optional(),
 });
 
 export const rosterSchema = pageSchema.extend({

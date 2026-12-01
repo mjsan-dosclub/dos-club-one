@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import type { EventFormState } from "./actions";
+import { RichTextField } from "./rich-text-field";
 
 const Req = () => <span className="one-req" aria-hidden="true"> *</span>;
 const Opt = () => <span className="one-muted" style={{ fontWeight: 400 }}> optional</span>;
@@ -71,11 +72,7 @@ export function EventForm({ action, defaults, editing, lockedNote }: { action: (
         <textarea id="meta_description" name="meta_description" className="one-input" rows={2} defaultValue={v.meta_description ?? ""} placeholder="Shown when the link is shared on WhatsApp or LinkedIn. About 160 characters." aria-invalid={!!e.meta_description} />
         {e.meta_description && <div className="one-error">{e.meta_description}</div>}
       </div>
-      <div className="one-field">
-        <label htmlFor="description">Description (full content)<Opt /></label>
-        <textarea id="description" name="description" className="one-input" rows={8} defaultValue={v.description ?? ""} aria-invalid={!!e.description} />
-        {e.description && <div className="one-error">{e.description}</div>}
-      </div>
+      <RichTextField name="description" label="Description (full content)" optional defaultValue={v.description ?? ""} error={e.description} />
       <div className="one-actions">
         <button className="one-btn" type="submit" disabled={pending}>{pending ? "Saving…" : editing ? "Save changes" : "Create event"}</button>
         <Link className="one-btn one-btn-ghost" href="/events">Cancel</Link>

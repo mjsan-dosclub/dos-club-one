@@ -178,6 +178,8 @@ export async function listEvents(rawQuery: unknown, actor: SessionAdmin, now = D
     number_asc: (a, b) => (a.episode_number ?? 0) - (b.episode_number ?? 0),
     title: (a, b) => (a.title ?? "").toLowerCase().localeCompare((b.title ?? "").toLowerCase()) || a.id - b.id,
     title_desc: (a, b) => (b.title ?? "").toLowerCase().localeCompare((a.title ?? "").toLowerCase()) || b.id - a.id,
+    registrations_desc: (a, b) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0) || b.id - a.id,
+    registrations_asc: (a, b) => (counts.get(a.id) ?? 0) - (counts.get(b.id) ?? 0) || a.id - b.id,
   };
   rows = [...rows].sort(cmp[sort]!);
   return { data: paginate(rows, q.page, q.page_size).map((e) => toRow(e, counts.get(e.id) ?? 0, now)), total: rows.length, page: q.page, page_size: q.page_size };

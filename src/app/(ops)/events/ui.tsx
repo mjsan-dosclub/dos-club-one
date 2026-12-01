@@ -57,7 +57,6 @@ export function EventBadges({ e }: { e: EventRow }) {
       {e.is_test && <span className="one-badge">Test</span>}{" "}
       {e.is_silent && <span className="one-badge">Silent</span>}{" "}
       {e.archived_at && <span className="one-badge">Archived</span>}{" "}
-      {!e.archived_at && !e.is_registration_open && <span className="one-badge">Registration closed</span>}
     </>
   );
 }

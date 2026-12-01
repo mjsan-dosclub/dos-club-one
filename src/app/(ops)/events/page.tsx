@@ -36,7 +36,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
       <FilterBar fields={fields} q={q} action="/events" />
       {error && <div role="alert" className="one-error" style={{ margin: "12px 0" }}>{error}</div>}
       <div style={{ marginTop: 16 }}>
-        <EventTable rows={list?.data ?? []} caption="Upcoming events" empty="No upcoming events. Create the next Friday session." />
+        <EventTable rows={list?.data ?? []} caption="Upcoming events" empty="No upcoming events. Create the next Friday session." base="/events" q={q} sort={q.sort ?? "date_asc"} />
         {list && <Pager page={list} base="/events" q={q} />}
       </div>
       {overview.recent.length > 0 && (
