@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { db } from "@/lib/db";
 import { makeAdmin, resetData } from "../helpers";
-import { archiveEvent, createEvent, getEvent, getEventDetails, listSpeakerChoices, listEvents, listTrash, purgeTrash, removeRegistration, restoreEvent, roster, setRegistrationOpen, trashEvent, trashPreview, unarchiveEvent, updateEvent, withdrawWhatsapp, dashboardOverview } from "@/server/events";
+import { archiveEvent, createEvent, getEvent, getEventDetails, listSpeakerChoices, listEvents, listTrash, purgeTrash, removeRegistration, restoreEvent, roster, setRegistrationOpen, trashEvent, trashPreview, rosterCsv, unarchiveEvent, updateEvent, withdrawWhatsapp, dashboardOverview } from "@/server/events";
 import { eventSchema } from "@/lib/validation/event";
 import { HttpError } from "@/server/http";
 import type { SessionAdmin } from "@/server/auth/session";
@@ -230,6 +230,28 @@ describe("roster", () => {
     const { id } = await createEvent(form(), su);
     await register(id, (await student(1)).id);
     expect(await dashboardOverview(su)).toMatchObject({ totals: { episodes: 1, registrations: 1 } });
+  });
+});
+
+describe("roster downloads", () => {
+  it("EVT30 the roster CSV follows the filters and neutralises formulas; the WhatsApp list holds only current opt-ins with their consented number", async () => {
+    const { id } = await createEvent(form(), su);
+    const a = await student(1, { full_name: "=cmd()", college: "Alpha College" }), b = await student(2, { college: "Beta College" }), c = await student(3, { college: "Beta College" });
+    await register(id, a.id, { whatsapp_opt_in: true, whatsapp_notice_version: "v1", whatsapp_consent_number: "+919000000001", whatsapp_consent_at: new Date("2026-11-20T10:00:00Z") });
+    await register(id, b.id, { whatsapp_opt_in: true, whatsapp_notice_version: "v1", whatsapp_consent_number: "+919000000002", whatsapp_withdrawn_at: new Date() });
+    await register(id, c.id, { whatsapp_opt_in: false });
+    const all = await rosterCsv(id, {}, "roster", su);
+    expect(all.split("\r\n")[0]).toBe("Full Name,Email,WhatsApp,Gender,College,Degree,Department,Year of Study,DOS Member,Topic,Registered At (IST),WhatsApp Event Consent");
+    expect(all).toContain("'=cmd()");
+    expect(all.trim().split("\r\n")).toHaveLength(4);
+    expect((await rosterCsv(id, { college: "beta" }, "roster", su)).trim().split("\r\n")).toHaveLength(3);
+    const wa = (await rosterCsv(id, {}, "whatsapp", su)).trim().split("\r\n");
+    expect(wa).toHaveLength(2);
+    expect(wa[1]).toContain("+919000000001");
+    expect(wa[1]).toContain("This registered event only");
+    expect(wa.join("")).not.toContain("+919000000002"); // withdrawn
+    const admin = asSession((await makeAdmin("ADMIN")).admin);
+    await expect(rosterCsv(id, {}, "roster", admin)).rejects.toMatchObject({ status: 403 });
   });
 });
 

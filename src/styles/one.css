@@ -178,3 +178,5 @@
 .crop-overlay { position: fixed; inset: 0; background: var(--one-scrim); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
 .crop-card { background: var(--surface); border-radius: 16px; padding: 20px; width: min(560px, 100%); max-height: 100%; overflow: auto; }
 .crop-stage { position: relative; height: 340px; background: var(--text); border-radius: 12px; overflow: hidden; }
+.ops-row.ev-att { grid-template-columns: 2fr 1.4fr 1fr 1.6fr 1.6fr; }
+.ev-unmatched { display: grid; gap: 8px; border-top: 1px solid var(--one-border); padding: 12px 0; }

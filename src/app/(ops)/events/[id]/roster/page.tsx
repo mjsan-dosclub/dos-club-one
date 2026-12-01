@@ -32,6 +32,8 @@ export default async function RosterPage({ params, searchParams }: { params: Pro
     error = e instanceof HttpError ? e.publicMessage : "Check the filters and try again.";
   }
   const policy = r?.episode.policy;
+  const exportParams = Object.entries(q).filter((e): e is [string, string] => !!e[1] && e[0] !== "page");
+  const exportQuery = new URLSearchParams(exportParams).toString();
   return (
     <>
       <PageHead title={r ? `Episode ${r.episode.episode_number} · Attendees` : "Attendees"} sub={r?.episode.title ?? ""}>
@@ -40,6 +42,13 @@ export default async function RosterPage({ params, searchParams }: { params: Pro
       <p className="one-help" style={{ marginBottom: 12 }}>WhatsApp opt-ins cover this event only. A phone number in the roster is not permission to message.</p>
       <FilterBar fields={fields} q={q} action={`/events/${id}/roster`} />
       {error && <div role="alert" className="one-error" style={{ margin: "12px 0" }}>{error}</div>}
+      {r && (
+        <div className="seat-actions" style={{ margin: "12px 0" }}>
+          <a className="one-btn one-btn-ghost" href={`/events/${id}/roster/export${exportQuery ? `?${exportQuery}` : ""}`}>Download matching attendees (CSV)</a>
+          <a className="one-btn one-btn-ghost" href={`/events/${id}/roster/export?${new URLSearchParams({ ...Object.fromEntries(exportParams), kind: "whatsapp" }).toString()}`}>Download WhatsApp opt-in list (CSV)</a>
+          {(policy?.past || policy?.archived) && <Link className="one-btn one-btn-ghost" href={`/events/${id}/attendance`}>Attendance</Link>}
+        </div>
+      )}
       {r && (
         <div style={{ marginTop: 16 }}>
           <div className="ops-table" role="table" aria-label="Attendees">

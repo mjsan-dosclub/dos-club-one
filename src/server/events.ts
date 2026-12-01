@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { toCsv } from "@/lib/csv-export";
 import { eventEnd, eventPolicy, eventStart, type EventPolicy } from "@/lib/events/time";
 import { eventListSchema, eventSchema, rosterSchema, type EventInput } from "@/lib/validation/event";
 import { audit } from "./audit";
@@ -264,6 +265,7 @@ export type RosterRow = {
   college: string | null; degree: string | null; department: string | null; year_of_study: string | null; gender: string | null; is_dos_club_member: string | null;
   excited_topic: string | null; registered_at: string | null; whatsapp_status: "withdrawn" | "opted_in" | "declined" | "not_recorded";
   whatsapp_opt_in: boolean | null; whatsapp_consent_at: string | null; whatsapp_withdrawn_at: string | null;
+  whatsapp_consent_number: string | null; whatsapp_notice_version: string | null;
 };
 
 type Reg = Prisma.OsfEpisodeRegistrationsGetPayload<{ include: { students: true } }>;
@@ -315,6 +317,7 @@ export async function roster(episodeId: number, rawQuery: unknown, actor: Sessio
       college: s.college, degree: s.degree, department: s.department, year_of_study: s.year_of_study, gender: s.gender, is_dos_club_member: s.is_dos_club_member,
       excited_topic: s.excited_topic, registered_at: r.registered_at ? r.registered_at.toISOString() : null, whatsapp_status: whatsappStatus(r),
       whatsapp_opt_in: r.whatsapp_opt_in, whatsapp_consent_at: r.whatsapp_consent_at?.toISOString() ?? null, whatsapp_withdrawn_at: r.whatsapp_withdrawn_at?.toISOString() ?? null,
+      whatsapp_consent_number: r.whatsapp_consent_number, whatsapp_notice_version: r.whatsapp_notice_version,
     };
   });
   const review_count = await db.osfAttendanceParticipants.count({ where: { episode_id: episodeId, registration_id: null, duplicate_of: null } });
@@ -473,4 +476,23 @@ export async function purgeTrash(trashId: string, confirmation: string, actor: S
   const r = await db.osfEpisodeTrash.deleteMany({ where: { id: trashId, restored_at: null } });
   if (!r.count) throw new HttpError(404, "This event is not in Trash.");
   await audit(db, { actorId: actor.id, action: "event.purge", entity: "event_trash", entityId: trashId, ...meta });
+}
+
+// ---- Roster downloads (OSF rosterCsv and whatsappCsv) ----
+const istText = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-GB", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "");
+
+/** The filtered roster as CSV (all pages). kind "whatsapp" is the minimal list of people who agreed to WhatsApp updates for this event only. */
+export async function rosterCsv(episodeId: number, rawQuery: unknown, kind: "roster" | "whatsapp", actor: SessionAdmin): Promise<string> {
+  requireSuperAdmin(actor);
+  const base = { ...(rawQuery as object), page_size: 50 };
+  const first = await roster(episodeId, { ...base, page: 1 }, actor);
+  const rows = [...first.data];
+  for (let page = 2; rows.length < first.total && page <= Math.ceil(first.total / 50); page++) rows.push(...(await roster(episodeId, { ...base, page }, actor)).data);
+  if (kind === "whatsapp") {
+    return toCsv(["Episode", "Name", "WhatsApp number consented to", "Scope", "Consent recorded at", "Notice version"],
+      rows.filter((r) => r.whatsapp_status === "opted_in" && !r.whatsapp_withdrawn_at && r.whatsapp_consent_number)
+        .map((r) => [first.episode.episode_number, r.full_name, r.whatsapp_consent_number, "This registered event only", r.whatsapp_consent_at, r.whatsapp_notice_version]));
+  }
+  return toCsv(["Full Name", "Email", "WhatsApp", "Gender", "College", "Degree", "Department", "Year of Study", "DOS Member", "Topic", "Registered At (IST)", "WhatsApp Event Consent"],
+    rows.map((r) => [r.full_name, r.email, r.whatsapp_number, r.gender, r.college, r.degree, r.department, r.year_of_study, r.is_dos_club_member, r.excited_topic, istText(r.registered_at), r.whatsapp_status]));
 }

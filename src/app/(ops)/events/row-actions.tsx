@@ -11,6 +11,7 @@ export function RowActions({ id, open, archived, past, canDelete, canArchive }: 
   return (
     <div className="seat-actions">
       <Link className="one-btn one-btn-ghost" href={`/events/${id}/roster`}>Attendees</Link>
+      {past && <Link className="one-btn one-btn-ghost" href={`/events/${id}/attendance`}>Attendance</Link>}
       {!archived && <Link className="one-btn one-btn-ghost" href={`/events/${id}/edit`}>Edit</Link>}
       {!archived && !past && <button className="one-btn one-btn-ghost" type="button" disabled={pending} onClick={() => go(() => toggleRegistrationAction(id, !open))}>{open ? "Close registration" : "Open registration"}</button>}
       {canArchive && <Link className="one-btn one-btn-ghost" href={`/events/${id}/archive`}>Archive</Link>}
