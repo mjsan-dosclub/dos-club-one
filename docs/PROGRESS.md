@@ -39,3 +39,4 @@
 - 2026-12-01 Certificate: final v4 design added under docs/certificate/ (templates, spec, previews, no signatures). Docs only, no code or tests changed. Open: OQ-17..OQ-21.
 - 2026-12-01 Certificate: signatures required on every issued certificate (DC-028); storage pending OQ-22. Docs only.
 - 2026-12-01 Certificate: new background with signatures (DC-029). Templates draw variable content only; SIGNATURE_* variables removed. Docs and assets only, no code or tests changed.
+- 2026-12-02 Owner: OSF site becomes a marketing page after 25 Dec 2026; one database for both domains; OSF data is in Neon and moves in; Zoom and attendance run in One (DC-030). Owner said go with recommendations (DC-031). Pulled the design chat's certificate commits (docs/certificate, DC-027..029).
