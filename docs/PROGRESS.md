@@ -19,3 +19,4 @@
 - 2026-12-01 M1 real Google round trip [ran, owner in browser]: Google -> /api/student-auth/callback -> first-time registration page. This confirms the session cookie set inside the Auth.js signIn callback reaches the browser (earlier [unverified] resolved). Still to check by owner: save registration, second-window other-device prompt, GitHub/Microsoft.
 - 2026-12-01 M1 fix: signed-in landing now uses the canvas app header (mark, name, role, avatar, Sign out) instead of the pre-login header with Back to sign in; no footer. [ran] browser check + verify.
 - 2026-12-01 M1 real GitHub round trip [ran, owner in browser]: GitHub sign-in worked locally with the same member (second identity linked). Microsoft not yet tested (no keys).
+- 2026-12-01 M1 Microsoft [ran, owner in browser]: handshake reaches our callback, non-member shows Not enrolled yet. Decision DC-014: keep strict.
