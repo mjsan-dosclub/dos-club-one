@@ -1,0 +1,13 @@
+{
+  "accent": "#1593C3",
+  "accentDark": "#0D6B90",
+  "primary": "#4CAF50",
+  "primaryDark": "#2F8A36",
+  "primarySoft": "#8BD08E",
+  "deep": "#0C3346",
+  "bg": "#F4F7F9",
+  "bgSoft": "#EAEFF3",
+  "surface": "#FFFFFF",
+  "text": "#10222B",
+  "textMuted": "#5B6F79"
+}
