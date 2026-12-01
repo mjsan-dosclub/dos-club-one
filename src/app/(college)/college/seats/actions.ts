@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
+import { emailProblemText } from "@/lib/email-problem";
 import { HttpError } from "@/server/http";
 import { requireCollegeAdmin } from "@/server/page-auth";
 import { addStudent, copyAllPending, copyInviteMessage, fixEmail, importStudents, removeStudent, revokeInvite } from "@/server/seats";
@@ -27,7 +28,7 @@ function fail(e: unknown): ActionState {
 }
 
 const sentence = (r: { emailSent: boolean; emailProblem?: string }) =>
-  r.emailSent ? "Invite email sent." : "The invite email could not be sent. Use Copy invite message and send it on WhatsApp.";
+  r.emailSent ? "Invite email sent." : `The invite email could not be sent. ${emailProblemText(r.emailProblem)} Use Copy invite message and send it on WhatsApp.`;
 
 export async function addStudentAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const me = await requireCollegeAdmin();
