@@ -106,7 +106,7 @@ describe("seats", () => {
     await expect(addStudent(ended.actor, { name: "Late Student", email: "late@college.example.test" }, meta, deps)).rejects.toMatchObject({ status: 409 });
   });
 
-  it("SEAT06 an email that is already a student anywhere is refused (also across spellings); a removed student of this chapter can be added again", async () => {
+  it("SEAT06 an email that is active or invited anywhere is refused (also across spellings); a removed or revoked student can be added again, here or in another chapter", async () => {
     const a = await setup(5, "2027-01-01", "2027-12-31", "College A");
     const b = await setup(5, "2027-01-01", "2027-12-31", "College B");
     const { deps } = mailbox();
@@ -115,10 +115,19 @@ describe("seats", () => {
     await expect(addStudent(b.actor, { name: "Dotted Name", email: "dot+x@gmail.com" }, meta, deps)).rejects.toMatchObject({ status: 409 });
     const m = await db.member.findFirstOrThrow();
     await revokeInvite(a.actor, m.id, meta);
-    await expect(addStudent(b.actor, { name: "Dotted Name", email: "dot@gmail.com" }, meta, deps)).rejects.toMatchObject({ status: 409 }); // removed from A: not B's to take
+    // revoked in A: free again for the same chapter...
     const again = await addStudent(a.actor, { name: "Dotted Name", email: "dot@gmail.com" }, meta, deps);
     expect(again.memberId).toBe(m.id);
     expect((await db.member.findUniqueOrThrow({ where: { id: m.id } })).status).toBe("INVITED");
+    // ...and for another chapter: the same record moves there, A's seat is freed, B's is used
+    await revokeInvite(a.actor, m.id, meta);
+    const moved = await addStudent(b.actor, { name: "Dotted Name", email: "dot@gmail.com" }, meta, deps);
+    expect(moved.memberId).toBe(m.id);
+    expect((await db.member.findUniqueOrThrow({ where: { id: m.id } })).chapterId).toBe(b.chapter.id);
+    expect((await listSeats(a.actor, deps.now)).seats).toHaveLength(0);
+    expect((await listSeats(b.actor, deps.now)).seats).toHaveLength(1);
+    // and now it is taken again, by B
+    await expect(addStudent(a.actor, { name: "Dotted Name", email: "dot@gmail.com" }, meta, deps)).rejects.toMatchObject({ status: 409 });
   });
 
   it("SEAT07 a college admin only ever sees and changes their own chapter; other roles and unlinked admins are refused", async () => {

@@ -88,12 +88,13 @@ export async function addStudent(actor: SessionAdmin, raw: unknown, meta: Meta, 
     const check = canEnrol(like(ch), await used(tx, ch.id), todayInIndia(now));
     if (!check.ok) throw new HttpError(409, check.reason === "no_free_seat" ? "No free seats. Remove or revoke a student first." : check.reason === "chapter_suspended" ? "This chapter is suspended." : "This chapter has ended, so new students cannot be added.");
     const existing = await tx.member.findUnique({ where: { emailKey } });
-    if (existing && (existing.status !== "DEACTIVATED" || existing.chapterId !== ch.id)) throw new HttpError(409, MSG_TAKEN, { fields: { email: MSG_TAKEN } });
+    // A student who is active or invited anywhere is taken. One who was removed or revoked (DEACTIVATED) is free again, for this chapter or any other (DC-026).
+    if (existing && existing.status !== "DEACTIVATED") throw new HttpError(409, MSG_TAKEN, { fields: { email: MSG_TAKEN } });
     const member = existing
-      ? await tx.member.update({ where: { id: existing.id }, data: { name: d.name, email: d.email, status: "INVITED", deactivatedAt: null } })
+      ? await tx.member.update({ where: { id: existing.id }, data: { name: d.name, email: d.email, status: "INVITED", deactivatedAt: null, chapterId: ch.id } })
       : await tx.member.create({ data: { name: d.name, email: d.email, emailKey, chapterId: ch.id } });
     const inv = await issueInvite(tx, member.id, now);
-    await audit(tx, { actorId: actor.id, action: "seat.add", entity: "member", entityId: member.id, after: { chapterId: ch.id, reactivated: !!existing }, ip: meta.ip, userAgent: meta.userAgent });
+    await audit(tx, { actorId: actor.id, action: "seat.add", entity: "member", entityId: member.id, after: { chapterId: ch.id, reactivated: !!existing, fromChapterId: existing?.chapterId ?? null }, ip: meta.ip, userAgent: meta.userAgent });
     return { memberId: member.id, invite: inv };
   });
   const r = await sendInviteEmail(deps, { id: memberId, name: d.name, email: d.email }, ch.name, invite);
