@@ -1,9 +1,11 @@
 "use server";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { db } from "@/lib/db";
 import { INVITE_COOKIE, memberCookieOptions, signIn } from "@/server/identity/auth";
-import { endMemberSession, MEMBER_SESSION_COOKIE } from "@/server/identity/session";
 import { SIGN_IN_PATHS } from "@/server/identity/callback";
+import { registerMember } from "@/server/identity/register";
+import { completeTakeover, endMemberSession, MEMBER_SESSION_COOKIE, MEMBER_SESSION_MS, readTakeoverTicket, resolveMemberSession, TAKEOVER_COOKIE } from "@/server/identity/session";
 
 const PROVIDERS = new Set(["google", "microsoft-entra-id", "github"]);
 
@@ -20,5 +22,49 @@ export async function signOutMember() {
   const jar = await cookies();
   await endMemberSession(jar.get(MEMBER_SESSION_COOKIE)?.value);
   jar.delete(MEMBER_SESSION_COOKIE);
+  redirect(SIGN_IN_PATHS.home);
+}
+
+/** "Sign in again" on the signed-out-elsewhere card: drops the dead cookie so the normal sign-in shows. */
+export async function signInAgain() {
+  (await cookies()).delete(MEMBER_SESSION_COOKIE);
+  redirect(SIGN_IN_PATHS.home);
+}
+
+/** "Continue here": the ticket proves this browser just signed in as that member; the other device is signed out. */
+export async function continueHere() {
+  const jar = await cookies();
+  const memberId = readTakeoverTicket(jar.get(TAKEOVER_COOKIE)?.value);
+  jar.delete(TAKEOVER_COOKIE);
+  if (!memberId) redirect(SIGN_IN_PATHS.home);
+  const h = await headers();
+  const token = await completeTakeover(memberId, { ip: h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null, userAgent: h.get("user-agent") });
+  if (!token) redirect(SIGN_IN_PATHS.blocked);
+  jar.set(MEMBER_SESSION_COOKIE, token, { ...memberCookieOptions, maxAge: Math.floor(MEMBER_SESSION_MS / 1000) });
+  const registered = !!(await db.member.findUnique({ where: { id: memberId }, select: { registeredAt: true } }))?.registeredAt;
+  redirect(registered ? SIGN_IN_PATHS.home : SIGN_IN_PATHS.firstTime);
+}
+
+export async function cancelTakeover() {
+  (await cookies()).delete(TAKEOVER_COOKIE);
+  redirect(SIGN_IN_PATHS.home);
+}
+
+export type RegisterState = { errors?: Record<string, string>; values?: Record<string, string | boolean> };
+
+/** One-time registration. The member comes from the session cookie, never from the form. */
+export async function submitRegistration(_prev: RegisterState, formData: FormData): Promise<RegisterState> {
+  const me = await resolveMemberSession((await cookies()).get(MEMBER_SESSION_COOKIE)?.value);
+  if (!me) redirect(SIGN_IN_PATHS.home);
+  const values = {
+    fullName: String(formData.get("fullName") ?? ""),
+    mobile: String(formData.get("mobile") ?? "").trim(),
+    yearOfStudy: String(formData.get("yearOfStudy") ?? ""),
+    college: String(formData.get("college") ?? ""),
+    whatsappOptIn: formData.get("whatsappOptIn") === "on",
+    consent: formData.get("consent") === "on",
+  };
+  const r = await registerMember(me.memberId, values);
+  if (!r.ok) return { errors: r.errors, values };
   redirect(SIGN_IN_PATHS.home);
 }

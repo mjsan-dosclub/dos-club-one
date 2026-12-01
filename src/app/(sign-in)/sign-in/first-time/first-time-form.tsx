@@ -1,0 +1,60 @@
+"use client";
+import { useActionState } from "react";
+import { YEAR_OPTIONS } from "@/lib/validation/member";
+import { submitRegistration, type RegisterState } from "../actions";
+
+const Req = () => <span className="one-req" aria-hidden="true"> *</span>;
+
+export function FirstTimeForm({ defaults }: { defaults: { fullName: string; college: string; email: string } }) {
+  const [state, action, pending] = useActionState<RegisterState, FormData>(submitRegistration, {});
+  const e = state.errors ?? {};
+  const v = state.values ?? {};
+  return (
+    <form action={action} className="one-stack" style={{ gap: 16 }} noValidate>
+      {e.form && <div role="alert" className="one-error">{e.form}</div>}
+      <div className="one-field">
+        <label htmlFor="fullName">Full name as on your certificate<Req /></label>
+        <input id="fullName" name="fullName" className="one-input" required autoComplete="name" defaultValue={String(v.fullName ?? defaults.fullName)} aria-invalid={!!e.fullName} aria-describedby="fullName-h" />
+        <div id="fullName-h" className={e.fullName ? "one-error" : "one-help"}>{e.fullName ?? "You can confirm this once. Later changes go through Super Admin."}</div>
+      </div>
+      <div className="one-grid-2">
+        <div className="one-field">
+          <label htmlFor="mobile">Mobile number<Req /></label>
+          <input id="mobile" name="mobile" className="one-input" required inputMode="numeric" autoComplete="tel-national" maxLength={10} placeholder="10-digit number" defaultValue={String(v.mobile ?? "")} aria-invalid={!!e.mobile} aria-describedby="mobile-h" />
+          <div id="mobile-h" className={e.mobile ? "one-error" : "one-help"}>{e.mobile ?? "For session reminders."}</div>
+        </div>
+        <div className="one-field">
+          <label htmlFor="yearOfStudy">Year of study<Req /></label>
+          <select id="yearOfStudy" name="yearOfStudy" className="one-input" required defaultValue={String(v.yearOfStudy ?? "")} aria-invalid={!!e.yearOfStudy} aria-describedby="year-h">
+            <option value="" disabled>Select year</option>
+            {YEAR_OPTIONS.map((y) => <option key={y} value={y}>{y}</option>)}
+          </select>
+          {e.yearOfStudy && <div id="year-h" className="one-error">{e.yearOfStudy}</div>}
+        </div>
+      </div>
+      <div className="one-field">
+        <label htmlFor="college">College<Req /></label>
+        <input id="college" name="college" className="one-input" required autoComplete="organization" defaultValue={String(v.college ?? defaults.college)} aria-invalid={!!e.college} aria-describedby="college-h" />
+        <div id="college-h" className={e.college ? "one-error" : "one-help"}>{e.college ?? "Pre-filled when your college invited you."}</div>
+      </div>
+      <div className="one-field">
+        <label htmlFor="email">Email<Req /></label>
+        <input id="email" className="one-input" readOnly value={defaults.email} aria-describedby="email-h" />
+        <div id="email-h" className="one-help">From your sign-in account. Cannot be changed.</div>
+      </div>
+      <label className="one-check">
+        <input type="checkbox" name="whatsappOptIn" defaultChecked={v.whatsappOptIn === true} />
+        <span>Send me session reminders on WhatsApp. optional</span>
+      </label>
+      <div>
+        <label className="one-check">
+          <input type="checkbox" name="consent" required defaultChecked={v.consent === true} aria-invalid={!!e.consent} />
+          <span>I am 18 or older and consent to Descience Open Source Club storing my details to run sessions and issue certificates.<Req /></span>
+        </label>
+        {e.consent && <div className="one-error" role="alert">{e.consent}</div>}
+      </div>
+      <button className="one-btn one-btn-block" type="submit" disabled={pending}>{pending ? "Saving…" : "Save and continue"}</button>
+      <div className="one-sub"><span className="one-req">*</span> required</div>
+    </form>
+  );
+}

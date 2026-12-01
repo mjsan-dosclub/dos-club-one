@@ -15,6 +15,7 @@
 - OQ-8 Student session length is not in SCOPE.md. Provisional 8 h absolute (src/server/identity/session.ts, same as T-Portal admins); no idle timeout yet. Owner to confirm.
 - OQ-9 Wording for chapter states on the blocked screen (chapter not active, grace period, expired) comes with M2 chapters; M1 screens use the canvas copy.
 - OQ-10 Year-of-study options: the canvas shows the dropdown without its list. Provisional: 1st to 4th year, 5th year or above (src/lib/validation/member.ts).
+- OQ-12 Wording for the "this sign-in belongs to another member" case (I10) and the target of "Contact college admin": the canvas has neither; plain wording and the support mailbox are used.
 - OQ-11 The sign-in hero shows "20 episodes, 2,056 registrations, 52 weeks" and placeholder speaker cards in the canvas. Real numbers need OSF data (OQ-1); the build shows no invented figures until then.
 - OQ-5 RESOLVED by DC-009 (multi-schema verified: prisma validate, generate and migrate deploy all ran).
 | 2026-12-01 | DC-004 | OAuth library: Auth.js (`next-auth` 5.0.0-beta.32, exact pin; beta because v5 is the Next 16 line). Used for the provider handshake only; our own session table keeps single-session and 60-second deactivation checks. Resolves OQ-4. | Owner (chat) |

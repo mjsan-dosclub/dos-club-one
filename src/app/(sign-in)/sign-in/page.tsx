@@ -1,38 +1,139 @@
+import Image from "next/image";
 import { cookies } from "next/headers";
-import { AuthCard } from "../../(auth)/auth-card";
-import { MEMBER_SESSION_COOKIE, resolveMemberSession } from "@/server/identity/session";
-import { signOutMember, startSignIn } from "./actions";
+import { redirect } from "next/navigation";
+import { db } from "@/lib/db";
+import { formatClock } from "@/lib/format-time";
+import { SIGN_IN_PATHS } from "@/server/identity/callback";
+import { decodeFlash, FLASH_COOKIE } from "@/server/identity/flash";
+import { getInvitePreview } from "@/server/identity/invite";
+import { MEMBER_SESSION_COOKIE, resolveMemberSession, sessionEndReason } from "@/server/identity/session";
+import { Notice, OSF_URL, OneShell, ProviderButtons } from "../ui";
+import { signInAgain, signOutMember } from "./actions";
 
-export const metadata = { title: "Sign in" };
+export const metadata = { title: { absolute: "Sign in · DOS Club One" } };
 
-const PROVIDERS = [
-  { id: "google", label: "Continue with Google" },
-  { id: "microsoft-entra-id", label: "Continue with Microsoft" },
-  { id: "github", label: "Continue with GitHub" },
-];
-
-// TODO(QUESTION) OQ-9: all sign-in screen copy here and on /sign-in/pending and /sign-in/blocked is a plain placeholder; owner to supply final wording.
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ invite?: string; error?: string }> }) {
   const { invite, error } = await searchParams;
-  const me = await resolveMemberSession((await cookies()).get(MEMBER_SESSION_COOKIE)?.value);
+  const jar = await cookies();
+  const token = jar.get(MEMBER_SESSION_COOKIE)?.value;
+  const me = await resolveMemberSession(token);
+
   if (me) {
+    const registered = !!(await db.member.findUnique({ where: { id: me.memberId }, select: { registeredAt: true } }))?.registeredAt;
+    if (!registered) redirect(SIGN_IN_PATHS.firstTime);
+    // Placeholder landing until the student Home (canvas 08) arrives in M3.
     return (
-      <AuthCard title="You are signed in" subtitle={me.name} tagline="DOS Club One">
-        <form action={signOutMember}>
-          <button className="btn btn-primary" type="submit">Sign out</button>
-        </form>
-      </AuthCard>
+      <OneShell>
+        <div className="one-center">
+          <div className="one-card one-card-narrow">
+            <div className="one-eyebrow">Signed in</div>
+            <div className="one-title">Hello, {me.name.split(" ")[0]}</div>
+            <form action={signOutMember} className="one-actions">
+              <button className="one-btn one-btn-ghost" type="submit">Sign out</button>
+            </form>
+          </div>
+        </div>
+      </OneShell>
     );
   }
+
+  const ended = token ? await sessionEndReason(token) : null;
+  if (ended) {
+    return (
+      <OneShell>
+        <div className="one-center">
+          <div className="one-card one-card-narrow">
+            <span className="one-badge one-badge-danger">Signed in elsewhere</span>
+            <h3>You were signed out</h3>
+            <p>Your account was opened on another device at {formatClock(ended.at)}. Sign in again to continue here.</p>
+            <form action={signInAgain} className="one-actions">
+              <button className="one-btn" type="submit">Sign in again</button>
+            </form>
+          </div>
+        </div>
+      </OneShell>
+    );
+  }
+
+  // Invite landing (canvas 05): only for a token that is still valid.
+  const preview = invite ? await getInvitePreview(invite) : null;
+  if (invite && preview) {
+    const flash = decodeFlash(jar.get(FLASH_COOKIE)?.value);
+    const mismatch = flash?.kind === "invite_mismatch" ? flash : null;
+    return (
+      <OneShell>
+        <main className="one-invite">
+          <div style={{ flex: 1, minWidth: 280 }}>
+            <span className="one-badge one-badge-info" style={{ marginBottom: 14 }}>Seat invite</span>
+            <h1>{preview.college ?? "Your college"}<br />has reserved a seat for you</h1>
+            <p className="one-sub" style={{ fontSize: 16, maxWidth: 460, marginTop: 16 }}>This link works once and only for the email your college registered. Sign in with that account to claim your seat.</p>
+          </div>
+          <div className="one-card one-invite-panel">
+            <div className="one-eyebrow">Invited email</div>
+            <div className="one-mono" style={{ fontSize: 14, margin: "6px 0 18px" }}>{preview.maskedEmail}</div>
+            <ProviderButtons invite={invite} pill />
+            {mismatch && (
+              <div style={{ marginTop: 16 }}>
+                <Notice danger title="This is a different account">
+                  {mismatch.email ? `You signed in as ${mismatch.email}. ` : ""}Use the account the invite was sent to, or ask your college admin to resend it to another email.
+                </Notice>
+              </div>
+            )}
+          </div>
+        </main>
+      </OneShell>
+    );
+  }
+
+  // Main sign-in (canvas Main). The speaker cards and the episode / registration counts in the canvas need OSF data (DECISIONS OQ-11), so they are not shown.
   return (
-    <AuthCard title="Sign in" subtitle="Use the Google, Microsoft or GitHub account linked to your DOS Club invitation." tagline="DOS Club One">
-      {error && <p role="alert" className="hint" style={{ marginBottom: "1rem" }}>Sign-in did not complete. Please try again.</p>}
-      <form action={startSignIn} style={{ display: "grid", gap: "0.75rem" }}>
-        {invite && <input type="hidden" name="invite" value={invite} />}
-        {PROVIDERS.map((p) => (
-          <button key={p.id} className="btn btn-primary" type="submit" name="provider" value={p.id}>{p.label}</button>
-        ))}
-      </form>
-    </AuthCard>
+    <div className="one-shell">
+      <div className="one-split">
+        <section className="one-hero" aria-label="About DOS Club One">
+          <div>
+            <div className="one-brand">
+              <Image src="/brand/dos-club-logo.png" alt="Descience Open Source Club" width={133} height={40} priority />
+              <span className="one-tag">ONE</span>
+            </div>
+            <h1>
+              Your Friday night just got a <span className="one-grad-text">commit history.</span>
+            </h1>
+            <p>Live every Friday at 7 PM IST. Learn from people who ship real software, then map your skills to real roles.</p>
+          </div>
+          <div className="one-features">
+            <div className="one-feature"><b>Certificates</b><span>Every session you attend, verifiable.</span></div>
+            <div className="one-feature"><b>Skills DNA</b><span>Map your skills to roles. New roles added often.</span></div>
+            <div className="one-feature"><b>Hackathons</b><span>Find teams and events.</span></div>
+          </div>
+        </section>
+        <section className="one-signin" aria-labelledby="signin-title">
+          <div className="one-signin-body">
+            <div className="one-signin-inner">
+              <h2 id="signin-title">Welcome back</h2>
+              <div className="one-sub" style={{ fontSize: 14, margin: "6px 0 24px" }}>Sign in to DOS Club One</div>
+              {error && (
+                <div style={{ marginBottom: 16 }}>
+                  <Notice danger title="Sign-in did not complete">Please try again.</Notice>
+                </div>
+              )}
+              <ProviderButtons />
+              <div style={{ marginTop: 22 }}>
+                <Notice title="DOS Club One is invite-only">Use the account your invitation was sent to.</Notice>
+              </div>
+              <div className="one-sub" style={{ marginTop: 22, fontSize: 12 }}>By signing in you agree to the Terms and Privacy Policy.</div>
+              <div style={{ marginTop: 22, borderTop: "1px solid var(--one-border)", paddingTop: 18, fontSize: 13.5 }}>
+                Need access?{" "}
+                <a className="one-link" href={OSF_URL}>Join through Open Source Friday &#8599;</a>
+              </div>
+            </div>
+          </div>
+          <div className="one-signin-foot">
+            <span>&copy; 2026 Descience Open Source Club</span>
+            <span>Help &middot; Privacy &middot; Terms</span>
+          </div>
+        </section>
+      </div>
+    </div>
   );
 }
+

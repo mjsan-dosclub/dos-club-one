@@ -1,0 +1,91 @@
+/* DOS Club One screens (sign-in family). Built from the design canvas; colours only through tokens.css. */
+.one-shell { position: relative; z-index: 1; min-height: 100dvh; display: flex; flex-direction: column; color: var(--text); font-family: var(--font-display); font-size: 14px;
+  background-color: var(--bg); background-image: linear-gradient(var(--one-grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--one-grid-line) 1px, transparent 1px); background-size: 36px 36px; }
+.one-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 18px 48px; background: var(--glass-strong); border-bottom: 1px solid var(--one-border); }
+.one-brand { display: flex; align-items: center; gap: 12px; }
+.one-brand img { height: 40px; width: auto; display: block; }
+.one-tag { font-family: var(--font-code); font-size: 11px; letter-spacing: 0.14em; color: var(--text-muted); border-left: 1px solid var(--one-border); padding-left: 12px; }
+.one-header-links { display: flex; align-items: center; gap: 20px; font-size: 13px; flex-wrap: wrap; }
+.one-muted { color: var(--text-muted); }
+.one-link { color: var(--dos-primary-dark); font-weight: 600; text-decoration: none; }
+.one-link:hover { text-decoration: underline; }
+.one-main { flex: 1; display: flex; }
+.one-footer { padding: 18px 48px; border-top: 1px solid var(--one-border); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--text-muted); font-size: 12px; background: var(--surface); }
+.one-footer .one-mono { font-family: var(--font-code); }
+.one-card { background: var(--surface); border: 1px solid var(--one-border); border-radius: 18px; padding: 28px; box-shadow: var(--one-shadow-card); }
+.one-eyebrow { font-family: var(--font-code); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+.one-center { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 24px; }
+.one-card-narrow { width: min(540px, 100%); }
+.one-title { font-size: 24px; font-weight: 600; margin: 6px 0 4px; }
+.one-sub { color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+.one-badge { display: inline-block; font-family: var(--font-code); font-size: 11px; letter-spacing: 0.03em; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.one-badge-warn { color: var(--one-amber); background: var(--one-amber-tint); }
+.one-badge-danger { color: var(--one-red); background: var(--one-red-tint); }
+.one-badge-info { color: var(--dos-accent); background: var(--one-blue-tint); }
+.one-badge-ok { color: var(--dos-primary-dark); background: var(--one-green-tint); }
+.one-btn { display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-code); font-size: 12.5px; font-weight: 500; letter-spacing: 0.02em; border-radius: 999px; padding: 11px 20px; cursor: pointer; text-decoration: none; border: 1px solid var(--dos-primary-dark); background: var(--dos-primary-dark); color: var(--surface); }
+.one-btn:hover { filter: brightness(0.95); }
+.one-btn:focus-visible, .one-provider:focus-visible, .one-input:focus-visible { outline: 2px solid var(--dos-accent); outline-offset: 2px; }
+.one-btn-ghost { background: var(--surface); color: var(--text); border-color: var(--one-border); }
+.one-btn-block { width: 100%; }
+.one-actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.one-provider { width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px; background: var(--surface); border: 1px solid var(--one-border); border-radius: 12px; padding: 13px 18px; font-size: 14.5px; font-weight: 500; color: var(--text); font-family: var(--font-display); cursor: pointer; }
+.one-provider:hover { background: var(--bg); }
+.one-provider-pill { border-radius: 999px; padding: 12px 18px; justify-content: flex-start; font-size: 14px; }
+.one-chip { width: 20px; height: 20px; border-radius: 5px; background: var(--one-chip); font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.one-notice { display: flex; gap: 12px; border-radius: 14px; padding: 12px 14px; border: 1px solid var(--one-blue-line); background: var(--one-blue-tint); }
+.one-notice-danger { background: var(--one-red-tint); border-color: var(--one-red-line); }
+.one-notice-icon { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--dos-accent); color: var(--surface); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.one-notice-danger .one-notice-icon { background: var(--one-red); }
+.one-notice b { display: block; font-size: 14px; font-weight: 600; }
+.one-notice span { display: block; color: var(--text-muted); font-size: 13px; line-height: 1.45; margin-top: 2px; }
+.one-stack { display: flex; flex-direction: column; }
+.one-field label, .one-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.one-req { color: var(--one-red); }
+.one-input { width: 100%; box-sizing: border-box; border: 1px solid var(--one-border); background: var(--surface); border-radius: 12px; padding: 12px 14px; font-size: 14px; font-family: var(--font-display); color: var(--text); }
+.one-input::placeholder { color: var(--one-placeholder); }
+.one-input[readonly] { background: var(--bg); }
+.one-input[aria-invalid="true"] { border-color: var(--one-red); }
+.one-help { color: var(--text-muted); font-size: 12px; margin-top: 5px; }
+.one-error { color: var(--one-red); font-size: 12px; margin-top: 5px; }
+.one-check { display: flex; gap: 10px; font-size: 12.5px; color: var(--text-muted); line-height: 1.45; align-items: flex-start; }
+.one-check input { flex: none; width: 16px; height: 16px; margin-top: 1px; accent-color: var(--dos-primary-dark); }
+.one-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.one-mono { font-family: var(--font-code); }
+/* sign-in split screen (canvas Main) */
+.one-split { flex: 1; display: flex; font-family: var(--font-display); }
+.one-hero { flex: 1.25; position: relative; border-right: 1px solid var(--one-border); padding: 40px 48px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
+.one-hero h1 { font-size: 38px; line-height: 1.08; letter-spacing: -0.03em; font-weight: 600; margin: 34px 0 0; max-width: 470px; }
+.one-grad-text { background: var(--one-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.one-hero p { color: var(--text-muted); font-size: 14.5px; line-height: 1.55; margin-top: 12px; max-width: 470px; }
+.one-features { display: flex; gap: 12px; }
+.one-feature { background: var(--glass-strong); border: 1px solid var(--one-border); border-radius: 14px; padding: 12px 14px; flex: 1; }
+.one-feature b { display: block; font-size: 13.5px; font-weight: 600; }
+.one-feature span { display: block; color: var(--text-muted); font-size: 12px; line-height: 1.4; margin-top: 2px; }
+.one-signin { flex: 1; background: var(--surface); display: flex; flex-direction: column; }
+.one-signin-body { flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px 24px; }
+.one-signin-inner { width: min(380px, 100%); }
+.one-signin-inner h2 { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+.one-signin-foot { padding: 18px 40px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-family: var(--font-code); font-size: 11px; color: var(--text-muted); }
+/* invite (canvas 05) */
+.one-invite { flex: 1; display: flex; align-items: center; gap: 40px; padding: 40px 64px; flex-wrap: wrap; }
+.one-invite h1 { margin: 0; font-size: 46px; line-height: 1.08; letter-spacing: -0.03em; font-weight: 600; }
+.one-invite-panel { width: min(420px, 100%); flex: none; }
+/* blocked cards (canvas 06) */
+.one-card h3 { font-size: 19px; font-weight: 600; margin: 12px 0 6px; }
+.one-card p { color: var(--text-muted); font-size: 13px; line-height: 1.5; margin: 0; }
+/* other-device dialog (canvas 07) */
+.one-scrim { position: fixed; inset: 0; z-index: 5; background: var(--one-scrim); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.one-dialog { width: min(480px, 100%); }
+.one-dialog h2 { font-size: 22px; font-weight: 600; margin: 6px 0 8px; }
+.one-device { background: var(--bg); border-radius: 12px; padding: 12px 14px; font-size: 13px; margin: 14px 0; }
+@media (max-width: 900px) {
+  .one-split { flex-direction: column; }
+  .one-hero { border-right: 0; border-bottom: 1px solid var(--one-border); padding: 28px 24px; }
+  .one-hero h1 { font-size: 30px; margin-top: 20px; }
+  .one-features { flex-direction: column; }
+  .one-header, .one-footer { padding: 14px 20px; }
+  .one-invite { padding: 28px 20px; }
+  .one-invite h1 { font-size: 32px; }
+  .one-grid-2 { grid-template-columns: 1fr; }
+}

@@ -4,6 +4,8 @@ import { decrypt, encrypt, randomToken, sha256Hex } from "@/server/auth/crypto";
 import { describeUserAgent } from "./user-agent";
 
 export const MEMBER_SESSION_COOKIE = "dos_member_session";
+export const TAKEOVER_COOKIE = "dos_takeover";
+export const TICKET_MAX_AGE_S = 5 * 60;
 // TODO(QUESTION) OQ-8: student session length is not in SCOPE.md. Provisional: the T-Portal admin absolute limit (8 h).
 export const MEMBER_SESSION_MS = 8 * 60 * 60 * 1000;
 const TOUCH_EVERY_MS = 60 * 1000;

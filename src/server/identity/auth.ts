@@ -5,7 +5,8 @@ import GitHub from "next-auth/providers/github";
 import Google from "next-auth/providers/google";
 import MicrosoftEntraID from "next-auth/providers/microsoft-entra-id";
 import { handleProviderCallback, SIGN_IN_PATHS, type CallbackInput } from "./callback";
-import { MEMBER_SESSION_COOKIE, MEMBER_SESSION_MS } from "./session";
+import { encodeFlash, FLASH_COOKIE, FLASH_MAX_AGE_S } from "./flash";
+import { MEMBER_SESSION_COOKIE, MEMBER_SESSION_MS, TAKEOVER_COOKIE, TICKET_MAX_AGE_S } from "./session";
 
 export const INVITE_COOKIE = "dos_invite";
 export const memberCookieOptions = { httpOnly: true, secure: true, sameSite: "lax" as const, path: "/" };
@@ -28,7 +29,7 @@ export const { handlers, signIn } = NextAuth({
       const inviteToken = jar.get(INVITE_COOKIE)?.value ?? null;
       jar.delete(INVITE_COOKIE);
       const h = await headers();
-      const ctx = { ip: h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null, userAgent: h.get("user-agent") };
+      const ctx = { ip: h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null, userAgent: h.get("user-agent"), currentSessionToken: jar.get(MEMBER_SESSION_COOKIE)?.value ?? null };
 
       let input: CallbackInput;
       if (account.provider === "google") input = { provider: "google", raw: profile as never, inviteToken };
@@ -38,6 +39,8 @@ export const { handlers, signIn } = NextAuth({
 
       const r = await handleProviderCallback(input, undefined, ctx);
       if (r.sessionToken) jar.set(MEMBER_SESSION_COOKIE, r.sessionToken, { ...memberCookieOptions, maxAge: Math.floor(MEMBER_SESSION_MS / 1000) });
+      if (r.takeoverTicket) jar.set(TAKEOVER_COOKIE, r.takeoverTicket, { ...memberCookieOptions, maxAge: TICKET_MAX_AGE_S });
+      if (r.flash) jar.set(FLASH_COOKIE, encodeFlash(r.flash), { ...memberCookieOptions, maxAge: FLASH_MAX_AGE_S });
       return r.redirect;
     },
   },
