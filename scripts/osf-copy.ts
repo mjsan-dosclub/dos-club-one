@@ -16,17 +16,24 @@ if (new URL(sourceUrl).host === new URL(targetUrl).host && new URL(sourceUrl).pa
   console.error("Source and target are the same database. Stopping.");
   process.exit(1);
 }
-const source = new pg.Client({ connectionString: sourceUrl });
-const target = new pg.Client({ connectionString: targetUrl });
-await source.connect();
-await target.connect();
-try {
-  await source.query("SET default_transaction_read_only = on");
-  const rows = await copyOsf(source, target, { apply });
-  console.log(apply ? "COPIED (counts only)" : "DRY RUN (nothing written)");
-  console.table(rows);
-  if (!apply) console.log("Check the counts, then run again with --apply.");
-} finally {
-  await source.end();
-  await target.end();
+async function main() {
+  const source = new pg.Client({ connectionString: sourceUrl });
+  const target = new pg.Client({ connectionString: targetUrl });
+  await source.connect();
+  await target.connect();
+  try {
+    await source.query("SET default_transaction_read_only = on");
+    const rows = await copyOsf(source, target, { apply });
+    console.log(apply ? "COPIED (counts only)" : "DRY RUN (nothing written)");
+    console.table(rows);
+    if (!apply) console.log("Check the counts, then run again with --apply.");
+  } finally {
+    await source.end();
+    await target.end();
+  }
 }
+
+main().catch((e) => {
+  console.error("Copy failed:", e instanceof Error ? e.message : e);
+  process.exit(1);
+});
