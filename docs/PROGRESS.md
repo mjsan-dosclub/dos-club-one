@@ -5,3 +5,4 @@
 - 2026-12-01 M1 step 2: next-auth 5.0.0-beta.32 added (DC-004, lockfile updated with --package-lock-only, not install-tested: xlsx host blocked here). Provider profile mapping with I03/I09 tests. [ran] 23 tests passed.
 - 2026-12-01 M1: fixed TS2554 in tests/unit/identity.test.ts (found by owner's npm run verify). Owner run: npm ci ok, prisma validate ok (base schema). Lesson: typecheck test files too before pushing.
 - 2026-12-01: moved from chat to Claude Code. KICKOFF.md added; T-Portal kickoff archived.
+- 2026-12-01 SEC-10: bumped next to 16.4.6 and audit-fixed zod/mysql2/deepmerge-ts/prisma (DC-007); effect documented as CLI-only exception. [ran] npm run verify: 172 passed.
