@@ -175,3 +175,6 @@
 .ev-img-wide { width: 200px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 1px solid var(--one-border); }
 .ev-img-round { width: 96px; height: 96px; object-fit: cover; border-radius: 50%; border: 1px solid var(--one-border); }
 .ev-img-empty { background: var(--bg); display: block; }
+.crop-overlay { position: fixed; inset: 0; background: var(--one-scrim); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+.crop-card { background: var(--surface); border-radius: 16px; padding: 20px; width: min(560px, 100%); max-height: 100%; overflow: auto; }
+.crop-stage { position: relative; height: 340px; background: var(--text); border-radius: 12px; overflow: hidden; }

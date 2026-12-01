@@ -38,10 +38,23 @@ describe("media processing and upload", () => {
     expect(calls).toHaveLength(1);
     expect(calls[0]!.url).toMatch(/^https:\/\/proj\.supabase\.co\/storage\/v1\/object\/event-media\/events\/profile-/);
     const h = new Headers(calls[0]!.init.headers);
-    expect(h.get("authorization")).toBe("Bearer service-test-key");
+    expect(h.get("authorization")).toBeNull(); // not a JWT: apikey only (MED09)
     expect(h.get("apikey")).toBe("service-test-key");
     expect(h.get("content-type")).toBe("image/webp");
     expect((await sharp(calls[0]!.init.body as Buffer).metadata()).format).toBe("webp");
+  });
+  it("MED09 a new-style secret key goes only in the apikey header; an old JWT service key goes in both", async () => {
+    const seen: Headers[] = [];
+    const fake = (async (_u: string, init: RequestInit) => { seen.push(new Headers(init.headers)); return new Response("{}", { status: 200 }); }) as unknown as typeof fetch;
+    const admin = asSession((await makeAdmin("SUPER_ADMIN")).admin);
+    const buffer = await pic(50, 50);
+    process.env.SUPABASE_SERVICE_ROLE_KEY = "sb_secret_test_value";
+    await uploadEventImage({ buffer, kind: "cover", actor: admin, fetchImpl: fake });
+    expect(seen[0]!.get("apikey")).toBe("sb_secret_test_value");
+    expect(seen[0]!.get("authorization")).toBeNull();
+    process.env.SUPABASE_SERVICE_ROLE_KEY = "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIn0.c2ln";
+    await uploadEventImage({ buffer, kind: "cover", actor: admin, fetchImpl: fake });
+    expect(seen[1]!.get("authorization")).toBe("Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIn0.c2ln");
   });
   it("MED05 wrong types are refused: SVG, GIF, text pretending to be an image, and files that cannot be decoded", async () => {
     const admin = asSession((await makeAdmin("SUPER_ADMIN")).admin);

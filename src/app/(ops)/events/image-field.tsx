@@ -2,34 +2,42 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import type { ImageKind } from "@/lib/media";
+import { CropDialog } from "./crop-dialog";
 
-// Picture upload for the event form (DC-038, DC-044). The browser shrinks the picture first (the request limit is 4 MB), the server checks the
-// real file type, crops it from the centre to the shape and stores it. The form only sends this field when it changed, so an old picture stays.
-const MAX_SIDE = 2000;
-
-async function shrink(file: File): Promise<Blob> {
-  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
-  const c = document.createElement("canvas");
-  c.width = Math.round(bmp.width * scale);
-  c.height = Math.round(bmp.height * scale);
-  c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
-  return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("shrink failed"))), "image/webp", 0.9));
-}
-
+// Picture upload for the event form (DC-038, DC-044, DC-045). The person drags and zooms to crop, the browser sends the cropped picture (the request
+// limit is 4 MB), the server checks the real file type, crops again to the exact shape and stores it. The form only sends this field when it
+// changed, so an old picture stays.
 export function ImageField({ name, label, kind, current, help, error }: { name: string; label: string; kind: ImageKind; current: string; help?: string; error?: string }) {
   const [value, setValue] = useState<string | null>(null); // null = unchanged
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const [pending, setPending] = useState<{ file: File; src: string } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const shown = value === null ? current : value;
   const wide = kind !== "profile";
 
-  async function pick(file: File | undefined) {
+  function choose(file: File | undefined) {
     if (!file) return;
-    setBusy(true); setMsg("");
+    setMsg("");
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+      setMsg("Use a JPG, PNG or WebP picture.");
+      if (input.current) input.current.value = "";
+      return;
+    }
+    setPending({ file, src: URL.createObjectURL(file) });
+  }
+
+  function close() {
+    if (pending) URL.revokeObjectURL(pending.src);
+    setPending(null);
+    if (input.current) input.current.value = "";
+  }
+
+  async function upload(blob: Blob) {
+    close();
+    setBusy(true);
+    setMsg("");
     try {
-      const blob = await shrink(file);
       const fd = new FormData();
       fd.set("file", new File([blob], "picture.webp", { type: "image/webp" }));
       fd.set("kind", kind);
@@ -41,7 +49,6 @@ export function ImageField({ name, label, kind, current, help, error }: { name: 
       setMsg(e instanceof Error ? e.message : "The picture could not be uploaded.");
     } finally {
       setBusy(false);
-      if (input.current) input.current.value = "";
     }
   }
 
@@ -56,10 +63,11 @@ export function ImageField({ name, label, kind, current, help, error }: { name: 
           <div className={wide ? "ev-img-wide ev-img-empty" : "ev-img-round ev-img-empty"} aria-hidden="true" />
         )}
         <div className="seat-actions">
-          <input id={`${name}-file`} ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="one-input" disabled={busy} onChange={(e) => pick(e.target.files?.[0])} />
+          <input id={`${name}-file`} ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="one-input" disabled={busy} onChange={(e) => choose(e.target.files?.[0])} />
           {shown && <button type="button" className="one-btn one-btn-ghost" disabled={busy} onClick={() => setValue("")}>Remove</button>}
         </div>
       </div>
+      {pending && <CropDialog file={pending.file} src={pending.src} aspect={wide ? 16 / 9 : 1} round={!wide} title={`Crop ${label.toLowerCase()}`} onDone={upload} onCancel={close} />}
       <div className={error || msg ? "one-error" : "one-help"} role={msg ? "alert" : undefined}>{busy ? "Uploading…" : error ?? msg ?? help ?? ""}</div>
     </div>
   );

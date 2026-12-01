@@ -14,3 +14,9 @@ export function sniffImage(b: Buffer): "jpeg" | "png" | "webp" | null {
   if (b.length >= 12 && b.subarray(0, 4).toString("latin1") === "RIFF" && b.subarray(8, 12).toString("latin1") === "WEBP") return "webp";
   return null;
 }
+
+/** Pixel size of a cropped area as it is uploaded: at most `maxSide` on the long side, same shape, at least 1 px. */
+export function cropOutputSize(area: { width: number; height: number }, maxSide = 2000): { width: number; height: number } {
+  const scale = Math.min(1, maxSide / Math.max(area.width, area.height));
+  return { width: Math.max(1, Math.round(area.width * scale)), height: Math.max(1, Math.round(area.height * scale)) };
+}

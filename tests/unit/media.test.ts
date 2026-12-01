@@ -20,3 +20,13 @@ describe("image types and shapes (DC-041, DC-044)", () => {
     expect(IMAGE_KINDS.past_cover).toMatchObject({ width: 1600, height: 900 });
   });
 });
+
+import { cropOutputSize } from "../../src/lib/media";
+describe("crop output", () => {
+  it("MED10 the cropped area is kept at its size unless it is larger than 2000 px, then scaled down with the same shape", () => {
+    expect(cropOutputSize({ width: 800, height: 450 })).toEqual({ width: 800, height: 450 });
+    expect(cropOutputSize({ width: 4000, height: 2250 })).toEqual({ width: 2000, height: 1125 });
+    expect(cropOutputSize({ width: 3000, height: 3000 })).toEqual({ width: 2000, height: 2000 });
+    expect(cropOutputSize({ width: 0.4, height: 0.4 })).toEqual({ width: 1, height: 1 });
+  });
+});

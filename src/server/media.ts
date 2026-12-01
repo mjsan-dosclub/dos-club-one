@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { IMAGE_KINDS, sniffImage, type ImageKind } from "@/lib/media";
 import { db } from "@/lib/db";
+import { logError } from "@/lib/log";
 import { audit } from "./audit";
 import type { SessionAdmin } from "./auth/session";
 import { HttpError } from "./http";
@@ -45,11 +46,15 @@ export async function uploadEventImage(opts: { buffer: Buffer; kind: ImageKind; 
   const path = `events/${opts.kind}-${randomUUID()}.webp`;
   const res = await (opts.fetchImpl ?? fetch)(`${base}/storage/v1/object/${BUCKET}/${path}`, {
     method: "POST",
-    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "image/webp" },
+    // New secret keys (sb_secret_...) are not JWTs and go in apikey only; the old service_role key is a JWT and may also go in Authorization (Supabase docs).
+    headers: { apikey: key, ...(/^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(key) ? { Authorization: `Bearer ${key}` } : {}), "Content-Type": "image/webp" },
     body: new Uint8Array(webp),
     signal: AbortSignal.timeout(20_000),
   });
-  if (!res.ok) throw new HttpError(502, "The picture could not be saved. Please try again.");
+  if (!res.ok) {
+    logError("media.upload", new Error(`Supabase Storage answered HTTP ${res.status}`)); // status only: never the key, the file or a person's details
+    throw new HttpError(502, "The picture could not be saved. Please try again.");
+  }
   await audit(db, { actorId: opts.actor.id, action: "media.upload", entity: "event_media", entityId: path, ip: opts.ip, userAgent: opts.userAgent });
   return { url: `${base}/storage/v1/object/public/${BUCKET}/${path}` };
 }
