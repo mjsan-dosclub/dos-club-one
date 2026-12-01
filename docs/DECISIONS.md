@@ -7,7 +7,7 @@
 
 ## Open (TODO QUESTION)
 - OQ-1 Shared database: the plan says OSF and One share one database, but the new Supabase project is empty. Decide: migrate OSF tables into it, or One reads OSF through another route. Blocks the OSF join/payment/verify pages and certificates, not student sign-in.
-- OQ-2 Email sender service for invitations (provider and sending domain).
+- OQ-2 RESOLVED by DC-016 (Sender.net).
 - OQ-3 HackOS export of the 58 approved events, DPDP privacy text and terms, certificate font and wording.
 - OQ-4 OAuth library: the OAuth/OIDC sign-in needs a library (candidates: Auth.js, or `openid-client` with hand-written routes). Neither is on any approved list. Why: hand-rolling OAuth is a security risk. Needs owner approval before install (CLAUDE.md §3). Recommendation: Auth.js with JWT sessions off and our own session table, so single-session and 60-second deactivation checks (I14) stay ours.
 - OQ-6 RESOLVED by DC-008 (forwarded invite).
@@ -16,6 +16,7 @@
 - OQ-9 Wording for chapter states on the blocked screen (chapter not active, grace period, expired) comes with M2 chapters; M1 screens use the canvas copy.
 - OQ-10 Year-of-study options: the canvas shows the dropdown without its list. Provisional: 1st to 4th year, 5th year or above (src/lib/validation/member.ts).
 - OQ-13 Microsoft-only students cannot sign in under DC-006/DC-014 (no verified email, never matched). Decide before launch how they get in: e.g. sign in with Google or GitHub instead, or a Super Admin or College admin links the identity in M2.
+- OQ-14 Invite message wording (WhatsApp copy text and email text) and invite validity (provisional 7 days): standard wording used until the owner supplies it.
 - OQ-12 Wording for the "this sign-in belongs to another member" case (I10) and the target of "Contact college admin": the canvas has neither; plain wording and the support mailbox are used.
 - OQ-11 The sign-in hero shows "20 episodes, 2,056 registrations, 52 weeks" and placeholder speaker cards in the canvas. Real numbers need OSF data (OQ-1); the build shows no invented figures until then.
 - OQ-5 RESOLVED by DC-009 (multi-schema verified: prisma validate, generate and migrate deploy all ran).
@@ -32,3 +33,4 @@
 | 2026-12-01 | DC-013 | Delivery approach (owner, chat): Option B. Build module by module (PLAN milestones M1 to M7), each with a working database, tested locally (npm run verify, browser check on local Postgres), then ONE push per milestone to stay inside the Vercel free tier (about 6 pushes before 1 Jan 2027). Screens come from the design canvas; no UI-only pass with fake data. | Owner (chat) |
 
 | 2026-12-01 | DC-014 | Microsoft stays strict (owner, chat, after testing): its email is never trusted, so a Microsoft sign-in never matches a member and never claims an invite. DC-006 and DC-008 stand unchanged. Consequence recorded as OQ-13. Tested: a non-member Microsoft account gets the "Not enrolled yet" card. | Owner (chat) |\n
+| 2026-12-01 | DC-015 | M2 approved by owner (chat) with answers: follow the canvas exactly; sign-in boxes are centred vertically and horizontally, not stuck to the top. Recovery codes: keep the real T-Portal behaviour (10), the canvas six are samples. URLs `/ops/sign-in`, `/college/sign-in`, `/chapters`, `/chapters/new`, `/chapters/[id]`, `/college/seats` approved. College admin first access: Super Admin creates the account, sees a one-time temporary password once and sends the credentials personally by email; admin changes it at first sign-in, then sets up two-step verification. Invites: standard one-time personal link, provisional validity 7 days (OQ-14), wording OQ-14. After 5 wrong codes: account locked 15 minutes, audit entry, and email to the Super Admin addresses. Email is built in every stage, nothing deferred: Bounced/Fix email and Import CSV stay in M2 (CSV last, cut first if time runs out). | Owner (chat) |
