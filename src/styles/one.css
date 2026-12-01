@@ -53,6 +53,16 @@
 .one-check input { flex: none; width: 16px; height: 16px; margin-top: 1px; accent-color: var(--dos-primary-dark); }
 .one-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .one-mono { font-family: var(--font-code); }
+/* signed-in header and landing (canvas 07/08) */
+.one-app-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 12px 40px; background: var(--glass-strong); border-bottom: 1px solid var(--one-border); }
+.one-app-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; line-height: 1.05; }
+.one-app-mark { width: 32px; height: 32px; border-radius: 50%; background: var(--one-gradient); color: var(--surface); font-weight: 700; font-size: 11px; letter-spacing: -0.03em; display: flex; align-items: center; justify-content: center; }
+.one-app-user { display: flex; align-items: center; gap: 12px; }
+.one-app-who { text-align: right; line-height: 1.2; font-size: 13px; font-weight: 600; }
+.one-app-who .one-mono { font-size: 11px; font-weight: 400; }
+.one-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--one-gradient); color: var(--surface); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
+.one-app-main { flex: 1; padding: 28px 40px; }
+.one-app-main h1 { margin: 0; font-size: 32px; letter-spacing: -0.025em; font-weight: 600; }
 /* sign-in split screen (canvas Main) */
 .one-split { flex: 1; display: flex; font-family: var(--font-display); }
 .one-hero { flex: 1.25; position: relative; border-right: 1px solid var(--one-border); padding: 40px 48px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { startSignIn } from "./sign-in/actions";
+import { signOutMember, startSignIn } from "./sign-in/actions";
 
 const SUPPORT = "info@descienceosclub.com"; // the help address shown on the canvas
 
@@ -80,3 +80,35 @@ export function Notice({ title, children, danger }: { title: string; children: R
 
 export const supportMail = `mailto:${SUPPORT}`;
 export const OSF_URL = "https://osf.descienceosclub.com";
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("");
+
+/** Header for signed-in screens (canvas 07/08): the DOS Club One mark, who is signed in, and Sign out. The module nav arrives with the modules (M3+). */
+export function AppHeader({ name }: { name: string }) {
+  return (
+    <header className="one-app-header">
+      <div className="one-app-brand">
+        <span className="one-app-mark" aria-hidden="true">DOS</span>
+        <span>
+          DOS Club <span className="one-grad-text">One</span>
+        </span>
+      </div>
+      <div className="one-app-user">
+        <div className="one-app-who">
+          <div>{name}</div>
+          <div className="one-mono one-muted">Student</div>
+        </div>
+        <span className="one-avatar" aria-hidden="true">{initials(name)}</span>
+        <form action={signOutMember}>
+          <button className="one-btn one-btn-ghost" type="submit">Sign out</button>
+        </form>
+      </div>
+    </header>
+  );
+}

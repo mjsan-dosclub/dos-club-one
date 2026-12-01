@@ -7,8 +7,8 @@ import { SIGN_IN_PATHS } from "@/server/identity/callback";
 import { decodeFlash, FLASH_COOKIE } from "@/server/identity/flash";
 import { getInvitePreview } from "@/server/identity/invite";
 import { MEMBER_SESSION_COOKIE, resolveMemberSession, sessionEndReason } from "@/server/identity/session";
-import { Notice, OSF_URL, OneShell, ProviderButtons } from "../ui";
-import { signInAgain, signOutMember } from "./actions";
+import { AppHeader, Notice, OSF_URL, OneShell, ProviderButtons } from "../ui";
+import { signInAgain } from "./actions";
 
 export const metadata = { title: { absolute: "Sign in · DOS Club One" } };
 
@@ -21,18 +21,13 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   if (me) {
     const registered = !!(await db.member.findUnique({ where: { id: me.memberId }, select: { registeredAt: true } }))?.registeredAt;
     if (!registered) redirect(SIGN_IN_PATHS.firstTime);
-    // Placeholder landing until the student Home (canvas 08) arrives in M3.
+    // Placeholder landing until the student Home (canvas 08) arrives in M3: the signed-in header and the greeting from the canvas.
     return (
-      <OneShell>
-        <div className="one-center">
-          <div className="one-card one-card-narrow">
-            <div className="one-eyebrow">Signed in</div>
-            <div className="one-title">Hello, {me.name.split(" ")[0]}</div>
-            <form action={signOutMember} className="one-actions">
-              <button className="one-btn one-btn-ghost" type="submit">Sign out</button>
-            </form>
-          </div>
-        </div>
+      <OneShell header={false}>
+        <AppHeader name={me.name} />
+        <main className="one-app-main">
+          <h1>Hello, {me.name.split(" ")[0]}</h1>
+        </main>
       </OneShell>
     );
   }
