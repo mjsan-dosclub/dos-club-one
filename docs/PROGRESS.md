@@ -22,3 +22,4 @@
 - 2026-12-01 M1 Microsoft [ran, owner in browser]: handshake reaches our callback, non-member shows Not enrolled yet. Decision DC-014: keep strict.
 - 2026-12-01 M1 approved by owner. Starting M2.
 - 2026-12-01 M2 step 1: chapter rules (term 52 weeks = 364 days, grace 7 days, status, seats, enrolment) src/lib/chapter.ts. [ran] 7 unit tests passed (CH01-CH07). Sender.net chosen (DC-016); waiting for owner's token, from address and webhook secret.
+- 2026-12-02 M2 step 2: tables (one.chapters, one.chapter_admins, members.chapterId, Role COLLEGE_ADMIN), common chapter row, RLS, migration 20261202090000. Old portal pages never reach COLLEGE_ADMIN (redirect to /college/seats; removed from the Admin users list). [ran] verify 230 passed (CH08-CH11). Email: Resend primary, Sender fallback (DC-017).

@@ -30,9 +30,10 @@ function tempPassword() {
 }
 
 export async function listAdmins() {
-  const rows = await db.adminUser.findMany({ orderBy: [{ isActive: "desc" }, { name: "asc" }] });
+  // College admins (M2) belong to a chapter and are managed from the Chapters pages, not from this list.
+  const rows = await db.adminUser.findMany({ where: { role: { not: "COLLEGE_ADMIN" } }, orderBy: [{ isActive: "desc" }, { name: "asc" }] });
   return rows.map((a) => ({
-    id: a.id, email: a.email, name: a.name, role: a.role, isActive: a.isActive, totpEnabled: a.totpEnabled, canExport: a.canExport,
+    id: a.id, email: a.email, name: a.name, role: a.role as Exclude<typeof a.role, "COLLEGE_ADMIN">, isActive: a.isActive, totpEnabled: a.totpEnabled, canExport: a.canExport,
     lastLoginAt: a.lastLoginAt?.toISOString() ?? null, lockedUntil: a.lockedUntil?.toISOString() ?? null, createdAt: a.createdAt.toISOString(),
   }));
 }

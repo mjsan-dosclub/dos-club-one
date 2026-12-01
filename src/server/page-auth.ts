@@ -4,14 +4,18 @@ import { redirect } from "next/navigation";
 import type { Role } from "@/generated/prisma/enums";
 import { resolveSession, SESSION_COOKIE, type SessionAdmin } from "./auth/session";
 
+/** The admin roles of the original portal pages. College admins (M2) have their own pages and never reach these. */
+export type PortalAdmin = Omit<SessionAdmin, "role"> & { role: Exclude<Role, "COLLEGE_ADMIN"> };
+
 /** For server-rendered pages. Pages only *display*; every mutation is re-authorised in the API (withAuth). */
-export async function requirePageAdmin(roles?: Role[]): Promise<SessionAdmin> {
+export async function requirePageAdmin(roles?: Role[]): Promise<PortalAdmin> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   const s = await resolveSession(token);
   if (!s) redirect("/login");
   if (!s.mfaPassed) redirect(s.admin.totpEnabled ? "/login/totp" : "/enrol-2fa");
+  if (s.admin.role === "COLLEGE_ADMIN") redirect("/college/seats"); // DC-015: a college admin only ever sees /college/*
   if (roles && !roles.includes(s.admin.role)) redirect("/?denied=1");
-  return s.admin;
+  return s.admin as PortalAdmin;
 }
 
 /** For the login/enrol pages: who (if anyone) is mid-sign-in. */

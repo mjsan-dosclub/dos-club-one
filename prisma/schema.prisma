@@ -17,6 +17,7 @@ enum Role {
   SUPER_ADMIN
   ADMIN
   VIEWER
+  COLLEGE_ADMIN // DOS Club One college admin: reaches only /college/* for their own chapter (M2, DC-015)
 
   @@schema("public")
 }
@@ -40,6 +41,7 @@ model AdminUser {
   updatedAt      DateTime       @updatedAt
   recoveryCodes  RecoveryCode[]
   sessions       Session[]
+  chapterAdmin   ChapterAdmin?
 
   @@map("admin_users")
 
@@ -881,12 +883,16 @@ model Member {
   whatsappOptIn Boolean          @default(false)
   consentedAt   DateTime?
   registeredAt  DateTime?
+  // null = the common DOS Club chapter (every student belongs to exactly one chapter, canvas 39). Seats used = members of a chapter who are not deactivated.
+  chapterId     String?
+  chapter       Chapter?         @relation(fields: [chapterId], references: [id])
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
   identities    IdentityLink[]
   invites       Invite[]
   session       MemberSession?
 
+  @@index([chapterId])
   @@map("members")
   @@schema("one")
 }
@@ -937,5 +943,50 @@ model MemberSession {
 
   @@index([previousId])
   @@map("member_sessions")
+  @@schema("one")
+}
+
+// ───────────────────────── DOS Club One: chapters and seats (schema `one`, M2, DECISIONS DC-015) ─────────────────────────
+
+enum ChapterKind {
+  COLLEGE
+  COMMON
+
+  @@schema("one")
+}
+
+/// A college chapter (seats bought offline, 52-week term) or the one common DOS Club chapter (id "common", always on).
+/// Status (not started, active, grace, expired) is computed from the dates in src/lib/chapter.ts, never stored.
+model Chapter {
+  id         String       @id @default(uuid())
+  kind       ChapterKind  @default(COLLEGE)
+  name       String
+  website    String?
+  seats      Int? // null for the common chapter
+  startsOn   DateTime     @db.Date
+  endsOn     DateTime     @db.Date // start + 52 weeks, stored so a term never shifts later
+  paymentRef String? // offline payment reference
+  adminName  String?
+  adminEmail String?
+  extraEmail String? // receives chapter notices only, cannot sign in
+  createdBy  String? // AdminUser id of the Super Admin
+  createdAt  DateTime     @default(now())
+  members    Member[]
+  admins     ChapterAdmin[]
+
+  @@map("chapters")
+  @@schema("one")
+}
+
+/// Links a College admin sign-in account (public.admin_users) to exactly one chapter.
+model ChapterAdmin {
+  id          String    @id @default(uuid())
+  adminUserId String    @unique
+  chapterId   String
+  adminUser   AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  chapter     Chapter   @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@index([chapterId])
+  @@map("chapter_admins")
   @@schema("one")
 }
