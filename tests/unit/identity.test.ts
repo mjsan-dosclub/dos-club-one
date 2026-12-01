@@ -12,7 +12,7 @@ const lookups: Lookups = {
   member: (id) => members.find((m) => m.memberId === id) ?? null,
   memberHasProvider: (id, p) => [...links].some(([k, v]) => v === id && k.startsWith(`${p}:`)),
 };
-const prof = (o: Partial<ProviderProfile>): ProviderProfile => ({ provider: "google", providerUserId: "g-new", email: null, emailVerified: false, ...o });
+const prof = (o: Partial<ProviderProfile> = {}): ProviderProfile => ({ provider: "google", providerUserId: "g-new", email: null, emailVerified: false, ...o });
 
 describe("identity resolution", () => {
   it("I01 personal Gmail that is not enrolled waits for the college admin", () => {
