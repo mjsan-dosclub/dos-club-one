@@ -44,6 +44,7 @@
     "react-quill-new": "^3.8.3",
     "sanitize-html": "^2.18.2",
     "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "zod": "^4.6.5"
   },

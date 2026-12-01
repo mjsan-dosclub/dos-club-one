@@ -138,6 +138,20 @@ describe("speakers, website details and lounge on the event form (OSF AdminEpiso
   });
 });
 
+describe("event pictures on the form (DC-038)", () => {
+  it("EVT29 a picture is kept when the form does not send it, replaced by a new https link, cleared by an empty value; inline data is refused", async () => {
+    const legacy = "data:image/png;base64,AAAA";
+    const { id } = await createEvent(form(), su);
+    await db.osfEpisodes.update({ where: { id }, data: { cover_photo_url: legacy, presenter_photo_url: "https://old.example.test/p.jpg" } });
+    await updateEvent(id, form({ title: "Edited" }), su, {}, NOW); // pictures not sent: untouched
+    expect(await db.osfEpisodes.findUniqueOrThrow({ where: { id } })).toMatchObject({ cover_photo_url: legacy, presenter_photo_url: "https://old.example.test/p.jpg" });
+    await updateEvent(id, form({ cover_photo_url: "https://proj.supabase.co/storage/v1/object/public/event-media/events/cover-1.webp", presenter_photo_url: "" }), su, {}, NOW);
+    expect(await db.osfEpisodes.findUniqueOrThrow({ where: { id } })).toMatchObject({ cover_photo_url: "https://proj.supabase.co/storage/v1/object/public/event-media/events/cover-1.webp", presenter_photo_url: null });
+    expect(eventSchema.safeParse(form({ cover_photo_url: legacy })).success).toBe(false);
+    expect(eventSchema.safeParse(form({ cover_photo_url: "http://insecure.test/a.png" })).success).toBe(false);
+  });
+});
+
 describe("rich text description (DC-037)", () => {
   it("EVT24 the description is cleaned before it is kept; the meta description stays plain", async () => {
     const { id } = await createEvent(form({ description: '<p onclick="x()"><strong>Hello</strong></p><script>alert(1)</script>', meta_description: "<b>plain</b>" }), su);

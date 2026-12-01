@@ -171,3 +171,7 @@
 .rt-box .ql-editor { min-height: 220px; }
 .ev-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
 .ev-chosen { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border: 1px solid var(--one-border); border-radius: 12px; padding: 8px 12px; background: var(--surface); }
+.ev-image { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.ev-img-wide { width: 200px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 1px solid var(--one-border); }
+.ev-img-round { width: 96px; height: 96px; object-fit: cover; border-radius: 50%; border: 1px solid var(--one-border); }
+.ev-img-empty { background: var(--bg); display: block; }

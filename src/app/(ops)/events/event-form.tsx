@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import type { EventFormState } from "./actions";
+import { ImageField } from "./image-field";
 import { LoungeSection, SpeakersSection, type DomainChoice, type SpeakerChoice } from "./event-sections";
 import { RichTextField } from "./rich-text-field";
 
@@ -51,9 +52,9 @@ export function EventForm({ action, defaults, editing, lockedNote, extras }: { a
       <div className="one-grid-2">
         {f("presenter_name", "Name", true, { placeholder: "e.g. Jane Doe" })}
         {f("presenter_designation", "Designation", false, { placeholder: "e.g. Senior Software Engineer" })}
-        {f("presenter_photo_url", "Profile photo link", false, { placeholder: "https://", inputMode: "url" }, "Photo upload comes later; paste an https link for now.")}
-        {f("cover_photo_url", "Event banner link", false, { placeholder: "https://", inputMode: "url" })}
-        {f("past_cover_photo_url", "Past event banner link", false, { placeholder: "https://", inputMode: "url" })}
+        <ImageField name="presenter_photo_url" label="Profile photo" kind="profile" current={defaults.presenter_photo_url ?? ""} error={e.presenter_photo_url} help="Square. JPG, PNG or WebP." />
+        <ImageField name="cover_photo_url" label="Event banner" kind="cover" current={defaults.cover_photo_url ?? ""} error={e.cover_photo_url} help="Wide (16:9). Cropped from the centre." />
+        <ImageField name="past_cover_photo_url" label="Past event banner" kind="past_cover" current={defaults.past_cover_photo_url ?? ""} error={e.past_cover_photo_url} help="Wide (16:9). Shown after the event." />
       </div>
       <h3 style={{ marginTop: 18 }}>Description and settings</h3>
       <div className="one-field">

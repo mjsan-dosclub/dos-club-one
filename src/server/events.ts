@@ -77,8 +77,11 @@ function data(v: EventInput) {
   return {
     episode_number: v.episode_number, title: v.title, description: v.description ?? null, meta_description: v.meta_description ?? null,
     event_date: new Date(`${v.event_date}T00:00:00Z`), event_time: v.event_time, presenter_name: v.presenter_name,
-    presenter_designation: v.presenter_designation ?? null, presenter_photo_url: v.presenter_photo_url ?? null,
-    cover_photo_url: v.cover_photo_url ?? null, past_cover_photo_url: v.past_cover_photo_url ?? null,
+    presenter_designation: v.presenter_designation ?? null,
+    // Pictures: not sent means keep what is there; an empty value clears it; a new link replaces it (DC-038).
+    ...(v.presenter_photo_url !== undefined ? { presenter_photo_url: v.presenter_photo_url } : {}),
+    ...(v.cover_photo_url !== undefined ? { cover_photo_url: v.cover_photo_url } : {}),
+    ...(v.past_cover_photo_url !== undefined ? { past_cover_photo_url: v.past_cover_photo_url } : {}),
     event_mode: v.event_mode, zoom_meeting_id: v.zoom_meeting_id, is_registration_open: v.is_registration_open,
     is_silent: v.is_silent,
     domain: v.domain ?? null, short_blurb: v.short_blurb ?? null, agenda: v.agenda as Prisma.InputJsonValue,

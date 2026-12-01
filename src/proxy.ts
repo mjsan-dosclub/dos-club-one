@@ -1,3 +1,4 @@
+import { buildCsp } from "@/lib/csp";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Proxy (Next 16's renamed middleware; see node_modules/next/dist/docs/.../proxy.md).
@@ -29,25 +30,6 @@ export function proxy(request: NextRequest) {
   requestHeaders.set("Content-Security-Policy", buildCsp(nonce));
   const res = NextResponse.next({ request: { headers: requestHeaders } });
   return withSecurityHeaders(res, nonce);
-}
-
-function buildCsp(nonce: string | null) {
-  const isDev = process.env.NODE_ENV === "development";
-  const https = (process.env.APP_ORIGIN ?? "").startsWith("https://");
-  return [
-    "default-src 'self'",
-    nonce ? `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}` : "script-src 'self'",
-    // style attributes (React style={}) need 'unsafe-inline'; scripts stay nonce-locked.
-    "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' blob: data:",
-    "font-src 'self'",
-    `connect-src 'self'${isDev ? " ws:" : ""}`,
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'self'",
-    "frame-ancestors 'none'",
-    ...(https ? ["upgrade-insecure-requests"] : []),
-  ].join("; ");
 }
 
 function withSecurityHeaders(res: NextResponse, nonce: string | null) {
