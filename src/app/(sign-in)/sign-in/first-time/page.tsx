@@ -11,7 +11,7 @@ export const metadata = { title: { absolute: "First-time registration · DOS Clu
 export default async function FirstTimePage() {
   const me = await resolveMemberSession((await cookies()).get(MEMBER_SESSION_COOKIE)?.value);
   if (!me) redirect(SIGN_IN_PATHS.home);
-  const m = await db.member.findUnique({ where: { id: me.memberId }, select: { name: true, email: true, college: true, registeredAt: true } });
+  const m = await db.member.findUnique({ where: { id: me.memberId }, select: { name: true, email: true, college: true, registeredAt: true, chapter: { select: { name: true, kind: true } } } });
   if (!m || m.registeredAt) redirect(SIGN_IN_PATHS.home);
   return (
     <OneShell>
@@ -20,7 +20,7 @@ export default async function FirstTimePage() {
           <div className="one-eyebrow">First-time registration &middot; one time only</div>
           <div className="one-title">Tell us about yourself</div>
           <div className="one-sub" style={{ marginBottom: 18 }}>We need this once. It appears on your certificates, so check the spelling.</div>
-          <FirstTimeForm defaults={{ fullName: m.name, college: m.college ?? "", email: m.email }} />
+          <FirstTimeForm defaults={{ fullName: m.name, college: (m.chapter?.kind === "COLLEGE" ? m.chapter.name : m.college) ?? "", email: m.email }} />
         </div>
       </div>
     </OneShell>
