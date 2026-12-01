@@ -41,3 +41,5 @@
 - 2026-12-01 Certificate: new background with signatures (DC-029). Templates draw variable content only; SIGNATURE_* variables removed. Docs and assets only, no code or tests changed.
 - 2026-12-02 Owner: OSF site becomes a marketing page after 25 Dec 2026; one database for both domains; OSF data is in Neon and moves in; Zoom and attendance run in One (DC-030). Owner said go with recommendations (DC-031). Pulled the design chat's certificate commits (docs/certificate, DC-027..029).
 - 2026-12-02 Owner: OSF admin to be reused to the maximum (DC-033); repo stays public until after production (DC-032). Saved the Neon schema (docs/osf/). Studied the OSF Zoom and attendance code (report in chat). Inventory of the OSF admin screens requested.
+- 2026-12-02 M2 approved by owner, and the new order approved (M3a Events admin core, M3b Zoom and attendance, M3c student side, then M4+).
+- 2026-12-02 DC-034 recorded (new Zoom meeting each Friday, jobs Friday 8:45 PM IST). M3a proposal written: docs/proposals/M3a-events-admin.md, waiting for owner approval and the Neon schema-only dump.
