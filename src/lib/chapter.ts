@@ -38,3 +38,6 @@ export function canEnrol(c: ChapterLike, seatsUsed: number, today: string): Enro
   const free = (c.seats ?? 0) - seatsUsed;
   return free > 0 ? { ok: true, freeSeats: free } : { ok: false, reason: "no_free_seat" };
 }
+
+/** Today's calendar date in India (YYYY-MM-DD): every screen and status uses India time. */
+export const todayInIndia = (now = new Date()) => now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });

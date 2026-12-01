@@ -36,6 +36,7 @@ model AdminUser {
   lastLoginAt    DateTime?
   isActive       Boolean        @default(true)
   canExport      Boolean        @default(false) // only meaningful for VIEWER (D12)
+  mustChangePassword Boolean    @default(false) // set for a College admin created with a one-time password (DC-015); cleared when they choose their own
   tablePrefs     Json?
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
