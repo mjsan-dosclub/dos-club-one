@@ -1,0 +1,16 @@
+Hello Meena
+
+Someone signed in to DOS Club ONE with an account that does not match the email on your Example College of Engineering list. Please compare the details below before you approve.
+
+Signed in as: asha.k.2004@gmail.com
+Provider: Google
+Enrolled student: Asha Krishnan
+Enrolled email: asha.krishnan@example-college.test
+
+Review and approve: https://one.descienceosclub.com/invite/k3x9-example
+
+Look closely at the full address. Lookalike emails can differ by one letter.
+If you do not recognise this person, do not approve. Nothing is shared until you do.
+
+DOS Club ONE, Descience Open Source Club
+We never ask for your password or payment details by email.
