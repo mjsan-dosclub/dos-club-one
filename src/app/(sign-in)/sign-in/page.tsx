@@ -6,7 +6,8 @@ import { formatClock } from "@/lib/format-time";
 import { SIGN_IN_PATHS } from "@/server/identity/callback";
 import { decodeFlash, FLASH_COOKIE } from "@/server/identity/flash";
 import { getInvitePreview } from "@/server/identity/invite";
-import { MEMBER_SESSION_COOKIE, resolveMemberSession, sessionEndReason } from "@/server/identity/session";
+import { chapterBlockForToken, MEMBER_SESSION_COOKIE, resolveMemberSession, sessionEndReason } from "@/server/identity/session";
+import { ChapterBlockCard } from "../chapter-block-card";
 import { AppHeader, Notice, OSF_URL, OneShell, ProviderButtons } from "../ui";
 import { signInAgain } from "./actions";
 
@@ -28,6 +29,16 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         <main className="one-app-main">
           <h1>Hello, {me.name.split(" ")[0]}</h1>
         </main>
+      </OneShell>
+    );
+  }
+
+  // A signed-in student whose chapter has since been suspended or has ended sees the blocked card, not a generic sign-in.
+  const blocked = token ? await chapterBlockForToken(token) : null;
+  if (blocked) {
+    return (
+      <OneShell>
+        <div className="one-center"><ChapterBlockCard reason={blocked.reason} chapter={blocked.chapterName} on={blocked.on} /></div>
       </OneShell>
     );
   }

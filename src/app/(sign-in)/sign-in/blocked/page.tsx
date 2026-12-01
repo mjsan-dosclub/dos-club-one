@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { formatDay } from "@/lib/format-time";
 import { decodeFlash, FLASH_COOKIE } from "@/server/identity/flash";
+import { ChapterBlockCard } from "../../chapter-block-card";
 import { OneShell, supportMail } from "../../ui";
 
 export const metadata = { title: { absolute: "Access blocked · DOS Club One" } };
@@ -9,6 +10,13 @@ export default async function BlockedPage() {
   const flash = decodeFlash((await cookies()).get(FLASH_COOKIE)?.value);
   // TODO(QUESTION) OQ-12: the canvas has no card for "this sign-in belongs to another member" (I10); plain wording below until the owner supplies it.
   const conflict = flash?.kind === "conflict";
+  if (flash?.kind === "chapter_not_started" || flash?.kind === "chapter_expired" || flash?.kind === "chapter_suspended") {
+    return (
+      <OneShell>
+        <div className="one-center"><ChapterBlockCard reason={flash.kind.replace("chapter_", "") as "not_started" | "expired" | "suspended"} chapter={flash.chapter} on={flash.at} /></div>
+      </OneShell>
+    );
+  }
   return (
     <OneShell>
       <div className="one-center">

@@ -4,6 +4,7 @@ import { formatDay } from "@/lib/format-time";
 import { getChapter } from "@/server/chapters";
 import { requirePageAdmin } from "@/server/page-auth";
 import { StatusBadge } from "../../status-badge";
+import { ChapterActions } from "./chapter-actions";
 import { ResetPassword } from "./reset-password";
 
 export const metadata = { title: { absolute: "Chapter · DOS Club One" } };
@@ -36,6 +37,7 @@ export default async function ChapterPage({ params }: { params: Promise<{ id: st
             </>
           )}
         </dl>
+        {c.kind === "COLLEGE" && <ChapterActions id={c.id} name={c.name} suspended={c.suspended} />}
         {c.kind === "COLLEGE" && c.adminName && <ResetPassword chapterId={c.id} adminName={c.adminName} />}
       </div>
     </>

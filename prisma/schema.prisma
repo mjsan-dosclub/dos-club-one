@@ -973,6 +973,8 @@ model Chapter {
   extraEmail String? // receives chapter notices only, cannot sign in
   createdBy  String? // AdminUser id of the Super Admin
   createdAt  DateTime     @default(now())
+  suspendedAt DateTime? // set while a Super Admin has suspended the chapter (DC-025); students and the college admin are blocked
+  deletedAt   DateTime? // soft delete into the Recycle bin (DC-025); only an empty chapter can be deleted
   members    Member[]
   admins     ChapterAdmin[]
 

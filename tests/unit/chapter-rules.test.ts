@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { addDays, canEnrol, chapterStatus, memberTermEnd, termEnd } from "../../src/lib/chapter";
+import { addDays, canEnrol, chapterStatus, memberTermEnd, studentAccess, termEnd } from "../../src/lib/chapter";
 
 // Dates are calendar dates (India), written as YYYY-MM-DD. Term = 52 weeks = 364 days after the start, so a chapter
 // starting 1 Jan 2027 ends 31 Dec 2027 (canvas 39). Grace is 7 days after the end (SCOPE).
@@ -45,5 +45,26 @@ describe("seats (canvas 20)", () => {
   });
   it("CH07 the common chapter has no seat limit", () => {
     expect(canEnrol({ kind: "COMMON", startsOn: "2026-01-01", endsOn: "2026-01-01", seats: null }, 5000, "2027-02-01")).toEqual({ ok: true, freeSeats: null });
+  });
+});
+
+describe("suspended chapters and what a student may do (canvas 06, DC-025)", () => {
+  const c = (suspended = false) => ({ ...college("2027-01-01"), suspended });
+  it("CH25 a suspended college chapter shows Suspended whatever the dates say; the common chapter cannot be suspended", () => {
+    expect(chapterStatus(c(true), "2027-06-01")).toEqual({ kind: "suspended" });
+    expect(chapterStatus(c(true), "2026-01-01")).toEqual({ kind: "suspended" });
+    expect(chapterStatus(c(false), "2027-06-01")).toEqual({ kind: "active" });
+    expect(chapterStatus({ kind: "COMMON", startsOn: "2026-01-01", endsOn: "2026-01-01", seats: null, suspended: true }, "2027-06-01")).toEqual({ kind: "always_on" });
+  });
+  it("CH26 nobody can be added to a suspended chapter", () => {
+    expect(canEnrol(c(true), 1, "2027-06-01")).toEqual({ ok: false, reason: "chapter_suspended" });
+  });
+  it("CH27 a student may use the app while active and in grace; before the start, after the grace and while suspended they are blocked with the reason and date", () => {
+    expect(studentAccess(c(), "2027-06-01")).toEqual({ ok: true });
+    expect(studentAccess(c(), "2028-01-03")).toEqual({ ok: true, grace: { daysLeft: 4 } });
+    expect(studentAccess(c(), "2026-12-20")).toEqual({ ok: false, reason: "not_started", on: "2027-01-01" });
+    expect(studentAccess(c(), "2028-02-01")).toEqual({ ok: false, reason: "expired", on: "2027-12-31" });
+    expect(studentAccess(c(true), "2027-06-01")).toEqual({ ok: false, reason: "suspended" });
+    expect(studentAccess({ kind: "COMMON", startsOn: "2026-01-01", endsOn: "2026-01-01", seats: null }, "2030-01-01")).toEqual({ ok: true });
   });
 });

@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { studentAccess, todayInIndia, type StudentAccess } from "@/lib/chapter";
 import { decrypt, encrypt, randomToken, sha256Hex } from "@/server/auth/crypto";
 import { describeUserAgent } from "./user-agent";
 
@@ -12,6 +13,17 @@ const TOUCH_EVERY_MS = 60 * 1000;
 const TICKET_MS = 5 * 60 * 1000;
 
 export type ResolvedMemberSession = { memberId: string; name: string; email: string };
+export type ChapterBlock = { reason: "not_started" | "expired" | "suspended"; on?: string; chapterName: string };
+
+type ChapterRow = { name: string; kind: "COLLEGE" | "COMMON"; startsOn: Date; endsOn: Date; seats: number | null; suspendedAt: Date | null } | null;
+const d = (x: Date) => x.toISOString().slice(0, 10);
+
+/** Canvas 06: a student of a chapter that has not started, has ended (after the 7-day grace) or is suspended may not use the app. Grace still may. */
+export function chapterBlockOf(ch: ChapterRow, now: Date): ChapterBlock | null {
+  if (!ch) return null; // no chapter = the common chapter, always on
+  const a: StudentAccess = studentAccess({ kind: ch.kind, startsOn: d(ch.startsOn), endsOn: d(ch.endsOn), seats: ch.seats, suspended: !!ch.suspendedAt }, todayInIndia(now));
+  return a.ok ? null : { reason: a.reason, on: a.on, chapterName: ch.name };
+}
 type Ctx = { ip?: string | null; userAgent?: string | null; now?: Date };
 
 /**
@@ -41,12 +53,13 @@ export async function createMemberSession(memberId: string, opts: Ctx = {}) {
 export async function resolveMemberSession(token: string | undefined | null, now = new Date()): Promise<ResolvedMemberSession | null> {
   if (!token || token.length > 200) return null;
   const id = sha256Hex(token);
-  const s = await db.memberSession.findUnique({ where: { id }, include: { member: { select: { id: true, name: true, email: true, status: true } } } });
+  const s = await db.memberSession.findUnique({ where: { id }, include: { member: { select: { id: true, name: true, email: true, status: true, chapter: true } } } });
   if (!s) return null;
   if (s.expiresAt <= now || s.member.status === "DEACTIVATED") {
     await db.memberSession.deleteMany({ where: { id } });
     return null;
   }
+  if (chapterBlockOf(s.member.chapter, now)) return null; // checked on every request; the session is kept so it works again when the chapter does
   if (now.getTime() - s.lastSeenAt.getTime() > TOUCH_EVERY_MS) await db.memberSession.update({ where: { id }, data: { lastSeenAt: now } });
   return { memberId: s.member.id, name: s.member.name, email: s.member.email };
 }
@@ -60,6 +73,14 @@ export async function sessionEndReason(token: string | undefined | null): Promis
   if (!token || token.length > 200) return null;
   const s = await db.memberSession.findFirst({ where: { previousId: sha256Hex(token), replacedAt: { not: null } }, select: { replacedAt: true } });
   return s?.replacedAt ? { kind: "replaced", at: s.replacedAt } : null;
+}
+
+/** For a token that no longer resolves because of the student's chapter: why, so the page can show the blocked card. */
+export async function chapterBlockForToken(token: string | undefined | null, now = new Date()): Promise<ChapterBlock | null> {
+  if (!token || token.length > 200) return null;
+  const s = await db.memberSession.findUnique({ where: { id: sha256Hex(token) }, include: { member: { select: { status: true, chapter: true } } } });
+  if (!s || s.expiresAt <= now || s.member.status === "DEACTIVATED") return null;
+  return chapterBlockOf(s.member.chapter, now);
 }
 
 /** The still-valid session on another device, as the prompt shows it: browser and system, and when it was last active. */

@@ -4,8 +4,8 @@
 export const TERM_DAYS = 52 * 7; // last active day = start + 364 days
 export const GRACE_DAYS = 7;
 
-export type ChapterLike = { kind: "COLLEGE" | "COMMON"; startsOn: string; endsOn: string; seats: number | null };
-export type ChapterStatus = { kind: "not_started" } | { kind: "active" } | { kind: "grace"; daysLeft: number } | { kind: "expired" } | { kind: "always_on" };
+export type ChapterLike = { kind: "COLLEGE" | "COMMON"; startsOn: string; endsOn: string; seats: number | null; suspended?: boolean };
+export type ChapterStatus = { kind: "not_started" } | { kind: "active" } | { kind: "grace"; daysLeft: number } | { kind: "expired" } | { kind: "always_on" } | { kind: "suspended" };
 
 const DAY = 86_400_000;
 const toMs = (d: string) => Date.parse(`${d}T00:00:00Z`);
@@ -16,6 +16,7 @@ export const termEnd = (startsOn: string) => addDays(startsOn, TERM_DAYS);
 
 export function chapterStatus(c: ChapterLike, today: string): ChapterStatus {
   if (c.kind === "COMMON") return { kind: "always_on" };
+  if (c.suspended) return { kind: "suspended" };
   if (today < c.startsOn) return { kind: "not_started" };
   if (today <= c.endsOn) return { kind: "active" };
   const graceEnd = addDays(c.endsOn, GRACE_DAYS);
@@ -28,12 +29,13 @@ export function memberTermEnd(c: ChapterLike, joinedOn: string): string {
   return c.kind === "COMMON" ? termEnd(joinedOn) : c.endsOn;
 }
 
-export type EnrolCheck = { ok: true; freeSeats: number | null } | { ok: false; reason: "no_free_seat" | "chapter_ended" };
+export type EnrolCheck = { ok: true; freeSeats: number | null } | { ok: false; reason: "no_free_seat" | "chapter_ended" | "chapter_suspended" };
 
 /** Enrolment needs a free seat. Open before the start and while active; closed in grace and after (canvas 39 "Grace" and "Chapter expired"). */
 export function canEnrol(c: ChapterLike, seatsUsed: number, today: string): EnrolCheck {
   if (c.kind === "COMMON") return { ok: true, freeSeats: null };
   const s = chapterStatus(c, today);
+  if (s.kind === "suspended") return { ok: false, reason: "chapter_suspended" };
   if (s.kind === "grace" || s.kind === "expired") return { ok: false, reason: "chapter_ended" };
   const free = (c.seats ?? 0) - seatsUsed;
   return free > 0 ? { ok: true, freeSeats: free } : { ok: false, reason: "no_free_seat" };
@@ -41,3 +43,23 @@ export function canEnrol(c: ChapterLike, seatsUsed: number, today: string): Enro
 
 /** Today's calendar date in India (YYYY-MM-DD): every screen and status uses India time. */
 export const todayInIndia = (now = new Date()) => now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+
+export type StudentAccess = { ok: true; grace?: { daysLeft: number } } | { ok: false; reason: "not_started" | "expired" | "suspended"; on?: string };
+
+/** May a student of this chapter use the app today? Grace still allows it (canvas 06); before the start, after the grace and while suspended it does not. */
+export function studentAccess(c: ChapterLike, today: string): StudentAccess {
+  const s = chapterStatus(c, today);
+  switch (s.kind) {
+    case "always_on":
+    case "active":
+      return { ok: true };
+    case "grace":
+      return { ok: true, grace: { daysLeft: s.daysLeft } };
+    case "not_started":
+      return { ok: false, reason: "not_started", on: c.startsOn };
+    case "expired":
+      return { ok: false, reason: "expired", on: c.endsOn };
+    case "suspended":
+      return { ok: false, reason: "suspended" };
+  }
+}

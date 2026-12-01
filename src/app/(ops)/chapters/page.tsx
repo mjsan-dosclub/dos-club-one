@@ -12,6 +12,7 @@ const fmt = (iso: string) => formatDay(new Date(`${iso}T00:00:00Z`)) + " " + new
 function termText(c: ChapterRow): string {
   if (c.kind === "COMMON") return "Each member 52 weeks from join date";
   if (c.status.kind === "not_started") return `Starts ${fmt(c.startsOn)}`;
+  if (c.status.kind === "suspended") return `${fmt(c.startsOn)} – ${fmt(c.endsOn)}`;
   if (c.status.kind === "grace" || c.status.kind === "expired") return `Ended ${fmt(c.endsOn)}`;
   return `${fmt(c.startsOn)} – ${fmt(c.endsOn)}`;
 }
@@ -27,7 +28,10 @@ export default async function ChaptersPage() {
           <h1>Chapters</h1>
           <div className="one-sub" style={{ marginTop: 4 }}>College chapters and the common DOS Club chapter.</div>
         </div>
-        <Link className="one-btn" href="/chapters/new">Create chapter</Link>
+        <div className="one-actions" style={{ marginTop: 0 }}>
+          <Link className="one-btn one-btn-ghost" href="/chapters/deleted">Deleted chapters</Link>
+          <Link className="one-btn" href="/chapters/new">Create chapter</Link>
+        </div>
       </div>
       <div className="ops-table" role="table" aria-label="Chapters">
         <div className="ops-row ops-head" role="row">

@@ -11,6 +11,8 @@ export function StatusBadge({ status }: { status: ChapterStatus }) {
       return <span className="one-badge one-badge-warn">Grace: {status.daysLeft} day{status.daysLeft === 1 ? "" : "s"}</span>;
     case "expired":
       return <span className="one-badge one-badge-danger">Expired</span>;
+    case "suspended":
+      return <span className="one-badge one-badge-danger">Suspended</span>;
     case "always_on":
       return <span className="one-badge one-badge-info">Always on</span>;
   }

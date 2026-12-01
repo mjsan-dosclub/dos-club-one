@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { db } from "@/lib/db";
 import { makeAdmin, resetData } from "../helpers";
-import { createChapter, getChapter, listChapters, resetCollegeAdminPassword } from "@/server/chapters";
+import { createChapter, deleteChapter, getChapter, listChapters, listDeletedChapters, reactivateChapter, resetCollegeAdminPassword, restoreChapter, suspendChapter, updateChapter } from "@/server/chapters";
+import { passwordLogin } from "@/server/auth/service";
 import { createChapterSchema } from "@/lib/validation/chapter";
 import { verifyPassword } from "@/server/auth/password";
 import { createSession } from "@/server/auth/session";
@@ -165,5 +166,94 @@ describe("reset college admin password (Super Admin only)", () => {
     }
     await expect(resetCollegeAdminPassword("common", actor, meta)).rejects.toMatchObject({ status: 404 });
     await expect(resetCollegeAdminPassword("no-such-chapter", actor, meta)).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe("edit, suspend, delete and restore a chapter (DC-025)", () => {
+  async function created(o: Record<string, unknown> = {}) {
+    const { admin: sa } = await makeAdmin("SUPER_ADMIN");
+    const actor = asSession(sa);
+    const c = await createChapter(input(o), actor, meta);
+    return { sa, actor, c };
+  }
+  const edit = (o: Record<string, unknown> = {}) => ({ collegeName: "Renamed College", website: "https://new.example.test", seats: "90", startsOn: "2027-02-01", adminName: "Dr. Renamed", extraEmail: "", paymentRef: "NEFT-9999", ...o });
+
+  it("CH28 edits the safe fields, moves the start date before the chapter starts (the 52-week end follows) and renames the college admin account", async () => {
+    const { actor, c } = await created();
+    await updateChapter(c.chapterId, edit(), actor, meta, new Date("2026-12-02T10:00:00Z"));
+    const ch = await db.chapter.findUniqueOrThrow({ where: { id: c.chapterId } });
+    expect(ch).toMatchObject({ name: "Renamed College", seats: 90, paymentRef: "NEFT-9999", adminName: "Dr. Renamed", website: "https://new.example.test", extraEmail: null, adminEmail: "dr.sample@college.example.test" });
+    expect(ch.startsOn.toISOString().slice(0, 10)).toBe("2027-02-01");
+    expect(ch.endsOn.toISOString().slice(0, 10)).toBe("2028-01-31");
+    expect((await db.adminUser.findUniqueOrThrow({ where: { id: c.adminId } })).name).toBe("Dr. Renamed");
+    expect(await db.auditLog.count({ where: { action: "chapter.update", entityId: c.chapterId } })).toBe(1);
+  });
+
+  it("CH29 seats can go up but never below the seats in use", async () => {
+    const { actor, c } = await created();
+    const mk = (e: string, status: "ACTIVE" | "INVITED" | "DEACTIVATED") => db.member.create({ data: { name: e, email: e, emailKey: normaliseEmail(e), status, chapterId: c.chapterId } });
+    await mk("a@example.test", "ACTIVE");
+    await mk("b@example.test", "INVITED");
+    await mk("c@example.test", "DEACTIVATED");
+    await expect(updateChapter(c.chapterId, edit({ seats: "1", startsOn: "2027-01-01" }), actor, meta)).rejects.toMatchObject({ status: 409 });
+    await expect(updateChapter(c.chapterId, edit({ seats: "2", startsOn: "2027-01-01" }), actor, meta)).resolves.toBeUndefined();
+    await expect(updateChapter(c.chapterId, edit({ seats: "200", startsOn: "2027-01-01" }), actor, meta)).resolves.toBeUndefined();
+  });
+
+  it("CH30 once a chapter has started its start date cannot move; the other fields still can", async () => {
+    const { actor, c } = await created({ startsOn: "2020-01-01" });
+    await expect(updateChapter(c.chapterId, edit({ startsOn: "2020-02-01" }), actor, meta)).rejects.toMatchObject({ status: 409 });
+    await expect(updateChapter(c.chapterId, edit({ startsOn: "2020-01-01" }), actor, meta)).resolves.toBeUndefined();
+  });
+
+  it("CH31 only a Super Admin edits, suspends, deletes or restores; the common chapter can never be changed", async () => {
+    const { actor, c } = await created();
+    for (const role of ["ADMIN", "VIEWER", "COLLEGE_ADMIN"] as const) {
+      const { admin } = await makeAdmin(role);
+      const a = asSession(admin);
+      for (const fn of [() => updateChapter(c.chapterId, edit(), a, meta), () => suspendChapter(c.chapterId, a, meta), () => reactivateChapter(c.chapterId, a, meta), () => deleteChapter(c.chapterId, a, meta), () => restoreChapter(c.chapterId, a, meta), () => listDeletedChapters(a)]) {
+        await expect(fn()).rejects.toMatchObject({ status: 403 });
+      }
+    }
+    for (const fn of [() => updateChapter("common", edit(), actor, meta), () => suspendChapter("common", actor, meta), () => deleteChapter("common", actor, meta)]) await expect(fn()).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("CH32 suspending shows Suspended in the list and detail; reactivating returns the date-based status; neither can be repeated", async () => {
+    const { actor, c } = await created({ startsOn: "2020-01-01" });
+    await suspendChapter(c.chapterId, actor, meta);
+    expect((await getChapter(c.chapterId, actor, "2020-06-01"))!.status).toEqual({ kind: "suspended" });
+    expect((await listChapters(actor, "2020-06-01")).find((r) => r.id === c.chapterId)!.suspended).toBe(true);
+    await expect(suspendChapter(c.chapterId, actor, meta)).rejects.toMatchObject({ status: 409 });
+    await reactivateChapter(c.chapterId, actor, meta);
+    expect((await getChapter(c.chapterId, actor, "2020-06-01"))!.status).toEqual({ kind: "active" });
+    await expect(reactivateChapter(c.chapterId, actor, meta)).rejects.toMatchObject({ status: 409 });
+    expect(await db.auditLog.count({ where: { action: { in: ["chapter.suspend", "chapter.reactivate"] }, entityId: c.chapterId } })).toBe(2);
+  });
+
+  it("CH33 a chapter with active or invited students cannot be deleted; once they are removed it goes to the Recycle bin and its admin cannot sign in", async () => {
+    const { actor, c } = await created();
+    const m = await db.member.create({ data: { name: "S", email: "s@example.test", emailKey: "s@example.test", status: "INVITED", chapterId: c.chapterId } });
+    await expect(deleteChapter(c.chapterId, actor, meta)).rejects.toMatchObject({ status: 409 });
+    await db.member.update({ where: { id: m.id }, data: { status: "DEACTIVATED" } });
+    await deleteChapter(c.chapterId, actor, meta);
+    expect((await listChapters(actor)).map((r) => r.id)).not.toContain(c.chapterId);
+    expect(await getChapter(c.chapterId, actor)).toBeNull();
+    expect((await listDeletedChapters(actor)).map((r) => r.id)).toEqual([c.chapterId]);
+    expect((await db.adminUser.findUniqueOrThrow({ where: { id: c.adminId } })).isActive).toBe(false);
+    const login = await passwordLogin("dr.sample@college.example.test", c.oneTimePassword, { ip: "10.1.1.1", userAgent: "t" }, "college");
+    expect(login.status).toBe("invalid");
+    expect(await db.member.count({ where: { chapterId: c.chapterId } })).toBe(1); // the record is kept
+  });
+
+  it("CH34 restoring brings the chapter and its college admin back; a chapter that is not deleted cannot be restored", async () => {
+    const { actor, c } = await created();
+    await expect(restoreChapter(c.chapterId, actor, meta)).rejects.toMatchObject({ status: 404 });
+    await deleteChapter(c.chapterId, actor, meta);
+    await restoreChapter(c.chapterId, actor, meta);
+    expect((await listChapters(actor)).map((r) => r.id)).toContain(c.chapterId);
+    expect((await db.adminUser.findUniqueOrThrow({ where: { id: c.adminId } })).isActive).toBe(true);
+    const login = await passwordLogin("dr.sample@college.example.test", c.oneTimePassword, { ip: "10.1.1.2", userAgent: "t" }, "college");
+    expect(login.status).toBe("ok");
+    expect(await db.auditLog.count({ where: { action: { in: ["chapter.delete", "chapter.restore"] }, entityId: c.chapterId } })).toBe(2);
   });
 });

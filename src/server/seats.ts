@@ -19,15 +19,17 @@ type Tx = Parameters<Parameters<typeof db.$transaction>[0]>[0];
 export const INVITE_DAYS = 14;
 const MSG_TAKEN = "This email is already registered with DOS Club One.";
 
-async function scope(actor: SessionAdmin) {
+/** The college admin's own chapter. A deleted chapter gives no access; a suspended one is read-only (DC-025). */
+async function scope(actor: SessionAdmin, opts: { readOnly?: boolean } = {}) {
   if (actor.role !== "COLLEGE_ADMIN") throw new HttpError(403, "Only a college admin can manage seats");
   const link = await db.chapterAdmin.findUnique({ where: { adminUserId: actor.id }, include: { chapter: true } });
-  if (!link) throw new HttpError(403, "No chapter is linked to this account");
+  if (!link || link.chapter.deletedAt) throw new HttpError(403, "No chapter is linked to this account");
+  if (link.chapter.suspendedAt && !opts.readOnly) throw new HttpError(403, "This chapter is suspended. Contact DOS Club.");
   return link.chapter;
 }
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
-const like = (c: { kind: "COLLEGE" | "COMMON"; startsOn: Date; endsOn: Date; seats: number | null }) => ({ kind: c.kind, startsOn: day(c.startsOn), endsOn: day(c.endsOn), seats: c.seats });
+const like = (c: { kind: "COLLEGE" | "COMMON"; startsOn: Date; endsOn: Date; seats: number | null; suspendedAt?: Date | null }) => ({ kind: c.kind, startsOn: day(c.startsOn), endsOn: day(c.endsOn), seats: c.seats, suspended: !!c.suspendedAt });
 const used = (tx: Pick<typeof db, "member">, chapterId: string) => tx.member.count({ where: { chapterId, status: { not: "DEACTIVATED" } } });
 const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 const originOf = (deps: SeatDeps) => deps.origin ?? process.env.APP_ORIGIN ?? "http://localhost:3000";
@@ -66,7 +68,7 @@ export type SeatRow = { id: string; name: string; email: string; status: SeatSta
 export type SeatsView = { seats: SeatRow[]; summary: { chapterName: string; seats: number; used: number; endsOn: string; status: ChapterStatus } };
 
 export async function listSeats(actor: SessionAdmin, now = new Date()): Promise<SeatsView> {
-  const ch = await scope(actor);
+  const ch = await scope(actor, { readOnly: true });
   const rows = await db.member.findMany({
     where: { chapterId: ch.id, status: { not: "DEACTIVATED" } },
     orderBy: [{ name: "asc" }],
@@ -84,7 +86,7 @@ export async function addStudent(actor: SessionAdmin, raw: unknown, meta: Meta, 
   const { memberId, invite } = await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM one.chapters WHERE id = ${ch.id} FOR UPDATE`; // two admins adding at once cannot both take the last seat
     const check = canEnrol(like(ch), await used(tx, ch.id), todayInIndia(now));
-    if (!check.ok) throw new HttpError(409, check.reason === "no_free_seat" ? "No free seats. Remove or revoke a student first." : "This chapter has ended, so new students cannot be added.");
+    if (!check.ok) throw new HttpError(409, check.reason === "no_free_seat" ? "No free seats. Remove or revoke a student first." : check.reason === "chapter_suspended" ? "This chapter is suspended." : "This chapter has ended, so new students cannot be added.");
     const existing = await tx.member.findUnique({ where: { emailKey } });
     if (existing && (existing.status !== "DEACTIVATED" || existing.chapterId !== ch.id)) throw new HttpError(409, MSG_TAKEN, { fields: { email: MSG_TAKEN } });
     const member = existing

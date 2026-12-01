@@ -12,7 +12,7 @@ export const SIGN_IN_PATHS = {
 } as const;
 
 /** One-shot note for the next page, carried in a short-lived encrypted cookie (never in the URL). */
-export type Flash = { kind: "not_enrolled" | "invite_mismatch" | "deactivated" | "conflict"; email?: string | null; at?: string };
+export type Flash = { kind: "not_enrolled" | "invite_mismatch" | "deactivated" | "conflict" | "chapter_not_started" | "chapter_expired" | "chapter_suspended"; email?: string | null; at?: string; chapter?: string };
 
 export type CallbackInput =
   | { provider: "google"; raw: GoogleRaw; inviteToken?: string | null }
@@ -30,7 +30,7 @@ export async function fetchGithubEmails(accessToken: string): Promise<GithubEmai
   return Array.isArray(body) ? (body as GithubEmail[]) : [];
 }
 
-export async function handleProviderCallback(input: CallbackInput, deps: CallbackDeps = { fetchGithubEmails }, ctx: { ip?: string | null; userAgent?: string | null; currentSessionToken?: string | null } = {}): Promise<CallbackResult> {
+export async function handleProviderCallback(input: CallbackInput, deps: CallbackDeps = { fetchGithubEmails }, ctx: { ip?: string | null; userAgent?: string | null; currentSessionToken?: string | null } = {}, now?: Date): Promise<CallbackResult> {
   const profile =
     input.provider === "google"
       ? fromGoogle(input.raw)
@@ -38,8 +38,9 @@ export async function handleProviderCallback(input: CallbackInput, deps: Callbac
         ? fromMicrosoft(input.raw)
         : fromGithub(input.raw.id, input.accessToken ? await deps.fetchGithubEmails(input.accessToken) : []);
 
-  const r = await signInWithProfile(profile, input.inviteToken, ctx);
+  const r = await signInWithProfile(profile, input.inviteToken, { ...ctx, now });
   const { outcome } = r;
+  if (r.chapterBlock) return { redirect: SIGN_IN_PATHS.blocked, flash: { kind: `chapter_${r.chapterBlock.reason}`, chapter: r.chapterBlock.chapterName, at: r.chapterBlock.on, email: profile.email } };
   switch (outcome.kind) {
     case "signed_in":
       if (r.takeoverTicket) return { redirect: SIGN_IN_PATHS.otherDevice, takeoverTicket: r.takeoverTicket };
