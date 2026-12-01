@@ -32,3 +32,4 @@
 - 2026-12-01 Emails: 7 templates + renewal variants in src/server/email/ (palette.json, templates.ts), tests EML-01..07 and GRD-13. [ran] 31 passed, tsc strict clean on the new test files. Preview artifact published for review. Not wired to a sender (OQ-2).
 - 2026-12-01 Emails: header now uses the DOS Club horizontal logo image (public/brand/dos-club-logo.png, served from APP_ORIGIN; text wordmark if APP_ORIGIN is not https). EML-08 added. [ran] 34 passed.
 - 2026-12-02 Merged the design chat's email library (templates.ts, palette, EML-01..08) into M2; removed the duplicate invite generator; seats now use studentInvite (DC-023). [ran] verify 308 passed.
+- 2026-12-02 Reset college admin password: resetCollegeAdminPassword (Super Admin only) + button on /chapters/[id] with inline confirm; tests CH21-CH24. [ran] verify; browser check of reset and one-time password display. Not pushed yet.

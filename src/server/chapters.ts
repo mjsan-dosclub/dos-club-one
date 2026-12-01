@@ -99,3 +99,21 @@ export async function createChapter(raw: unknown, actor: SessionAdmin, meta: Met
   });
   return { ...result, oneTimePassword: password };
 }
+
+/**
+ * A college admin lost or never saw their one-time password. Super Admin issues a new one: it is shown once and never stored readable,
+ * the admin must choose their own at next sign-in, their sessions end and a lock is cleared. Their authenticator stays as it is.
+ */
+export async function resetCollegeAdminPassword(chapterId: string, actor: SessionAdmin, meta: Meta) {
+  requireSuperAdmin(actor);
+  const link = await db.chapterAdmin.findFirst({ where: { chapterId, chapter: { kind: "COLLEGE" } }, include: { adminUser: true } });
+  if (!link) throw new HttpError(404, "This chapter has no college admin account");
+  const password = oneTimePassword();
+  const passwordHash = await hashPassword(password);
+  await db.$transaction(async (tx) => {
+    await tx.adminUser.update({ where: { id: link.adminUserId }, data: { passwordHash, mustChangePassword: true, failedAttempts: 0, lockedUntil: null } });
+    await tx.session.deleteMany({ where: { adminId: link.adminUserId } });
+    await audit(tx, { actorId: actor.id, action: "chapter.admin_password_reset", entity: "chapter", entityId: chapterId, after: { collegeAdminId: link.adminUserId }, ip: meta.ip, userAgent: meta.userAgent });
+  });
+  return { adminName: link.adminUser.name, adminEmail: link.adminUser.email, oneTimePassword: password };
+}

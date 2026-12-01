@@ -1,9 +1,10 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { db } from "@/lib/db";
 import { makeAdmin, resetData } from "../helpers";
-import { createChapter, getChapter, listChapters } from "@/server/chapters";
+import { createChapter, getChapter, listChapters, resetCollegeAdminPassword } from "@/server/chapters";
 import { createChapterSchema } from "@/lib/validation/chapter";
 import { verifyPassword } from "@/server/auth/password";
+import { createSession } from "@/server/auth/session";
 import { normaliseEmail } from "@/server/identity/resolve";
 import { HttpError } from "@/server/http";
 import type { SessionAdmin } from "@/server/auth/session";
@@ -110,5 +111,59 @@ describe("chapters list (canvas 39)", () => {
     const { admin } = await makeAdmin("COLLEGE_ADMIN");
     await expect(listChapters(asSession(admin), "2026-11-15")).rejects.toMatchObject({ status: 403 });
     await expect(getChapter("common", asSession(admin), "2026-11-15")).rejects.toMatchObject({ status: 403 });
+  });
+});
+
+describe("reset college admin password (Super Admin only)", () => {
+  async function chapterWithAdmin() {
+    const { admin: sa } = await makeAdmin("SUPER_ADMIN");
+    const actor = asSession(sa);
+    const created = await createChapter(input(), actor, meta);
+    return { sa, actor, created };
+  }
+
+  it("CH21 issues a new one-time password: the old password stops working, the new one works once, a new password must be chosen, sessions end", async () => {
+    const { actor, created } = await chapterWithAdmin();
+    const before = await db.adminUser.findUniqueOrThrow({ where: { id: created.adminId } });
+    await db.adminUser.update({ where: { id: created.adminId }, data: { mustChangePassword: false, totpEnabled: true, failedAttempts: 3, lockedUntil: new Date(Date.now() + 600000) } });
+    await createSession(created.adminId, { mfaPassed: true });
+    const r = await resetCollegeAdminPassword(created.chapterId, actor, meta);
+    expect(r.oneTimePassword).not.toBe(created.oneTimePassword);
+    expect(r.adminEmail).toBe("dr.sample@college.example.test");
+    const after = await db.adminUser.findUniqueOrThrow({ where: { id: created.adminId } });
+    expect(await verifyPassword(after.passwordHash, r.oneTimePassword)).toBe(true);
+    expect(await verifyPassword(after.passwordHash, created.oneTimePassword)).toBe(false);
+    expect(after.passwordHash).not.toBe(before.passwordHash);
+    expect(after).toMatchObject({ mustChangePassword: true, failedAttempts: 0, lockedUntil: null, totpEnabled: true }); // the authenticator stays; only the password is reset
+    expect(await db.session.count({ where: { adminId: created.adminId } })).toBe(0);
+  });
+
+  it("CH22 the audit entry names the chapter and the admin but never holds a password", async () => {
+    const { sa, actor, created } = await chapterWithAdmin();
+    const r = await resetCollegeAdminPassword(created.chapterId, actor, meta);
+    const rows = await db.auditLog.findMany({ where: { action: "chapter.admin_password_reset" } });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ actorId: sa.id, entity: "chapter", entityId: created.chapterId });
+    expect(JSON.stringify([rows[0]!.before, rows[0]!.after])).not.toContain(r.oneTimePassword);
+    expect(JSON.stringify(rows[0]!.after)).toContain(created.adminId);
+  });
+
+  it("CH23 a second reset replaces the first password", async () => {
+    const { actor, created } = await chapterWithAdmin();
+    const a = await resetCollegeAdminPassword(created.chapterId, actor, meta);
+    const b = await resetCollegeAdminPassword(created.chapterId, actor, meta);
+    const row = await db.adminUser.findUniqueOrThrow({ where: { id: created.adminId } });
+    expect(await verifyPassword(row.passwordHash, b.oneTimePassword)).toBe(true);
+    expect(await verifyPassword(row.passwordHash, a.oneTimePassword)).toBe(false);
+  });
+
+  it("CH24 only a Super Admin can reset; the common chapter and unknown chapters have no college admin", async () => {
+    const { actor, created } = await chapterWithAdmin();
+    for (const role of ["ADMIN", "VIEWER", "COLLEGE_ADMIN"] as const) {
+      const { admin } = await makeAdmin(role);
+      await expect(resetCollegeAdminPassword(created.chapterId, asSession(admin), meta)).rejects.toMatchObject({ status: 403 });
+    }
+    await expect(resetCollegeAdminPassword("common", actor, meta)).rejects.toMatchObject({ status: 404 });
+    await expect(resetCollegeAdminPassword("no-such-chapter", actor, meta)).rejects.toMatchObject({ status: 404 });
   });
 });
