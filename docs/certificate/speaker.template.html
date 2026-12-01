@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{{CERTIFICATE_FILE_NAME}}</title><style>
+@page{size:1308px 924px;margin:0}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1308px;height:924px;position:relative;font-family:'Lora','Crimson Text',serif;color:#3a4468;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bg{position:absolute;inset:0;width:1308px;height:924px}
+.c{position:absolute;left:0;width:1308px;text-align:center;line-height:1}
+.t1{top:196px;font-size:70px;letter-spacing:5px;color:#333}
+.t2{top:274px;font-size:66px;font-weight:700;letter-spacing:4px;color:#0fa55a}
+.p{top:376px;font-size:21px;letter-spacing:3.5px}
+.n{top:424px;font-family:Poppins,sans-serif;font-weight:700;font-size:52px;color:#333;letter-spacing:1px}
+.rule{position:absolute;left:237px;top:495px;width:833px;height:3px;background:#1d8fb8}
+.dot{position:absolute;top:491px;width:11px;height:11px;border-radius:50%;border:2.5px solid #1d8fb8;background:#fff}
+.l{font-size:19px;line-height:1}
+.ttl{font-size:25px;font-weight:700;color:#1f2a55}
+.sig{position:absolute}
+.sigl{position:absolute;height:3px;background:#2e8a6e;top:775px}
+.nm{position:absolute;top:795px;font-size:23px;color:#1d4fb8;text-align:center}
+.rl{position:absolute;font-size:11px;font-weight:700;text-align:center;line-height:1.25;color:#3a4468}
+.vid{position:absolute;left:696px;top:876px;width:260px;text-align:left;font-size:10px;color:#3a4468}
+.qr{position:absolute;left:630px;top:858px;width:56px;height:56px}</style></head><body>
+<img class="bg" src="bg.png" alt="">
+<div class="c t1">RECOGNITION</div><div class="c t2">CERTIFICATE</div>
+<div class="c p">THIS CERTIFICATE IS PRESENTED TO</div>
+<div class="c n">{{RECIPIENT_NAME}}</div>
+<div class="rule"></div><div class="dot" style="left:232px"></div><div class="dot" style="left:1065px"></div>
+<div class="c l" style="top:522px">in recognition of your valuable contribution as a speaker</div>
+<div class="c l" style="top:548px">at Opensource Friday Session on</div>
+<div class="c ttl" style="top:580px">{{CERTIFICATE_TITLE}}</div>
+<div class="c l" style="top:620px">on {{SESSION_DATE_LONG}}, with thanks for sharing your knowledge</div>
+<div class="c l" style="top:646px">with the Descience Opensource Club community.</div>
+<img class="sig" src="{{SIGNATURE_LEFT_URL}}" alt="" style="left:335px;top:688px;width:200px">
+<img class="sig" src="{{SIGNATURE_RIGHT_URL}}" alt="" style="left:718px;top:710px;width:215px">
+<div class="sigl" style="left:285px;width:324px"></div><div class="sigl" style="left:676px;width:346px"></div>
+<div class="nm" style="left:285px;width:324px">Mr. Mohanraaj Govindasamy</div>
+<div class="nm" style="left:676px;width:346px">Mr. Bharathiraja Thangappalam</div>
+<div class="rl" style="left:285px;width:324px;top:838px">Chairperson, Descience Open Source Club<br>CTO, Touchmark Descience Pvt Ltd</div>
+<div class="rl" style="left:676px;width:346px;top:838px">CEO, Touchmark Descience Pvt Ltd</div>
+<img class="qr" src="{{QR_IMAGE_URL}}" alt="QR code to verify this certificate">
+<div class="vid">Verify: {{CERTIFICATE_ID}}</div>
+</body></html>
