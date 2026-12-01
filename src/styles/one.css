@@ -32,6 +32,7 @@
 .one-provider { width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px; background: var(--surface); border: 1px solid var(--one-border); border-radius: 12px; padding: 13px 18px; font-size: 14.5px; font-weight: 500; color: var(--text); font-family: var(--font-display); cursor: pointer; }
 .one-provider:hover { background: var(--bg); }
 .one-provider-pill { border-radius: 999px; padding: 12px 18px; justify-content: flex-start; font-size: 14px; }
+.one-logo { width: 20px; height: 20px; flex: none; object-fit: contain; }
 .one-chip { width: 20px; height: 20px; border-radius: 5px; background: var(--one-chip); font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 .one-notice { display: flex; gap: 12px; border-radius: 14px; padding: 12px 14px; border: 1px solid var(--one-blue-line); background: var(--one-blue-tint); }
 .one-notice-danger { background: var(--one-red-tint); border-color: var(--one-red-line); }

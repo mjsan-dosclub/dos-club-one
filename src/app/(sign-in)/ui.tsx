@@ -46,9 +46,9 @@ export function OneShell({ children, header = true }: { children: ReactNode; hea
 }
 
 const PROVIDERS = [
-  { id: "google", label: "Continue with Google", chip: "G" },
-  { id: "microsoft-entra-id", label: "Continue with Microsoft", chip: "M" },
-  { id: "github", label: "Continue with GitHub", chip: "GH" },
+  { id: "google", label: "Continue with Google", logo: "/brand/providers/google.svg" },
+  { id: "microsoft-entra-id", label: "Continue with Microsoft", logo: "/brand/providers/microsoft.svg" },
+  { id: "github", label: "Continue with GitHub", logo: "/brand/providers/github.svg" },
 ] as const;
 
 /** The three one-touch sign-in buttons. `invite` (the raw link token) rides along so the callback can claim it. */
@@ -58,7 +58,7 @@ export function ProviderButtons({ invite, pill }: { invite?: string; pill?: bool
       {invite && <input type="hidden" name="invite" value={invite} />}
       {PROVIDERS.map((p) => (
         <button key={p.id} className={`one-provider${pill ? " one-provider-pill" : ""}`} type="submit" name="provider" value={p.id}>
-          <span className="one-chip" aria-hidden="true">{p.chip}</span>
+          <Image className="one-logo" src={p.logo} alt="" width={20} height={20} unoptimized aria-hidden="true" />
           {p.label}
         </button>
       ))}
