@@ -1,16 +1,17 @@
 "use client";
 import { useActionState } from "react";
-import { submitRegistration, type RegisterState } from "../actions";
+import { submitProfileYears, submitRegistration, type RegisterState } from "../actions";
 
 const Req = () => <span className="one-req" aria-hidden="true"> *</span>;
 
-export function FirstTimeForm({ defaults, years }: { defaults: { fullName: string; college: string; email: string }; years: readonly string[] }) {
-  const [state, action, pending] = useActionState<RegisterState, FormData>(submitRegistration, {});
+export function FirstTimeForm({ defaults, years, yearsOnly = false }: { defaults: { fullName: string; college: string; email: string }; years: readonly string[]; yearsOnly?: boolean }) {
+  const [state, action, pending] = useActionState<RegisterState, FormData>(yearsOnly ? submitProfileYears : submitRegistration, {});
   const e = state.errors ?? {};
   const v = state.values ?? {};
   return (
     <form action={action} className="one-stack" style={{ gap: 16 }} noValidate>
       {e.form && <div role="alert" className="one-error">{e.form}</div>}
+      {yearsOnly ? null : <>
       <div className="one-field">
         <label htmlFor="fullName">Full name as on your certificate<Req /></label>
         <input id="fullName" name="fullName" className="one-input" required autoComplete="name" defaultValue={String(v.fullName ?? defaults.fullName)} aria-invalid={!!e.fullName} aria-describedby="fullName-h" />
@@ -41,6 +42,20 @@ export function FirstTimeForm({ defaults, years }: { defaults: { fullName: strin
         <input id="email" className="one-input" readOnly value={defaults.email} aria-describedby="email-h" />
         <div id="email-h" className="one-help">From your sign-in account. Cannot be changed.</div>
       </div>
+      </>}
+      <div className="one-grid-2">
+        <div className="one-field">
+          <label htmlFor="courseStartYear">Year you started your course<Req /></label>
+          <input id="courseStartYear" name="courseStartYear" className="one-input" required inputMode="numeric" maxLength={4} placeholder="e.g. 2026" defaultValue={String(v.courseStartYear ?? "")} aria-invalid={!!e.courseStartYear} aria-describedby="csy-h" />
+          {e.courseStartYear && <div id="csy-h" className="one-error">{e.courseStartYear}</div>}
+        </div>
+        <div className="one-field">
+          <label htmlFor="passOutYear">Passing-out year<Req /></label>
+          <input id="passOutYear" name="passOutYear" className="one-input" required inputMode="numeric" maxLength={4} placeholder="e.g. 2030" defaultValue={String(v.passOutYear ?? "")} aria-invalid={!!e.passOutYear} aria-describedby="poy-h" />
+          {e.passOutYear && <div id="poy-h" className="one-error">{e.passOutYear}</div>}
+        </div>
+      </div>
+      {yearsOnly ? null : <>
       <label className="one-check">
         <input type="checkbox" name="whatsappOptIn" defaultChecked={v.whatsappOptIn === true} />
         <span>Send me session reminders on WhatsApp. optional</span>
@@ -52,6 +67,7 @@ export function FirstTimeForm({ defaults, years }: { defaults: { fullName: strin
         </label>
         {e.consent && <div className="one-error" role="alert">{e.consent}</div>}
       </div>
+      </>}
       <button className="one-btn one-btn-block" type="submit" disabled={pending}>{pending ? "Saving…" : "Save and continue"}</button>
       <div className="one-sub"><span className="one-req">*</span> required</div>
     </form>

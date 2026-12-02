@@ -3,8 +3,8 @@ import { db } from "@/lib/db";
 import { normaliseEmail, type ProviderProfile } from "@/server/identity/resolve";
 import { signInWithProfile } from "@/server/identity/service";
 import { completeTakeover, describeActiveSession, readTakeoverTicket, sessionEndReason, resolveMemberSession } from "@/server/identity/session";
-import { registerMember } from "@/server/identity/register";
-import { YEAR_OPTIONS } from "@/lib/validation/member";
+import { completeProfileYears, registerMember } from "@/server/identity/register";
+import { profileComplete, YEAR_OPTIONS } from "@/lib/validation/member";
 
 const prof = (o: Partial<ProviderProfile> = {}): ProviderProfile => ({ provider: "google", providerUserId: "g-1", email: "asha@college.example.test", emailVerified: true, ...o });
 const CHROME_WIN = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
@@ -73,7 +73,7 @@ describe("one device at a time (canvas 07-Session, 06 'Signed in elsewhere')", (
 });
 
 describe("first-time registration (canvas 02-FirstTime)", () => {
-  const form = { fullName: "Asha Kumar", mobile: "9000012345", yearOfStudy: YEAR_OPTIONS[1], college: "Sample College of Engineering", whatsappOptIn: true, consent: true };
+  const form = { fullName: "Asha Kumar", mobile: "9000012345", yearOfStudy: YEAR_OPTIONS[1], courseStartYear: 2026, passOutYear: 2030, college: "Sample College of Engineering", whatsappOptIn: true, consent: true };
 
   it("REG saves the details once, records consent and marks the member registered", async () => {
     const m = await member();
@@ -118,5 +118,35 @@ describe("first-time registration (canvas 02-FirstTime)", () => {
     const m = await member();
     await db.member.update({ where: { id: m.id }, data: { status: "DEACTIVATED" } });
     expect((await registerMember(m.id, form)).ok).toBe(false);
+  });
+});
+
+describe("mandatory profile years (DC-069, DC-070)", () => {
+  const base = { fullName: "Asha Kumar", mobile: "9000012345", yearOfStudy: "1st year", college: "Sample College", whatsappOptIn: false, consent: true };
+
+  it("PRO01 registration needs both years, and the passing-out year cannot be before the start year", async () => {
+    const m = await member();
+    const none = await registerMember(m.id, base);
+    expect(none.ok).toBe(false);
+    if (!none.ok) expect(Object.keys(none.errors).sort()).toEqual(["courseStartYear", "passOutYear"]);
+    const back = await registerMember(m.id, { ...base, courseStartYear: 2030, passOutYear: 2026 });
+    expect(back.ok).toBe(false);
+    expect((await db.member.findUniqueOrThrow({ where: { id: m.id } })).registeredAt).toBeNull();
+    expect((await registerMember(m.id, { ...base, courseStartYear: 2026, passOutYear: 2030 })).ok).toBe(true);
+    expect(await db.member.findUniqueOrThrow({ where: { id: m.id } })).toMatchObject({ courseStartYear: 2026, passOutYear: 2030 });
+  });
+
+  it("PRO02 a registered student without years is not complete; saving the two years opens the gate, and only once", async () => {
+    const m = await db.member.create({ data: { name: "Old", email: "old@college.example.test", emailKey: normaliseEmail("old@college.example.test"), registeredAt: new Date() } });
+    expect(profileComplete(await db.member.findUniqueOrThrow({ where: { id: m.id } }))).toBe(false);
+    expect((await completeProfileYears(m.id, { courseStartYear: 2026 })).ok).toBe(false);
+    expect((await completeProfileYears(m.id, { courseStartYear: 2026, passOutYear: 2030 })).ok).toBe(true);
+    expect(profileComplete(await db.member.findUniqueOrThrow({ where: { id: m.id } }))).toBe(true);
+    expect((await completeProfileYears(m.id, { courseStartYear: 2020, passOutYear: 2024 })).ok).toBe(false);
+  });
+
+  it("PRO03 a member who has not registered is not complete", async () => {
+    const m = await member();
+    expect(profileComplete(await db.member.findUniqueOrThrow({ where: { id: m.id } }))).toBe(false);
   });
 });

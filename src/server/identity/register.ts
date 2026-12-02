@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { registrationSchema, yearOptionsFor } from "@/lib/validation/member";
+import { profileYearsSchema, registrationSchema, yearOptionsFor } from "@/lib/validation/member";
 
 export type RegisterResult = { ok: true } | { ok: false; errors: Record<string, string> };
 
@@ -19,7 +19,22 @@ export async function registerMember(memberId: string, input: unknown, now = new
   // Only an active member who has not registered yet; the condition is in the update so two tabs cannot both win.
   const r = await db.member.updateMany({
     where: { id: memberId, registeredAt: null, status: { not: "DEACTIVATED" } },
-    data: { name: d.fullName, mobile: d.mobile, yearOfStudy: d.yearOfStudy, college: d.college, whatsappOptIn: d.whatsappOptIn, consentedAt: now, registeredAt: now },
+    data: { name: d.fullName, mobile: d.mobile, yearOfStudy: d.yearOfStudy, courseStartYear: d.courseStartYear, passOutYear: d.passOutYear, college: d.college, whatsappOptIn: d.whatsappOptIn, consentedAt: now, registeredAt: now },
   });
   return r.count === 1 ? { ok: true } : { ok: false, errors: { form: "Registration is already complete or not available for this account." } };
+}
+
+/** A registered student who has no years yet (DC-069): the same two mandatory fields, saved once; the gate then opens. */
+export async function completeProfileYears(memberId: string, input: unknown): Promise<RegisterResult> {
+  const parsed = profileYearsSchema.safeParse(input);
+  if (!parsed.success) {
+    const errors: Record<string, string> = {};
+    for (const i of parsed.error.issues) errors[String(i.path[0] ?? "form")] ??= i.message;
+    return { ok: false, errors };
+  }
+  const r = await db.member.updateMany({
+    where: { id: memberId, registeredAt: { not: null }, courseStartYear: null, status: { not: "DEACTIVATED" } },
+    data: { courseStartYear: parsed.data.courseStartYear, passOutYear: parsed.data.passOutYear },
+  });
+  return r.count === 1 ? { ok: true } : { ok: false, errors: { form: "Your profile is already complete or not available for this account." } };
 }

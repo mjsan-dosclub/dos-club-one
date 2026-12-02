@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { profileComplete } from "@/lib/validation/member";
 import { sha256Hex } from "@/server/auth/crypto";
 import { normaliseEmail, resolveIdentity, type Lookups, type Member, type Outcome, type Provider, type ProviderProfile } from "./resolve";
 import { chapterBlockOf, createMemberSession, createTakeoverTicket, hasOtherActiveSession, type ChapterBlock } from "./session";
@@ -55,8 +56,8 @@ export async function signInWithProfile(profile: ProviderProfile, inviteToken?: 
     if (invite && invite.memberId === outcome.memberId) await tx.invite.update({ where: { id: invite.id }, data: { usedAt: now } });
     await tx.member.updateMany({ where: { id: outcome.memberId, status: "INVITED" }, data: { status: "ACTIVE", activatedAt: now } });
   });
-  const mem = await db.member.findUnique({ where: { id: outcome.memberId }, select: { registeredAt: true, chapter: true } });
-  const registered = !!mem?.registeredAt;
+  const mem = await db.member.findUnique({ where: { id: outcome.memberId }, select: { registeredAt: true, courseStartYear: true, passOutYear: true, chapter: true } });
+  const registered = !!mem && profileComplete(mem);
   const chapterBlock = chapterBlockOf(mem?.chapter ?? null, now);
   if (chapterBlock) return { outcome, registered, chapterBlock };
   if (await hasOtherActiveSession(outcome.memberId, ctx.currentSessionToken, now)) return { outcome, takeoverTicket: createTakeoverTicket(outcome.memberId, now), registered };

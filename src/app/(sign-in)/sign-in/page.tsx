@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { formatClock } from "@/lib/format-time";
 import { SIGN_IN_PATHS } from "@/server/identity/callback";
 import { decodeFlash, FLASH_COOKIE } from "@/server/identity/flash";
+import { profileComplete } from "@/lib/validation/member";
 import { signInStats } from "@/server/public-stats";
 import { getInvitePreview } from "@/server/identity/invite";
 import { chapterBlockForToken, MEMBER_SESSION_COOKIE, resolveMemberSession, sessionEndReason } from "@/server/identity/session";
@@ -21,7 +22,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   const me = await resolveMemberSession(token);
 
   if (me) {
-    const registered = !!(await db.member.findUnique({ where: { id: me.memberId }, select: { registeredAt: true } }))?.registeredAt;
+    const mem = await db.member.findUnique({ where: { id: me.memberId }, select: { registeredAt: true, courseStartYear: true, passOutYear: true } });
+    const registered = !!mem && profileComplete(mem);
     if (!registered) redirect(SIGN_IN_PATHS.firstTime);
     redirect("/home");
   }

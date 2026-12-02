@@ -30,7 +30,7 @@ async function seedOne() {
   await db.$executeRawUnsafe("DELETE FROM one.member_sessions; DELETE FROM one.invites; DELETE FROM one.identity_links; DELETE FROM one.members;");
   const mk = (name: string, email: string, extra: Record<string, unknown> = {}) => db.member.create({ data: { name, email, emailKey: normaliseEmail(email), college: "Sample College of Engineering", ...extra } });
   const meena = await mk("Meena Ramesh", "meena.r@example.test"); // invited, has not registered
-  const ravi = await mk("Ravi Kumar", "ravi@example.test", { status: "ACTIVE", activatedAt: new Date(), mobile: "9000012345", yearOfStudy: "3rd year", consentedAt: new Date(), registeredAt: new Date() });
+  const ravi = await mk("Ravi Kumar", "ravi@example.test", { status: "ACTIVE", activatedAt: new Date(), mobile: "9000012345", yearOfStudy: "3rd year", courseStartYear: 2024, passOutYear: 2028, consentedAt: new Date(), registeredAt: new Date() });
   await mk("Gone Person", "gone@example.test", { status: "DEACTIVATED", deactivatedAt: new Date("2026-11-12T10:00:00Z") });
   await db.identityLink.create({ data: { memberId: ravi.id, provider: "GOOGLE", providerUserId: "dev-google-ravi" } });
   await db.invite.create({ data: { memberId: meena.id, tokenHash: sha("dev-invite-meena"), expiresAt: new Date(Date.now() + 7 * 864e5) } });

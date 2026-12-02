@@ -26,7 +26,7 @@ describe("provider callback (maps provider data to a redirect and a session)", (
     const m = await member("asha@college.example.test");
     const r = await handleProviderCallback({ provider: "google", raw: { sub: "g-1", email: "asha@college.example.test", email_verified: true } }, { fetchGithubEmails: noGithub });
     expect(r.redirect).toBe(SIGN_IN_PATHS.firstTime);
-    await db.member.update({ where: { id: m.id }, data: { registeredAt: new Date() } });
+    await db.member.update({ where: { id: m.id }, data: { registeredAt: new Date(), courseStartYear: 2026, passOutYear: 2030 } });
     const later = await handleProviderCallback({ provider: "google", raw: { sub: "g-1", email: "asha@college.example.test", email_verified: true } }, { fetchGithubEmails: noGithub }, { currentSessionToken: r.sessionToken });
     expect(later.redirect).toBe(SIGN_IN_PATHS.home);
     expect((await resolveMemberSession(later.sessionToken))?.memberId).toBe(m.id);

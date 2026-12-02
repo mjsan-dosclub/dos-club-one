@@ -839,6 +839,9 @@ model Member {
   // First-time registration (canvas 02-FirstTime). `registeredAt` null = still has to register. Chapter/college link comes in M2.
   mobile                     String?
   yearOfStudy                String?
+  // Mandatory profile (DC-069, DC-070): the student cannot open any other page until both are set.
+  courseStartYear            Int?
+  passOutYear                Int?
   college                    String?
   whatsappOptIn              Boolean        @default(false)
   consentedAt                DateTime?
