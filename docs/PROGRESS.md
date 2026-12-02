@@ -95,3 +95,4 @@
 - 2026-12-02 DC-071: year window is current year -5 to +5 (PRO04); renewal and B2C work deferred until the college chapter is done.
 - 2026-12-02 M6 proposal written: docs/proposals/M6-student-skills.md (Skills area for One students; recommend link Member to Student). Waiting for owner decisions 1-4.
 - 2026-12-02 DC-072: Skills area on One sign-in (option A): member-to-Student link (MS01-05), degree and department in the mandatory profile, /student pages and APIs use the member session, proxy updated, nav sign-out, Insights activated counts linked members. Old student password pages/e2e STA-12 still present, waiting for owner decision 4.
+- 2026-12-02 DC-073: old student password sign-in removed (pages, APIs, admin portal panel, tests). STA-09 rewritten as student-isolation.test.ts. Masters rule recorded.
