@@ -4,13 +4,15 @@ import { useRef, useState } from "react";
 import type { ImageKind } from "@/lib/media";
 import { CropDialog } from "./crop-dialog";
 
-// Picture upload for the event form (DC-038, DC-044, DC-045). The person drags and zooms to crop, the browser sends the cropped picture (the request
-// limit is 4 MB), the server checks the real file type, crops again to the exact shape and stores it. The form only sends this field when it
-// changed, so an old picture stays.
-export function ImageField({ name, label, kind, current, help, error }: { name: string; label: string; kind: ImageKind; current: string; help?: string; error?: string }) {
+// Picture upload (DC-038, DC-044, DC-045, DC-049): a dotted drop zone like the OSF form that says what is allowed. Click it or drop a file on it, then drag and zoom to crop.
+// The browser sends the cropped picture, the server checks the real file type and crops again to the exact shape. The form only sends this field when it changed.
+const MAX_MB = 10;
+
+export function ImageField({ name, label, hint, kind, current, error }: { name: string; label: string; hint: string; kind: ImageKind; current: string; error?: string }) {
   const [value, setValue] = useState<string | null>(null); // null = unchanged
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const [over, setOver] = useState(false);
   const [pending, setPending] = useState<{ file: File; src: string } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const shown = value === null ? current : value;
@@ -19,20 +21,16 @@ export function ImageField({ name, label, kind, current, help, error }: { name: 
   function choose(file: File | undefined) {
     if (!file) return;
     setMsg("");
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
-      setMsg("Use a JPG, PNG or WebP picture.");
-      if (input.current) input.current.value = "";
-      return;
-    }
-    setPending({ file, src: URL.createObjectURL(file) });
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) setMsg("Use a JPG, PNG or WebP picture.");
+    else if (file.size > MAX_MB * 1024 * 1024) setMsg(`That picture is larger than ${MAX_MB} MB.`);
+    else { setPending({ file, src: URL.createObjectURL(file) }); return; }
+    if (input.current) input.current.value = "";
   }
-
   function close() {
     if (pending) URL.revokeObjectURL(pending.src);
     setPending(null);
     if (input.current) input.current.value = "";
   }
-
   async function upload(blob: Blob) {
     close();
     setBusy(true);
@@ -52,23 +50,33 @@ export function ImageField({ name, label, kind, current, help, error }: { name: 
     }
   }
 
+  const fileInput = <input id={`${name}-file`} ref={input} type="file" accept="image/jpeg,image/png,image/webp" className={shown ? "sr-only" : "ef-drop-input"} disabled={busy} onChange={(e) => choose(e.target.files?.[0])} />;
   return (
     <div className="one-field">
-      <label htmlFor={`${name}-file`}>{label}<span className="one-muted" style={{ fontWeight: 400 }}> optional</span></label>
+      <label htmlFor={`${name}-file`}>{label}</label>
       {value !== null && <input type="hidden" name={name} value={value} />}
-      <div className="ev-image">
-        {shown ? (
-          <Image src={shown} alt={label} unoptimized width={wide ? 200 : 96} height={wide ? 113 : 96} className={wide ? "ev-img-wide" : "ev-img-round"} />
-        ) : (
-          <div className={wide ? "ev-img-wide ev-img-empty" : "ev-img-round ev-img-empty"} aria-hidden="true" />
-        )}
-        <div className="seat-actions">
-          <input id={`${name}-file`} ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="one-input" disabled={busy} onChange={(e) => choose(e.target.files?.[0])} />
-          {shown && <button type="button" className="one-btn one-btn-ghost" disabled={busy} onClick={() => setValue("")}>Remove</button>}
+      {shown ? (
+        <div className="ef-drop ef-drop-has">
+          <Image src={shown} alt={label} unoptimized width={wide ? 220 : 96} height={wide ? 124 : 96} className={wide ? "ev-img-wide" : "ev-img-round"} />
+          <div className="seat-actions">
+            <label htmlFor={`${name}-file`} className="one-btn one-btn-ghost" style={{ cursor: "pointer" }}>Change photo</label>
+            <button type="button" className="one-btn one-btn-ghost" disabled={busy} onClick={() => setValue("")}>Remove</button>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className={`ef-drop${over ? " ef-drop-over" : ""}`} onDragOver={() => setOver(true)} onDragLeave={() => setOver(false)} onDrop={() => setOver(false)}>
+          {fileInput}
+          <div className="ef-drop-in" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" /></svg>
+            <b>{hint}</b>
+            <span>Click to choose, or drop a picture here</span>
+            <span>JPG, PNG or WebP · up to {MAX_MB} MB</span>
+          </div>
+        </div>
+      )}
+      {shown && fileInput}
       {pending && <CropDialog file={pending.file} src={pending.src} aspect={wide ? 16 / 9 : 1} round={!wide} title={`Crop ${label.toLowerCase()}`} onDone={upload} onCancel={close} />}
-      <div className={error || msg ? "one-error" : "one-help"} role={msg ? "alert" : undefined}>{busy ? "Uploading…" : error ?? msg ?? help ?? ""}</div>
+      <div className={error || msg ? "one-error" : "one-help"} role={msg ? "alert" : undefined}>{busy ? "Uploading…" : error ?? msg ?? ""}</div>
     </div>
   );
 }

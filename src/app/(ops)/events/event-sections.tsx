@@ -33,9 +33,9 @@ export function SpeakersSection({ speakers, domains, defaultIds, defaultDomain, 
   const move = (i: number, d: number) => { const n = [...ids]; [n[i], n[i + d]] = [n[i + d]!, n[i]!]; update(n); };
 
   return (
-    <section aria-labelledby="sp-h">
-      <h3 id="sp-h" style={{ marginTop: 18 }}>Speakers and website details</h3>
-      <div className="one-help" style={{ marginBottom: 8 }}>Pick speakers so their photo and role stay the same on every page. The first speaker leads. Choosing speakers fills the presenter name and designation.</div>
+    <section aria-labelledby="sp-h" className="ef-green">
+      <h3 id="sp-h" style={{ marginTop: 0 }}>Speakers and website details</h3>
+      <div className="one-help" style={{ marginBottom: 8 }}>Pick speakers from Admin → Speakers so their photo and role stay the same on every page. The first speaker leads. Choosing speakers fills the presenter fields below.</div>
       {errors.speaker_ids && <div role="alert" className="one-error">{errors.speaker_ids}</div>}
       <input type="hidden" name="speaker_ids" value={JSON.stringify(ids)} />
       <ul className="ev-list">
@@ -95,17 +95,18 @@ export function LoungeSection({ defaults, errors }: { defaults: { recap: string;
   const [notes, setNotes] = useState(defaults.lounge_notes);
   const [materials, setMaterials] = useState(defaults.materials.length ? defaults.materials : [{ title: "", url: "" }]);
   return (
-    <section aria-labelledby="after-h">
-      <h3 id="after-h" style={{ marginTop: 18 }}>After the episode</h3>
-      <div className="one-help" style={{ marginBottom: 8 }}>Fill this in once the episode has run. The recap is public; the lounge content opens only for students marked present.</div>
+    <section aria-labelledby="after-h" className="ef-grey">
+      <h3 id="after-h" style={{ marginTop: 0 }}>Public recap</h3>
+      <div className="one-help" style={{ marginBottom: 8 }}>Shown to everyone on the episode page after it ends. Plain text; blank lines start a new paragraph.</div>
       <div className="one-field">
-        <label htmlFor="recap">Public recap — what happened <span className="one-muted" style={{ fontWeight: 400 }}>({recap.length}/4000)</span></label>
+        <label htmlFor="recap">What happened <span className="one-muted" style={{ fontWeight: 400 }}>({recap.length}/4000)</span></label>
         <textarea id="recap" name="recap" className="one-input" rows={4} maxLength={4000} value={recap} onChange={(e) => setRecap(e.target.value)} />
-        <div className="one-help">Plain text; blank lines start a new paragraph.</div>
         {errors.recap && <div className="one-error">{errors.recap}</div>}
       </div>
+      <h3 style={{ marginTop: 16 }}>Attendee lounge</h3>
+      <div className="one-help" style={{ marginBottom: 8 }}>Only students marked present for this episode can open this, after confirming their email with a one-time code. Use share links from Google Drive, YouTube (unlisted), GitHub and similar; no file uploads.</div>
       <div className="one-field">
-        <label htmlFor="lounge_notes">Attendee lounge — speaker notes and takeaways <span className="one-muted" style={{ fontWeight: 400 }}>({notes.length}/20000)</span></label>
+        <label htmlFor="lounge_notes">Speaker notes and takeaways <span className="one-muted" style={{ fontWeight: 400 }}>({notes.length}/20000)</span></label>
         <textarea id="lounge_notes" name="lounge_notes" className="one-input" rows={5} maxLength={20000} value={notes} onChange={(e) => setNotes(e.target.value)} />
         {errors.lounge_notes && <div className="one-error">{errors.lounge_notes}</div>}
       </div>

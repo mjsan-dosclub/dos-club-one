@@ -50,3 +50,24 @@ export function formatDisplay(iso: string): string {
 
 /** True when the day is inside the optional limits (inclusive). */
 export const withinLimits = (iso: string, min?: string, max?: string) => (!min || iso >= min) && (!max || iso <= max);
+
+/** "19:05" -> { h12: 7, mm: 5, ap: "PM" }; null when it is not a real time. */
+export function parseHm(v: string | null | undefined): { h12: number; mm: number; ap: "AM" | "PM" } | null {
+  const m = /^(\d{2}):(\d{2})$/.exec(String(v ?? ""));
+  if (!m) return null;
+  const h = Number(m[1]), mm = Number(m[2]);
+  if (h > 23 || mm > 59) return null;
+  return { h12: h % 12 === 0 ? 12 : h % 12, mm, ap: h >= 12 ? "PM" : "AM" };
+}
+
+/** { h12: 7, mm: 5, ap: "PM" } -> "19:05" */
+export function toHm(h12: number, mm: number, ap: "AM" | "PM"): string {
+  const h = (h12 % 12) + (ap === "PM" ? 12 : 0);
+  return `${String(h).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+}
+
+/** "19:05" -> "7:05 PM" */
+export function formatHm(v: string): string {
+  const p = parseHm(v);
+  return p ? `${p.h12}:${String(p.mm).padStart(2, "0")} ${p.ap}` : "";
+}

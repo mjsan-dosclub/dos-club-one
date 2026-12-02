@@ -27,6 +27,7 @@ export type EventRow = {
   id: number;
   episode_number: number | null;
   title: string | null;
+  certificate_title: string | null;
   description: string | null;
   meta_description: string | null;
   event_date: string;
@@ -50,7 +51,7 @@ export type EventRow = {
 function toRow(e: Ep, count: number, now = Date.now()): EventRow {
   const event_date = dayOf(e.event_date);
   return {
-    id: e.id, episode_number: e.episode_number, title: e.title, description: e.description, meta_description: e.meta_description,
+    id: e.id, episode_number: e.episode_number, title: e.title, certificate_title: e.certificate_title, description: e.description, meta_description: e.meta_description,
     event_date, event_time: e.event_time, presenter_name: e.presenter_name, presenter_designation: e.presenter_designation,
     presenter_photo_url: e.presenter_photo_url, cover_photo_url: e.cover_photo_url, past_cover_photo_url: e.past_cover_photo_url,
     event_mode: e.event_mode, zoom_meeting_id: e.zoom_meeting_id, is_active: e.is_active, is_registration_open: e.is_registration_open,
@@ -78,7 +79,7 @@ function parseInput(raw: unknown): EventInput {
 
 function data(v: EventInput) {
   return {
-    episode_number: v.episode_number, title: v.title, description: v.description ?? null, meta_description: v.meta_description ?? null,
+    episode_number: v.episode_number, title: v.title, certificate_title: v.certificate_title, description: v.description ?? null, meta_description: v.meta_description ?? null,
     event_date: new Date(`${v.event_date}T00:00:00Z`), event_time: v.event_time, presenter_name: v.presenter_name,
     presenter_designation: v.presenter_designation ?? null,
     // Pictures: not sent means keep what is there; an empty value clears it; a new link replaces it (DC-038).

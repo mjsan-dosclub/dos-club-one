@@ -5,7 +5,7 @@ import { addParticipantAction, searchStudentsAction } from "./actions";
 import type { StudentChoice } from "@/server/participants";
 
 /** Add someone to an event: pick an existing contact, or create one from a name and email. With a Zoom guest, their session is linked in the same step. */
-export function AddParticipant({ episodeId, participant }: { episodeId: number; participant?: { id: string; name: string | null; email: string | null } }) {
+export function AddParticipant({ episodeId, participant, link }: { episodeId: number; participant?: { id: string; name: string | null; email: string | null }; link?: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"existing" | "new">(participant ? "new" : "existing");
@@ -24,7 +24,9 @@ export function AddParticipant({ episodeId, participant }: { episodeId: number; 
   }, [q, mode, open, episodeId]);
 
   const shown = q.trim().length >= 2 ? results : [];
-  if (!open) return <button type="button" className="one-btn one-btn-ghost" onClick={() => setOpen(true)}>{participant ? "Add as participant" : "Add participant"}</button>;
+  if (!open) return link
+    ? <button type="button" className="rv-link" onClick={() => setOpen(true)}>Add as participant</button>
+    : <button type="button" className="one-btn" onClick={() => setOpen(true)}>{participant ? "Add as participant" : "Add participant"}</button>;
   const ready = mode === "existing" ? !!picked : name.trim() && email.trim();
   const save = () => start(async () => {
     const r = await addParticipantAction(episodeId, { ...(participant ? { participant_id: participant.id } : {}), ...(mode === "existing" ? { student_id: picked!.id } : { full_name: name, email }) });

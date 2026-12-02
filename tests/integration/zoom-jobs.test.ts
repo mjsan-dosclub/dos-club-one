@@ -121,7 +121,7 @@ describe("attendance from Zoom and the Friday job", () => {
 });
 
 describe("linking a Zoom meeting on the event form", () => {
-  const form = (o: Record<string, unknown> = {}) => ({ episode_number: "30", title: "T", event_mode: "Online", zoom_meeting_id: "12345678901", event_date: "2026-12-11", event_time: "7:00 PM - 8:00 PM", presenter_name: "P", ...o });
+  const form = (o: Record<string, unknown> = {}) => ({ episode_number: "30", title: "T", certificate_title: "T", event_mode: "Online", zoom_meeting_id: "12345678901", event_date: "2026-12-11", event_time: "7:00 PM - 8:00 PM", presenter_name: "P", ...o });
   it("ZJ04 a Zoom meeting is checked when Zoom is set up, and a refusal stops the save; without Zoom the ID is kept unchecked", async () => {
     const calls: string[] = [];
     setZoomForTests(fake({ calls }));

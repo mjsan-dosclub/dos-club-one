@@ -20,8 +20,8 @@ export function EventTabs({ id, active, reviewCount = 0 }: { id: number | string
     ["hall", "Hall of fame", `/events/${id}/hall-of-fame`],
   ] as const;
   return (
-    <nav className="tabs" aria-label="Event sections">
-      {tabs.map(([key, label, href]) => <Link key={key} href={href} className={`tab${key === active ? " tab-on" : ""}`} aria-current={key === active ? "page" : undefined}>{label}</Link>)}
+    <nav className="evtabs" aria-label="Event sections">
+      {tabs.map(([key, label, href]) => <Link key={key} href={href} className={`evtab${key === active ? " evtab-on" : ""}`} aria-current={key === active ? "page" : undefined}>{label}</Link>)}
     </nav>
   );
 }

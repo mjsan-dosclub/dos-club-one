@@ -4,7 +4,7 @@ import { cleanRichText } from "@/lib/rich-text";
 
 // One shared schema for the event form (OSF AdminEpisodeForm). Field names are OSF's, on purpose (DC-033).
 // Text caps follow the OSF columns (title, presenter varchar(255)). Meta description is plain text; Description is rich text (DC-037).
-const text = (max: number) => z.string().trim().max(max);
+const text = (max: number, message?: string) => z.string().trim().max(max, message);
 const optionalText = (max: number) => z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? null : v), z.string().trim().max(max).nullable().optional());
 const optionalUrl = z.preprocess(
   (v) => (typeof v === "string" && v.trim() === "" ? null : v),
@@ -17,6 +17,8 @@ export const eventSchema = z
   .object({
     episode_number: z.coerce.number({ message: "Episode Number is required" }).int("Episode Number must be a whole number").min(1, "Episode Number is required").max(2147483647),
     title: text(255).min(1, "Title is required"),
+    // Printed on the certificate (scenarios doc J05): required, 60 characters at most, separate from the event title.
+    certificate_title: text(60, "Certificate title must be 60 characters or fewer.").min(1, "Certificate title is required"),
     event_mode: z.enum(EVENT_MODES).default("Online"),
     zoom_meeting_id: z.preprocess((v) => (v === null ? "" : v), z.union([z.string(), z.undefined()])).transform((v, ctx) => {
       try {

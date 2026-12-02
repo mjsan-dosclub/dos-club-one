@@ -4,10 +4,9 @@ import { DataTable, PersonCell, type Column } from "@/components/admin/data-tabl
 import { attendanceReport, type AttendanceRow } from "@/server/event-attendance";
 import { HttpError } from "@/server/http";
 import { requirePageAdmin } from "@/server/page-auth";
-import { getZoom } from "@/server/zoom";
 import { FilterBar, PageHead, Pager, parseQuery, type FilterField } from "../../ui";
 import { RowAdjust } from "./row-forms";
-import { SourcesPanel } from "./sources-panel";
+import { AttendanceTop, when } from "./attendance-top";
 
 export const metadata = { title: { absolute: "Meeting attendance · DOS Club One" } };
 
@@ -18,7 +17,6 @@ const fields: FilterField[] = [
   { key: "joined", label: "Joined meeting", options: [["", "All registrations"], ["yes", "Join evidence found"], ["no", "No join evidence"]] },
 ];
 const LABEL: Record<string, string> = { present: "Present", partial: "Partial", absent: "Absent", not_synced: "Not synced" };
-const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 
 export default async function AttendancePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const me = await requirePageAdmin(["SUPER_ADMIN"]);
@@ -49,12 +47,7 @@ export default async function AttendancePage({ params, searchParams }: { params:
       {error && <div role="alert" className="one-error" style={{ marginBottom: 12 }}>{error}</div>}
       {r && (
         <>
-          <SourcesPanel episodeId={Number(id)} sync={r.sync} hasZoom={!!r.episode.zoom_meeting_id} zoomReady={getZoom().configured()} />
-          <p className="one-help">{r.sync ? `Last attendance sync: ${when(r.sync.synced_at)} · ${r.sync.report_complete ? "Complete report" : "Incomplete report"} · ${r.sync.source.replaceAll("_", " ")}` : "No attendance synced yet."}</p>
-          {r.automatic_sync?.last_error && <p className="one-help">Automatic sync: {r.automatic_sync.last_error} · next attempt {when(r.automatic_sync.next_attempt_at)}</p>}
-          <div className="ev-stats">
-            {(["present", "partial", "absent", "not_synced"] as const).map((k) => (<div className="one-card" key={k}><div className="one-mono one-muted">{LABEL[k]}</div><b className="ev-num">{r.counts[k] ?? 0}</b></div>))}
-          </div>
+          <AttendanceTop episodeId={Number(id)} r={r} />
           <h2 style={{ margin: "16px 0 4px" }}>Registered attendees</h2>
           <p className="one-help" style={{ marginBottom: 10 }}>Select a column heading to sort. Summary counts above include all attendees.</p>
           <FilterBar fields={fields} q={q} action={`/events/${id}/attendance`} exportHref={exportHref} />

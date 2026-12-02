@@ -1208,6 +1208,7 @@ model OsfEpisodes {
   lounge_notes            String?
   recording_url           String?
   materials               Json                      @default("[]")
+  certificate_title String?
   attendance_audit        OsfAttendanceAudit[]
   attendance_participants OsfAttendanceParticipants[]
   attendance_syncs        OsfAttendanceSyncs?

@@ -8,7 +8,7 @@ import type { SessionAdmin } from "@/server/auth/session";
 
 const asSession = (a: { id: string; email: string; name: string; role: SessionAdmin["role"] }): SessionAdmin => ({ id: a.id, email: a.email, name: a.name, role: a.role, totpEnabled: true, canExport: false });
 const NOW = Date.parse("2026-12-02T10:00:00+05:30"); // a Wednesday
-const form = (o: Record<string, unknown> = {}) => ({ episode_number: "21", title: "Open Source Friday 21", event_mode: "Online", zoom_meeting_id: "", event_date: "2026-12-04", event_time: "7:00 PM - 8:00 PM", presenter_name: "Asha Rao", presenter_designation: "Engineer", is_test: false, is_silent: false, is_registration_open: true, ...o });
+const form = (o: Record<string, unknown> = {}) => ({ episode_number: "21", title: "Open Source Friday 21", certificate_title: "Docs as Code", event_mode: "Online", zoom_meeting_id: "", event_date: "2026-12-04", event_time: "7:00 PM - 8:00 PM", presenter_name: "Asha Rao", presenter_designation: "Engineer", is_test: false, is_silent: false, is_registration_open: true, ...o });
 
 let su: SessionAdmin;
 beforeEach(async () => {
@@ -27,6 +27,18 @@ describe("event form rules (OSF AdminEpisodeForm)", () => {
     const r = eventSchema.safeParse(form({ presenter_photo_url: "", meta_description: " ", zoom_meeting_id: "12345678901" }));
     expect(r.success).toBe(true);
     if (r.success) expect(r.data).toMatchObject({ episode_number: 21, zoom_meeting_id: "12345678901", presenter_photo_url: null, meta_description: null });
+  });
+  it("EVT32 the certificate title is required and at most 60 characters (scenarios doc J05)", async () => {
+    const err = (o: Record<string, unknown>) => { const r = eventSchema.safeParse(form(o)); return r.success ? [] : r.error.issues.map((i) => i.message); };
+    expect(err({ certificate_title: "" })).toContain("Certificate title is required");
+    expect(err({ certificate_title: "   " })).toContain("Certificate title is required");
+    expect(err({ certificate_title: "x".repeat(61) })).toContain("Certificate title must be 60 characters or fewer.");
+    expect(err({ certificate_title: "x".repeat(60) })).toEqual([]);
+    const { id } = await createEvent(form({ certificate_title: "  Building a Scalable Backend  " }), su);
+    expect((await getEvent(id, su))!.certificate_title).toBe("Building a Scalable Backend");
+    await updateEvent(id, form({ certificate_title: "Scalable Backends" }), su, {}, NOW);
+    expect((await getEvent(id, su))!.certificate_title).toBe("Scalable Backends");
+    await expect(createEvent(form({ episode_number: "99", certificate_title: "" }), su)).rejects.toThrow();
   });
   it("EVT11 required fields, schedule and links are checked with the OSF messages", () => {
     const err = (o: Record<string, unknown>) => { const r = eventSchema.safeParse(form(o)); return r.success ? [] : r.error.issues.map((i) => i.message); };

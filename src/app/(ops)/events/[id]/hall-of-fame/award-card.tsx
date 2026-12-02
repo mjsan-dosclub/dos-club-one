@@ -49,7 +49,7 @@ export function AwardCard({ episodeId, award, name, help, saved, suggestion, att
         <div className="one-field"><label htmlFor={`co-${award}`}>College</label><input id={`co-${award}`} name="college" className="one-input" value={college} maxLength={160} onChange={(e) => setCollege(e.target.value)} /></div>
       </div>
       <div className="one-field"><label htmlFor={`st-${award}`}>Highlight</label><input id={`st-${award}`} name="stat" className="one-input" value={stat} maxLength={80} placeholder={award === "most_interactive" ? "e.g. Asked 4 questions in the Q&A" : ""} onChange={(e) => setStat(e.target.value)} /></div>
-      <ImageField name="photo_url" label="Student photo" kind="profile" current={saved?.photo_url ?? ""} help="Square. JPG, PNG or WebP." />
+      <ImageField name="photo_url" label="Student photo" hint="Student photo (1:1)" kind="profile" current={saved?.photo_url ?? ""} />
       <label style={{ display: "flex", gap: 8, alignItems: "flex-start" }}><input type="checkbox" name="consent_confirmed" checked={consent} onChange={(e) => { setConsent(e.target.checked); if (!e.target.checked) setPublished(false); }} /> The student agreed to be featured on the website and with their photo.</label>
       <label style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 6 }}><input type="checkbox" name="is_published" disabled={!consent} checked={published} onChange={(e) => setPublished(e.target.checked)} /> Show on the home page</label>
       {state.error && <div role="alert" className="one-error">{state.error}</div>}

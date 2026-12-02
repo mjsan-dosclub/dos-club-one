@@ -4,6 +4,7 @@ import { getEventDetails, listDomainChoices, listSpeakerChoices } from "@/server
 import { requirePageAdmin } from "@/server/page-auth";
 import { updateEventAction } from "../../actions";
 import { EventForm } from "../../event-form";
+import { Breadcrumb } from "@/components/admin/chrome";
 import { PageHead } from "../../ui";
 
 export const metadata = { title: { absolute: "Edit event · DOS Club One" } };
@@ -19,14 +20,14 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
   const r = splitRange(e.event_time);
   return (
     <>
-      <PageHead title={`Edit episode ${e.episode_number}`} sub="Fields marked * are required." />
+      <Breadcrumb items={[["Events", "/events"], ["Edit event"]]} />
       <EventForm
         action={updateEventAction.bind(null, e.id)}
         editing
         extras={{ speakers, domains, speakerIds: e.speaker_ids, agenda: e.agenda, materials: e.materials }}
         lockedNote={e.registration_count > 0 ? "Students have registered, so the episode number and Zoom meeting are fixed." : undefined}
         defaults={{
-          episode_number: String(e.episode_number ?? ""), title: e.title ?? "", event_mode: e.event_mode ?? "Online", zoom_meeting_id: e.zoom_meeting_id ?? "",
+          episode_number: String(e.episode_number ?? ""), title: e.title ?? "", certificate_title: e.certificate_title ?? "", event_mode: e.event_mode ?? "Online", zoom_meeting_id: e.zoom_meeting_id ?? "",
           event_date: e.event_date, startTime: r?.start ?? "", endTime: r?.end ?? "", presenter_name: e.presenter_name ?? "", presenter_designation: e.presenter_designation ?? "",
           presenter_photo_url: e.presenter_photo_url ?? "", cover_photo_url: e.cover_photo_url ?? "", past_cover_photo_url: e.past_cover_photo_url ?? "",
           meta_description: e.meta_description ?? "", domain: e.domain ?? "", short_blurb: e.short_blurb ?? "", recap: e.recap ?? "", lounge_notes: e.lounge_notes ?? "", recording_url: e.recording_url ?? "", description: e.description ?? "", is_test: e.is_test ? "on" : "off", is_silent: e.is_silent ? "on" : "off",

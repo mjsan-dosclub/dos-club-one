@@ -91,4 +91,14 @@ describe("OSF copy script", () => {
     expect(await count("episode_registrations")).toBe(2);
     expect((await c.query(`SELECT 1 FROM osf.students WHERE id = 500`)).rowCount).toBe(0);
   });
+  it("OSC06 a column the source does not have (certificate title) is never overwritten by a re-copy", async () => {
+    await fakeSource();
+    await c.query(`ALTER TABLE ${SRC}.episodes DROP COLUMN certificate_title`); // Neon has no such column
+    await copyOsf(c, c, { apply: true, sourceSchema: SRC });
+    await c.query(`UPDATE osf.episodes SET certificate_title = 'Git for Teams' WHERE id = 7`);
+    await c.query(`UPDATE ${SRC}.episodes SET title = 'Intro (renamed)' WHERE id = 7`);
+    await copyOsf(c, c, { apply: true, sourceSchema: SRC }); // the final pull on 25 Dec
+    const row = (await c.query(`SELECT title, certificate_title FROM osf.episodes WHERE id = 7`)).rows[0];
+    expect(row).toEqual({ title: "Intro (renamed)", certificate_title: "Git for Teams" });
+  });
 });

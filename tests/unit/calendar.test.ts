@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { addDaysIso, formatDisplay, monthGrid, parseIso, shiftMonth, toIso, withinLimits } from "../../src/lib/calendar";
+import { formatHm, parseHm, toHm, addDaysIso, formatDisplay, monthGrid, parseIso, shiftMonth, toIso, withinLimits } from "../../src/lib/calendar";
 
 describe("date picker calendar (DC-047)", () => {
   it("UIX04 the month grid is six Monday-first weeks that include the neighbouring days", () => {
@@ -30,5 +30,20 @@ describe("date picker calendar (DC-047)", () => {
     expect(withinLimits("2026-12-04", "2026-12-04", "2026-12-04")).toBe(true);
     expect(withinLimits("2026-12-03", "2026-12-04")).toBe(false);
     expect(withinLimits("2026-12-05", undefined, "2026-12-04")).toBe(false);
+  });
+});
+
+describe("time picker values (DC-049)", () => {
+  it("UIX07 times convert between the 24-hour value we save and the 12-hour text people read", () => {
+    expect(parseHm("19:00")).toEqual({ h12: 7, mm: 0, ap: "PM" });
+    expect(parseHm("00:05")).toEqual({ h12: 12, mm: 5, ap: "AM" });
+    expect(parseHm("12:30")).toEqual({ h12: 12, mm: 30, ap: "PM" });
+    expect(parseHm("24:00")).toBeNull();
+    expect(parseHm("7pm")).toBeNull();
+    expect(toHm(7, 0, "PM")).toBe("19:00");
+    expect(toHm(12, 5, "AM")).toBe("00:05");
+    expect(toHm(12, 30, "PM")).toBe("12:30");
+    expect(formatHm("19:05")).toBe("7:05 PM");
+    expect(formatHm("")).toBe("");
   });
 });

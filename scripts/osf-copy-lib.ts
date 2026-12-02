@@ -47,12 +47,15 @@ export async function copyOsf(source: Client, target: Client, opts: { apply: boo
     for (const table of COPY_ORDER) {
       const pk = await pkOf(table);
       if (!pk.length) throw new Error(`osf.${table} has no primary key`);
-      const cols = (await target.query<{ column_name: string }>(`SELECT column_name FROM information_schema.columns WHERE table_schema = 'osf' AND table_name = $1 ORDER BY ordinal_position`, [table])).rows.map((r) => r.column_name);
+      // Only the columns the source has: a column that exists only here (for example certificate_title) is never overwritten with empty.
+      const srcCols = new Set((await source.query<{ column_name: string }>(`SELECT column_name FROM information_schema.columns WHERE table_schema = $1 AND table_name = $2`, [sourceSchema, table])).rows.map((r) => r.column_name));
+      const cols = (await target.query<{ column_name: string }>(`SELECT column_name FROM information_schema.columns WHERE table_schema = 'osf' AND table_name = $1 ORDER BY ordinal_position`, [table])).rows.map((r) => r.column_name).filter((c) => srcCols.has(c));
       const src = (await source.query<{ n: string }>(`SELECT count(*)::text AS n FROM ${ident(sourceSchema)}.${ident(table)}`)).rows[0]!.n;
       const rep: TableReport = { table, source: Number(src), targetBefore: held.get(table) ?? 0, inserted: 0, updated: 0, pruned: pruned.get(table) ?? 0 };
       if (opts.apply && rep.source > 0) {
         const set = cols.filter((c) => !pk.includes(c)).map((c) => `${ident(c)} = EXCLUDED.${ident(c)}`).join(", ");
-        const sql = `INSERT INTO osf.${ident(table)} SELECT * FROM jsonb_populate_recordset(NULL::osf.${ident(table)}, $1::jsonb) ON CONFLICT (${pk.map(ident).join(", ")}) ${set ? `DO UPDATE SET ${set}` : "DO NOTHING"} RETURNING (xmax = 0) AS inserted`;
+        const list = cols.map(ident).join(", ");
+        const sql = `INSERT INTO osf.${ident(table)} (${list}) SELECT ${list} FROM jsonb_populate_recordset(NULL::osf.${ident(table)}, $1::jsonb) ON CONFLICT (${pk.map(ident).join(", ")}) ${set ? `DO UPDATE SET ${set}` : "DO NOTHING"} RETURNING (xmax = 0) AS inserted`;
         // Page through the source by primary key so a large table is never held in memory at once.
         const orderBy = pk.map(ident).join(", ");
         for (let offset = 0; offset < rep.source; offset += BATCH) {
