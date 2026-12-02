@@ -67,3 +67,5 @@
 - 2026-12-02 Environment guard and test-event rule for Zoom (DC-051): test events and any non-live environment register only ZOOM_TEST_ALLOWLIST emails; dashboard CSV link removed (CSV stays on Past events and Archived). Tests RT01-03, ZJ06-07.
 - 2026-12-02 Owner confirmed the test-event Zoom rule (DC-051).
 - 2026-12-02 M3c proposal written: docs/proposals/M3c-student-side.md (OQ-39), waiting for owner approval.
+- 2026-12-02 Owner approved M3c decisions A to I (DC-053; OQ-17 to OQ-21 and OQ-39 closed); accidental-deletion modal for event trash recorded as a future update (DC-054).
+- 2026-12-02 M3c step 1 (student area): /home, /sessions, /sessions/[id], one-tap Register (one contact, one registration, one Zoom job, link at once), Join opens 15 minutes before, lounge only for students who were in the call, test events hidden; sign-in now lands on Home; tests SS01-SS05 (rules) and SS10-SS25 (server); OQ-40 copy question. Not pushed.

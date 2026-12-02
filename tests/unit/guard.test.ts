@@ -82,6 +82,8 @@ describe("Guardrails", () => {
       "/chapters", "/chapters/new", "/chapters/[id]", "/chapters/[id]/edit", "/chapters/deleted", "/ops/sign-in", "/college/sign-in", "/college/password", "/college/seats", "/invite/[token]",
       // DC-035: M3a events admin
       "/events", "/events/new", "/events/[id]/edit", "/events/[id]/roster", "/events/[id]/attendance", "/events/[id]/review", "/events/[id]/hall-of-fame", "/contacts/[id]", "/members/[id]", "/events/[id]/archive", "/events/[id]/trash", "/events/past", "/events/archived", "/events/trash",
+      // DC-053: M3c student area
+      "/home", "/sessions", "/sessions/[id]",
       // CP-1 / INT-1..3: career plan split + international internships
       "/student/career-plan", "/student/internships", "/internships", "/internships/[id]",
     ]);

@@ -8,6 +8,8 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const PUBLIC_PATHS = ["/login", "/login/totp", "/login/recovery", "/enrol-2fa", "/how-it-works", "/sign-in", "/sign-in/pending", "/sign-in/blocked", "/sign-in/first-time", "/sign-in/other-device", "/ops/sign-in", "/college/sign-in"];
 // Phase 2 student pages that work before sign-in (PH2-5).
+// One's student area (DC-053): needs the student session cookie; the page re-checks everything on the server.
+const MEMBER_AREA = ["/home", "/sessions", "/certificates"];
 const STUDENT_PUBLIC = ["/student/login", "/student/activate", "/student/forgot", "/student/totp", "/student/recovery", "/student/enrol"];
 
 export function proxy(request: NextRequest) {
@@ -18,6 +20,8 @@ export function proxy(request: NextRequest) {
       if (!STUDENT_PUBLIC.includes(pathname) && !request.cookies.has("dos_student_session")) {
         return withSecurityHeaders(NextResponse.redirect(new URL("/student/login", request.url)), null);
       }
+    } else if (MEMBER_AREA.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+      if (!request.cookies.has("dos_member_session")) return withSecurityHeaders(NextResponse.redirect(new URL("/sign-in", request.url)), null);
     } else if (!PUBLIC_PATHS.includes(pathname) && !pathname.startsWith("/invite/") && !request.cookies.has("dos_session")) {
       return withSecurityHeaders(NextResponse.redirect(new URL("/login", request.url)), null);
     }

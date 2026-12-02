@@ -8,7 +8,7 @@ import { decodeFlash, FLASH_COOKIE } from "@/server/identity/flash";
 import { getInvitePreview } from "@/server/identity/invite";
 import { chapterBlockForToken, MEMBER_SESSION_COOKIE, resolveMemberSession, sessionEndReason } from "@/server/identity/session";
 import { ChapterBlockCard } from "../chapter-block-card";
-import { AppHeader, Notice, OSF_URL, OneShell, ProviderButtons } from "../ui";
+import { Notice, OSF_URL, OneShell, ProviderButtons } from "../ui";
 import { signInAgain } from "./actions";
 
 export const metadata = { title: { absolute: "Sign in · DOS Club One" } };
@@ -22,15 +22,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   if (me) {
     const registered = !!(await db.member.findUnique({ where: { id: me.memberId }, select: { registeredAt: true } }))?.registeredAt;
     if (!registered) redirect(SIGN_IN_PATHS.firstTime);
-    // Placeholder landing until the student Home (canvas 08) arrives in M3: the signed-in header and the greeting from the canvas.
-    return (
-      <OneShell header={false}>
-        <AppHeader name={me.name} />
-        <main className="one-app-main">
-          <h1>Hello, {me.name.split(" ")[0]}</h1>
-        </main>
-      </OneShell>
-    );
+    redirect("/home");
   }
 
   // A signed-in student whose chapter has since been suspended or has ended sees the blocked card, not a generic sign-in.

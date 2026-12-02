@@ -351,3 +351,21 @@ textarea.one-input { min-height: 0; padding: 10px 14px; line-height: 1.4; }
 .dash-recent { list-style: none; margin: 0; padding: 0; }
 .dash-recent li { display: grid; grid-template-columns: 24px auto 1fr; gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--one-border); }
 .dash-recent li:last-child { border-bottom: 0; }
+
+/* Student area (DC-053): menu, chapter bar, cards grid, join row. Tokens only. */
+.m-nav { display: flex; gap: 22px; padding: 0 40px; background: var(--surface); border-bottom: 1px solid var(--one-border); }
+.m-nav a { padding: 12px 0; font-size: 14px; font-weight: 600; color: var(--text-muted); text-decoration: none; border-bottom: 2px solid transparent; }
+.m-nav a:hover { color: var(--text); }
+.m-nav .m-nav-on { color: var(--dos-primary-dark); border-bottom-color: var(--dos-primary); }
+.m-chapter { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 40px; font-size: 12.5px; background: var(--one-chip); border-bottom: 1px solid var(--one-border); }
+.m-main { display: block; }
+.m-gap { margin-top: 14px; }
+.m-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 20px; }
+.m-grid.m-gap { margin-top: 20px; }
+.m-wide { grid-column: 1 / -1; }
+.m-join { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.m-note { font-size: 13px; color: var(--text-muted); background: var(--one-blue-tint); border-radius: 12px; padding: 10px 14px; }
+.m-note strong { display: block; color: var(--text); }
+.m-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.m-list li { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; }
+@media (max-width: 720px) { .m-nav, .m-chapter { padding-left: 16px; padding-right: 16px; } }
