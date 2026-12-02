@@ -69,3 +69,4 @@
 - 2026-12-02 M3c proposal written: docs/proposals/M3c-student-side.md (OQ-39), waiting for owner approval.
 - 2026-12-02 Owner approved M3c decisions A to I (DC-053; OQ-17 to OQ-21 and OQ-39 closed); accidental-deletion modal for event trash recorded as a future update (DC-054).
 - 2026-12-02 M3c step 1 (student area): /home, /sessions, /sessions/[id], one-tap Register (one contact, one registration, one Zoom job, link at once), Join opens 15 minutes before, lounge only for students who were in the call, test events hidden; sign-in now lands on Home; tests SS01-SS05 (rules) and SS10-SS25 (server); OQ-40 copy question. Not pushed.
+- 2026-12-02 M3c step 2 spike: certificate PNG and PDF rendered in scratch with canvas, pdf-lib and qrcode; matches the approved preview; packages await owner approval (OQ-41).
