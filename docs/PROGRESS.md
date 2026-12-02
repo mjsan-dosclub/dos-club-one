@@ -102,3 +102,4 @@
 - DC-078: My skills pages moved into the One shell with side menu; header logo and notification bell; bell icon on notification cards (SHL01-02)
 - DC-079: Skills admin and student follow the canvas; 27-Day Program removed; bell drop-down, /notifications, clear all (NUD09, SHL01-02)
 - DC-079: Skills admin and student follow the canvas; 27-Day Program removed; bell drop-down, /notifications, clear all (NUD09, SHL01-02)
+- DC-080: student screens match the canvas (shell, Home, Events, Certificates, Notifications, My profile summary rows); admin shell and canvas 10 still open

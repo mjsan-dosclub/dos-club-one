@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { signOutMember, startSignIn } from "./sign-in/actions";
+import { startSignIn } from "./sign-in/actions";
 
 const SUPPORT = "info@descienceosclub.com"; // the help address shown on the canvas
 
@@ -99,25 +99,26 @@ export function BellIcon({ size = 20 }: { size?: number }) {
   );
 }
 
-/** Student header: logo, One tag, the main menu is below it; on the right the notification bell (passed in) and the student. */
-export function AppHeader({ name, bell }: { name: string; bell?: ReactNode }) {
+/** Student header (canvas 06 to 16): logo and ONE tag, the main menu in the middle, the bell and the student on the right. */
+export function AppHeader({ name, nav, bell, user }: { name: string; nav?: ReactNode; bell?: ReactNode; user?: ReactNode }) {
   return (
     <header className="one-app-header">
       <Link href="/home" className="one-brand" style={{ textDecoration: "none" }}>
         <Image src="/brand/dos-club-logo.png" alt="Descience Open Source Club" width={100} height={30} priority />
         <span className="one-tag">ONE</span>
       </Link>
+      {nav}
       <div className="one-app-user">
         {bell}
-        <div className="one-app-who">
-          <div>{name}</div>
-          <div className="one-mono one-muted">Student</div>
-        </div>
-        <span className="one-avatar" aria-hidden="true">{initials(name)}</span>
-        <form action={signOutMember}>
-          <button className="one-btn one-btn-ghost" type="submit">Sign out</button>
-        </form>
+        {user ?? (
+          <>
+            <div className="one-app-who"><div>{name}</div><div className="one-mono one-muted">Student</div></div>
+            <span className="one-avatar" aria-hidden="true">{initials(name)}</span>
+          </>
+        )}
       </div>
     </header>
   );
 }
+
+export { initials };

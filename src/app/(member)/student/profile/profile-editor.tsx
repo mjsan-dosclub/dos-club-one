@@ -37,181 +37,195 @@ export function ProfileEditor({ profile, roles, catalog }: { profile: Profile; r
   );
 
   return (
-    <div className="profile-layout">
-      <aside className="glass card profile-aside" aria-label="Profile strength">
-        <div className="hint">Profile strength</div>
-        <div className="stat-num" data-testid="completeness">{profile.completeness}%</div>
+    <div className="m-profile">
+      <div className="fold-list one-card" style={{ minWidth: 0 }}>
+        <Fold id="personal" title="Personal details" sub="Name, contact, location" keys={["personal"]} sections={profile.sections} verb="Edit">
+          <Personal profile={profile} onSaved={refresh} score={score("personal")} />
+        </Fold>
+        <Fold id="about" title="Headline & summary" sub="Your one-line pitch and summary" keys={["headline","summary"]} sections={profile.sections} verb="Edit">
+          <About profile={profile} onSaved={refresh} headline={score("headline")} summary={score("summary")} />
+        </Fold>
+        <Fold id="education" title="Education" sub="Class 10, Class 12, degree" keys={["education"]} sections={profile.sections} verb="Add">
+          <ListSection
+            id="education" title="Education" kind="education" max={8} addLabel="Add education" onSaved={refresh} score={score("education")}
+            items={profile.education as never}
+            empty="Add your Class 10, Class 12 (or Diploma) and your degree, as job portals ask for all three."
+            fields={[
+              { name: "level", label: "Level", kind: "select", options: opts(EDUCATION_LEVELS, EDUCATION_LABEL), required: true },
+              { name: "institution", label: "School / college", kind: "text", required: true },
+              { name: "board", label: "Board / university", kind: "text", placeholder: "e.g. CBSE, State Board, Anna University" },
+              { name: "course", label: "Course / degree", kind: "text", placeholder: "e.g. B.E." },
+              { name: "specialization", label: "Specialisation", kind: "text", placeholder: "e.g. Computer Science" },
+              { name: "medium", label: "Medium of instruction", kind: "text", placeholder: "e.g. English, Tamil" },
+              { name: "startYear", label: "Start year", kind: "number" },
+              { name: "endYear", label: "End / passing year", kind: "number" },
+              { name: "gradingSystem", label: "Grading system", kind: "select", options: opts(GRADING, GRADING_LABEL), required: true },
+              { name: "score", label: "Score", kind: "number", hint: "% or CGPA as per grading system" },
+              { name: "ongoing", label: "Currently studying", kind: "checkbox" },
+            ]}
+            render={(e) => (
+              <>
+                <strong>{EDUCATION_LABEL[e.level as keyof typeof EDUCATION_LABEL]}</strong> · {String(e.institution)}
+                <div className="hint">
+                  {[e.course, e.specialization, e.board].filter(Boolean).join(" · ")}
+                  {e.endYear || e.ongoing ? ` · ${e.ongoing ? "Ongoing" : e.endYear}` : ""}
+                  {e.score != null ? ` · ${e.score}${e.gradingSystem === "PERCENTAGE" ? "%" : e.gradingSystem === "CGPA_10" ? "/10" : e.gradingSystem === "CGPA_4" ? "/4" : ""}` : ""}
+                </div>
+              </>
+            )}
+          />
+        </Fold>
+        <Fold id="skills" title="Key skills & tools" sub="Languages, frameworks and tools" keys={["skills"]} sections={profile.sections} verb="Add">
+          <ListSection
+            id="skills" title="Key skills & tools" kind="tools" max={30} addLabel="Add skill / tool" onSaved={refresh} score={score("skills")}
+            items={profile.tools as never}
+            empty="Add languages, frameworks and tools you've used, e.g. Python, React, Git, AWS, Figma."
+            fields={[
+              { name: "name", label: "Skill / tool", kind: "text", required: true, placeholder: "e.g. Python" },
+              { name: "version", label: "Version (optional)", kind: "text", placeholder: "e.g. 3.12" },
+              { name: "experienceMonths", label: "Experience (months)", kind: "number" },
+              { name: "lastUsedYear", label: "Last used (year)", kind: "number" },
+            ]}
+            render={(t) => (
+              <>
+                <strong>{String(t.name)}</strong> {t.version ? <span className="hint">v{String(t.version)}</span> : null}
+                <div className="hint">{Number(t.experienceMonths) ? `${t.experienceMonths} month(s)` : "Learning"}{t.lastUsedYear ? ` · last used ${t.lastUsedYear}` : ""}</div>
+              </>
+            )}
+          />
+        </Fold>
+        <Fold id="projects" title="Projects" sub="What you built" keys={["projects"]} sections={profile.sections} verb="Add">
+          <ListSection
+            id="projects" title="Projects" kind="projects" apiBase="/api/student/me" max={10} addLabel="Add project" onSaved={refresh} score={score("projects")} catalog={catalog}
+            items={profile.projects as never}
+            empty="Projects show what you can actually do. Add at least two, with a GitHub or demo link."
+            fields={[
+              { name: "title", label: "Title", kind: "text", required: true },
+              { name: "projectType", label: "Type", kind: "select", options: opts(PROJECT_TYPES, PROJECT_TYPE_LABEL), required: true },
+              { name: "role", label: "Your role", kind: "text", placeholder: "e.g. Backend developer, team lead" },
+              { name: "url", label: "Link (GitHub, demo…)", kind: "url", placeholder: "https://github.com/…" },
+              { name: "startMonth", label: "Started", kind: "month" },
+              { name: "endMonth", label: "Finished (blank = ongoing)", kind: "month" },
+              { name: "description", label: "What did you build and what was your part?", kind: "textarea", required: true, max: 1000 },
+              { name: "skillCodes", label: "Skills used (up to 10)", kind: "skills" },
+            ]}
+            render={(p) => (
+              <>
+                <strong>{String(p.title)}</strong> <span className="chip tone-muted">{PROJECT_TYPE_LABEL[p.projectType as keyof typeof PROJECT_TYPE_LABEL] ?? "Project"}</span>{" "}
+                {p.url ? <a href={String(p.url)} target="_blank" rel="noopener noreferrer" className="hint">link ↗</a> : null}
+                <div className="hint">{[p.role, range(p.startMonth, p.endMonth)].filter(Boolean).join(" · ")}</div>
+                <p style={{ fontSize: "0.9rem", margin: "0.3rem 0 0" }}>{String(p.description)}</p>
+                {chips(p.skillCodes)}
+              </>
+            )}
+          />
+        </Fold>
+        <Fold id="internships" title="Internships" sub="Where you worked" keys={["internships"]} sections={profile.sections} verb="Add">
+          <ListSection
+            id="internships" title="Internships" kind="internships" max={10} addLabel="Add internship" onSaved={refresh} score={score("internships")} catalog={catalog}
+            items={profile.internships as never}
+            empty="Add any internship, including short virtual or college-arranged ones."
+            fields={[
+              { name: "organisation", label: "Organisation", kind: "text", required: true },
+              { name: "role", label: "Role / title", kind: "text", required: true },
+              { name: "location", label: "Location", kind: "text", list: INDIAN_CITIES },
+              { name: "workMode", label: "Work mode", kind: "select", options: opts(WORK_MODES, WORK_MODE_LABEL) },
+              { name: "startMonth", label: "Started", kind: "month", required: true },
+              { name: "endMonth", label: "Ended (blank = ongoing)", kind: "month" },
+              { name: "stipendMonthly", label: "Stipend per month (₹, optional)", kind: "number" },
+              { name: "description", label: "What did you do?", kind: "textarea", required: true, max: 1500 },
+              { name: "skillCodes", label: "Skills used", kind: "skills" },
+            ]}
+            render={(i) => (
+              <>
+                <strong>{String(i.role)}</strong> · {String(i.organisation)}
+                <div className="hint">{[range(i.startMonth, i.endMonth), i.location, i.workMode ? WORK_MODE_LABEL[i.workMode as keyof typeof WORK_MODE_LABEL] : null].filter(Boolean).join(" · ")}</div>
+                <p style={{ fontSize: "0.9rem", margin: "0.3rem 0 0" }}>{String(i.description)}</p>
+                {chips(i.skillCodes)}
+              </>
+            )}
+          />
+        </Fold>
+        <Fold id="certifications" title="Certifications" sub="Courses and credentials" keys={["certifications"]} sections={profile.sections} verb="Add">
+          <ListSection
+            id="certifications" title="Certifications" kind="certifications" max={20} addLabel="Add certification" onSaved={refresh} score={score("certifications")} catalog={catalog}
+            items={profile.certifications as never}
+            empty="Add courses and certifications (e.g. NPTEL, AWS, Google, Coursera, Microsoft), ideally with a credential link."
+            fields={[
+              { name: "name", label: "Certification name", kind: "text", required: true },
+              { name: "issuer", label: "Issued by", kind: "text", required: true, placeholder: "e.g. NPTEL, AWS, Google" },
+              { name: "issueDate", label: "Issue date", kind: "date" },
+              { name: "expiryDate", label: "Expiry date", kind: "date" },
+              { name: "noExpiry", label: "This credential does not expire", kind: "checkbox" },
+              { name: "credentialId", label: "Credential ID", kind: "text" },
+              { name: "url", label: "Credential link", kind: "url", placeholder: "https://…" },
+              { name: "skillCodes", label: "Related skills", kind: "skills" },
+            ]}
+            render={(c) => (
+              <>
+                <strong>{String(c.name)}</strong> · {String(c.issuer)} {c.url ? <a href={String(c.url)} target="_blank" rel="noopener noreferrer" className="hint">verify ↗</a> : null}
+                <div className="hint">
+                  {c.issueDate ? `Issued ${new Date(String(c.issueDate)).toLocaleDateString("en-IN", { month: "short", year: "numeric" })}` : ""}
+                  {c.noExpiry ? " · No expiry" : c.expiryDate ? ` · Expires ${new Date(String(c.expiryDate)).toLocaleDateString("en-IN", { month: "short", year: "numeric" })}` : ""}
+                  {c.credentialId ? ` · ID ${c.credentialId}` : ""}
+                </div>
+                {chips(c.skillCodes)}
+              </>
+            )}
+          />
+        </Fold>
+        <Fold id="accomplishments" title="Accomplishments" sub="Awards and achievements" keys={["accomplishments"]} sections={profile.sections} verb="Add">
+          <ListSection
+            id="accomplishments" title="Accomplishments" kind="accomplishments" max={20} addLabel="Add accomplishment" onSaved={refresh} score={score("accomplishments")}
+            items={profile.accomplishments as never}
+            empty="Awards, hackathons, papers, open-source contributions, club or volunteer leadership all count."
+            fields={[
+              { name: "type", label: "Type", kind: "select", options: opts(ACCOMPLISHMENT_TYPES, ACCOMPLISHMENT_LABEL), required: true },
+              { name: "title", label: "Title", kind: "text", required: true, placeholder: "e.g. Winner, Smart India Hackathon 2026" },
+              { name: "issuer", label: "Organiser / publisher", kind: "text" },
+              { name: "date", label: "Date", kind: "date" },
+              { name: "url", label: "Link", kind: "url" },
+              { name: "description", label: "Details", kind: "textarea", max: 1000 },
+            ]}
+            render={(a) => (
+              <>
+                <span className="chip tone-muted">{ACCOMPLISHMENT_LABEL[a.type as keyof typeof ACCOMPLISHMENT_LABEL]}</span> <strong>{String(a.title)}</strong>{" "}
+                {a.url ? <a href={String(a.url)} target="_blank" rel="noopener noreferrer" className="hint">link ↗</a> : null}
+                <div className="hint">{[a.issuer, a.date ? new Date(String(a.date)).toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : null].filter(Boolean).join(" · ")}</div>
+                {a.description ? <p style={{ fontSize: "0.9rem", margin: "0.3rem 0 0" }}>{String(a.description)}</p> : null}
+              </>
+            )}
+          />
+        </Fold>
+        <Fold id="preferences" title="Career preferences" sub="Roles, locations, work mode" keys={["preferences"]} sections={profile.sections} verb="Edit">
+          <Preferences profile={profile} roles={roles} onSaved={refresh} score={score("preferences")} />
+        </Fold>
+        <Fold id="resume" title="Resume" sub="Upload your PDF resume" keys={["resume"]} sections={profile.sections} verb="Upload">
+          <Resume profile={profile} onSaved={refresh} score={score("resume")} />
+        </Fold>
+        <Fold id="links" title="Online profiles" sub="LinkedIn, GitHub, portfolio" keys={["links"]} sections={profile.sections} verb="Edit">
+          <Links profile={profile} onSaved={refresh} score={score("links")} />
+        </Fold>
+      </div>
+      <aside className="one-card profile-aside" aria-label="Profile strength">
+        <div className="one-eyebrow">Completeness</div>
+        <div className="m-big" data-testid="completeness">{profile.completeness}%</div>
         <Meter value={profile.completeness} label="Profile completeness" />
         <ol style={{ listStyle: "none", padding: 0, display: "grid", gap: "0.3rem", marginTop: "0.9rem" }} data-testid="section-scores">
           {profile.sections.map((s) => {
             const pct = Math.round(s.score * 100);
             return (
               <li key={s.key}>
-                <a href={`#${SECTION_ANCHOR[s.key]}`} style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem", textDecoration: "none", color: "var(--text)", fontSize: "0.86rem", padding: "0.2rem 0" }}>
+                <button type="button" className="m-linkrow" onClick={() => document.getElementById(`fold-${SECTION_ANCHOR[s.key]}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}>
                   <span>{pct === 100 ? "✓" : "○"} {s.label}</span>
-                  <span className="mono hint">{pct}% · {s.weight}</span>
-                </a>
+                  <span className="one-mono one-muted">{pct}% · {s.weight}</span>
+                </button>
               </li>
             );
           })}
         </ol>
-        <p className="hint" style={{ marginTop: "0.6rem" }}>The number after each section is how much it adds to your total.</p>
+        <p className="one-muted" style={{ marginTop: "0.6rem", fontSize: 13 }}>Every new project or internship you add triggers fresh skill suggestions.</p>
       </aside>
-
-      <div style={{ display: "grid", gap: "1.25rem", minWidth: 0 }}>
-        <Personal profile={profile} onSaved={refresh} score={score("personal")} />
-        <About profile={profile} onSaved={refresh} headline={score("headline")} summary={score("summary")} />
-
-        <ListSection
-          id="education" title="Education" kind="education" max={8} addLabel="Add education" onSaved={refresh} score={score("education")}
-          items={profile.education as never}
-          empty="Add your Class 10, Class 12 (or Diploma) and your degree, as job portals ask for all three."
-          fields={[
-            { name: "level", label: "Level", kind: "select", options: opts(EDUCATION_LEVELS, EDUCATION_LABEL), required: true },
-            { name: "institution", label: "School / college", kind: "text", required: true },
-            { name: "board", label: "Board / university", kind: "text", placeholder: "e.g. CBSE, State Board, Anna University" },
-            { name: "course", label: "Course / degree", kind: "text", placeholder: "e.g. B.E." },
-            { name: "specialization", label: "Specialisation", kind: "text", placeholder: "e.g. Computer Science" },
-            { name: "medium", label: "Medium of instruction", kind: "text", placeholder: "e.g. English, Tamil" },
-            { name: "startYear", label: "Start year", kind: "number" },
-            { name: "endYear", label: "End / passing year", kind: "number" },
-            { name: "gradingSystem", label: "Grading system", kind: "select", options: opts(GRADING, GRADING_LABEL), required: true },
-            { name: "score", label: "Score", kind: "number", hint: "% or CGPA as per grading system" },
-            { name: "ongoing", label: "Currently studying", kind: "checkbox" },
-          ]}
-          render={(e) => (
-            <>
-              <strong>{EDUCATION_LABEL[e.level as keyof typeof EDUCATION_LABEL]}</strong> · {String(e.institution)}
-              <div className="hint">
-                {[e.course, e.specialization, e.board].filter(Boolean).join(" · ")}
-                {e.endYear || e.ongoing ? ` · ${e.ongoing ? "Ongoing" : e.endYear}` : ""}
-                {e.score != null ? ` · ${e.score}${e.gradingSystem === "PERCENTAGE" ? "%" : e.gradingSystem === "CGPA_10" ? "/10" : e.gradingSystem === "CGPA_4" ? "/4" : ""}` : ""}
-              </div>
-            </>
-          )}
-        />
-
-        <ListSection
-          id="skills" title="Key skills & tools" kind="tools" max={30} addLabel="Add skill / tool" onSaved={refresh} score={score("skills")}
-          items={profile.tools as never}
-          empty="Add languages, frameworks and tools you've used, e.g. Python, React, Git, AWS, Figma."
-          fields={[
-            { name: "name", label: "Skill / tool", kind: "text", required: true, placeholder: "e.g. Python" },
-            { name: "version", label: "Version (optional)", kind: "text", placeholder: "e.g. 3.12" },
-            { name: "experienceMonths", label: "Experience (months)", kind: "number" },
-            { name: "lastUsedYear", label: "Last used (year)", kind: "number" },
-          ]}
-          render={(t) => (
-            <>
-              <strong>{String(t.name)}</strong> {t.version ? <span className="hint">v{String(t.version)}</span> : null}
-              <div className="hint">{Number(t.experienceMonths) ? `${t.experienceMonths} month(s)` : "Learning"}{t.lastUsedYear ? ` · last used ${t.lastUsedYear}` : ""}</div>
-            </>
-          )}
-        />
-
-        <ListSection
-          id="projects" title="Projects" kind="projects" apiBase="/api/student/me" max={10} addLabel="Add project" onSaved={refresh} score={score("projects")} catalog={catalog}
-          items={profile.projects as never}
-          empty="Projects show what you can actually do. Add at least two, with a GitHub or demo link."
-          fields={[
-            { name: "title", label: "Title", kind: "text", required: true },
-            { name: "projectType", label: "Type", kind: "select", options: opts(PROJECT_TYPES, PROJECT_TYPE_LABEL), required: true },
-            { name: "role", label: "Your role", kind: "text", placeholder: "e.g. Backend developer, team lead" },
-            { name: "url", label: "Link (GitHub, demo…)", kind: "url", placeholder: "https://github.com/…" },
-            { name: "startMonth", label: "Started", kind: "month" },
-            { name: "endMonth", label: "Finished (blank = ongoing)", kind: "month" },
-            { name: "description", label: "What did you build and what was your part?", kind: "textarea", required: true, max: 1000 },
-            { name: "skillCodes", label: "Skills used (up to 10)", kind: "skills" },
-          ]}
-          render={(p) => (
-            <>
-              <strong>{String(p.title)}</strong> <span className="chip tone-muted">{PROJECT_TYPE_LABEL[p.projectType as keyof typeof PROJECT_TYPE_LABEL] ?? "Project"}</span>{" "}
-              {p.url ? <a href={String(p.url)} target="_blank" rel="noopener noreferrer" className="hint">link ↗</a> : null}
-              <div className="hint">{[p.role, range(p.startMonth, p.endMonth)].filter(Boolean).join(" · ")}</div>
-              <p style={{ fontSize: "0.9rem", margin: "0.3rem 0 0" }}>{String(p.description)}</p>
-              {chips(p.skillCodes)}
-            </>
-          )}
-        />
-
-        <ListSection
-          id="internships" title="Internships" kind="internships" max={10} addLabel="Add internship" onSaved={refresh} score={score("internships")} catalog={catalog}
-          items={profile.internships as never}
-          empty="Add any internship, including short virtual or college-arranged ones."
-          fields={[
-            { name: "organisation", label: "Organisation", kind: "text", required: true },
-            { name: "role", label: "Role / title", kind: "text", required: true },
-            { name: "location", label: "Location", kind: "text", list: INDIAN_CITIES },
-            { name: "workMode", label: "Work mode", kind: "select", options: opts(WORK_MODES, WORK_MODE_LABEL) },
-            { name: "startMonth", label: "Started", kind: "month", required: true },
-            { name: "endMonth", label: "Ended (blank = ongoing)", kind: "month" },
-            { name: "stipendMonthly", label: "Stipend per month (₹, optional)", kind: "number" },
-            { name: "description", label: "What did you do?", kind: "textarea", required: true, max: 1500 },
-            { name: "skillCodes", label: "Skills used", kind: "skills" },
-          ]}
-          render={(i) => (
-            <>
-              <strong>{String(i.role)}</strong> · {String(i.organisation)}
-              <div className="hint">{[range(i.startMonth, i.endMonth), i.location, i.workMode ? WORK_MODE_LABEL[i.workMode as keyof typeof WORK_MODE_LABEL] : null].filter(Boolean).join(" · ")}</div>
-              <p style={{ fontSize: "0.9rem", margin: "0.3rem 0 0" }}>{String(i.description)}</p>
-              {chips(i.skillCodes)}
-            </>
-          )}
-        />
-
-        <ListSection
-          id="certifications" title="Certifications" kind="certifications" max={20} addLabel="Add certification" onSaved={refresh} score={score("certifications")} catalog={catalog}
-          items={profile.certifications as never}
-          empty="Add courses and certifications (e.g. NPTEL, AWS, Google, Coursera, Microsoft), ideally with a credential link."
-          fields={[
-            { name: "name", label: "Certification name", kind: "text", required: true },
-            { name: "issuer", label: "Issued by", kind: "text", required: true, placeholder: "e.g. NPTEL, AWS, Google" },
-            { name: "issueDate", label: "Issue date", kind: "date" },
-            { name: "expiryDate", label: "Expiry date", kind: "date" },
-            { name: "noExpiry", label: "This credential does not expire", kind: "checkbox" },
-            { name: "credentialId", label: "Credential ID", kind: "text" },
-            { name: "url", label: "Credential link", kind: "url", placeholder: "https://…" },
-            { name: "skillCodes", label: "Related skills", kind: "skills" },
-          ]}
-          render={(c) => (
-            <>
-              <strong>{String(c.name)}</strong> · {String(c.issuer)} {c.url ? <a href={String(c.url)} target="_blank" rel="noopener noreferrer" className="hint">verify ↗</a> : null}
-              <div className="hint">
-                {c.issueDate ? `Issued ${new Date(String(c.issueDate)).toLocaleDateString("en-IN", { month: "short", year: "numeric" })}` : ""}
-                {c.noExpiry ? " · No expiry" : c.expiryDate ? ` · Expires ${new Date(String(c.expiryDate)).toLocaleDateString("en-IN", { month: "short", year: "numeric" })}` : ""}
-                {c.credentialId ? ` · ID ${c.credentialId}` : ""}
-              </div>
-              {chips(c.skillCodes)}
-            </>
-          )}
-        />
-
-        <ListSection
-          id="accomplishments" title="Accomplishments" kind="accomplishments" max={20} addLabel="Add accomplishment" onSaved={refresh} score={score("accomplishments")}
-          items={profile.accomplishments as never}
-          empty="Awards, hackathons, papers, open-source contributions, club or volunteer leadership all count."
-          fields={[
-            { name: "type", label: "Type", kind: "select", options: opts(ACCOMPLISHMENT_TYPES, ACCOMPLISHMENT_LABEL), required: true },
-            { name: "title", label: "Title", kind: "text", required: true, placeholder: "e.g. Winner, Smart India Hackathon 2026" },
-            { name: "issuer", label: "Organiser / publisher", kind: "text" },
-            { name: "date", label: "Date", kind: "date" },
-            { name: "url", label: "Link", kind: "url" },
-            { name: "description", label: "Details", kind: "textarea", max: 1000 },
-          ]}
-          render={(a) => (
-            <>
-              <span className="chip tone-muted">{ACCOMPLISHMENT_LABEL[a.type as keyof typeof ACCOMPLISHMENT_LABEL]}</span> <strong>{String(a.title)}</strong>{" "}
-              {a.url ? <a href={String(a.url)} target="_blank" rel="noopener noreferrer" className="hint">link ↗</a> : null}
-              <div className="hint">{[a.issuer, a.date ? new Date(String(a.date)).toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : null].filter(Boolean).join(" · ")}</div>
-              {a.description ? <p style={{ fontSize: "0.9rem", margin: "0.3rem 0 0" }}>{String(a.description)}</p> : null}
-            </>
-          )}
-        />
-
-        <Preferences profile={profile} roles={roles} onSaved={refresh} score={score("preferences")} />
-        <Resume profile={profile} onSaved={refresh} score={score("resume")} />
-        <Links profile={profile} onSaved={refresh} score={score("links")} />
-      </div>
     </div>
   );
 }
@@ -225,6 +239,26 @@ export function useSave() {
     toast({ message: r.ok ? ok : r.error });
     return r;
   };
+}
+
+/** One summary row per section (canvas 45): title, what it holds, a status pill and Edit/Add. The existing form opens underneath. */
+function Fold({ id, title, sub, keys, sections, verb, children }: { id: string; title: string; sub: string; keys: SectionKey[]; sections: Profile["sections"]; verb: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const rows = sections.filter((x) => keys.includes(x.key));
+  const total = rows.reduce((n, x) => n + x.weight, 0) || 1;
+  const pct = Math.round((rows.reduce((n, x) => n + x.score * x.weight, 0) / total) * 100);
+  const tone = pct === 100 ? "" : pct > 0 ? "one-badge-warn" : id === "resume" ? "one-badge-danger" : "one-badge-warn";
+  const label = pct === 100 ? "Complete" : pct > 0 ? `${pct}% done` : id === "resume" ? "Missing" : "None yet";
+  return (
+    <div id={`fold-${id}`} className="fold">
+      <div className="fold-row">
+        <div style={{ flex: 1 }}><div className="fold-t">{title}</div><div className="one-muted" style={{ fontSize: 12.5 }}>{sub}</div></div>
+        <span className={`one-badge ${tone}`}>{label}</span>
+        <button type="button" className="one-btn one-btn-ghost" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Close" : pct === 100 ? "Edit" : verb === "Edit" ? "Edit" : verb}</button>
+      </div>
+      <div className="fold-body" hidden={!open}>{children}</div>
+    </div>
+  );
 }
 
 function Personal({ profile, onSaved, score }: { profile: Profile; onSaved: () => void; score: S }) {

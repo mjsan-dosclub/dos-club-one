@@ -1,13 +1,24 @@
 import "@/styles/one.css";
 import type { ReactNode } from "react";
-import { AppHeader } from "../(sign-in)/ui";
+import { AppHeader, initials } from "../(sign-in)/ui";
 import { db } from "@/lib/db";
 import { countOpenNudges, listNudges } from "@/server/nudges";
 import { requireMember } from "@/server/member-auth";
 import { BellMenu } from "./bell-menu";
 import { MemberNav } from "./member-nav";
+import { UserMenu } from "./user-menu";
 
-// The student area (canvas 08 to 11): header, menu and the chapter bar. Menu items appear when their page exists (DC-053).
+const ITEMS = [
+  { href: "/home", label: "Home" },
+  { href: "/sessions", label: "Events" },
+  { href: "/certificates", label: "Certificates" },
+  { href: "/student", label: "Skills" },
+  { href: "/hackathons", label: "Hackathons", soon: true },
+  { href: "/passport", label: "Passport", soon: true },
+];
+const longDay = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+// The student area (canvas 06 to 16): one header on every page (logo, menu, bell, student) and the chapter bar under it.
 export default async function MemberLayout({ children }: { children: ReactNode }) {
   const me = await requireMember();
   const [m, items, total] = await Promise.all([
@@ -17,12 +28,16 @@ export default async function MemberLayout({ children }: { children: ReactNode }
   ]);
   return (
     <div className="one-shell">
-      <AppHeader name={me.name} bell={<BellMenu items={items.map((n) => ({ id: n.id, title: n.title, body: n.body, href: n.href }))} total={total} />} />
-      <MemberNav items={[{ href: "/home", label: "Home" }, { href: "/sessions", label: "Events" }, { href: "/certificates", label: "Certificates" }, { href: "/student", label: "Skills" }]} />
+      <AppHeader
+        name={me.name}
+        nav={<MemberNav items={ITEMS} />}
+        bell={<BellMenu items={items.map((n) => ({ id: n.id, title: n.title, body: n.body, href: n.href }))} total={total} />}
+        user={<UserMenu name={me.name} initials={initials(me.name)} />}
+      />
       <div className="m-chapter">
         <span className="one-badge one-badge-ok">Active</span>
-        <span>{m?.chapter ? `${m.chapter.name} · Chapter valid until ${m.chapter.endsOn.toISOString().slice(0, 10)}` : "DOS Club"}</span>
-        <span className="one-muted">Signed in on this device only</span>
+        <span>{m?.chapter ? `${m.chapter.name} · Chapter valid until ${longDay(m.chapter.endsOn)}` : "DOS Club"}</span>
+        <span className="one-mono m-chapter-note">Signed in on this device only</span>
       </div>
       <main className="one-app-main m-main">{children}</main>
     </div>

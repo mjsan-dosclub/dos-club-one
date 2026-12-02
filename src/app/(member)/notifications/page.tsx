@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireMember } from "@/server/member-auth";
 import { listAllNudges } from "@/server/nudges";
 import { clearAllNudgesAction, dismissNudgeAction } from "../home/nudge-actions";
+import { PushToggle } from "../home/push-toggle";
 
 export const metadata = { title: { absolute: "Notifications · DOS Club One" } };
 
@@ -12,12 +13,22 @@ const ago = (iso: string) => {
   return `${Math.round(mins / 1440)}d`;
 };
 
-// Notifications page (canvas 13): everything that needs the student's attention, with dismiss and clear all.
+const REACH: [string, string][] = [
+  ["Session reminder, 1 day before", "Email"],
+  ["Join link, 1 hour before", "Email"],
+  ["Certificate ready", "Email"],
+  ["Chapter ending, 7 days before", "Email"],
+  ["Security alerts", "Always on"],
+];
+
+// Notifications page (canvas 11): everything that needs the student's attention, with dismiss and clear all.
 export default async function NotificationsPage() {
   const me = await requireMember();
   const { open, cleared } = await listAllNudges(me.memberId);
+  const dot = (k: string) => (k === "PROFILE_INCOMPLETE" ? "m-dot-amber" : k === "NEW_ROLE" || k === "ROLE_SKILLS" ? "m-dot-blue" : "");
   return (
-    <>
+    <div className="m-notes-grid">
+      <div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 16, flexWrap: "wrap" }}>
         <div>
           <h1>Notifications</h1>
@@ -36,7 +47,7 @@ export default async function NotificationsPage() {
           <ul>
             {open.map((n) => (
               <li key={n.id}>
-                <span className="m-dot" aria-hidden="true" />
+                <span className={`m-dot ${dot(n.kind)}`} aria-hidden="true" />
                 <div>
                   <strong>{n.title}</strong>
                   <div className="one-muted">{n.body} <Link className="one-link" href={n.href}>Open</Link></div>
@@ -67,6 +78,19 @@ export default async function NotificationsPage() {
           </div>
         </>
       )}
-    </>
+          </div>
+      <aside className="m-notes-side">
+        <section className="one-card m-side-card">
+          <span className="one-eyebrow">How we reach you</span>
+          <ul className="m-rows">
+            {REACH.map(([t, c]) => (
+              <li key={t}><span>{t}</span><span className={`one-badge ${c === "Always on" ? "one-badge-info" : "one-badge-ok"}`}>{c}</span></li>
+            ))}
+          </ul>
+          <p className="one-muted" style={{ fontSize: 12, marginTop: 12 }}>Alerts that protect your account cannot be turned off.</p>
+        </section>
+        {process.env.VAPID_PUBLIC_KEY && <PushToggle publicKey={process.env.VAPID_PUBLIC_KEY} />}
+      </aside>
+    </div>
   );
 }
