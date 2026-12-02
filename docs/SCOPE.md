@@ -15,8 +15,11 @@ One app, `one.descienceosclub.com`, merging OSF (Open Source Friday), SkillsDNA 
 - College admins and Super Admin: username + password + required two-step verification, via unlisted pages. T-Portal auth is the base (argon2, 2FA, sessions, audit log).
 
 ## Chapters (N01, N02)
-- **College chapter (DC-066):** only students currently studying in that college. Year of study: 1st to 4th year only. Rs 1000 per student.
-- **B2C (the common DOS Club chapter, individuals):** the only place "Passed out" is offered. B2C covers: (1) students of a college whose chapter was not renewed, (2) students removed from the next year's batch of their college chapter, (3) a student who joined in 1st year and wants to continue with us. Price for a B2C passed-out student: Rs 2500. Price for a B2C student who is still studying: Rs 1000 (DC-067). The Passed out choice is made on the OSF website join form and when an existing student upgrades next year.
+- **College chapter (DC-066, DC-068):** only current students (1st year to final year). Year options when a college adds a student: 1st, 2nd, 3rd, 4th year only. Rs 1000 per student.
+- **B2C (DC-068):** a student who is not part of a college chapter; grouped under the common DOS Club chapter. The B2C form is shown in two places:
+  1. **OSF website** (campaign sign-ups): five options, 1st to 4th year and Passed out. No price is shown until the year is chosen, then Rs 1000 (studying) or Rs 2500 (passed out), then the payment gateway.
+  2. **DOS Club One, renewal only:** an existing student whose licence ended (college not renewed, removed from the next batch, or the term ended) renews for themselves. Options are 1st to 3rd year and Passed out (owner's wording; see OQ-48). If the passing-out year is known and has passed, the price defaults to Rs 2500 with no choice to change it.
+- **Checks:** One stores batch, year of joining, year of study, ending year and passing-out year. A student can still be a student after a degree (for example a master's), so for a passed-out claim the proof is checked manually against official records. Not built yet (OQ-48).
 Every student belongs to exactly one chapter. A student who registers or upgrades after the chapter expired, or has no college chapter, joins the common DOS Club chapter as an individual. Skills, Insights and Internships read students from chapters (batch = chapter; degree and department from the profile). No student upload or maintenance inside Skills.
 
 ## Attendance and certificates
