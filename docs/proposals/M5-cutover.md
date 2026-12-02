@@ -1,6 +1,6 @@
 # M5 proposal: Cutover before 30 Dec 2026
 
-**Status (DC-062):** owner approved option A (existing OSF website pointed at One's database), content-only copy during beta (`osf:copy -- --content-only`, built and tested), and a cutover before 30 Dec. DC-063: only the OSF database connection moves to Supabase, done manually by the owner after 26 Dec, night decided later. Still open: who watches the site afterwards.
+**Status (DC-062):** owner approved option A (existing OSF website pointed at One's database), content-only copy during beta (`osf:copy -- --content-only`, built and tested), and a cutover before 30 Dec. DC-063: only the OSF database connection moves to Supabase, done manually by the owner after 26 Dec, night decided later. OQ-46 closed (DC-064): the owner runs and watches it.
 
 Facts: DC-060 (Neon runs the OSF site and sessions until 25 Dec; then the new website is enabled and One is the source of truth), DC-058 A, OQ-24, `scripts/osf-copy.ts` (final pull on 25 Dec already planned). OSF public surface read from the OSF repo (server/server.js, server/v2-routes.js).
 
