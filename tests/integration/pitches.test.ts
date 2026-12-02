@@ -50,6 +50,7 @@ describe("speaker pitches list", () => {
   it("PIT02 bad filters are refused with the OSF messages", async () => {
     await expect(listPitches(su, { status: "nope" })).rejects.toThrow(/Invalid status filter/);
     await expect(listPitches(su, { from: "2026-02-30" })).rejects.toThrow(/valid received date/);
+    await expect(listPitches(su, { to: "2026-13-01" })).rejects.toThrow(/valid received date/);
     await expect(listPitches(su, { sort: "x" })).rejects.toThrow(/Invalid sort/);
   });
   it("PIT03 trashed pitches show only in the trash list; the menu count is new and not trashed; CSV escapes formulas", async () => {

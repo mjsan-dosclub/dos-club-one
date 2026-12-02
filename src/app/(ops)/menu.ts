@@ -20,10 +20,10 @@ export const MODULES: Module[] = [
     id: "events",
     label: "Events",
     home: "/events",
-    prefixes: ["/events", "/tips", "/speakers", "/pitches"],
+    prefixes: ["/events", "/tips", "/speakers", "/pitches", "/push"],
     groups: [
       { title: "Events", items: [{ label: "Dashboard", href: "/events" }, { label: "Create event", href: "/events/new" }] },
-      { title: "Content", items: [{ label: "Speakers", href: "/speakers" }, { label: "Speaker pitches", href: "/pitches" }, { label: "Tips", href: "/tips" }] },
+      { title: "Content", items: [{ label: "Speakers", href: "/speakers" }, { label: "Speaker pitches", href: "/pitches" }, { label: "Tips", href: "/tips" }, { label: "Push notifications", href: "/push" }] },
       { title: "History", items: [{ label: "Past events", href: "/events/past" }, { label: "Archived", href: "/events/archived" }, { label: "Event trash", href: "/events/trash" }] },
     ],
   },

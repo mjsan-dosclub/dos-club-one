@@ -43,6 +43,7 @@
     "sharp": "DC-044 image shrinking for media upload",
     "react-easy-crop": "DC-045 interactive crop for event pictures",
     "@napi-rs/canvas": "Draws the certificate PNG over the approved background with the bundled fonts. Owner approved 2026-12-02 (DECISIONS DC-055)",
+    "web-push": "Sends browser push notifications with the club's VAPID keys (exact pin 4.0.0). Owner approved with M4 decision B (DECISIONS DC-058, DC-059)",
     "pdf-lib": "Wraps the certificate image in a PDF page. Owner approved 2026-12-02 (DECISIONS DC-055)"
   }
 }

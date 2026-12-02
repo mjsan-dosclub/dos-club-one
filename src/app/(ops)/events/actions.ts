@@ -3,10 +3,12 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { logError } from "@/lib/log";
 import { noticeQuery } from "@/lib/notices";
 import { archiveEvent, createEvent, purgeTrash, removeRegistration, restoreEvent, retryZoomRegistration, setRegistrationOpen, trashEvent, unarchiveEvent, updateEvent, withdrawWhatsapp } from "@/server/events";
 import { addParticipant, searchStudents, type StudentChoice } from "@/server/participants";
 import { HttpError } from "@/server/http";
+import { notifyNewEpisode } from "@/server/push";
 import { eventInputFromForm } from "./form-data";
 import { requirePageAdmin } from "@/server/page-auth";
 
@@ -38,11 +40,14 @@ export async function createEventAction(_p: EventFormState, fd: FormData): Promi
   const me = await requirePageAdmin(["SUPER_ADMIN"]);
   const { values, input } = eventInputFromForm(fd, false);
   let episode: number;
+  let id: number;
   try {
-    episode = (await createEvent(input, me, await meta())).episode_number;
+    ({ id, episode_number: episode } = await createEvent(input, me, await meta()));
   } catch (e) {
     return fail(e, values);
   }
+  // The new-episode announcement (never for silent or test events). A push problem must not undo or hide the saved event.
+  await notifyNewEpisode(id).catch((e) => logError("push.new_episode", e));
   revalidatePath("/events", "layout");
   redirect(`/events?${noticeQuery("created", episode)}`);
 }

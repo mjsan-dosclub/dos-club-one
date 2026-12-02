@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { validDay } from "@/lib/events/time";
 import { pageSchema } from "./event";
 
 // Speaker pitches (OSF speaker-applications.js). Statuses and the thank-you email states are fixed lists.
@@ -9,7 +10,7 @@ export const THANK_YOU_STATES = ["not_requested", "pending", "sending", "sent", 
 export type ThankYouState = (typeof THANK_YOU_STATES)[number];
 export const THANK_YOU_LABEL: Record<ThankYouState, string> = { not_requested: "Not requested", pending: "Pending", sending: "Sending", sent: "Sent", failed: "Failed", unknown: "Unknown", skipped: "Skipped" };
 
-const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid received date.").refine((d) => new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d, "Choose a valid received date.");
+const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid received date.").refine(validDay, "Choose a valid received date.");
 
 export const pitchListSchema = pageSchema.extend({
   search: z.string().trim().max(150).optional(),
