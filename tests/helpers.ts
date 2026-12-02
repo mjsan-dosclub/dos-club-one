@@ -159,3 +159,10 @@ export async function resetOntology() {
   await db.ontWorkshop.deleteMany();
   return seedOntology(db);
 }
+
+/** Empties the copied OSF event, speaker, tip and domain tables, dependants first, so a test never trips over rows another test file left behind. */
+export async function clearOsfContent() {
+  for (const m of [db.osfTips, db.osfAttendanceAudit, db.osfAttendanceOverrides, db.osfAttendanceParticipants, db.osfAttendanceTasks, db.osfAttendanceSyncs, db.osfZoomRegistrationJobs, db.osfEpisodeRegistrations, db.osfEpisodeSpeakers, db.osfHallOfFame, db.osfEpisodes, db.osfSpeakers, db.osfDomains, db.osfSiteSettings]) {
+    await (m as unknown as { deleteMany: () => Promise<unknown> }).deleteMany();
+  }
+}

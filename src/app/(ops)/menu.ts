@@ -9,19 +9,21 @@ export const MODULES: Module[] = [
     id: "platform",
     label: "Platform",
     home: "/chapters",
-    prefixes: ["/chapters", "/platform"],
+    prefixes: ["/chapters", "/platform", "/site-settings"],
     groups: [
       { title: "Chapters", items: [{ label: "Chapters", href: "/chapters" }] },
       { title: "Certificates", items: [{ label: "Issue certificates", href: "/platform/certificates" }] },
+      { title: "Website", items: [{ label: "Site settings", href: "/site-settings" }, { label: "Domains", href: "/site-settings/domains" }] },
     ],
   },
   {
     id: "events",
     label: "Events",
     home: "/events",
-    prefixes: ["/events"],
+    prefixes: ["/events", "/tips"],
     groups: [
       { title: "Events", items: [{ label: "Dashboard", href: "/events" }, { label: "Create event", href: "/events/new" }] },
+      { title: "Content", items: [{ label: "Tips", href: "/tips" }] },
       { title: "History", items: [{ label: "Past events", href: "/events/past" }, { label: "Archived", href: "/events/archived" }, { label: "Event trash", href: "/events/trash" }] },
     ],
   },
