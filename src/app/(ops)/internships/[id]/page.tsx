@@ -4,7 +4,7 @@ import { z } from "zod";
 import { canEdit, requirePageAdmin } from "@/server/page-auth";
 import { getProgram } from "@/server/internships";
 import { HttpError } from "@/server/http";
-import { PageHeader } from "../../page-header";
+import { PageHeader } from "@/app/(app)/page-header";
 import { ProgramDetailView } from "./program-detail";
 
 export const metadata = { title: "Internship program" };

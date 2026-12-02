@@ -1,5 +1,5 @@
 // One registry for the Super Admin navigation (SCOPE N03/N07: top bar of modules, the sidebar shows only the active module's menu).
-// Only built items are listed, so there are no dead links. Skills (M5) and Hackathons (M6) are added here when they exist.
+// Only built items are listed, so there are no dead links. Hackathons (M6) is added here when it exists.
 export type MenuItem = { label: string; href: string };
 export type MenuGroup = { title: string; items: MenuItem[] };
 export type Module = { id: string; label: string; home: string; prefixes: string[]; groups: MenuGroup[] };
@@ -9,10 +9,11 @@ export const MODULES: Module[] = [
     id: "platform",
     label: "Platform",
     home: "/chapters",
-    prefixes: ["/chapters", "/platform", "/site-settings"],
+    prefixes: ["/chapters", "/platform", "/site-settings", "/masters"],
     groups: [
       { title: "Chapters", items: [{ label: "Chapters", href: "/chapters" }] },
       { title: "Certificates", items: [{ label: "Issue certificates", href: "/platform/certificates" }] },
+      { title: "Masters", items: [{ label: "Masters", href: "/masters" }] },
       { title: "Website", items: [{ label: "Site settings", href: "/site-settings" }, { label: "Domains", href: "/site-settings/domains" }] },
     ],
   },
@@ -25,6 +26,16 @@ export const MODULES: Module[] = [
       { title: "Events", items: [{ label: "Dashboard", href: "/events" }, { label: "Create event", href: "/events/new" }] },
       { title: "Content", items: [{ label: "Speakers", href: "/speakers" }, { label: "Speaker pitches", href: "/pitches" }, { label: "Tips", href: "/tips" }, { label: "Push notifications", href: "/push" }] },
       { title: "History", items: [{ label: "Past events", href: "/events/past" }, { label: "Archived", href: "/events/archived" }, { label: "Event trash", href: "/events/trash" }] },
+    ],
+  },
+  {
+    id: "skills",
+    label: "Skills",
+    home: "/ontology",
+    prefixes: ["/ontology", "/internships", "/insights"],
+    groups: [
+      { title: "Framework", items: [{ label: "Skills ontology", href: "/ontology" }] },
+      { title: "Programs", items: [{ label: "Internships", href: "/internships" }, { label: "Insights", href: "/insights" }] },
     ],
   },
 ];

@@ -1,6 +1,6 @@
 import { canEdit, requirePageAdmin } from "@/server/page-auth";
 import { listPrograms } from "@/server/internships";
-import { PageHeader } from "../page-header";
+import { PageHeader } from "@/app/(app)/page-header";
 import { ProgramsList } from "./programs-list";
 
 export const metadata = { title: "Internships" };

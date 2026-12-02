@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { MASTER_LABELS, MASTER_TYPES, type MasterType } from "@/lib/validation/masters";
 import { listMaster } from "@/server/masters";
 import { canEdit, requirePageAdmin } from "@/server/page-auth";
-import { PageHeader } from "../../page-header";
+import { PageHeader } from "@/app/(app)/page-header";
 import { MasterManager } from "./master-manager";
 
 export async function generateMetadata({ params }: PageProps<"/masters/[type]">) {

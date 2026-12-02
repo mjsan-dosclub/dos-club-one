@@ -1,0 +1,23 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { MODULES, moduleFor } from "../../src/app/(ops)/menu";
+
+const hasPage = (href: string) => existsSync(path.join(process.cwd(), "src/app/(ops)", href, "page.tsx"));
+
+describe("Super Admin menu", () => {
+  it("MENU1 every menu entry opens a real page inside the Super Admin shell (no dead links)", () => {
+    const dead = MODULES.flatMap((m) => m.groups.flatMap((g) => g.items.map((i) => i.href))).filter((h) => !hasPage(h));
+    expect(dead).toEqual([]);
+  });
+  it("MENU2 the Skills module lists Ontology, Internships and Insights; Masters sits under Platform; each path selects its module", () => {
+    const skills = MODULES.find((m) => m.id === "skills")!;
+    expect(skills.groups.flatMap((g) => g.items.map((i) => i.label))).toEqual(["Skills ontology", "Internships", "Insights"]);
+    expect(MODULES.find((m) => m.id === "platform")!.groups.flatMap((g) => g.items.map((i) => i.href))).toContain("/masters");
+    expect(moduleFor("/ontology/roles").id).toBe("skills");
+    expect(moduleFor("/internships/abc").id).toBe("skills");
+    expect(moduleFor("/insights").id).toBe("skills");
+    expect(moduleFor("/masters/degrees").id).toBe("platform");
+    expect(MODULES.map((m) => m.id)).toEqual(["platform", "events", "skills"]);
+  });
+});

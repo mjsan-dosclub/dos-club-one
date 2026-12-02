@@ -5,7 +5,7 @@ import { READINESS_LABEL } from "@/lib/gap";
 import { insights, readyList } from "@/server/insights";
 import { canExport, requirePageAdmin } from "@/server/page-auth";
 import { EmptyState } from "@/components/states";
-import { PageHeader } from "../page-header";
+import { PageHeader } from "@/app/(app)/page-header";
 import { ExportReady } from "./export-ready";
 
 export const metadata = { title: "Insights" };

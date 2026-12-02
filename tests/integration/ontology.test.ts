@@ -64,7 +64,7 @@ describe("Skills Ontology", () => {
 
   it("ONT-09 source is stored for all 165 skills but never selected for display (D11)", async () => {
     expect(await db.ontSkill.count({ where: { source: { not: "" } } })).toBe(165);
-    const ui = ["src/server/ontology/queries.ts", "src/app/(app)/ontology"].flatMap((p) => {
+    const ui = ["src/server/ontology/queries.ts", "src/app/(ops)/ontology"].flatMap((p) => {
       const abs = path.join(process.cwd(), p);
       if (statSync(abs).isFile()) return [readFileSync(abs, "utf8")];
       const out: string[] = [];

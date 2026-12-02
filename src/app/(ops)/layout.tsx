@@ -1,6 +1,8 @@
 import "@/styles/one.css";
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { AuthWatcher } from "@/components/auth-watcher";
+import { ToastProvider } from "@/components/toast";
 import { newPitchCount } from "@/server/pitches";
 import { requirePageAdmin } from "@/server/page-auth";
 import { OpsModules, OpsSidebar } from "./ops-nav";
@@ -13,7 +15,9 @@ export default async function OpsLayout({ children }: { children: ReactNode }) {
   // New speaker pitches show as a count beside the menu entry; a failed count must never break the page.
   const pitches = await newPitchCount(me).catch(() => 0);
   return (
-    <div className="one-shell">
+    <ToastProvider>
+      <AuthWatcher />
+      <div className="one-shell">
       <header className="ops-header">
         <div className="one-brand">
           <Image src="/brand/dos-club-logo.png" alt="Descience Open Source Club" width={100} height={30} priority />
@@ -32,6 +36,7 @@ export default async function OpsLayout({ children }: { children: ReactNode }) {
         <OpsSidebar badges={{ "/pitches": pitches }} />
         <main className="ops-main">{children}</main>
       </div>
-    </div>
+      </div>
+    </ToastProvider>
   );
 }

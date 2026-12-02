@@ -98,3 +98,4 @@
 - 2026-12-02 DC-073: old student password sign-in removed (pages, APIs, admin portal panel, tests). STA-09 rewritten as student-isolation.test.ts. Masters rule recorded.
 - 2026-12-02 DC-074: in-app nudges built (src/server/nudges.ts, one.nudges, NUD01-08, For you card on Home and My record). Push delivery later.
 - 2026-12-02 DC-075/076: degrees and departments seed with links (MSD01-02); nudge push delivery (NPU01-08): member subscriptions, sw.js, Turn on notifications button on Home, daily /api/cron/nudges.
+- 2026-12-02 DC-077: Skills module (Ontology, Internships, Insights) and Masters added to the Super Admin menu; those pages moved into the Super Admin shell (MENU1-2).

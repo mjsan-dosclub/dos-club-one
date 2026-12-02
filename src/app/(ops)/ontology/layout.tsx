@@ -1,5 +1,5 @@
 import { canEdit, requirePageAdmin } from "@/server/page-auth";
-import { PageHeader } from "../page-header";
+import { PageHeader } from "@/app/(app)/page-header";
 import { OntologyTabs } from "./tabs";
 
 export default async function OntologyLayout({ children }: LayoutProps<"/ontology">) {
