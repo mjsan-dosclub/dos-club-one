@@ -85,3 +85,4 @@
 - 2026-12-02 DC-062: cutover answers recorded (option A, content-only copy in beta, before 30 Dec); osf:copy --content-only built (test OSC07). OQ-46 open.
 - 2026-12-02 DC-063: OQ-46 answered: only the OSF database connection moves to Supabase, done manually by the owner's team after 26 Dec; night decided later. No code change.
 - 2026-12-02 DC-064: OQ-46 closed: owner runs the cutover switch and watches the site. Docs only.
+- 2026-12-02 Cutover checklist written: docs/CUTOVER-CHECKLIST.md (owner runs; rehearsal items still unverified).
