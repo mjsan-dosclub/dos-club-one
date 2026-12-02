@@ -79,6 +79,32 @@ describe("registrant queue (OSF zoom-jobs)", () => {
   });
 });
 
+describe("test events and the Zoom test list (DC-051)", () => {
+  const flags = (o: Partial<{ production: boolean; zoomTestAllowlist: string[] }> = {}) => ({ environment: "production" as const, production: true, zoomTestAllowlist: ["s1@example.test"], ...o });
+  it("ZJ06 a test event registers only the emails on ZOOM_TEST_ALLOWLIST; the others wait with a clear reason and Zoom is never called for them", async () => {
+    await db.osfEpisodes.update({ where: { id: ep }, data: { is_test: true } });
+    await db.$transaction((tx) => enqueueZoomRegistrations(tx, ep));
+    const calls: string[] = [];
+    await processZoomJobs({ zoom: fake({ calls }), flags: flags() });
+    expect(calls).toEqual(["register s1@example.test"]);
+    const jobs = await db.osfZoomRegistrationJobs.findMany({ orderBy: { registration_id: "asc" } });
+    expect(jobs[0]).toMatchObject({ status: "registered" });
+    expect(jobs[1]).toMatchObject({ status: "pending", invitation_status: "failed" });
+    expect(jobs[1]!.last_error).toContain("ZOOM_TEST_ALLOWLIST");
+  });
+  it("ZJ07 a real event on the live site registers everyone; outside the live site only the test list is registered", async () => {
+    await db.$transaction((tx) => enqueueZoomRegistrations(tx, ep));
+    const calls: string[] = [];
+    await processZoomJobs({ zoom: fake({ calls }), flags: flags() });
+    expect(calls.sort()).toEqual(["register s1@example.test", "register s2@example.test"]);
+    await db.osfZoomRegistrationJobs.deleteMany();
+    await db.$transaction((tx) => enqueueZoomRegistrations(tx, ep));
+    const preview: string[] = [];
+    await processZoomJobs({ zoom: fake({ calls: preview }), flags: flags({ production: false }) });
+    expect(preview).toEqual(["register s1@example.test"]);
+  });
+});
+
 describe("attendance from Zoom and the Friday job", () => {
   it("ATD20 sync saves the Zoom report as a complete snapshot, matched to the students; the wrong day or no meeting is refused", async () => {
     await syncFromZoom(ep, {}, su, fake());

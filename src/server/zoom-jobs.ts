@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { runtimeFlags, zoomMayRegister, type RuntimeFlags } from "./runtime-flags";
 import { getZoom, ZoomError, type ZoomClient } from "./zoom";
 
 // Registrant queue (OSF zoom-jobs.js, DC-034). The registration is saved first; Zoom is told afterwards, and Zoom sends the only email.
@@ -14,18 +15,19 @@ export async function enqueueZoomRegistrations(tx: Tx, episodeId: number): Promi
     ON CONFLICT (registration_id) DO NOTHING`;
 }
 
-type Job = { registration_id: number; meeting_id: string; attempts: number; email: string | null; full_name: string | null };
+type Job = { registration_id: number; meeting_id: string; attempts: number; email: string | null; full_name: string | null; is_test: boolean };
 
 /** Registers waiting students with Zoom, one at a time. Stops the batch when Zoom asks us to wait. Returns how many were registered. */
-export async function processZoomJobs(o: { limit?: number; registrationId?: number | null; zoom?: ZoomClient; now?: () => number } = {}): Promise<number> {
+export async function processZoomJobs(o: { limit?: number; registrationId?: number | null; zoom?: ZoomClient; now?: () => number; flags?: RuntimeFlags } = {}): Promise<number> {
   const zoom = o.zoom ?? getZoom();
+  const flags = o.flags ?? runtimeFlags();
   const now = o.now ?? Date.now;
   if (!zoom.configured()) return 0;
   let done = 0;
   for (let i = 0; i < (o.limit ?? 10); i++) {
     const stop = await db.$transaction(async (tx) => {
       const at = new Date(now()).toISOString();
-      const rows = await tx.$queryRaw<Job[]>`SELECT j.registration_id, j.meeting_id, j.attempts, s.email, s.full_name
+      const rows = await tx.$queryRaw<Job[]>`SELECT j.registration_id, j.meeting_id, j.attempts, s.email, s.full_name, e.is_test
         FROM osf.zoom_registration_jobs j
         JOIN osf.episode_registrations er ON er.id = j.registration_id
         JOIN osf.students s ON s.id = er.student_id
@@ -41,6 +43,8 @@ export async function processZoomJobs(o: { limit?: number; registrationId?: numb
       let failure: string | undefined;
       let limited: ZoomError | undefined;
       try {
+        // Zoom emails every registrant, so a test event (or any event outside the live site) only reaches the owner's test list.
+        if (!zoomMayRegister(flags, { email: job.email, isTest: job.is_test })) throw new ZoomError("This email is not on ZOOM_TEST_ALLOWLIST, so it was not sent to Zoom (test event or not the live site).", 403);
         result = await zoom.addRegistrant(job.meeting_id, { email: job.email ?? "", full_name: job.full_name ?? "" });
       } catch (e) {
         if (e instanceof ZoomError && e.status === 429) limited = e;

@@ -64,3 +64,4 @@
 - 2026-12-02 Fix: certificate title was not read from the posted form (shown as required with a code message); the form mapping is now one tested module (UIX08-09). Global UI: buttons and inputs share one height (40, compact areas 32), destructive buttons in red, agenda and materials lines are full-width text boxes with a round x.
 - 2026-12-02 Fix: Change photo was a label inside a field, so it took the field label's layout and sat out of line with Remove; now a real button (same height, top and font as Remove). Guard GRD-15 stops a label being styled as a button.
 - 2026-12-02 Events landing page rebuilt as the OSF-style Dashboard and confirmations after create, save, archive and trash (DC-050); tests UIX10-11, EVT33-34.
+- 2026-12-02 Environment guard and test-event rule for Zoom (DC-051): test events and any non-live environment register only ZOOM_TEST_ALLOWLIST emails; dashboard CSV link removed (CSV stays on Past events and Archived). Tests RT01-03, ZJ06-07.

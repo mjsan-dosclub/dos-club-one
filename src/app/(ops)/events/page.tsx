@@ -33,7 +33,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         <section className="one-card dash-panel" aria-labelledby="up-h">
           <div className="dash-head">
             <div><h2 id="up-h">Upcoming workshops</h2><div className="one-help" style={{ marginTop: 2 }}>Upcoming and live sessions, nearest first</div></div>
-            <span className="seat-actions"><a className="dash-link" href="/events/export?period=upcoming">Download CSV</a><Link className="dash-link" href="/events/past">Past events →</Link></span>
+            <Link className="dash-link" href="/events/past">Past events →</Link>
           </div>
           {d.upcoming.length === 0 && <p className="one-help" style={{ padding: "16px 0" }}>No upcoming events. Create the next Friday session.</p>}
           {d.upcoming.map((e) => (
