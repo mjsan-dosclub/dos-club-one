@@ -32,6 +32,7 @@ async function main() {
     courseStartYear: 2024, passOutYear: 2028, degreeId: degree.id, departmentId: department.id, registeredAt: monday, activatedAt: monday, certificateName: name, certificateNameConfirmedAt: monday,
   };
   const member = await db.member.upsert({ where: { emailKey }, create: data, update: data });
+  if (!(await db.studentStatus.findFirst({ where: { isDefault: true } }))) await db.studentStatus.create({ data: { name: "Active", nameKey: "active", isDefault: true } });
   const studentId = await ensureStudentForMember(member.id);
 
   // Skills areas: wipe the sample rows first so a re-run does not double them.
