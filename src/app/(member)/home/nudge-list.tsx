@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { NudgeRow } from "@/server/nudges";
+import { BellIcon } from "../../(sign-in)/ui";
 import { dismissNudgeAction } from "./nudge-actions";
 
 /** In-app suggestions (N06). Renders nothing when there are none. `skin` picks the style set of the page it sits on. */
@@ -7,8 +8,8 @@ export function NudgeList({ nudges, skin = "one" }: { nudges: NudgeRow[]; skin?:
   if (nudges.length === 0) return null;
   const one = skin === "one";
   return (
-    <section className={one ? "one-card m-wide" : "glass card"} aria-labelledby="nudge-h" data-testid="nudges">
-      {one ? <span className="one-badge one-badge-info" id="nudge-h">For you</span> : <h2 id="nudge-h" style={{ fontSize: "1.05rem" }}>For you</h2>}
+    <section className={one ? "one-card m-wide" : "glass card"} aria-labelledby="nudge-h" id="nudges" data-testid="nudges">
+      {one ? <span className="one-badge one-badge-info one-badge-bell" id="nudge-h"><BellIcon size={13} /> For you</span> : <h2 id="nudge-h" style={{ fontSize: "1.05rem" }}>For you</h2>}
       <ul className={one ? "m-list" : undefined} style={one ? undefined : { listStyle: "none", padding: 0, margin: "0.6rem 0 0", display: "grid", gap: "0.6rem" }}>
         {nudges.map((n) => (
           <li key={n.id} style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "center" }}>

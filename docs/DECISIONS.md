@@ -110,3 +110,6 @@
 
 - TODO (owner will ask): write a markdown spec for the OSF developer for osf.descienceosclub.com/verify/*: fields to show, outputs, and the One endpoint or table to call. Ready well before 25 Dec 2026.
 
+
+## DC-078 My skills area takes the One look (2 Dec 2026)
+Owner: the Skills pages must look like the rest of One. The /student pages now sit inside the One student shell (header, main menu, chapter bar); the old separate "Student portal" header is gone. The header shows the DOS Club logo with the ONE tag and a notification bell with the count of open suggestions (max 5); the bell opens Home at the "For you" card. The four pages (My record, My profile, Career plan, Internships) are in a side menu, which becomes a row on narrow screens. Old building blocks are restyled to One by `.m-skills` in one.css; no route or table changed.

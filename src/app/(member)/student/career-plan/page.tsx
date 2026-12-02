@@ -11,7 +11,7 @@ export default async function CareerPlanPage() {
   const [profile, roles, catalog] = await Promise.all([getProfile(me.studentId), roleOptions(), skillCatalog()]);
   return (
     <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "1.25rem" }}>
-      <StudentNav name={me.fullName} />
+      <StudentNav />
       <header>
         <h1 className="page-title">Career plan</h1>
         <p className="hint" style={{ fontSize: "0.95rem", marginTop: "0.25rem" }}>

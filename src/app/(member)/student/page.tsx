@@ -4,7 +4,7 @@ import { StatusChip } from "@/components/states";
 import { Meter, ReadinessChip } from "@/components/skills/level-bar";
 import { studentAttendance } from "@/server/attendance";
 import { studentPrograms } from "@/server/internships";
-import { NudgeList } from "../../(member)/home/nudge-list";
+import { NudgeList } from "../home/nudge-list";
 import { listNudges } from "@/server/nudges";
 import { getProfile } from "@/server/profile";
 import { requireStudentPage } from "@/server/student/session";
@@ -40,13 +40,12 @@ export default async function StudentHome() {
   ];
   return (
     <div style={{ display: "grid", gap: "1.25rem" }}>
-      <StudentNav name={s.fullName} />
-      <NudgeList nudges={nudges} skin="portal" />
-      <section className="glass card">
-        <div className="hint">Welcome</div>
-        <h1 className="page-title">{s.fullName}</h1>
-        <p className="hint" style={{ marginTop: "0.3rem" }}>This is the record DOS Club holds for you. It&apos;s read-only here.</p>
-      </section>
+      <header>
+        <h1>My skills</h1>
+      <p className="one-muted" style={{ marginTop: 6 }}>The record DOS Club holds for you, your career plan and your profile.</p>
+      </header>
+      <StudentNav />
+      <NudgeList nudges={nudges} />
       <section className="glass-strong card" aria-labelledby="rec-h" data-testid="my-record">
         <h2 id="rec-h" style={{ fontSize: "1.15rem", fontWeight: 600, marginBottom: "0.9rem" }}>My details</h2>
         <dl className="kv">

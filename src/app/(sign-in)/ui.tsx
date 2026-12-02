@@ -90,16 +90,28 @@ const initials = (name: string) =>
     .join("");
 
 /** Header for signed-in screens (canvas 07/08): the DOS Club One mark, who is signed in, and Sign out. The module nav arrives with the modules (M3+). */
-export function AppHeader({ name }: { name: string }) {
+export function BellIcon({ size = 20 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9Z" />
+      <path d="M10 19a2 2 0 0 0 4 0" />
+    </svg>
+  );
+}
+
+/** Student header: logo, One tag, notification bell (count of open suggestions) and the signed-in student. */
+export function AppHeader({ name, unread = 0 }: { name: string; unread?: number }) {
   return (
     <header className="one-app-header">
-      <div className="one-app-brand">
-        <span className="one-app-mark" aria-hidden="true">DOS</span>
-        <span>
-          DOS Club <span className="one-grad-text">One</span>
-        </span>
-      </div>
+      <Link href="/home" className="one-brand" style={{ textDecoration: "none" }}>
+        <Image src="/brand/dos-club-logo.png" alt="Descience Open Source Club" width={100} height={30} priority />
+        <span className="one-tag">ONE</span>
+      </Link>
       <div className="one-app-user">
+        <Link href="/home#nudges" className="one-bell" aria-label={unread > 0 ? `Notifications, ${unread} new` : "Notifications"}>
+          <BellIcon />
+          {unread > 0 && <span className="one-bell-count">{unread}</span>}
+        </Link>
         <div className="one-app-who">
           <div>{name}</div>
           <div className="one-mono one-muted">Student</div>

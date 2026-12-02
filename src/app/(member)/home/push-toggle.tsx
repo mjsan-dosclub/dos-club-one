@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { BellIcon } from "../../(sign-in)/ui";
 import { disablePush, enablePush } from "./push-actions";
 
 const toBytes = (b64: string) => {
@@ -52,7 +53,7 @@ export function PushToggle({ publicKey }: { publicKey: string }) {
   if (state === "checking" || state === "unsupported") return null;
   return (
     <section className="one-card" aria-labelledby="push-h">
-      <span className="one-badge one-badge-info" id="push-h">Notifications</span>
+      <span className="one-badge one-badge-info one-badge-bell" id="push-h"><BellIcon size={13} /> Notifications</span>
       {state === "on" ? (
         <>
           <h3>Notifications are on</h3>

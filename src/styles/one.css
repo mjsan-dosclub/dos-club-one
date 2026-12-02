@@ -372,3 +372,36 @@ textarea.one-input { min-height: 0; padding: 10px 14px; line-height: 1.4; }
 .one-stats { display: flex; gap: 28px; margin-top: 22px; }
 .one-stats b { display: block; font-size: 26px; font-weight: 700; }
 .one-stats span { display: block; color: var(--text-muted); font-size: 12px; margin-top: 2px; }
+
+/* My skills area (DC-078): the Skills pages keep their own building blocks but take the One look (canvas 08 to 11). */
+.m-split { display: flex; gap: 28px; align-items: flex-start; }
+.m-side { width: 200px; flex: none; display: flex; flex-direction: column; gap: 2px; position: sticky; top: 16px; }
+.m-skills-body { flex: 1; min-width: 0; }
+@media (max-width: 860px) { .m-split { flex-direction: column; gap: 16px; } .m-side { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; position: static; } .m-side .ops-group { width: 100%; margin: 0; } }
+.m-skills .glass, .m-skills .glass-strong { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; border: 1px solid var(--one-border); border-radius: 18px; box-shadow: var(--one-shadow-card); }
+.m-skills .card { padding: 24px; }
+.m-skills .hint { color: var(--text-muted); font-size: 13px; }
+.m-skills .page-title { font-size: 28px; letter-spacing: -0.02em; font-weight: 600; }
+.m-skills .btn { min-height: var(--ctl-h); padding: 0 20px; border-radius: 999px; font-family: var(--font-code); font-size: 11.5px; font-weight: 500; letter-spacing: 0.03em; box-shadow: none; }
+.m-skills .btn-primary { background: var(--dos-primary-dark); border-color: var(--dos-primary-dark); color: var(--surface); }
+.m-skills .btn-primary:hover:not(:disabled) { background: var(--dos-primary-dark); filter: brightness(0.95); }
+.m-skills .btn-secondary, .m-skills .btn-ghost { background: var(--surface); color: var(--text); border-color: var(--one-border); }
+.m-skills .btn-secondary:hover:not(:disabled), .m-skills .btn-ghost:hover:not(:disabled) { background: var(--bg); border-color: var(--one-border); }
+.m-skills .btn-sm { min-height: 32px; padding: 0 14px; }
+.m-skills .input, .m-skills .select, .m-skills .textarea { border-radius: 12px; border-color: var(--one-border); font-size: 14px; }
+.m-skills .input:hover, .m-skills .select:hover, .m-skills .textarea:hover { border-color: var(--dos-primary); }
+.m-skills .chip { font-family: var(--font-code); font-size: 11px; letter-spacing: 0.03em; }
+.m-skills .tone-primary { background: var(--one-green-tint); color: var(--dos-primary-dark); }
+.m-skills .tone-accent { background: var(--one-blue-tint); color: var(--dos-accent); }
+.m-skills .tone-muted { background: var(--one-chip); color: var(--text-muted); }
+.m-skills .banner { background: var(--one-blue-tint); border-radius: 14px; color: var(--text); font-size: 13px; }
+.m-skills .tabs { gap: 8px; }
+.m-skills .tab { color: var(--text-muted); border-color: var(--one-border); background: var(--surface); font-size: 13px; }
+.m-skills .tab[aria-current="page"], .m-skills .tab[aria-selected="true"] { background: var(--one-green-tint); color: var(--dos-primary-dark); border-color: transparent; box-shadow: none; }
+.m-skills .stat-num { font-size: 2rem; }
+.m-skills .kv { font-size: 14px; }
+.m-skills a:not(.btn):not(.tab) { color: var(--dos-primary-dark); }
+.one-bell { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--one-border); background: var(--surface); color: var(--text); text-decoration: none; }
+.one-bell:hover { background: var(--bg); }
+.one-bell-count { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: var(--one-red); color: var(--surface); font-family: var(--font-code); font-size: 10.5px; line-height: 18px; text-align: center; }
+.one-badge-bell { display: inline-flex; align-items: center; gap: 6px; }
