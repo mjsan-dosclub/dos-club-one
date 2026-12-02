@@ -47,8 +47,8 @@ function withSecurityHeaders(res: NextResponse, nonce: string | null) {
 export const config = {
   matcher: [
     {
-      // Static files in public/ (brand/, help/ screenshots) need no session or CSP nonce.
-      source: "/((?!_next/static|_next/image|favicon.ico|brand/|help/).*)",
+      // Static files in public/ (brand/, help/ screenshots, the push service worker sw.js) need no session or CSP nonce.
+      source: "/((?!_next/static|_next/image|favicon.ico|sw.js|brand/|help/).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

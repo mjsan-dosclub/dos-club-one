@@ -19,6 +19,8 @@ export default async function FirstTimePage() {
     db.degree.findMany({ where: { isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
     db.department.findMany({ where: { isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
   ]);
+  const links: Record<string, string[]> = {};
+  for (const l of await db.degreeDepartment.findMany()) (links[l.degreeId] ??= []).push(l.departmentId);
   return (
     <OneShell>
       <div className="one-center" style={{ alignItems: "flex-start" }}>
@@ -26,7 +28,7 @@ export default async function FirstTimePage() {
           <div className="one-eyebrow">{yearsOnly ? "Complete your profile" : "First-time registration \u00b7 one time only"}</div>
           <div className="one-title">{yearsOnly ? "A few more details" : "Tell us about yourself"}</div>
           <div className="one-sub" style={{ marginBottom: 18 }}>{yearsOnly ? "You need these before you can use DOS Club One." : "We need this once. It appears on your certificates, so check the spelling."}</div>
-          <FirstTimeForm defaults={{ fullName: m.name, college: (m.chapter?.kind === "COLLEGE" ? m.chapter.name : m.college) ?? "", email: m.email }} years={yearOptionsFor(m.chapter?.kind)} yearsOnly={yearsOnly} degrees={degrees} departments={departments} />
+          <FirstTimeForm defaults={{ fullName: m.name, college: (m.chapter?.kind === "COLLEGE" ? m.chapter.name : m.college) ?? "", email: m.email }} years={yearOptionsFor(m.chapter?.kind)} yearsOnly={yearsOnly} degrees={degrees} departments={departments} links={links} />
         </div>
       </div>
     </OneShell>

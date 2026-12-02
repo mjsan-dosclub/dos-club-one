@@ -5,6 +5,7 @@ import { homeData } from "@/server/student-sessions";
 import { noticeText } from "@/lib/notices";
 import { FlashNotice } from "@/components/admin/chrome";
 import { NudgeList } from "./nudge-list";
+import { PushToggle } from "./push-toggle";
 import { dayLabel, epLabel, JoinBlock, startLabel, statusLabel } from "../session-parts";
 
 export const metadata = { title: { absolute: "Home · DOS Club One" } };
@@ -21,6 +22,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <p className="one-muted">Here is your week.</p>
       <div className="m-grid">
         <NudgeList nudges={nudges} />
+        {process.env.VAPID_PUBLIC_KEY && <PushToggle publicKey={process.env.VAPID_PUBLIC_KEY} />}
         <section className="one-card m-wide" aria-labelledby="next-h">
           <span className="one-badge one-badge-info" id="next-h">Next session</span>
           {n ? (

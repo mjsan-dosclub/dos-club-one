@@ -1,13 +1,16 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { submitProfileYears, submitRegistration, type RegisterState } from "../actions";
 
 const Req = () => <span className="one-req" aria-hidden="true"> *</span>;
 
-export function FirstTimeForm({ defaults, years, yearsOnly = false, degrees, departments }: { defaults: { fullName: string; college: string; email: string }; years: readonly string[]; yearsOnly?: boolean; degrees: { id: string; name: string }[]; departments: { id: string; name: string }[] }) {
+export function FirstTimeForm({ defaults, years, yearsOnly = false, degrees, departments, links }: { defaults: { fullName: string; college: string; email: string }; years: readonly string[]; yearsOnly?: boolean; degrees: { id: string; name: string }[]; departments: { id: string; name: string }[]; links: Record<string, string[]> }) {
   const [state, action, pending] = useActionState<RegisterState, FormData>(yearsOnly ? submitProfileYears : submitRegistration, {});
   const e = state.errors ?? {};
   const v = state.values ?? {};
+  const [degree, setDegree] = useState(String(v.degreeId ?? ""));
+  const offered = links[degree];
+  const shown = offered ? departments.filter((d) => offered.includes(d.id)) : departments; // a degree with no list offers every department
   return (
     <form action={action} className="one-stack" style={{ gap: 16 }} noValidate>
       {e.form && <div role="alert" className="one-error">{e.form}</div>}
@@ -46,7 +49,7 @@ export function FirstTimeForm({ defaults, years, yearsOnly = false, degrees, dep
       <div className="one-grid-2">
         <div className="one-field">
           <label htmlFor="degreeId">Degree<Req /></label>
-          <select id="degreeId" name="degreeId" className="one-input" required defaultValue={String(v.degreeId ?? "")} aria-invalid={!!e.degreeId} aria-describedby="deg-h">
+          <select id="degreeId" name="degreeId" className="one-input" required value={degree} onChange={(ev) => setDegree(ev.target.value)} aria-invalid={!!e.degreeId} aria-describedby="deg-h">
             <option value="" disabled>Select degree</option>
             {degrees.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </select>
@@ -54,9 +57,9 @@ export function FirstTimeForm({ defaults, years, yearsOnly = false, degrees, dep
         </div>
         <div className="one-field">
           <label htmlFor="departmentId">Department<Req /></label>
-          <select id="departmentId" name="departmentId" className="one-input" required defaultValue={String(v.departmentId ?? "")} aria-invalid={!!e.departmentId} aria-describedby="dep-h">
+          <select id="departmentId" name="departmentId" key={degree} className="one-input" required defaultValue={shown.some((d) => d.id === String(v.departmentId ?? "")) ? String(v.departmentId) : ""} aria-invalid={!!e.departmentId} aria-describedby="dep-h">
             <option value="" disabled>Select department</option>
-            {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+            {shown.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </select>
           {e.departmentId && <div id="dep-h" className="one-error">{e.departmentId}</div>}
         </div>

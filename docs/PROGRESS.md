@@ -97,3 +97,4 @@
 - 2026-12-02 DC-072: Skills area on One sign-in (option A): member-to-Student link (MS01-05), degree and department in the mandatory profile, /student pages and APIs use the member session, proxy updated, nav sign-out, Insights activated counts linked members. Old student password pages/e2e STA-12 still present, waiting for owner decision 4.
 - 2026-12-02 DC-073: old student password sign-in removed (pages, APIs, admin portal panel, tests). STA-09 rewritten as student-isolation.test.ts. Masters rule recorded.
 - 2026-12-02 DC-074: in-app nudges built (src/server/nudges.ts, one.nudges, NUD01-08, For you card on Home and My record). Push delivery later.
+- 2026-12-02 DC-075/076: degrees and departments seed with links (MSD01-02); nudge push delivery (NPU01-08): member subscriptions, sw.js, Turn on notifications button on Home, daily /api/cron/nudges.

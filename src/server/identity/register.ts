@@ -41,8 +41,10 @@ export async function completeProfileYears(memberId: string, input: unknown): Pr
   return r.count === 1 ? { ok: true } : { ok: false, errors: { form: "Your profile is already complete or not available for this account." } };
 }
 
-/** The chosen degree and department must be active rows of the masters, never free text. */
+/** The chosen degree and department must be active rows of the masters, never free text, and the department must belong to the degree when the degree lists its departments (DC-075). */
 async function mastersExist(degreeId: string, departmentId: string): Promise<boolean> {
   const [d, p] = await Promise.all([db.degree.count({ where: { id: degreeId, isActive: true } }), db.department.count({ where: { id: departmentId, isActive: true } })]);
-  return d === 1 && p === 1;
+  if (d !== 1 || p !== 1) return false;
+  const offered = await db.degreeDepartment.findMany({ where: { degreeId }, select: { departmentId: true } });
+  return offered.length === 0 || offered.some((o) => o.departmentId === departmentId);
 }

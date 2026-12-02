@@ -16,7 +16,7 @@ async function member() {
 }
 
 beforeEach(async () => {
-  D.deg = (await db.degree.upsert({ where: { nameKey: "b.e." }, create: { name: "B.E.", nameKey: "b.e.", level: "UG" }, update: { isActive: true } })).id;
+  D.deg = (await db.degree.upsert({ where: { nameKey: "sess-degree" }, create: { name: "Session Degree", nameKey: "sess-degree", level: "UG" }, update: { isActive: true } })).id;
   D.dep = (await db.department.upsert({ where: { nameKey: "computer science" }, create: { name: "Computer Science", nameKey: "computer science" }, update: { isActive: true } })).id;
   await db.$executeRawUnsafe(`TRUNCATE one.member_sessions, one.invites, one.identity_links, one.members CASCADE`);
 });

@@ -19,6 +19,7 @@ export function buildCsp(nonce: string | null) {
     `img-src 'self' blob: data:${storageOrigin() ? ` ${storageOrigin()}` : ""}`,
     "font-src 'self'",
     `connect-src 'self'${isDev ? " ws:" : ""}`,
+    "worker-src 'self'", // the push service worker (DC-076); script-src alone would block it under strict-dynamic
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

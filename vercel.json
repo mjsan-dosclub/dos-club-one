@@ -12,6 +12,10 @@
     {
       "path": "/api/cron/attendance",
       "schedule": "0 16 * * 5"
+    },
+    {
+      "path": "/api/cron/nudges",
+      "schedule": "30 3 * * *"
     }
   ]
 }

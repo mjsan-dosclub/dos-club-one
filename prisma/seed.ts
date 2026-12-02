@@ -1,8 +1,9 @@
-// Base seed, safe for any environment: default statuses (PRD §5.2), degrees listed in PRD §5.2, ontology (PRD §5.4).
+// Base seed, safe for any environment: default statuses (PRD §5.2), degrees listed in PRD §5.2, ontology (PRD §5.4), degrees and departments with their links (DC-075).
 // No people, no institutions, no fake data.
 import { nameKey } from "../src/lib/normalize";
 import { seedOntology } from "../src/server/ontology/seed";
 import { scriptClient } from "./client-for-scripts";
+import { seedDegreesAndDepartments } from "./seed-masters";
 
 const STATUSES: { name: string; color: string; isActiveState: boolean; isDefault?: boolean }[] = [
   { name: "Active", color: "primary", isActiveState: true, isDefault: true },
@@ -27,6 +28,7 @@ export async function seedBase(db: ReturnType<typeof scriptClient>) {
   for (const d of DEGREES) {
     await db.degree.upsert({ where: { nameKey: nameKey(d.name) }, create: { ...d, nameKey: nameKey(d.name) }, update: {} });
   }
+  await seedDegreesAndDepartments(db);
   return seedOntology(db);
 }
 

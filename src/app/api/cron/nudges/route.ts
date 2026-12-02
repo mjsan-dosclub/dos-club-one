@@ -1,0 +1,26 @@
+import { timingSafeEqual } from "node:crypto";
+import { NextResponse, type NextRequest } from "next/server";
+import { logError } from "@/lib/log";
+import { pushNudges } from "@/server/member-push";
+
+// Daily job (DC-076): refresh each subscribed student's nudges and send one browser push for the new ones.
+// Called by Vercel's daily cron with "Authorization: Bearer $CRON_SECRET". Refuses to run when CRON_SECRET is not set.
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+function same(a: string, b: string) {
+  const x = Buffer.from(a), y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+}
+
+export async function GET(request: NextRequest) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret) return NextResponse.json({ ok: false, error: "CRON_SECRET is not set" }, { status: 503 });
+  if (!same(request.headers.get("authorization") ?? "", `Bearer ${secret}`)) return NextResponse.json({ ok: false }, { status: 401 });
+  try {
+    return NextResponse.json({ ok: true, ...(await pushNudges()) });
+  } catch (e) {
+    logError("cron.nudges", e);
+    return NextResponse.json({ ok: false }, { status: 500 });
+  }
+}

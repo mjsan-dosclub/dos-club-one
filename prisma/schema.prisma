@@ -864,6 +864,7 @@ model Member {
   certificateNameConfirmedAt DateTime?
   certificates               Certificate[]
   nudges                     Nudge[]
+  pushSubscriptions          MemberPushSubscription[]
 
   @@index([chapterId])
   @@map("members")
@@ -1563,9 +1564,37 @@ model Nudge {
   meta        Json?
   createdAt   DateTime  @default(now())
   dismissedAt DateTime?
+  pushedAt    DateTime? // set when a browser push was sent for it (DC-076)
 
   @@unique([memberId, key])
   @@index([memberId, dismissedAt])
   @@map("nudges")
+  @@schema("one")
+}
+
+/// Which departments a degree offers (DC-075). Used to narrow the department list in the profile. No foreign keys: the masters live in schema public.
+/// A degree with no rows here offers every department.
+model DegreeDepartment {
+  degreeId     String
+  departmentId String
+
+  @@id([degreeId, departmentId])
+  @@index([departmentId])
+  @@map("degree_departments")
+  @@schema("one")
+}
+
+/// A student's browser, subscribed to push on One's own site (DC-076). Separate from the anonymous OSF website subscriptions, which cannot be tied to a person.
+model MemberPushSubscription {
+  id        String   @id @default(uuid())
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  @@index([memberId])
+  @@map("member_push_subscriptions")
   @@schema("one")
 }

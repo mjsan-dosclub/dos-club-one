@@ -26,7 +26,7 @@ export type PushDeps = { send?: PushSender; flags?: RuntimeFlags; allowlist?: st
 const allowlistFromEnv = (env: Record<string, string | undefined> = process.env) => String(env.PUSH_TEST_ALLOWLIST ?? "").split(",").map((x) => x.trim()).filter(Boolean);
 
 /** Real sender: the club's VAPID keys from the environment. Without them nothing can be sent. */
-async function defaultSender(): Promise<PushSender> {
+export async function defaultSender(): Promise<PushSender> {
   const { VAPID_PUBLIC_KEY: pub, VAPID_PRIVATE_KEY: priv, VAPID_SUBJECT: subject } = process.env;
   if (!pub || !priv || !subject) throw new HttpError(503, "Push notifications are not set up yet.");
   const webpush = await import("web-push");
