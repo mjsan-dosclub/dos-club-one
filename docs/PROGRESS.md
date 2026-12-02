@@ -90,3 +90,4 @@
 - 2026-12-02 DC-066: SCOPE.md and DECISIONS updated: college chapter years 1st-4th at Rs 1000; Passed out and Rs 2500 for B2C only. Code NOT yet changed (first-time form still shows Passed out to everyone); OQ-47 open.
 - 2026-12-02 DC-067: first-time form and server: Passed out only for members without a college chapter (YR02, REG test). OQ-47 closed: 2500 passed out, 1000 current. SCOPE updated.
 - 2026-12-02 DC-068: B2C rules recorded in SCOPE.md (two places: OSF website and One renewal; price by year; manual proof). Renewal flow not built; OQ-48 open.
+- 2026-12-02 DC-069: OQ-48 answered and recorded (renewal on joining anniversary, years restricted by profile, payment on OSF page only, manual random checks, mandatory profile gate). Not built; OQ-49 open.
