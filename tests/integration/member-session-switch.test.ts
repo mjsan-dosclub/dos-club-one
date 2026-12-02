@@ -95,6 +95,17 @@ describe("first-time registration (canvas 02-FirstTime)", () => {
     expect((await db.member.findUniqueOrThrow({ where: { id: m.id } })).registeredAt).toBeNull();
   });
 
+  it("REG Passed out is refused for a college chapter student and accepted for a member with no college chapter (DC-066)", async () => {
+    const ch = await db.chapter.create({ data: { kind: "COLLEGE", name: "Sample College", seats: 5, startsOn: new Date("2026-11-01T00:00:00Z"), endsOn: new Date("2027-10-31T00:00:00Z") } });
+    const inCollege = await db.member.create({ data: { name: "C", email: "c@college.example.test", emailKey: normaliseEmail("c@college.example.test"), chapterId: ch.id } });
+    const refused = await registerMember(inCollege.id, { ...form, yearOfStudy: "Passed out" });
+    expect(refused.ok).toBe(false);
+    if (!refused.ok) expect(refused.errors.yearOfStudy).toBeTruthy();
+    expect((await registerMember(inCollege.id, { ...form, yearOfStudy: "4th year" })).ok).toBe(true);
+    const b2c = await member();
+    expect((await registerMember(b2c.id, { ...form, yearOfStudy: "Passed out" })).ok).toBe(true);
+  });
+
   it("REG registering twice is refused: it is one time only", async () => {
     const m = await member();
     await registerMember(m.id, form);

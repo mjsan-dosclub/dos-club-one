@@ -1,7 +1,10 @@
 import { z } from "zod";
 
-// OQ-10 closed (owner, DC-065): 1st to 4th year, or passed out. There is no 5th year.
+// DC-065, DC-066: 1st to 4th year. "Passed out" is for B2C (common chapter, no college chapter) only.
 export const YEAR_OPTIONS = ["1st year", "2nd year", "3rd year", "4th year", "Passed out"] as const;
+export const COLLEGE_YEAR_OPTIONS = YEAR_OPTIONS.filter((y) => y !== "Passed out");
+/** The year list a member may pick: college chapter students are studying, so no Passed out. Everyone else is B2C. */
+export const yearOptionsFor = (chapterKind: string | null | undefined): readonly string[] => (chapterKind === "COLLEGE" ? COLLEGE_YEAR_OPTIONS : YEAR_OPTIONS);
 
 /** One shared schema for the first-time registration form (canvas 02-FirstTime). Email is not here: it comes from the sign-in account. */
 export const registrationSchema = z.object({

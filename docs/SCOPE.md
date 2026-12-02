@@ -16,7 +16,7 @@ One app, `one.descienceosclub.com`, merging OSF (Open Source Friday), SkillsDNA 
 
 ## Chapters (N01, N02)
 - **College chapter (DC-066):** only students currently studying in that college. Year of study: 1st to 4th year only. Rs 1000 per student.
-- **B2C (the common DOS Club chapter, individuals):** the only place "Passed out" is offered. B2C covers: (1) students of a college whose chapter was not renewed, (2) students removed from the next year's batch of their college chapter, (3) a student who joined in 1st year and wants to continue with us. Price for a B2C passed-out student: Rs 2500. Price for other B2C students: not stated (see OQ-47).
+- **B2C (the common DOS Club chapter, individuals):** the only place "Passed out" is offered. B2C covers: (1) students of a college whose chapter was not renewed, (2) students removed from the next year's batch of their college chapter, (3) a student who joined in 1st year and wants to continue with us. Price for a B2C passed-out student: Rs 2500. Price for a B2C student who is still studying: Rs 1000 (DC-067). The Passed out choice is made on the OSF website join form and when an existing student upgrades next year.
 Every student belongs to exactly one chapter. A student who registers or upgrades after the chapter expired, or has no college chapter, joins the common DOS Club chapter as an individual. Skills, Insights and Internships read students from chapters (batch = chapter; degree and department from the profile). No student upload or maintenance inside Skills.
 
 ## Attendance and certificates

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { registrationSchema, YEAR_OPTIONS } from "../../src/lib/validation/member";
+import { registrationSchema, YEAR_OPTIONS, yearOptionsFor } from "../../src/lib/validation/member";
 import { describeUserAgent } from "../../src/server/identity/user-agent";
 
 const ok = { fullName: "Meena Ramesh", mobile: "9000012345", yearOfStudy: YEAR_OPTIONS[0], college: "Sample College of Engineering", whatsappOptIn: false, consent: true };
@@ -45,5 +45,13 @@ describe("year of study (DC-065)", () => {
     expect([...YEAR_OPTIONS]).toEqual(["1st year", "2nd year", "3rd year", "4th year", "Passed out"]);
     expect(registrationSchema.safeParse({ ...ok, yearOfStudy: "Passed out" }).success).toBe(true);
     expect(registrationSchema.safeParse({ ...ok, yearOfStudy: "5th year or above" }).success).toBe(false);
+  });
+});
+
+describe("year list by chapter (DC-066)", () => {
+  it("YR02 a college chapter offers 1st to 4th year; the common chapter and no chapter also offer Passed out", () => {
+    expect(yearOptionsFor("COLLEGE")).toEqual(["1st year", "2nd year", "3rd year", "4th year"]);
+    expect(yearOptionsFor("COMMON")).toContain("Passed out");
+    expect(yearOptionsFor(null)).toContain("Passed out");
   });
 });

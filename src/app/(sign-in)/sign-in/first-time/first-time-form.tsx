@@ -1,11 +1,10 @@
 "use client";
 import { useActionState } from "react";
-import { YEAR_OPTIONS } from "@/lib/validation/member";
 import { submitRegistration, type RegisterState } from "../actions";
 
 const Req = () => <span className="one-req" aria-hidden="true"> *</span>;
 
-export function FirstTimeForm({ defaults }: { defaults: { fullName: string; college: string; email: string } }) {
+export function FirstTimeForm({ defaults, years }: { defaults: { fullName: string; college: string; email: string }; years: readonly string[] }) {
   const [state, action, pending] = useActionState<RegisterState, FormData>(submitRegistration, {});
   const e = state.errors ?? {};
   const v = state.values ?? {};
@@ -27,7 +26,7 @@ export function FirstTimeForm({ defaults }: { defaults: { fullName: string; coll
           <label htmlFor="yearOfStudy">Year of study<Req /></label>
           <select id="yearOfStudy" name="yearOfStudy" className="one-input" required defaultValue={String(v.yearOfStudy ?? "")} aria-invalid={!!e.yearOfStudy} aria-describedby="year-h">
             <option value="" disabled>Select year</option>
-            {YEAR_OPTIONS.map((y) => <option key={y} value={y}>{y}</option>)}
+            {years.map((y) => <option key={y} value={y}>{y}</option>)}
           </select>
           {e.yearOfStudy && <div id="year-h" className="one-error">{e.yearOfStudy}</div>}
         </div>
