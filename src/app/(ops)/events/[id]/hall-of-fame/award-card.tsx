@@ -57,7 +57,7 @@ export function AwardCard({ episodeId, award, name, help, saved, suggestion, att
       {removed.error && <div role="alert" className="one-error">{removed.error}</div>}
       <div className="seat-actions" style={{ marginTop: 10 }}>
         <button className="one-btn" type="submit" disabled={pending || !display.trim()}>{pending ? "Saving…" : "Save"}</button>
-        {saved && <button type="button" className="one-btn one-btn-ghost" disabled={removing} onClick={() => startRemove(async () => setRemoved(await deleteAwardAction(episodeId, award)))}>Remove</button>}
+        {saved && <button type="button" className="one-btn one-btn-danger" disabled={removing} onClick={() => startRemove(async () => setRemoved(await deleteAwardAction(episodeId, award)))}>Remove</button>}
       </div>
     </form>
   );

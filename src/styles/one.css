@@ -23,7 +23,7 @@
 .one-badge-danger { color: var(--one-red); background: var(--one-red-tint); }
 .one-badge-info { color: var(--dos-accent); background: var(--one-blue-tint); }
 .one-badge-ok { color: var(--dos-primary-dark); background: var(--one-green-tint); }
-.one-btn { display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-code); font-size: 11.5px; font-weight: 500; letter-spacing: 0.03em; line-height: 1.2; border-radius: 999px; padding: 7px 16px; cursor: pointer; text-decoration: none; border: 1px solid var(--dos-primary-dark); background: var(--dos-primary-dark); color: var(--surface); }
+.one-btn { display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-code); font-size: 11.5px; font-weight: 500; letter-spacing: 0.03em; line-height: 1.2; border-radius: 999px; min-height: var(--ctl-h); padding: 0 20px; cursor: pointer; text-decoration: none; border: 1px solid var(--dos-primary-dark); background: var(--dos-primary-dark); color: var(--surface); }
 .one-btn:hover { filter: brightness(0.95); }
 .one-btn:focus-visible, .one-provider:focus-visible, .one-input:focus-visible { outline: 2px solid var(--dos-accent); outline-offset: 2px; }
 .one-btn-ghost { background: var(--surface); color: var(--text); border-color: var(--one-border); }
@@ -43,7 +43,7 @@
 .one-stack { display: flex; flex-direction: column; }
 .one-field label, .one-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
 .one-req { color: var(--one-red); }
-.one-input { width: 100%; box-sizing: border-box; border: 1px solid var(--one-border); background: var(--surface); border-radius: 12px; padding: 12px 14px; font-size: 14px; font-family: var(--font-display); color: var(--text); }
+.one-input { width: 100%; box-sizing: border-box; min-height: var(--ctl-h); border: 1px solid var(--one-border); background: var(--surface); border-radius: 12px; padding: 0 14px; font-size: 14px; font-family: var(--font-display); color: var(--text); }
 .one-input::placeholder { color: var(--one-placeholder); }
 .one-input[readonly] { background: var(--bg); }
 .one-input[aria-invalid="true"] { border-color: var(--one-red); }
@@ -150,9 +150,9 @@
 .seat-row { display: grid; grid-template-columns: 52px 1.6fr 1.8fr 0.9fr 2.2fr; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--one-border); font-size: 13.5px; }
 .seat-row:last-child { border-bottom: 0; }
 .seat-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.seat-actions .one-btn { padding: 6px 12px; }
+.seat-actions .one-btn { padding: 0 14px; }
 .seat-inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.seat-inline .one-input { width: 220px; padding: 8px 12px; }
+.seat-inline .one-input { width: 220px; padding: 0 12px; }
 .seat-toolbar { display: flex; gap: 10px; margin: 18px 0; flex-wrap: wrap; }
 .seat-copybox { width: 100%; min-height: 90px; font-family: var(--font-code); font-size: 12px; border: 1px solid var(--one-border); border-radius: 12px; padding: 10px; box-sizing: border-box; background: var(--surface); }
 @media (max-width: 900px) { .seat-row { grid-template-columns: 1fr; } }
@@ -201,7 +201,7 @@
 .fl .one-input:focus-visible { background: var(--surface); outline-color: var(--dos-accent); }
 .fl .one-input::placeholder { color: var(--text-muted); }
 /* Buttons keep the OSF colours: green for Apply, white with a border for the rest. */
-.fl .one-btn { padding: 6px 14px; }
+.fl .one-btn { padding: 0 14px; }
 .fl .one-btn-ghost { background: var(--surface); color: var(--text); border-color: var(--one-border); }
 .fl-more { margin-top: 6px; }
 .fl-more summary { cursor: pointer; font-size: 12px; color: var(--text-muted); display: inline-block; }
@@ -291,3 +291,20 @@
 .rv-dups { margin-top: 12px; border-top: 1px solid var(--one-border); padding-top: 12px; }
 .one-btn:disabled { opacity: 0.5; cursor: not-allowed; filter: none; }
 .ops-main .one-btn, .crop-card .one-btn { text-transform: uppercase; letter-spacing: 0.08em; font-size: 10.5px; }
+
+/* One control height everywhere (DC-047): a button is as tall as the input beside it. Compact areas use the smaller size for both. */
+:root { --ctl-h: 40px; --ctl-h-sm: 32px; }
+textarea.one-input { min-height: 0; padding: 10px 14px; line-height: 1.4; }
+.fl .one-input, .fl .one-btn, .dt .one-input, .dt .one-btn, .seat-actions .one-btn, .seat-inline .one-input, .seat-inline .one-btn, .dp-foot .dp-link { min-height: var(--ctl-h-sm); }
+.seat-actions, .seat-inline, .rv-act, .fl-main, .dp-head { align-items: center; }
+/* Destructive buttons show their impact: red text and border on white, a red wash on hover. */
+.one-btn-danger { background: var(--surface); color: var(--one-red); border-color: var(--one-red); }
+.one-btn-danger:hover { background: var(--one-red-tint); filter: none; }
+.one-btn[data-danger="true"] { background: var(--one-red); border-color: var(--one-red); color: var(--surface); }
+/* A line with a text box and a round x to remove it */
+.ef-line { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; }
+.ef-line > .one-input, .ef-line > .ef-mat { flex: 1; min-width: 0; }
+.ef-line textarea.one-input { resize: vertical; }
+.ef-mat { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+.ef-x { flex: none; width: var(--ctl-h); padding: 0; font-size: 20px; line-height: 1; border-radius: 50%; }
+@media (max-width: 720px) { .ef-mat { grid-template-columns: 1fr; } }

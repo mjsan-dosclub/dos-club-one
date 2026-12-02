@@ -45,7 +45,7 @@ export function SpeakersSection({ speakers, domains, defaultIds, defaultDomain, 
             <span style={{ flex: 1 }}><b>{byId(id)?.name ?? `Speaker ${id}`}</b>{byId(id) && <span className="one-muted"> · {[byId(id)!.designation, byId(id)!.company].filter(Boolean).join(", ")}</span>}</span>
             <button type="button" className="one-btn one-btn-ghost" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up">↑</button>
             <button type="button" className="one-btn one-btn-ghost" disabled={i === ids.length - 1} onClick={() => move(i, 1)} aria-label="Move down">↓</button>
-            <button type="button" className="one-btn one-btn-ghost" onClick={() => update(ids.filter((x) => x !== id))}>Remove</button>
+            <button type="button" className="one-btn one-btn-danger" onClick={() => update(ids.filter((x) => x !== id))}>Remove</button>
           </li>
         ))}
       </ul>
@@ -78,9 +78,9 @@ export function SpeakersSection({ speakers, domains, defaultIds, defaultDomain, 
         <legend className="one-label">What we&apos;ll cover <span className="one-muted" style={{ fontWeight: 400 }}>(up to 12 points)</span></legend>
         <input type="hidden" name="agenda" value={JSON.stringify(agenda)} />
         {agenda.map((item, i) => (
-          <div className="seat-inline" key={i} style={{ marginBottom: 6 }}>
-            <input className="one-input" maxLength={200} value={item} placeholder={`Point ${i + 1}`} aria-label={`Point ${i + 1}`} onChange={(e) => setAgenda(agenda.map((a, j) => (j === i ? e.target.value : a)))} />
-            {agenda.length > 1 && <button type="button" className="one-btn one-btn-ghost" onClick={() => setAgenda(agenda.filter((_, j) => j !== i))}>Remove</button>}
+          <div className="ef-line" key={i}>
+            <textarea className="one-input" rows={2} maxLength={200} value={item} placeholder={`Point ${i + 1}`} aria-label={`Point ${i + 1}`} onChange={(e) => setAgenda(agenda.map((a, j) => (j === i ? e.target.value : a)))} />
+            {agenda.length > 1 && <button type="button" className="one-btn one-btn-danger ef-x" aria-label={`Remove point ${i + 1}`} onClick={() => setAgenda(agenda.filter((_, j) => j !== i))}>×</button>}
           </div>
         ))}
         <button type="button" className="one-btn one-btn-ghost" disabled={agenda.length >= 12} onClick={() => setAgenda([...agenda, ""])}>Add point</button>
@@ -119,10 +119,12 @@ export function LoungeSection({ defaults, errors }: { defaults: { recap: string;
         <legend className="one-label">Materials <span className="one-muted" style={{ fontWeight: 400 }}>(up to 20 links)</span></legend>
         <input type="hidden" name="materials" value={JSON.stringify(materials)} />
         {materials.map((m, i) => (
-          <div className="seat-inline" key={i} style={{ marginBottom: 6 }}>
-            <input className="one-input" maxLength={120} placeholder="Title, e.g. Slides" aria-label={`Material ${i + 1} title`} value={m.title} onChange={(e) => setMaterials(materials.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} />
-            <input className="one-input" type="url" placeholder="https://drive.google.com/…" aria-label={`Material ${i + 1} link`} value={m.url} onChange={(e) => setMaterials(materials.map((x, j) => (j === i ? { ...x, url: e.target.value } : x)))} />
-            {materials.length > 1 && <button type="button" className="one-btn one-btn-ghost" onClick={() => setMaterials(materials.filter((_, j) => j !== i))}>Remove</button>}
+          <div className="ef-line" key={i}>
+            <div className="ef-mat">
+              <input className="one-input" maxLength={120} placeholder="Title, e.g. Slides" aria-label={`Material ${i + 1} title`} value={m.title} onChange={(e) => setMaterials(materials.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} />
+              <input className="one-input" type="url" placeholder="https://drive.google.com/…" aria-label={`Material ${i + 1} link`} value={m.url} onChange={(e) => setMaterials(materials.map((x, j) => (j === i ? { ...x, url: e.target.value } : x)))} />
+            </div>
+            {materials.length > 1 && <button type="button" className="one-btn one-btn-danger ef-x" aria-label={`Remove material ${i + 1}`} onClick={() => setMaterials(materials.filter((_, j) => j !== i))}>×</button>}
           </div>
         ))}
         <button type="button" className="one-btn one-btn-ghost" disabled={materials.length >= 20} onClick={() => setMaterials([...materials, { title: "", url: "" }])}>Add link</button>

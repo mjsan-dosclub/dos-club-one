@@ -167,20 +167,20 @@ function SeatLine({ index, seat, busy, onCopy, onRevoke, onRemove, onFix }: { in
         ) : mode === "revoke" || mode === "remove" ? (
           <span className="seat-inline">
             <span className="one-sub">{mode === "remove" ? `Remove ${seat.name}?` : `Revoke ${seat.name}'s invite?`}</span>
-            <button className="one-btn" type="button" disabled={busy} onClick={() => { (mode === "remove" ? onRemove : onRevoke)(seat.id); setMode(null); }}>{mode === "remove" ? "Yes, remove" : "Yes, revoke"}</button>
+            <button className="one-btn one-btn-danger" type="button" disabled={busy} onClick={() => { (mode === "remove" ? onRemove : onRevoke)(seat.id); setMode(null); }}>{mode === "remove" ? "Yes, remove" : "Yes, revoke"}</button>
             <button className="one-btn one-btn-ghost" type="button" onClick={() => setMode(null)}>Cancel</button>
           </span>
         ) : seat.status === "active" ? (
-          <button className="one-btn one-btn-ghost" type="button" onClick={() => setMode("remove")}>Remove</button>
+          <button className="one-btn one-btn-danger" type="button" onClick={() => setMode("remove")}>Remove</button>
         ) : seat.status === "bounced" ? (
           <>
             <button className="one-btn" type="button" onClick={() => setMode("fix")}>Fix email</button>
-            <button className="one-btn one-btn-link" type="button" onClick={() => setMode("revoke")}>Revoke</button>
+            <button className="one-btn one-btn-danger" type="button" onClick={() => setMode("revoke")}>Revoke</button>
           </>
         ) : (
           <>
             <button className="one-btn" type="button" disabled={busy} onClick={() => onCopy(seat.id)}>Copy invite message</button>
-            <button className="one-btn one-btn-link" type="button" onClick={() => setMode("revoke")}>Revoke</button>
+            <button className="one-btn one-btn-danger" type="button" onClick={() => setMode("revoke")}>Revoke</button>
           </>
         )}
       </div>

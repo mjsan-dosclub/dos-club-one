@@ -3,10 +3,10 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { clock12 } from "@/lib/events/time";
 import { archiveEvent, createEvent, purgeTrash, removeRegistration, restoreEvent, retryZoomRegistration, setRegistrationOpen, trashEvent, unarchiveEvent, updateEvent, withdrawWhatsapp } from "@/server/events";
 import { addParticipant, searchStudents, type StudentChoice } from "@/server/participants";
 import { HttpError } from "@/server/http";
+import { eventInputFromForm } from "./form-data";
 import { requirePageAdmin } from "@/server/page-auth";
 
 export type EventFormState = { errors?: Record<string, string>; values?: Record<string, string> };
@@ -15,25 +15,6 @@ export type SimpleState = { error?: string; ok?: string };
 async function meta() {
   const h = await headers();
   return { ip: h.get("x-forwarded-for")?.split(",")[0]?.trim(), userAgent: h.get("user-agent") };
-}
-
-const TEXT = ["episode_number", "title", "event_mode", "zoom_meeting_id", "event_date", "startTime", "endTime", "presenter_name", "presenter_designation", "meta_description", "description", "domain", "short_blurb", "recap", "lounge_notes", "recording_url"] as const;
-
-function raw(fd: FormData, isEdit: boolean) {
-  const v = Object.fromEntries(TEXT.map((k) => [k, String(fd.get(k) ?? "")]));
-  const json = (k: string): unknown => { const t = fd.get(k); if (typeof t !== "string") return undefined; try { return JSON.parse(t); } catch { return undefined; } };
-  const a = clock12(v.startTime!);
-  const b = clock12(v.endTime!);
-  return {
-    values: v,
-    input: {
-      ...v, event_time: a && b ? `${a} - ${b}` : "",
-      // Pictures are sent only when changed (the form omits them otherwise), so an old picture stays.
-      ...Object.fromEntries((["presenter_photo_url", "cover_photo_url", "past_cover_photo_url"] as const).filter((k) => fd.has(k)).map((k) => [k, String(fd.get(k) ?? "")])),
-      speaker_ids: json("speaker_ids"), agenda: json("agenda") ?? [], materials: json("materials") ?? [],
-      is_test: fd.get("is_test") === "on", is_silent: fd.get("is_silent") === "on", is_registration_open: isEdit ? fd.get("is_registration_open") === "on" : true,
-    },
-  };
 }
 
 function fail(e: unknown, values: Record<string, string>): EventFormState {
@@ -54,7 +35,7 @@ function fail(e: unknown, values: Record<string, string>): EventFormState {
 
 export async function createEventAction(_p: EventFormState, fd: FormData): Promise<EventFormState> {
   const me = await requirePageAdmin(["SUPER_ADMIN"]);
-  const { values, input } = raw(fd, false);
+  const { values, input } = eventInputFromForm(fd, false);
   try {
     await createEvent(input, me, await meta());
   } catch (e) {
@@ -66,7 +47,7 @@ export async function createEventAction(_p: EventFormState, fd: FormData): Promi
 
 export async function updateEventAction(id: number, _p: EventFormState, fd: FormData): Promise<EventFormState> {
   const me = await requirePageAdmin(["SUPER_ADMIN"]);
-  const { values, input } = raw(fd, true);
+  const { values, input } = eventInputFromForm(fd, true);
   try {
     await updateEvent(id, input, me, await meta());
   } catch (e) {

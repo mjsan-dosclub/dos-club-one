@@ -16,7 +16,7 @@ export function TrashRow({ row }: { row: { id: string; episode_number: number; t
       {state.ok && <div role="status" className="one-help">{state.ok}</div>}
       <div className="seat-actions" style={{ marginTop: 10 }}>
         <button className="one-btn" type="button" disabled={pending} onClick={() => start(async () => setState(await restoreAction(row.id)))}>Restore</button>
-        <button className="one-btn one-btn-ghost" type="button" onClick={() => setPurging(!purging)}>Delete permanently</button>
+        <button className="one-btn one-btn-danger" type="button" onClick={() => setPurging(!purging)}>Delete permanently</button>
       </div>
       {purging && <div style={{ marginTop: 12 }}><ConfirmForm action={purgeAction.bind(null, row.id)} phrase="DELETE PERMANENTLY" label="Delete permanently" danger /></div>}
     </div>

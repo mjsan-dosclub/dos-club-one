@@ -16,7 +16,7 @@ export function RowActions({ id, open, archived, past, canDelete, canArchive }: 
       {!archived && !past && <button className="one-btn one-btn-ghost" type="button" disabled={pending} onClick={() => go(() => toggleRegistrationAction(id, !open))}>{open ? "Close registration" : "Open registration"}</button>}
       {canArchive && <Link className="one-btn one-btn-ghost" href={`/events/${id}/archive`}>Archive</Link>}
       {archived && <button className="one-btn one-btn-ghost" type="button" disabled={pending} onClick={() => go(() => unarchiveAction(id))}>Unarchive</button>}
-      {canDelete && <Link className="one-btn one-btn-ghost" href={`/events/${id}/trash`}>Delete</Link>}
+      {canDelete && <Link className="one-btn one-btn-danger" href={`/events/${id}/trash`}>Delete</Link>}
       {state.error && <span role="alert" className="one-error">{state.error}</span>}
     </div>
   );

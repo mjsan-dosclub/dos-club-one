@@ -20,7 +20,7 @@ export function RosterActions({ episodeId, registrationId, studentId, canWithdra
     <div className="seat-actions">
       {canRetryZoom && <button className="one-btn one-btn-ghost" type="button" disabled={pending} onClick={() => go(() => retryZoomAction(episodeId, registrationId))}>Register with Zoom</button>}
       {canWithdraw && <button className="one-btn one-btn-ghost" type="button" onClick={() => setAsk("withdraw")}>Stop WhatsApp</button>}
-      {canRemove && <button className="one-btn one-btn-ghost" type="button" onClick={() => setAsk("remove")}>Remove</button>}
+      {canRemove && <button className="one-btn one-btn-danger" type="button" onClick={() => setAsk("remove")}>Remove</button>}
       {state.error && <span role="alert" className="one-error">{state.error}</span>}
       {state.ok && <span role="status" className="one-help">{state.ok}</span>}
     </div>

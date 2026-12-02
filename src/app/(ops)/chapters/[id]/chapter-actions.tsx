@@ -27,7 +27,7 @@ export function ChapterActions({ id, name, suspended }: { id: string; name: stri
           ) : (
             <button className="one-btn one-btn-ghost" type="button" onClick={() => setAsk("suspend")}>Suspend chapter</button>
           )}
-          <button className="one-btn one-btn-link" type="button" onClick={() => setAsk("delete")}>Delete chapter</button>
+          <button className="one-btn one-btn-danger" type="button" onClick={() => setAsk("delete")}>Delete chapter</button>
         </div>
       )}
     </div>

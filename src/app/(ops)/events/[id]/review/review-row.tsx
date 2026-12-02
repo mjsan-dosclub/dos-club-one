@@ -41,7 +41,7 @@ export function ReviewRow({ episodeId, p, registrations, others }: { episodeId: 
           <div className="one-field"><label htmlFor={`dup-${p.id}`}>Original record</label>
             <select id={`dup-${p.id}`} name="target_id" className="one-input"><option value="">Choose the original…</option>{others.map((o) => <option key={o.id} value={o.id}>{o.name || "Unnamed"} · {o.email || "no email"} · {Math.round(o.duration_seconds / 60)} min</option>)}</select></div>
           <div className="one-field"><label htmlFor={`why-${p.id}`}>Reason (saved in the audit history)</label><input id={`why-${p.id}`} name="reason" className="one-input" placeholder="e.g. Same person rejoined" /></div>
-          <div className="seat-actions"><button className="one-btn" type="submit" disabled={dupBusy}>Exclude duplicate</button><button className="one-btn one-btn-ghost" type="button" onClick={() => setDup(false)}>Cancel</button></div>
+          <div className="seat-actions"><button className="one-btn one-btn-danger" type="submit" disabled={dupBusy}>Exclude duplicate</button><button className="one-btn one-btn-ghost" type="button" onClick={() => setDup(false)}>Cancel</button></div>
         </form>
       )}
       <div className="one-help rv-note">Registered directly in Zoom and not in this list? <AddParticipant episodeId={episodeId} participant={{ id: p.id, name: p.name, email: p.email }} link /></div>

@@ -60,7 +60,7 @@ export function ImageField({ name, label, hint, kind, current, error }: { name: 
           <Image src={shown} alt={label} unoptimized width={wide ? 220 : 96} height={wide ? 124 : 96} className={wide ? "ev-img-wide" : "ev-img-round"} />
           <div className="seat-actions">
             <label htmlFor={`${name}-file`} className="one-btn one-btn-ghost" style={{ cursor: "pointer" }}>Change photo</label>
-            <button type="button" className="one-btn one-btn-ghost" disabled={busy} onClick={() => setValue("")}>Remove</button>
+            <button type="button" className="one-btn one-btn-danger" disabled={busy} onClick={() => setValue("")}>Remove</button>
           </div>
         </div>
       ) : (

@@ -52,7 +52,7 @@ export function UnmatchedRow({ episodeId, p, registrations, others }: { episodeI
           <label htmlFor={`d-${p.id}`} className="one-sub">Duplicate of</label>
           <select id={`d-${p.id}`} name="target_id" className="one-input"><option value="">Choose the original…</option>{others.map((o) => <option key={o.id} value={o.id}>{o.name || "Unnamed"} · {o.email || "no email"}</option>)}</select>
           <input name="reason" className="one-input" placeholder="Reason (3+ characters)" aria-label="Reason" />
-          <button className="one-btn one-btn-ghost" type="submit" disabled={dupBusy}>Exclude</button>
+          <button className="one-btn one-btn-danger" type="submit" disabled={dupBusy}>Exclude</button>
         </form>
       )}
       <AddParticipant episodeId={episodeId} participant={{ id: p.id, name: p.name, email: p.email }} />
