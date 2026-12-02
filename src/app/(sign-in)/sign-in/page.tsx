@@ -22,7 +22,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   const me = await resolveMemberSession(token);
 
   if (me) {
-    const mem = await db.member.findUnique({ where: { id: me.memberId }, select: { registeredAt: true, courseStartYear: true, passOutYear: true } });
+    const mem = await db.member.findUnique({ where: { id: me.memberId }, select: { registeredAt: true, courseStartYear: true, passOutYear: true, degreeId: true, departmentId: true } });
     const registered = !!mem && profileComplete(mem);
     if (!registered) redirect(SIGN_IN_PATHS.firstTime);
     redirect("/home");

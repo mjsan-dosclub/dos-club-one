@@ -9,7 +9,7 @@ import { MEMBER_SESSION_COOKIE, resolveMemberSession, type ResolvedMemberSession
 export async function requireMember(): Promise<ResolvedMemberSession> {
   const me = await resolveMemberSession((await cookies()).get(MEMBER_SESSION_COOKIE)?.value);
   if (!me) redirect("/sign-in");
-  const m = await db.member.findUnique({ where: { id: me.memberId }, select: { registeredAt: true, courseStartYear: true, passOutYear: true } });
+  const m = await db.member.findUnique({ where: { id: me.memberId }, select: { registeredAt: true, courseStartYear: true, passOutYear: true, degreeId: true, departmentId: true } });
   if (!m || !profileComplete(m)) redirect("/sign-in/first-time");
   return me;
 }

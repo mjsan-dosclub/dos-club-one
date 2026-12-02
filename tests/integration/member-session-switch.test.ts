@@ -10,11 +10,14 @@ const prof = (o: Partial<ProviderProfile> = {}): ProviderProfile => ({ provider:
 const CHROME_WIN = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
 const SAFARI_MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15";
 
+const D = { deg: "", dep: "" };
 async function member() {
   return db.member.create({ data: { name: "Asha Test", email: "asha@college.example.test", emailKey: normaliseEmail("asha@college.example.test") } });
 }
 
 beforeEach(async () => {
+  D.deg = (await db.degree.upsert({ where: { nameKey: "b.e." }, create: { name: "B.E.", nameKey: "b.e.", level: "UG" }, update: { isActive: true } })).id;
+  D.dep = (await db.department.upsert({ where: { nameKey: "computer science" }, create: { name: "Computer Science", nameKey: "computer science" }, update: { isActive: true } })).id;
   await db.$executeRawUnsafe(`TRUNCATE one.member_sessions, one.invites, one.identity_links, one.members CASCADE`);
 });
 
@@ -73,7 +76,7 @@ describe("one device at a time (canvas 07-Session, 06 'Signed in elsewhere')", (
 });
 
 describe("first-time registration (canvas 02-FirstTime)", () => {
-  const form = { fullName: "Asha Kumar", mobile: "9000012345", yearOfStudy: YEAR_OPTIONS[1], courseStartYear: 2026, passOutYear: 2030, college: "Sample College of Engineering", whatsappOptIn: true, consent: true };
+  const form = { fullName: "Asha Kumar", mobile: "9000012345", yearOfStudy: YEAR_OPTIONS[1], courseStartYear: 2026, passOutYear: 2030, get degreeId() { return D.deg; }, get departmentId() { return D.dep; }, college: "Sample College of Engineering", whatsappOptIn: true, consent: true };
 
   it("REG saves the details once, records consent and marks the member registered", async () => {
     const m = await member();
@@ -122,7 +125,7 @@ describe("first-time registration (canvas 02-FirstTime)", () => {
 });
 
 describe("mandatory profile years (DC-069, DC-070)", () => {
-  const base = { fullName: "Asha Kumar", mobile: "9000012345", yearOfStudy: "1st year", college: "Sample College", whatsappOptIn: false, consent: true };
+  const base = { get degreeId() { return D.deg; }, get departmentId() { return D.dep; }, fullName: "Asha Kumar", mobile: "9000012345", yearOfStudy: "1st year", college: "Sample College", whatsappOptIn: false, consent: true };
 
   it("PRO01 registration needs both years, and the passing-out year cannot be before the start year", async () => {
     const m = await member();
@@ -150,10 +153,19 @@ describe("mandatory profile years (DC-069, DC-070)", () => {
   it("PRO02 a registered student without years is not complete; saving the two years opens the gate, and only once", async () => {
     const m = await db.member.create({ data: { name: "Old", email: "old@college.example.test", emailKey: normaliseEmail("old@college.example.test"), registeredAt: new Date() } });
     expect(profileComplete(await db.member.findUniqueOrThrow({ where: { id: m.id } }))).toBe(false);
-    expect((await completeProfileYears(m.id, { courseStartYear: 2026 })).ok).toBe(false);
-    expect((await completeProfileYears(m.id, { courseStartYear: 2026, passOutYear: 2030 })).ok).toBe(true);
+    expect((await completeProfileYears(m.id, { courseStartYear: 2026, degreeId: D.deg, departmentId: D.dep })).ok).toBe(false);
+    expect((await completeProfileYears(m.id, { courseStartYear: 2026, passOutYear: 2030, degreeId: D.deg, departmentId: D.dep })).ok).toBe(true);
     expect(profileComplete(await db.member.findUniqueOrThrow({ where: { id: m.id } }))).toBe(true);
-    expect((await completeProfileYears(m.id, { courseStartYear: 2020, passOutYear: 2024 })).ok).toBe(false);
+    expect((await completeProfileYears(m.id, { courseStartYear: 2026, passOutYear: 2030, degreeId: D.deg, departmentId: D.dep })).ok).toBe(false);
+  });
+
+  it("PRO05 degree and department must be real, active masters", async () => {
+    const m = await member();
+    const r = await registerMember(m.id, { ...base, courseStartYear: 2026, passOutYear: 2030, degreeId: "not-a-degree" });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.degreeId).toBeTruthy();
+    const missing = await registerMember(m.id, { ...base, courseStartYear: 2026, passOutYear: 2030, degreeId: "" });
+    expect(missing.ok).toBe(false);
   });
 
   it("PRO03 a member who has not registered is not complete", async () => {

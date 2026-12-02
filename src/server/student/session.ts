@@ -4,7 +4,10 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { randomToken, sha256Hex } from "@/server/auth/crypto";
 import { ABSOLUTE_MS, IDLE_MS, PRE_MFA_MS, readCookie } from "@/server/auth/session";
-import { clientIp, errorResponse, json, sameOrigin, type HttpError } from "@/server/http";
+import { clientIp, errorResponse, HttpError, json, sameOrigin } from "@/server/http";
+import { ensureStudentForMember } from "@/server/member-student";
+import { profileComplete } from "@/lib/validation/member";
+import { MEMBER_SESSION_COOKIE, resolveMemberSession } from "@/server/identity/session";
 
 // Student sessions: separate cookie + table from admins, so a student session can never call admin APIs.
 export const STUDENT_COOKIE = "dos_student_session";
@@ -51,25 +54,46 @@ export type StudentCtx = { req: Request; student: StudentPrincipal; ip: string; 
 export function withStudent<P = Record<string, string>>(handler: (ctx: StudentCtx, params: P) => Promise<Response>, opts: { allowMustChange?: boolean } = {}) {
   return async (req: Request, routeCtx?: { params?: Promise<P> }): Promise<Response> => {
     try {
-      const s = await resolveStudentSession(readCookie(req.headers.get("cookie"), STUDENT_COOKIE));
-      if (!s || !s.mfaPassed) return json({ error: "Not signed in" }, { status: 401 });
-      if (s.principal.mustChangePassword && !opts.allowMustChange) return json({ error: "Set a new password first" }, { status: 403 });
+      const principal = (await memberPrincipal(readCookie(req.headers.get("cookie"), MEMBER_SESSION_COOKIE))) ?? (await legacyPrincipal(req, opts));
+      if (!principal) return json({ error: "Not signed in" }, { status: 401 });
       if (req.method !== "GET" && !sameOrigin(req)) return json({ error: "Request origin not allowed" }, { status: 403 });
       const params = (routeCtx?.params ? await routeCtx.params : {}) as P;
-      return await handler({ req, student: s.principal, ip: clientIp(req), userAgent: req.headers.get("user-agent") }, params);
+      return await handler({ req, student: principal, ip: clientIp(req), userAgent: req.headers.get("user-agent") }, params);
     } catch (err) {
       return errorResponse(err as HttpError);
     }
   };
 }
 
-/** For student pages. */
-export async function requireStudentPage(opts: { allowMustChange?: boolean } = {}): Promise<StudentPrincipal> {
-  const s = await resolveStudentSession((await cookies()).get(STUDENT_COOKIE)?.value);
-  if (!s) redirect("/student/login");
-  if (!s.mfaPassed) redirect(s.principal.totpEnabled ? "/student/totp" : "/student/enrol");
-  if (s.principal.mustChangePassword && !opts.allowMustChange) redirect("/student/change-password");
+/** Old student password sessions still work on the API until the owner approves removing them (DC-072, decision 4). */
+async function legacyPrincipal(req: Request, opts: { allowMustChange?: boolean }): Promise<StudentPrincipal | null> {
+  const s = await resolveStudentSession(readCookie(req.headers.get("cookie"), STUDENT_COOKIE));
+  if (!s || !s.mfaPassed) return null;
+  if (s.principal.mustChangePassword && !opts.allowMustChange) throw new HttpError(403, "Set a new password first");
   return s.principal;
+}
+
+/** The Skills student for a signed-in One member (DC-072): registered, profile complete, and a linked Student record (created once). */
+async function memberPrincipal(token: string | undefined | null): Promise<StudentPrincipal | null> {
+  const me = await resolveMemberSession(token);
+  if (!me) return null;
+  const m = await db.member.findUnique({ where: { id: me.memberId }, select: { registeredAt: true, courseStartYear: true, passOutYear: true, degreeId: true, departmentId: true } });
+  if (!m || !profileComplete(m)) return null;
+  const studentId = await ensureStudentForMember(me.memberId);
+  const st = await db.student.findUnique({ where: { id: studentId }, select: { fullName: true, email: true, deletedAt: true } });
+  if (!st || st.deletedAt) return null;
+  return { userId: me.memberId, studentId, fullName: st.fullName, email: st.email, totpEnabled: false, mustChangePassword: false };
+}
+
+/** For student pages. */
+export async function requireStudentPage(_opts: { allowMustChange?: boolean } = {}): Promise<StudentPrincipal> {
+  void _opts; // kept so the old change-password page still compiles
+  const token = (await cookies()).get(MEMBER_SESSION_COOKIE)?.value;
+  const me = await resolveMemberSession(token);
+  if (!me) redirect("/sign-in");
+  const p = await memberPrincipal(token);
+  if (!p) redirect("/sign-in/first-time");
+  return p;
 }
 
 export async function studentSignInState() {

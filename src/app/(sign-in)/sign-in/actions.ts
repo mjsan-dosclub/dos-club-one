@@ -42,7 +42,7 @@ export async function continueHere() {
   const token = await completeTakeover(memberId, { ip: h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null, userAgent: h.get("user-agent") });
   if (!token) redirect(SIGN_IN_PATHS.blocked);
   jar.set(MEMBER_SESSION_COOKIE, token, { ...memberCookieOptions, maxAge: Math.floor(MEMBER_SESSION_MS / 1000) });
-  const mem = await db.member.findUnique({ where: { id: memberId }, select: { registeredAt: true, courseStartYear: true, passOutYear: true } });
+  const mem = await db.member.findUnique({ where: { id: memberId }, select: { registeredAt: true, courseStartYear: true, passOutYear: true, degreeId: true, departmentId: true } });
   const registered = !!mem && profileComplete(mem);
   redirect(registered ? SIGN_IN_PATHS.home : SIGN_IN_PATHS.firstTime);
 }
@@ -60,8 +60,8 @@ const yearNumber = (v: string) => (/^\d{4}$/.test(v) ? Number(v) : NaN);
 export async function submitProfileYears(_prev: RegisterState, formData: FormData): Promise<RegisterState> {
   const me = await resolveMemberSession((await cookies()).get(MEMBER_SESSION_COOKIE)?.value);
   if (!me) redirect(SIGN_IN_PATHS.home);
-  const values = { courseStartYear: String(formData.get("courseStartYear") ?? "").trim(), passOutYear: String(formData.get("passOutYear") ?? "").trim() };
-  const r = await completeProfileYears(me.memberId, { courseStartYear: yearNumber(values.courseStartYear), passOutYear: yearNumber(values.passOutYear) });
+  const values = { courseStartYear: String(formData.get("courseStartYear") ?? "").trim(), passOutYear: String(formData.get("passOutYear") ?? "").trim(), degreeId: String(formData.get("degreeId") ?? ""), departmentId: String(formData.get("departmentId") ?? "") };
+  const r = await completeProfileYears(me.memberId, { courseStartYear: yearNumber(values.courseStartYear), passOutYear: yearNumber(values.passOutYear), degreeId: values.degreeId, departmentId: values.departmentId });
   if (!r.ok) return { errors: r.errors, values };
   redirect(SIGN_IN_PATHS.home);
 }
@@ -76,6 +76,8 @@ export async function submitRegistration(_prev: RegisterState, formData: FormDat
     yearOfStudy: String(formData.get("yearOfStudy") ?? ""),
     courseStartYear: String(formData.get("courseStartYear") ?? "").trim(),
     passOutYear: String(formData.get("passOutYear") ?? "").trim(),
+    degreeId: String(formData.get("degreeId") ?? ""),
+    departmentId: String(formData.get("departmentId") ?? ""),
     college: String(formData.get("college") ?? ""),
     whatsappOptIn: formData.get("whatsappOptIn") === "on",
     consent: formData.get("consent") === "on",

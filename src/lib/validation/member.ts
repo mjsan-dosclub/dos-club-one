@@ -8,6 +8,7 @@ export const yearOptionsFor = (chapterKind: string | null | undefined): readonly
 
 /** Years a student may give: five years back to five years ahead of today (owner, DC-071). Moves forward every year. */
 export const yearWindow = (now = new Date()) => ({ min: now.getFullYear() - 5, max: now.getFullYear() + 5 });
+const masterId = z.string().trim().min(1, "Select one").max(64);
 const startYear = z.number({ message: "Enter the year you started your course" }).int("Enter a 4-digit year");
 const endYear = z.number({ message: "Enter your passing-out year" }).int("Enter a 4-digit year");
 const yearChecks = (v: { courseStartYear: number; passOutYear: number }, ctx: z.RefinementCtx) => {
@@ -17,11 +18,11 @@ const yearChecks = (v: { courseStartYear: number; passOutYear: number }, ctx: z.
   else if (v.passOutYear < v.courseStartYear) ctx.addIssue({ code: "custom", path: ["passOutYear"], message: "Passing-out year cannot be before the start year" });
 };
 
-/** The two years every student must give (DC-069, DC-070, DC-071). */
-export const profileYearsSchema = z.object({ courseStartYear: startYear, passOutYear: endYear }).superRefine(yearChecks);
+/** The mandatory profile: two years (DC-069, DC-070, DC-071) and degree and department from the masters (DC-072). */
+export const profileYearsSchema = z.object({ courseStartYear: startYear, passOutYear: endYear, degreeId: masterId, departmentId: masterId }).superRefine(yearChecks);
 
 /** True once the student has registered and given both years: the gate for every student page. */
-export const profileComplete = (m: { registeredAt: Date | null; courseStartYear: number | null; passOutYear: number | null }) => !!m.registeredAt && m.courseStartYear != null && m.passOutYear != null;
+export const profileComplete = (m: { registeredAt: Date | null; courseStartYear: number | null; passOutYear: number | null; degreeId: string | null; departmentId: string | null }) => !!m.registeredAt && m.courseStartYear != null && m.passOutYear != null && !!m.degreeId && !!m.departmentId;
 
 /** One shared schema for the first-time registration form (canvas 02-FirstTime). Email is not here: it comes from the sign-in account. */
 export const registrationSchema = z.object({
@@ -30,6 +31,8 @@ export const registrationSchema = z.object({
   yearOfStudy: z.enum(YEAR_OPTIONS, { message: "Select your year" }),
   courseStartYear: startYear,
   passOutYear: endYear,
+  degreeId: masterId,
+  departmentId: masterId,
   college: z.string().trim().min(1, "Enter your college").max(200),
   whatsappOptIn: z.boolean().default(false),
   consent: z.literal(true, { message: "Please confirm to continue" }),

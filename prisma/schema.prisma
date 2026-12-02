@@ -842,6 +842,10 @@ model Member {
   // Mandatory profile (DC-069, DC-070): the student cannot open any other page until both are set.
   courseStartYear            Int?
   passOutYear                Int?
+  // Degree and department chosen from the masters (DC-072); studentId links the Skills record (old Student table), created on first need.
+  degreeId                   String?
+  departmentId               String?
+  studentId                  String?        @unique
   college                    String?
   whatsappOptIn              Boolean        @default(false)
   consentedAt                DateTime?

@@ -13,13 +13,14 @@ export async function registerMember(memberId: string, input: unknown, now = new
     return { ok: false, errors };
   }
   const d = parsed.data;
+  if (!(await mastersExist(d.degreeId, d.departmentId))) return { ok: false, errors: { degreeId: "Select a degree from the list" } };
   // A college chapter student is studying, so Passed out is for B2C members only (DC-066); checked here, not just in the form.
   const kind = (await db.member.findUnique({ where: { id: memberId }, select: { chapter: { select: { kind: true } } } }))?.chapter?.kind;
   if (!yearOptionsFor(kind).includes(d.yearOfStudy)) return { ok: false, errors: { yearOfStudy: "Select your year" } };
   // Only an active member who has not registered yet; the condition is in the update so two tabs cannot both win.
   const r = await db.member.updateMany({
     where: { id: memberId, registeredAt: null, status: { not: "DEACTIVATED" } },
-    data: { name: d.fullName, mobile: d.mobile, yearOfStudy: d.yearOfStudy, courseStartYear: d.courseStartYear, passOutYear: d.passOutYear, college: d.college, whatsappOptIn: d.whatsappOptIn, consentedAt: now, registeredAt: now },
+    data: { name: d.fullName, mobile: d.mobile, yearOfStudy: d.yearOfStudy, courseStartYear: d.courseStartYear, passOutYear: d.passOutYear, degreeId: d.degreeId, departmentId: d.departmentId, college: d.college, whatsappOptIn: d.whatsappOptIn, consentedAt: now, registeredAt: now },
   });
   return r.count === 1 ? { ok: true } : { ok: false, errors: { form: "Registration is already complete or not available for this account." } };
 }
@@ -32,9 +33,16 @@ export async function completeProfileYears(memberId: string, input: unknown): Pr
     for (const i of parsed.error.issues) errors[String(i.path[0] ?? "form")] ??= i.message;
     return { ok: false, errors };
   }
+  if (!(await mastersExist(parsed.data.degreeId, parsed.data.departmentId))) return { ok: false, errors: { degreeId: "Select a degree from the list" } };
   const r = await db.member.updateMany({
-    where: { id: memberId, registeredAt: { not: null }, courseStartYear: null, status: { not: "DEACTIVATED" } },
-    data: { courseStartYear: parsed.data.courseStartYear, passOutYear: parsed.data.passOutYear },
+    where: { id: memberId, registeredAt: { not: null }, status: { not: "DEACTIVATED" }, OR: [{ courseStartYear: null }, { passOutYear: null }, { degreeId: null }, { departmentId: null }] },
+    data: { courseStartYear: parsed.data.courseStartYear, passOutYear: parsed.data.passOutYear, degreeId: parsed.data.degreeId, departmentId: parsed.data.departmentId },
   });
   return r.count === 1 ? { ok: true } : { ok: false, errors: { form: "Your profile is already complete or not available for this account." } };
+}
+
+/** The chosen degree and department must be active rows of the masters, never free text. */
+async function mastersExist(degreeId: string, departmentId: string): Promise<boolean> {
+  const [d, p] = await Promise.all([db.degree.count({ where: { id: degreeId, isActive: true } }), db.department.count({ where: { id: departmentId, isActive: true } })]);
+  return d === 1 && p === 1;
 }

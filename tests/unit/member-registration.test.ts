@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { registrationSchema, YEAR_OPTIONS, yearOptionsFor } from "../../src/lib/validation/member";
 import { describeUserAgent } from "../../src/server/identity/user-agent";
 
-const ok = { fullName: "Meena Ramesh", mobile: "9000012345", yearOfStudy: YEAR_OPTIONS[0], courseStartYear: 2026, passOutYear: 2030, college: "Sample College of Engineering", whatsappOptIn: false, consent: true };
+const ok = { fullName: "Meena Ramesh", mobile: "9000012345", yearOfStudy: YEAR_OPTIONS[0], courseStartYear: 2026, passOutYear: 2030, degreeId: "deg-1", departmentId: "dep-1", college: "Sample College of Engineering", whatsappOptIn: false, consent: true };
 
 describe("first-time registration schema (canvas 02-FirstTime)", () => {
   it("REG accepts the form as drawn, trims the name and keeps WhatsApp optional", () => {

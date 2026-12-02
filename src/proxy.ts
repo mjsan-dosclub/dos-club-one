@@ -10,18 +10,13 @@ const PUBLIC_PATHS = ["/login", "/login/totp", "/login/recovery", "/enrol-2fa", 
 const PUBLIC_PREFIXES = ["/invite/", "/verify/", "/speaker-certificate/"];
 // Phase 2 student pages that work before sign-in (PH2-5).
 // One's student area (DC-053): needs the student session cookie; the page re-checks everything on the server.
-const MEMBER_AREA = ["/home", "/sessions", "/certificates"];
-const STUDENT_PUBLIC = ["/student/login", "/student/activate", "/student/forgot", "/student/totp", "/student/recovery", "/student/enrol"];
+// The Skills pages under /student use the same One sign-in (DC-072); the old student password pages are no longer a way in.
+const MEMBER_AREA = ["/home", "/sessions", "/certificates", "/student"];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (!pathname.startsWith("/api")) {
-    const isStudentArea = pathname === "/student" || pathname.startsWith("/student/");
-    if (isStudentArea) {
-      if (!STUDENT_PUBLIC.includes(pathname) && !request.cookies.has("dos_student_session")) {
-        return withSecurityHeaders(NextResponse.redirect(new URL("/student/login", request.url)), null);
-      }
-    } else if (MEMBER_AREA.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+    if (MEMBER_AREA.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
       if (!request.cookies.has("dos_member_session")) return withSecurityHeaders(NextResponse.redirect(new URL("/sign-in", request.url)), null);
     } else if (!PUBLIC_PATHS.includes(pathname) && !PUBLIC_PREFIXES.some((p) => pathname.startsWith(p)) && !request.cookies.has("dos_session")) {
       return withSecurityHeaders(NextResponse.redirect(new URL("/login", request.url)), null);

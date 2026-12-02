@@ -11,9 +11,7 @@ import { POST as reviewPOST } from "@/app/api/internships/reports/[id]/review/ro
 import { GET as myGET } from "@/app/api/student/me/internships/route";
 import { POST as reportPOST } from "@/app/api/student/me/internships/[assignmentId]/reports/route";
 import { GET as myFileGET } from "@/app/api/student/me/internship-reports/[id]/route";
-import { hashPassword } from "@/server/auth/password";
-import { createStudentSession } from "@/server/student/session";
-import { bulkStudents, call, resetData, seedMasters, signedIn } from "../helpers";
+import { bulkStudents, call, resetData, studentCookie, seedMasters, signedIn } from "../helpers";
 
 const DAY = 86_400_000;
 const isoDaysAgo = (n: number) => new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()) - n * DAY).toISOString().slice(0, 10);
@@ -33,10 +31,6 @@ const form = (buf: Buffer, name: string, weekNo: number | string, note = "") => 
 
 let ids: string[];
 let editor: Awaited<ReturnType<typeof signedIn>>;
-async function studentCookie(studentId: string) {
-  const u = await db.studentUser.create({ data: { studentId, passwordHash: await hashPassword("student-password-123"), totpEnabled: true } });
-  return `dos_student_session=${await createStudentSession(u.id, true)}`;
-}
 async function newProgram(over: Record<string, unknown> = {}) {
   const r = await call(createPOST, { body: program(over), cookie: editor.cookie });
   expect(r.status).toBe(201);

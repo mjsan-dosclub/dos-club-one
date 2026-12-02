@@ -52,10 +52,12 @@ async function loadCohort(f: InsightFilter) {
 export async function insights(f: InsightFilter = {}) {
   const { evaluated } = await loadCohort(f);
   const total = evaluated.length;
+  // Activated = the student has signed in to One (a member is linked to the Skills record, DC-072) or still has an old portal account.
+  const linked = new Set((await db.member.findMany({ where: { studentId: { in: evaluated.map((e) => e.s.id) } }, select: { studentId: true } })).map((m) => m.studentId));
 
   const adoption = {
     total,
-    activated: evaluated.filter((e) => e.s.portalUser).length,
+    activated: evaluated.filter((e) => e.s.portalUser || linked.has(e.s.id)).length,
     withRole: evaluated.filter((e) => e.role).length,
     selfRated: evaluated.filter((e) => e.s.skills.some((k) => k.selfLevel > 0)).length,
     verified: evaluated.filter((e) => e.s.skills.some((k) => k.verifiedLevel !== null)).length,

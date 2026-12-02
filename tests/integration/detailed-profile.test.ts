@@ -9,17 +9,11 @@ import { DELETE as resumeDELETE, GET as resumeGET, POST as resumePOST } from "@/
 import { GET as adminResumeGET } from "@/app/api/students/[id]/resume/route";
 import { PUT as linksPUT } from "@/app/api/student/me/links/route";
 import { POST as projectsPOST } from "@/app/api/student/me/projects/route";
-import { hashPassword } from "@/server/auth/password";
 import { getProfile } from "@/server/profile";
 import { insights } from "@/server/insights";
-import { createStudentSession } from "@/server/student/session";
-import { bulkStudents, call, resetData, seedMasters, signedIn } from "../helpers";
+import { bulkStudents, call, resetData, studentCookie, seedMasters, signedIn } from "../helpers";
 
 let ids: string[];
-async function studentCookie(studentId: string) {
-  const u = await db.studentUser.create({ data: { studentId, passwordHash: await hashPassword("student-password-123"), totpEnabled: true } });
-  return `dos_student_session=${await createStudentSession(u.id, true)}`;
-}
 const add = (kind: string, body: unknown, cookie: string) => call(addPOST, { body, cookie, params: { kind } });
 const pdf = (bytes = 2000) => Buffer.concat([Buffer.from("%PDF-1.7\n"), Buffer.alloc(bytes, 32)]);
 const fileForm = (buf: Buffer, name = "resume.pdf", type = "application/pdf") => {

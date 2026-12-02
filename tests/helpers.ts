@@ -166,3 +166,13 @@ export async function clearOsfContent() {
     await (m as unknown as { deleteMany: () => Promise<unknown> }).deleteMany();
   }
 }
+
+/** A signed-in One member whose Skills record is this Student (DC-072): returns the cookie header for the student APIs. */
+export async function studentCookie(studentId: string) {
+  const { createMemberSession, MEMBER_SESSION_COOKIE } = await import("@/server/identity/session");
+  const { normaliseEmail } = await import("@/server/identity/resolve");
+  const st = await db.student.findUniqueOrThrow({ where: { id: studentId } });
+  const data = { name: st.fullName, email: st.email, emailKey: normaliseEmail(st.email), status: "ACTIVE" as const, registeredAt: new Date(), mobile: st.phone, courseStartYear: st.graduationYear - 4, passOutYear: st.graduationYear, degreeId: st.degreeId, departmentId: st.departmentId, studentId: st.id };
+  const m = await db.member.upsert({ where: { emailKey: data.emailKey }, create: data, update: data });
+  return `${MEMBER_SESSION_COOKIE}=${await createMemberSession(m.id)}`;
+}

@@ -9,21 +9,14 @@ import { GET as profileGET } from "@/app/api/student/me/profile/route";
 import { PUT as verifyPUT } from "@/app/api/students/[id]/skills/route";
 import { GET as attGET, PUT as attPUT } from "@/app/api/attendance/route";
 import { POST as readyExportPOST } from "@/app/api/insights/ready-export/route";
-import { hashPassword } from "@/server/auth/password";
 import { getProfile } from "@/server/profile";
 import { studentAttendance } from "@/server/attendance";
 import { insights, readyList } from "@/server/insights";
-import { createStudentSession } from "@/server/student/session";
-import { bulkStudents, call, resetData, resetOntology, seedMasters, signedIn, type Masters } from "../helpers";
+import { bulkStudents, call, resetData, studentCookie, resetOntology, seedMasters, signedIn, type Masters } from "../helpers";
 
 let m: Masters;
 let ids: string[];
 
-/** A fully signed-in student session (portal account created directly). */
-async function studentCookie(studentId: string) {
-  const u = await db.studentUser.create({ data: { studentId, passwordHash: await hashPassword("student-password-123"), totpEnabled: true } });
-  return `dos_student_session=${await createStudentSession(u.id, true)}`;
-}
 async function roleByName(name: string) {
   return db.ontRole.findFirstOrThrow({ where: { name }, include: { skills: true } });
 }
