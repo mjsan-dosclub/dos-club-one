@@ -38,3 +38,19 @@ export const certificateFileName = (episode: number, kind: "PARTICIPATION" | "RE
 
 /** The 40-minute rule, to the second (SCOPE). */
 export const earnsCertificate = (seconds: number) => seconds >= 40 * 60;
+
+/** LinkedIn's own help page for adding a certification by hand (checked 2 Dec 2026). The per-certificate "Add to Profile" link is not offered by LinkedIn any more (OQ-43). */
+export const LINKEDIN_ADD_HELP_URL = "https://www.linkedin.com/help/linkedin/answer/a567169";
+export const ISSUER_NAME = "Descience Opensource Club";
+
+/** The values to paste into LinkedIn's "Add license or certification" form, in the order of its fields. */
+export function linkedinDetails(c: { certificateTitle: string; certificateId: string; issuedAt: Date }): { label: string; value: string }[] {
+  const issued = c.issuedAt.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+  return [
+    { label: "Name", value: c.certificateTitle },
+    { label: "Issuing organization", value: ISSUER_NAME },
+    { label: "Issue date", value: issued },
+    { label: "Credential ID", value: c.certificateId },
+    { label: "Credential URL", value: verifyUrl(c.certificateId) },
+  ];
+}

@@ -4,6 +4,8 @@ import { makeAdmin, resetData } from "../helpers";
 import { importStudents } from "@/server/seats";
 import type { SessionAdmin } from "@/server/auth/session";
 import type { EmailMessage, SendResult } from "@/server/email/send";
+import type { RuntimeFlags } from "@/server/runtime-flags";
+const LIVE: RuntimeFlags = { environment: "production", production: true, zoomTestAllowlist: [] };
 
 const meta = { ip: "127.0.0.1", userAgent: "test" };
 const enc = (s: string) => new TextEncoder().encode(s);
@@ -16,7 +18,7 @@ function mailer(ok = true) {
     sent.push(m);
     return ok ? { ok: true, provider: "resend", id: `imp-${++n}` } : { ok: false, reason: "rate_limited", status: 429 };
   };
-  return { sent, deps: { mail, origin: "https://one.example.test", now: new Date("2027-02-01T10:00:00Z") } };
+  return { sent, deps: { mail, flags: LIVE, origin: "https://one.example.test", now: new Date("2027-02-01T10:00:00Z") } };
 }
 
 async function setup(seats = 5, role: "COLLEGE_ADMIN" | "ADMIN" = "COLLEGE_ADMIN") {

@@ -3,7 +3,8 @@ import { requireMember } from "@/server/member-auth";
 import { listMemberCertificates } from "@/server/certificates";
 import { noticeText } from "@/lib/notices";
 import { FlashNotice } from "@/components/admin/chrome";
-import { certificateFileName, printedName } from "@/lib/certificate";
+import { certificateFileName, LINKEDIN_ADD_HELP_URL, linkedinDetails, printedName } from "@/lib/certificate";
+import { LinkedInDetails } from "@/components/linkedin-details";
 import { dayLabel } from "@/lib/student-sessions";
 import { NameForm } from "./name-form";
 
@@ -35,6 +36,7 @@ export default async function CertificatesPage({ searchParams }: { searchParams:
                 <a className="one-btn one-btn-ghost" href={`/certificates/${c.certificateId}/png`} download={`${certificateFileName(c.episodeNumber, c.kind)}.png`}>Download PNG</a>
               </div>
             )}
+            {c.status === "ISSUED" && <LinkedInDetails rows={linkedinDetails(c)} helpUrl={LINKEDIN_ADD_HELP_URL} />}
           </section>
         ))}
       </div>

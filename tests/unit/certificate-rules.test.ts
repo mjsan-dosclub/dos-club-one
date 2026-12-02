@@ -40,3 +40,15 @@ describe("certificate rules (DC-053 F)", () => {
     expect(statSync(path.join(dir, "palette.json")).isFile()).toBe(true);
   });
 });
+
+import { linkedinDetails, LINKEDIN_ADD_HELP_URL } from "@/lib/certificate";
+describe("LinkedIn copy details (OQ-43 option b)", () => {
+  it("CRT-LI the values follow LinkedIn's form fields, the date is month and year in India time, the verify address is the public one", () => {
+    const rows = linkedinDetails({ certificateTitle: "Open Source Friday Episode 21", certificateId: "OSF-ABCD-EFGH-JKMN", issuedAt: new Date("2026-12-31T20:00:00Z") });
+    expect(rows.map((r) => r.label)).toEqual(["Name", "Issuing organization", "Issue date", "Credential ID", "Credential URL"]);
+    expect(rows[1]!.value).toBe("Descience Opensource Club");
+    expect(rows[2]!.value).toBe("January 2027"); // 1 Jan 01:30 IST
+    expect(rows[4]!.value).toBe("https://osf.descienceosclub.com/verify/OSF-ABCD-EFGH-JKMN");
+    expect(LINKEDIN_ADD_HELP_URL).toBe("https://www.linkedin.com/help/linkedin/answer/a567169");
+  });
+});

@@ -7,6 +7,8 @@ import { POST } from "@/app/api/webhooks/resend/route";
 import { addStudent, listSeats } from "@/server/seats";
 import type { SessionAdmin } from "@/server/auth/session";
 import type { SendResult } from "@/server/email/send";
+import type { RuntimeFlags } from "@/server/runtime-flags";
+const LIVE: RuntimeFlags = { environment: "production", production: true, zoomTestAllowlist: [] };
 
 // A made-up signing secret in the Svix shape (whsec_ + base64), built at run time so no secret-looking literal is committed.
 const SECRET = ["whsec", Buffer.from("local-test-signing-key-0123456789").toString("base64")].join("_");
@@ -20,7 +22,7 @@ function sign(body: string, id = "msg_evt_1", ts = String(NOW), secret = SECRET)
 const bounceBody = (emailId: string, type = "Permanent") => JSON.stringify({ type: "email.bounced", created_at: "2027-02-01T10:00:00Z", data: { email_id: emailId, to: ["x@example.test"], bounce: { type, subType: "MessageRejected", message: "mailbox does not exist" } } });
 
 const meta = { ip: "127.0.0.1", userAgent: "test" };
-const deps = { mail: async (): Promise<SendResult> => ({ ok: true, provider: "resend", id: "resend-msg-42" }), origin: "https://one.example.test", now: new Date("2027-02-01T10:00:00Z") };
+const deps = { mail: async (): Promise<SendResult> => ({ ok: true, provider: "resend", id: "resend-msg-42" }), flags: LIVE, origin: "https://one.example.test", now: new Date("2027-02-01T10:00:00Z") };
 
 async function invitedStudent() {
   const { admin } = await makeAdmin("COLLEGE_ADMIN");

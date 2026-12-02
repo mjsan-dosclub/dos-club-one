@@ -7,6 +7,8 @@ import { handleProviderCallback, SIGN_IN_PATHS } from "@/server/identity/callbac
 import { makeAdmin, resetData } from "../helpers";
 import { listSeats, addStudent } from "@/server/seats";
 import type { SessionAdmin } from "@/server/auth/session";
+import type { RuntimeFlags } from "@/server/runtime-flags";
+const LIVE: RuntimeFlags = { environment: "production", production: true, zoomTestAllowlist: [] };
 
 const prof = (email: string): ProviderProfile => ({ provider: "google", providerUserId: `g-${email}`, email, emailVerified: true });
 const D = (s: string) => new Date(`${s}T10:00:00Z`);
@@ -83,7 +85,7 @@ describe("students and their chapter (canvas 06, DC-025)", () => {
 describe("college admin of a suspended chapter", () => {
   const asSession = (a: { id: string; email: string; name: string; role: SessionAdmin["role"] }): SessionAdmin => ({ id: a.id, email: a.email, name: a.name, role: a.role, totpEnabled: true, canExport: false });
   const meta = { ip: "127.0.0.1", userAgent: "t" };
-  const deps = { mail: async () => ({ ok: true as const, provider: "resend" as const, id: "x" }), origin: "https://one.example.test", now: D("2027-06-01") };
+  const deps = { mail: async () => ({ ok: true as const, provider: "resend" as const, id: "x" }), flags: LIVE, origin: "https://one.example.test", now: D("2027-06-01") };
 
   it("ACC07 can look at the seats but every change is refused until the chapter is reactivated", async () => {
     const { admin } = await makeAdmin("COLLEGE_ADMIN");

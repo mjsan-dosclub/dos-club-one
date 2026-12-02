@@ -9,6 +9,8 @@ export function emailProblemText(reason?: string): string {
       return "The daily email limit was reached.";
     case "unavailable":
       return "The email provider could not be reached.";
+    case "not_on_test_list":
+      return "This address is not on the test list, and this is not the live site.";
     default:
       return "The email could not be sent.";
   }

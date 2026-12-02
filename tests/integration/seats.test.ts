@@ -7,6 +7,8 @@ import { getInvitePreview } from "@/server/identity/invite";
 import { createMemberSession } from "@/server/identity/session";
 import type { SessionAdmin } from "@/server/auth/session";
 import type { EmailMessage, SendResult } from "@/server/email/send";
+import type { RuntimeFlags } from "@/server/runtime-flags";
+const LIVE: RuntimeFlags = { environment: "production", production: true, zoomTestAllowlist: [] };
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 const asSession = (a: { id: string; email: string; name: string; role: SessionAdmin["role"] }): SessionAdmin => ({ id: a.id, email: a.email, name: a.name, role: a.role, totpEnabled: true, canExport: false });
@@ -20,7 +22,7 @@ function mailbox(result: SendResult = { ok: true, provider: "resend", id: "" }) 
     sent.push(m);
     return result.ok ? { ...result, id: `msg-${++n}` } : result;
   };
-  return { sent, deps: { mail, origin: ORIGIN, now: new Date("2027-02-01T10:00:00Z") } };
+  return { sent, deps: { mail, flags: LIVE, origin: ORIGIN, now: new Date("2027-02-01T10:00:00Z") } };
 }
 const tokenIn = (m: EmailMessage) => m.text.match(/\/invite\/([A-Za-z0-9_-]+)/)![1]!;
 
@@ -264,5 +266,21 @@ describe("seat list download (DC-047)", () => {
     expect(csv).toContain("'=Asha()");
     expect(csv).not.toContain("other@college");
     expect(csv.trim().split("\r\n")).toHaveLength(2);
+  });
+});
+
+describe("invite email and the test list (OQ-38)", () => {
+  it("SEAT-TL outside the live site an address off the test list gets no email, and a listed one does; the invite still exists for WhatsApp", async () => {
+    const { chapter, actor } = await setup();
+    const dev: RuntimeFlags = { environment: "development", production: false, zoomTestAllowlist: ["listed@college.example.test"] };
+    const { sent, deps } = mailbox();
+    const off = await addStudent(actor, { name: "Not Listed", email: "off@college.example.test" }, meta, { ...deps, flags: dev });
+    expect(off).toMatchObject({ emailSent: false, emailProblem: "not_on_test_list" });
+    expect(sent).toHaveLength(0);
+    expect(await db.invite.count({ where: { memberId: off.memberId } })).toBe(1);
+    const on = await addStudent(actor, { name: "Listed One", email: "Listed@college.example.test" }, meta, { ...deps, flags: dev });
+    expect(on.emailSent).toBe(true);
+    expect(sent.map((m) => m.to.email)).toEqual(["listed@college.example.test"]);
+    expect(chapter.id).toBeTruthy();
   });
 });

@@ -9,11 +9,12 @@ import { randomToken, sha256Hex } from "./auth/crypto";
 import type { SessionAdmin } from "./auth/session";
 import { sendEmail, type EmailMessage, type SendResult } from "./email/send";
 import { emailAssets, studentInvite } from "./email/templates";
+import { runtimeFlags, zoomMayRegister, type RuntimeFlags } from "./runtime-flags";
 import { HttpError } from "./http";
 import { normaliseEmail } from "./identity/resolve";
 
 type Meta = { ip?: string; userAgent?: string | null };
-export type SeatDeps = { mail?: (m: EmailMessage) => Promise<SendResult>; origin?: string; now?: Date };
+export type SeatDeps = { mail?: (m: EmailMessage) => Promise<SendResult>; origin?: string; now?: Date; flags?: RuntimeFlags };
 type Tx = Parameters<Parameters<typeof db.$transaction>[0]>[0];
 
 /** The invite link lives 14 days (owner's email template, DC-020). */
@@ -55,6 +56,8 @@ export function inviteMessageText(p: { firstName: string; chapterName: string; l
 }
 
 async function sendInviteEmail(deps: SeatDeps, m: { id: string; name: string; email: string }, chapterName: string, invite: { token: string; id: string }): Promise<{ sent: true } | { sent: false; reason: string }> {
+  // Outside the live site only addresses on the test list get email (OQ-38, DC-051). The admin can still copy the invite message.
+  if (!zoomMayRegister(deps.flags ?? runtimeFlags(), { email: m.email, isTest: false })) return { sent: false, reason: "not_on_test_list" };
   const origin = originOf(deps);
   emailAssets.logoUrl = origin.startsWith("https://") ? `${origin}/brand/dos-club-logo.png` : undefined; // mail apps load only https images
   const r = studentInvite({ firstName: firstName(m.name), chapterName, inviteUrl: `${origin}/invite/${invite.token}`, expiresInDays: INVITE_DAYS });

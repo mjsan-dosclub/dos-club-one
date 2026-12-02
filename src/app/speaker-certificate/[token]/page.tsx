@@ -1,7 +1,8 @@
 import "@/styles/one.css";
 import Image from "next/image";
 import { headers } from "next/headers";
-import { certificateFileName, verifyUrl } from "@/lib/certificate";
+import { certificateFileName, LINKEDIN_ADD_HELP_URL, linkedinDetails, verifyUrl } from "@/lib/certificate";
+import { LinkedInDetails } from "@/components/linkedin-details";
 import { certificateForLink } from "@/server/certificates";
 import { clientIp } from "@/server/http";
 import { OneFooter, OneHeader } from "../../(sign-in)/ui";
@@ -33,6 +34,7 @@ export default async function SpeakerCertificatePage({ params }: { params: Promi
               <a className="one-btn" href={`/speaker-certificate/${token}/file?format=pdf`} download={`${certificateFileName(r.cert.episodeNumber, "RECOGNITION")}.pdf`}>Download PDF</a>
               <a className="one-btn one-btn-ghost" href={`/speaker-certificate/${token}/file?format=png`} download={`${certificateFileName(r.cert.episodeNumber, "RECOGNITION")}.png`}>Download PNG</a>
             </div>
+            <LinkedInDetails rows={linkedinDetails(r.cert)} helpUrl={LINKEDIN_ADD_HELP_URL} />
             <p className="m-note m-gap"><strong>Anyone can verify this certificate</strong> {verifyUrl(r.cert.certificateId)}</p>
           </>
         )}
