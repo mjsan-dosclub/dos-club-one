@@ -1,8 +1,8 @@
 "use client";
 import { useState, useTransition } from "react";
-import { removeRegistrationAction, withdrawAction, type SimpleState } from "../../actions";
+import { removeRegistrationAction, retryZoomAction, withdrawAction, type SimpleState } from "../../actions";
 
-export function RosterActions({ episodeId, registrationId, studentId, canWithdraw, canRemove }: { episodeId: number; registrationId: number; studentId: number; canWithdraw: boolean; canRemove: boolean }) {
+export function RosterActions({ episodeId, registrationId, studentId, canWithdraw, canRemove, canRetryZoom }: { episodeId: number; registrationId: number; studentId: number; canWithdraw: boolean; canRemove: boolean; canRetryZoom: boolean }) {
   const [ask, setAsk] = useState<null | "withdraw" | "remove">(null);
   const [state, setState] = useState<SimpleState>({});
   const [pending, start] = useTransition();
@@ -18,6 +18,7 @@ export function RosterActions({ episodeId, registrationId, studentId, canWithdra
   }
   return (
     <div className="seat-actions">
+      {canRetryZoom && <button className="one-btn one-btn-ghost" type="button" disabled={pending} onClick={() => go(() => retryZoomAction(episodeId, registrationId))}>Register with Zoom</button>}
       {canWithdraw && <button className="one-btn one-btn-ghost" type="button" onClick={() => setAsk("withdraw")}>Stop WhatsApp</button>}
       {canRemove && <button className="one-btn one-btn-ghost" type="button" onClick={() => setAsk("remove")}>Remove</button>}
       {state.error && <span role="alert" className="one-error">{state.error}</span>}

@@ -8,6 +8,8 @@ import { eventListSchema, eventSchema, rosterSchema, type EventInput } from "@/l
 import { audit } from "./audit";
 import type { SessionAdmin } from "./auth/session";
 import { HttpError } from "./http";
+import { getZoom, ZoomError } from "./zoom";
+import { enqueueZoomRegistrations, processZoomJobs } from "./zoom-jobs";
 
 // Events admin (M3a). Ported from the OSF server (server.js episode routes, admin-events.js, episode-trash.js, DC-033).
 // Tables live in schema `osf`. Super Admin only. Zoom checks and push notifications arrive with M3b and M4.
@@ -90,6 +92,18 @@ function data(v: EventInput) {
   };
 }
 
+/** When Zoom is connected, the linked meeting must be a scheduled, auto-approve meeting at the same time as the episode (OSF rules). Not connected: the ID is kept unchecked. */
+async function checkZoomMeeting(id: string | null | undefined, when: { event_date: string; event_time: string | null }) {
+  const zoom = getZoom();
+  if (!id || !zoom.configured()) return;
+  try {
+    await zoom.validateMeeting(id, when);
+  } catch (e) {
+    if (e instanceof ZoomError) throw new HttpError(e.status, e.message, { fields: { zoom_meeting_id: e.message } });
+    throw e;
+  }
+}
+
 async function checkDomain(tx: Tx, key: string | null | undefined) {
   if (!key) return;
   if (!(await tx.osfDomains.findUnique({ where: { key }, select: { key: true } }))) throw new HttpError(400, "Choose a valid domain.", { fields: { domain: "Choose a valid domain." } });
@@ -122,6 +136,7 @@ async function numberTaken(tx: Tx, n: number, exceptId?: number) {
 export async function createEvent(raw: unknown, actor: SessionAdmin, meta: Meta = {}): Promise<{ id: number }> {
   requireSuperAdmin(actor);
   const v = parseInput(raw);
+  await checkZoomMeeting(v.zoom_meeting_id, v);
   return db.$transaction(async (tx) => {
     await numberTaken(tx, v.episode_number);
     await checkDomain(tx, v.domain);
@@ -192,11 +207,13 @@ export async function updateEvent(id: number, raw: unknown, actor: SessionAdmin,
       conflict("A Zoom meeting cannot be changed or removed after students register. Create a new episode for a different meeting.");
     }
     await checkDomain(tx, v.domain);
+    if (v.zoom_meeting_id && (v.zoom_meeting_id !== cur.zoom_meeting_id || scheduleChanged)) await checkZoomMeeting(v.zoom_meeting_id, v);
     await tx.osfEpisodes.update({
       where: { id },
       data: { ...data(v), ...(scheduleChanged ? { reminder_sent: false, starting_now_sent: false } : {}) },
     });
     if (v.speaker_ids) await setSpeakers(tx, id, v.speaker_ids);
+    await enqueueZoomRegistrations(tx, id);
     if (scheduleChanged) {
       await tx.osfInviteCampaigns.updateMany({ where: { episode_id: id, status: "running" }, data: { status: "paused", last_error: "Episode schedule changed. Review the message and schedule before resuming." } });
     }
@@ -266,9 +283,12 @@ export type RosterRow = {
   excited_topic: string | null; registered_at: string | null; whatsapp_status: "withdrawn" | "opted_in" | "declined" | "not_recorded";
   whatsapp_opt_in: boolean | null; whatsapp_consent_at: string | null; whatsapp_withdrawn_at: string | null;
   whatsapp_consent_number: string | null; whatsapp_notice_version: string | null;
+  zoom_status: "zoom_managed" | "pending" | "rate_limited" | "failed" | "not_sent"; zoom_error: string | null; zoom_next_attempt: string | null;
 };
 
-type Reg = Prisma.OsfEpisodeRegistrationsGetPayload<{ include: { students: true } }>;
+type Reg = Prisma.OsfEpisodeRegistrationsGetPayload<{ include: { students: true; zoom_registration_jobs: true } }>;
+
+const zoomStatus = (r: Reg): RosterRow["zoom_status"] => (r.zoom_registration_jobs?.status === "registered" ? "zoom_managed" : ((r.zoom_registration_jobs?.invitation_status as RosterRow["zoom_status"] | undefined) ?? "not_sent"));
 
 export function whatsappStatus(r: { whatsapp_opt_in: boolean | null; whatsapp_withdrawn_at: Date | null; whatsapp_notice_version: string | null; whatsapp_consent_number: string | null }): RosterRow["whatsapp_status"] {
   if (r.whatsapp_withdrawn_at) return "withdrawn";
@@ -286,7 +306,7 @@ export async function roster(episodeId: number, rawQuery: unknown, actor: Sessio
   if (q.from && q.to && q.from > q.to) throw new HttpError(400, "Start date must be before end date.");
   const ep = await db.osfEpisodes.findUnique({ where: { id: episodeId } });
   if (!ep) throw new HttpError(404, "Episode not found.");
-  const regs: Reg[] = await db.osfEpisodeRegistrations.findMany({ where: { episode_id: episodeId, students: { isNot: null } }, include: { students: true } });
+  const regs: Reg[] = await db.osfEpisodeRegistrations.findMany({ where: { episode_id: episodeId, students: { isNot: null } }, include: { students: true, zoom_registration_jobs: true } });
   const rows = regs.filter((r) => {
     const s = r.students!;
     if (q.search && !(like(s.full_name, q.search) || like(s.email, q.search) || like(s.whatsapp_number, q.search))) return false;
@@ -295,6 +315,7 @@ export async function roster(episodeId: number, rawQuery: unknown, actor: Sessio
     if (q.member && s.is_dos_club_member !== q.member) return false;
     if (q.year && yearKey(s.year_of_study) !== q.year) return false;
     if (q.whatsapp && whatsappStatus(r) !== q.whatsapp) return false;
+    if (q.zoom && zoomStatus(r) !== q.zoom) return false;
     const d = r.registered_at ? istDay(r.registered_at) : "";
     return !(q.from && d < q.from) && !(q.to && d > q.to);
   });
@@ -318,10 +339,12 @@ export async function roster(episodeId: number, rawQuery: unknown, actor: Sessio
       excited_topic: s.excited_topic, registered_at: r.registered_at ? r.registered_at.toISOString() : null, whatsapp_status: whatsappStatus(r),
       whatsapp_opt_in: r.whatsapp_opt_in, whatsapp_consent_at: r.whatsapp_consent_at?.toISOString() ?? null, whatsapp_withdrawn_at: r.whatsapp_withdrawn_at?.toISOString() ?? null,
       whatsapp_consent_number: r.whatsapp_consent_number, whatsapp_notice_version: r.whatsapp_notice_version,
+      // The personal join link is never sent to the list; only the status and a safe reason.
+      zoom_status: zoomStatus(r), zoom_error: r.zoom_registration_jobs?.status === "registered" ? null : (r.zoom_registration_jobs?.last_error ?? null), zoom_next_attempt: r.zoom_registration_jobs && r.zoom_registration_jobs.status !== "registered" ? r.zoom_registration_jobs.next_attempt_at.toISOString() : null,
     };
   });
   const review_count = await db.osfAttendanceParticipants.count({ where: { episode_id: episodeId, registration_id: null, duplicate_of: null } });
-  return { episode: toRow(ep, regs.length, now), data, total: rows.length, page: q.page, page_size: q.page_size, review_count };
+  return { episode: { ...toRow(ep, regs.length, now) }, data, total: rows.length, page: q.page, page_size: q.page_size, review_count };
 }
 
 /** Withdraw only: an admin can record that a student stopped WhatsApp updates, never grant consent for them. */
@@ -495,4 +518,24 @@ export async function rosterCsv(episodeId: number, rawQuery: unknown, kind: "ros
   }
   return toCsv(["Full Name", "Email", "WhatsApp", "Gender", "College", "Degree", "Department", "Year of Study", "DOS Member", "Topic", "Registered At (IST)", "WhatsApp Event Consent"],
     rows.map((r) => [r.full_name, r.email, r.whatsapp_number, r.gender, r.college, r.degree, r.department, r.year_of_study, r.is_dos_club_member, r.excited_topic, istText(r.registered_at), r.whatsapp_status]));
+}
+
+/** Register one waiting student with Zoom now (OSF "send invitation"). Zoom sends the confirmation email; nothing is sent from here. */
+export async function retryZoomRegistration(episodeId: number, registrationId: number, actor: SessionAdmin, meta: Meta = {}, now = Date.now()): Promise<string> {
+  requireSuperAdmin(actor);
+  const reg = await db.osfEpisodeRegistrations.findFirst({ where: { id: registrationId, episode_id: episodeId }, include: { zoom_registration_jobs: true, episodes: true } });
+  if (!reg) throw new HttpError(404, "Registration not found.");
+  if (reg.zoom_registration_jobs?.status === "registered") return "Already registered with Zoom. Zoom handles the confirmation email; to resend it, open the meeting in Zoom.";
+  const ep = reg.episodes!;
+  if (!(ep.zoom_meeting_id && ep.event_mode === "Online")) throw new HttpError(400, "Link a Zoom meeting to this online event first.");
+  const zoom = getZoom();
+  if (!zoom.configured()) throw new HttpError(503, "Zoom is not connected yet. The owner must add the Zoom settings.");
+  await db.$transaction(async (tx) => {
+    await enqueueZoomRegistrations(tx, episodeId);
+    await tx.osfZoomRegistrationJobs.update({ where: { registration_id: registrationId }, data: { next_attempt_at: new Date(now), invitation_status: "pending", last_error: null } });
+  });
+  await processZoomJobs({ limit: 1, registrationId, zoom, now: () => now });
+  await audit(db, { actorId: actor.id, action: "event.zoom_retry", entity: "event_registration", entityId: String(registrationId), ...meta });
+  const job = await db.osfZoomRegistrationJobs.findUnique({ where: { registration_id: registrationId } });
+  return job?.status === "registered" ? "Registered with Zoom. Zoom sends the confirmation email." : (job?.last_error ?? "Zoom registration queued; it will be retried.");
 }

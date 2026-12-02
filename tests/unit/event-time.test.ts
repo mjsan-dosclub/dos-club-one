@@ -56,3 +56,19 @@ describe("time inputs", () => {
     expect(splitRange("evening")).toBeNull();
   });
 });
+
+import { isAttendanceJobWindow, istParts } from "../../src/lib/events/time";
+describe("Friday job window (DC-034)", () => {
+  it("EVT07 the job runs only on Friday from 8:45 PM India time", () => {
+    const at = (s: string) => Date.parse(s);
+    expect(isAttendanceJobWindow(at("2026-12-04T20:45:00+05:30"))).toBe(true); // Friday
+    expect(isAttendanceJobWindow(at("2026-12-04T20:44:59+05:30"))).toBe(false);
+    expect(isAttendanceJobWindow(at("2026-12-04T23:59:00+05:30"))).toBe(true);
+    expect(isAttendanceJobWindow(at("2026-12-05T00:10:00+05:30"))).toBe(false); // Saturday
+    expect(isAttendanceJobWindow(at("2026-12-03T21:00:00+05:30"))).toBe(false); // Thursday
+    // 15:30 UTC on Friday is already 21:00 IST; 15:00 UTC on Friday is 20:30 IST, too early
+    expect(isAttendanceJobWindow(at("2026-12-04T15:30:00Z"))).toBe(true);
+    expect(isAttendanceJobWindow(at("2026-12-04T15:00:00Z"))).toBe(false);
+    expect(istParts(at("2026-12-04T22:00:00Z"))).toMatchObject({ weekday: 6, day: "2026-12-05" }); // 03:30 Saturday IST
+  });
+});

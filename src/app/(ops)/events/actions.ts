@@ -4,7 +4,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { clock12 } from "@/lib/events/time";
-import { archiveEvent, createEvent, purgeTrash, removeRegistration, restoreEvent, setRegistrationOpen, trashEvent, unarchiveEvent, updateEvent, withdrawWhatsapp } from "@/server/events";
+import { archiveEvent, createEvent, purgeTrash, removeRegistration, restoreEvent, retryZoomRegistration, setRegistrationOpen, trashEvent, unarchiveEvent, updateEvent, withdrawWhatsapp } from "@/server/events";
+import { addParticipant, searchStudents, type StudentChoice } from "@/server/participants";
 import { HttpError } from "@/server/http";
 import { requirePageAdmin } from "@/server/page-auth";
 
@@ -105,4 +106,20 @@ export async function trashAction(id: number, fingerprint: string, _p: SimpleSta
 }
 export async function purgeAction(trashId: string, _p: SimpleState, fd: FormData): Promise<SimpleState> {
   return run(async (me, m) => { await purgeTrash(trashId, String(fd.get("confirmation") ?? ""), me, m); return "Permanently deleted. It can no longer be restored."; });
+}
+
+export const retryZoomAction = async (episodeId: number, registrationId: number): Promise<SimpleState> => run(async (me, m) => retryZoomRegistration(episodeId, registrationId, me, m));
+
+export async function searchStudentsAction(q: string, episodeId: number): Promise<{ students: StudentChoice[]; error?: string }> {
+  const me = await requirePageAdmin(["SUPER_ADMIN"]);
+  try {
+    return { students: await searchStudents(q, episodeId, me) };
+  } catch (e) {
+    if (e instanceof HttpError) return { students: [], error: e.publicMessage };
+    throw e;
+  }
+}
+
+export async function addParticipantAction(episodeId: number, input: { student_id?: number; full_name?: string; email?: string; participant_id?: string }): Promise<SimpleState> {
+  return run(async (me, m) => (await addParticipant(episodeId, input, me, m)).message);
 }

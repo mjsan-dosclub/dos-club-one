@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatDay } from "@/lib/format-time";
 import { attendanceReport } from "@/server/event-attendance";
+import { getZoom } from "@/server/zoom";
 import { HttpError } from "@/server/http";
 import { requirePageAdmin } from "@/server/page-auth";
 import { FilterBar, PageHead, Pager, parseQuery, type FilterField } from "../../ui";
@@ -40,7 +41,7 @@ export default async function AttendancePage({ params, searchParams }: { params:
       {error && <div role="alert" className="one-error" style={{ marginBottom: 12 }}>{error}</div>}
       {r && (
         <>
-          <SourcesPanel episodeId={Number(id)} sync={r.sync} hasZoom={!!r.episode.zoom_meeting_id} />
+          <SourcesPanel episodeId={Number(id)} sync={r.sync} hasZoom={!!r.episode.zoom_meeting_id} zoomReady={getZoom().configured()} />
           {r.automatic_sync?.last_error && <p className="one-help">Automatic sync: {r.automatic_sync.last_error} · next attempt {when(r.automatic_sync.next_attempt_at)}</p>}
           <div className="ev-stats">
             {(["present", "partial", "absent", "not_synced"] as const).map((k) => (

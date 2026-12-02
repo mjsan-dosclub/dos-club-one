@@ -1,6 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "regions": ["bom1"],
-  "crons": [{ "path": "/api/keepalive", "schedule": "30 2 * * *" }]
+  "regions": [
+    "bom1"
+  ],
+  "crons": [
+    {
+      "path": "/api/keepalive",
+      "schedule": "30 2 * * *"
+    },
+    {
+      "path": "/api/cron/attendance",
+      "schedule": "0 16 * * 5"
+    }
+  ]
 }

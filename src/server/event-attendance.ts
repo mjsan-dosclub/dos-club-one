@@ -8,6 +8,9 @@ import {
   type AttendanceStatus, type Participant,
 } from "@/lib/event-attendance";
 import { pageSchema } from "@/lib/validation/event";
+import { eventEnd, isAttendanceJobWindow, istParts } from "@/lib/events/time";
+import { getZoom, ZoomError, type ZoomClient } from "./zoom";
+import { processZoomJobs } from "./zoom-jobs";
 import { z } from "zod";
 import { audit } from "./audit";
 import type { SessionAdmin } from "./auth/session";
@@ -222,6 +225,70 @@ export async function attendanceCsv(episodeId: number, rawQuery: unknown, actor:
   const { rows } = await allRows(episodeId);
   return toCsv(["Name", "Email", "College", "Registered (IST)", "Minutes", "Sessions", "Status", "Adjustment", "Reason"],
     filterRows(rows, q).map((r) => [r.full_name, r.email, r.college, r.registered_at ? new Date(r.registered_at).toLocaleString("en-GB", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "", r.minutes, r.sessions, r.status, r.override_status ?? "", r.override_note ?? ""]));
+}
+
+// ---- Sync from Zoom and the Friday job (OSF syncEpisodeAttendance and outreach-workers) ----
+const toHttp = (e: unknown): never => {
+  if (e instanceof ZoomError) throw new HttpError(e.status === 202 ? 409 : e.status, e.message);
+  throw e;
+};
+
+/** Pull the finished session's report from Zoom and save it as a complete snapshot. actor null = the automatic Friday job. */
+export async function syncFromZoom(episodeId: number, o: { meetingUuid?: string; threshold?: number } = {}, actor: SessionAdmin | null, zoom: ZoomClient = getZoom(), meta: Meta = {}) {
+  if (actor) requireSuperAdmin(actor);
+  const ep = await db.osfEpisodes.findUnique({ where: { id: episodeId } });
+  if (!ep) throw new HttpError(404, "Episode not found.");
+  if (!ep.zoom_meeting_id) throw new HttpError(400, "Link a Zoom meeting to this episode first.");
+  if (!zoom.configured()) throw new HttpError(503, "Zoom is not connected yet. The owner must add the Zoom settings.");
+  const previous = await db.osfAttendanceSyncs.findUnique({ where: { episode_id: episodeId } });
+  let report;
+  try { report = await zoom.attendance(ep.zoom_meeting_id, previous?.meeting_uuid || o.meetingUuid); } catch (e) { return toHttp(e); }
+  const expected = ep.event_date ? ep.event_date.toISOString().slice(0, 10) : "";
+  if (istParts(Date.parse(report.startTime)).day !== expected) throw new HttpError(409, "The Zoom session date does not match this episode. Select the correct meeting instance UUID.");
+  let participants: Participant[];
+  try { participants = report.participants.map((p) => normalizeParticipant(p)); } catch (e) { return bad(e); }
+  await db.$transaction(async (tx) => {
+    await saveAttendance(tx, { episodeId, meetingUuid: report.meetingUuid, participants, threshold: o.threshold ?? previous?.threshold_minutes ?? DEFAULT_THRESHOLD_MINUTES, source: "zoom_api", complete: true, actor });
+    await audit(tx, { actorId: actor?.id ?? null, action: "attendance.zoom_sync", entity: "event", entityId: String(episodeId), after: { rows: participants.length }, ...meta });
+  });
+}
+
+/**
+ * Friday night job (DC-034). Only on Friday from 8:45 PM India time. Makes a task for each recent online episode that has ended (plus 30 minutes) and has no complete
+ * attendance yet, syncs each one, and registers students still waiting for their Zoom link. Safe to run twice: finished work is not repeated.
+ */
+export async function runAttendanceJob(o: { now?: number; zoom?: ZoomClient; force?: boolean } = {}) {
+  const now = o.now ?? Date.now();
+  const zoom = o.zoom ?? getZoom();
+  if (!o.force && !isAttendanceJobWindow(now)) return { skipped: "Not Friday after 8:45 PM India time." } as const;
+  if (!zoom.configured()) return { skipped: "Zoom is not connected." } as const;
+  const today = istParts(now).day;
+  const from = new Date(Date.parse(`${today}T00:00:00Z`) - 14 * 86400_000);
+  const recent = await db.osfEpisodes.findMany({
+    where: { zoom_meeting_id: { not: null }, archived_at: null, event_date: { gte: from, lte: new Date(`${today}T00:00:00Z`) } },
+  });
+  for (const e of recent) {
+    const done = await db.osfAttendanceSyncs.findFirst({ where: { episode_id: e.id, report_complete: true } });
+    const end = eventEnd({ event_date: e.event_date!.toISOString().slice(0, 10), event_time: e.event_time });
+    if (!done && end !== null && end + 30 * 60_000 <= now) await db.osfAttendanceTasks.upsert({ where: { episode_id: e.id }, create: { episode_id: e.id }, update: {} });
+  }
+  let synced = 0, failed = 0;
+  const tasks = await db.osfAttendanceTasks.findMany({ where: { status: "pending", next_attempt_at: { lte: new Date(now) } }, orderBy: { next_attempt_at: "asc" }, take: 5 });
+  for (const t of tasks) {
+    if (await db.osfAttendanceSyncs.findFirst({ where: { episode_id: t.episode_id, report_complete: true } })) { await db.osfAttendanceTasks.update({ where: { episode_id: t.episode_id }, data: { status: "done" } }); continue; }
+    try {
+      await syncFromZoom(t.episode_id, {}, null, zoom);
+      await db.osfAttendanceTasks.update({ where: { episode_id: t.episode_id }, data: { status: "done", attempts: { increment: 1 }, last_error: null } });
+      synced++;
+    } catch (e) {
+      failed++;
+      const safe = e instanceof HttpError ? e.publicMessage : "Automatic attendance sync could not complete. Try a manual sync.";
+      await db.osfAttendanceTasks.update({ where: { episode_id: t.episode_id }, data: { attempts: { increment: 1 }, last_error: safe, next_attempt_at: new Date(now + Math.min(86400, 1800 * 2 ** Math.min(t.attempts, 5)) * 1000) } });
+      if (e instanceof HttpError && e.status === 429) break;
+    }
+  }
+  const registered = await processZoomJobs({ limit: 50, zoom, now: () => now });
+  return { synced, failed, registered } as const;
 }
 
 export { normalizeParticipant };

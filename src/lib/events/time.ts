@@ -90,3 +90,15 @@ export function splitRange(eventTime: string | null): { start: string; end: stri
   const end = f(parts[1]!);
   return start && end ? { start, end } : null;
 }
+
+/** India time has no daylight saving, so IST is UTC plus 5 hours 30 minutes. */
+export function istParts(now: number): { weekday: number; minutes: number; day: string } {
+  const d = new Date(now + 5.5 * 3600 * 1000);
+  return { weekday: d.getUTCDay(), minutes: d.getUTCHours() * 60 + d.getUTCMinutes(), day: d.toISOString().slice(0, 10) };
+}
+
+/** The Friday job works only on Friday, from 8:45 PM India time (the session ends by 8 PM). DC-034. */
+export const isAttendanceJobWindow = (now: number) => {
+  const p = istParts(now);
+  return p.weekday === 5 && p.minutes >= 20 * 60 + 45;
+};

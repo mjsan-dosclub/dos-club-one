@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
+import { AddParticipant } from "../../add-participant";
 import { adjustAction, duplicateAction, matchAction, type AttState } from "./actions";
 
 function Msg({ s }: { s: AttState }) {
@@ -54,6 +55,7 @@ export function UnmatchedRow({ episodeId, p, registrations, others }: { episodeI
           <button className="one-btn one-btn-ghost" type="submit" disabled={dupBusy}>Exclude</button>
         </form>
       )}
+      <AddParticipant episodeId={episodeId} participant={{ id: p.id, name: p.name, email: p.email }} />
       <Msg s={m} /><Msg s={d} />
     </div>
   );

@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
-import { manualMatch, reviewDuplicate, setAdjustment } from "@/server/event-attendance";
+import { manualMatch, reviewDuplicate, setAdjustment, syncFromZoom } from "@/server/event-attendance";
 import { HttpError } from "@/server/http";
 import { requirePageAdmin } from "@/server/page-auth";
 
@@ -32,5 +32,13 @@ export async function duplicateAction(episodeId: number, participantId: string, 
   return run(async (me, m) => {
     await reviewDuplicate(episodeId, { participantId, targetId: String(fd.get("target_id") ?? "") || undefined, action, reason: fd.get("reason") }, me, m);
     return action === "exclude" ? "Duplicate excluded from totals. The original evidence is kept and this can be undone." : "Record restored for review.";
+  });
+}
+
+export async function syncZoomAction(episodeId: number, _p: AttState, fd: FormData): Promise<AttState> {
+  return run(async (me, m) => {
+    const t = Number(fd.get("threshold_minutes"));
+    await syncFromZoom(episodeId, { meetingUuid: String(fd.get("meeting_uuid") ?? "").trim() || undefined, threshold: Number.isFinite(t) && t > 0 ? t : undefined }, me, undefined, m);
+    return "Zoom attendance synchronized.";
   });
 }

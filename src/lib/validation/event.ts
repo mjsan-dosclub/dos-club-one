@@ -86,6 +86,7 @@ export const rosterSchema = pageSchema.extend({
   member: z.enum(["Yes", "No"]).optional(),
   year: z.enum(["1", "2", "3", "4", "5", "6", "Passed Out"]).optional(),
   whatsapp: z.enum(["opted_in", "declined", "not_recorded", "withdrawn"]).optional(),
+  zoom: z.enum(["zoom_managed", "pending", "rate_limited", "failed", "not_sent"]).optional(),
   from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   sort: z.enum(["newest", "oldest", "name", "name_desc", "college", "college_desc"]).optional(),

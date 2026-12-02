@@ -1,11 +1,13 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useActionState, useState } from "react";
+import { syncZoomAction, type AttState } from "./actions";
 
 type Sync = { meeting_uuid: string; threshold_minutes: number; source: string; synced_at: string; report_complete: boolean } | null;
 
 /** Attendance sources: import a past report. Syncing straight from Zoom arrives with the Zoom connection (next step). */
-export function SourcesPanel({ episodeId, sync, hasZoom }: { episodeId: number; sync: Sync; hasZoom: boolean }) {
+export function SourcesPanel({ episodeId, sync, hasZoom, zoomReady }: { episodeId: number; sync: Sync; hasZoom: boolean; zoomReady: boolean }) {
+  const [zs, runSync, syncing] = useActionState<AttState, FormData>(syncZoomAction.bind(null, episodeId), {});
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ error?: string; ok?: string }>({});
@@ -31,10 +33,16 @@ export function SourcesPanel({ episodeId, sync, hasZoom }: { episodeId: number; 
     <details className="one-card" style={{ marginBottom: 16 }} open={!sync}>
       <summary><b>Attendance sources · import and sync</b></summary>
       <p className="one-help">Present means at least the minimum minutes. Partial is 10 minutes up to that. Under 10 minutes, or no sign of joining in a complete report, is Absent. Without a complete report, missing students stay &ldquo;Not synced&rdquo;.</p>
-      <div className="seat-actions" style={{ marginBottom: 10 }}>
-        <button type="button" className="one-btn" disabled>Sync from Zoom</button>
-        <span className="one-help">{hasZoom ? "Zoom sync is switched on when the Zoom connection is set up (next step)." : "Link a Zoom meeting to this episode first."}</span>
-      </div>
+      <form action={runSync} style={{ marginBottom: 10 }}>
+        <div className="seat-actions">
+          <input type="hidden" name="threshold_minutes" value={sync?.threshold_minutes ?? 30} />
+          <input type="hidden" name="meeting_uuid" value={sync?.meeting_uuid ?? ""} />
+          <button type="submit" className="one-btn" disabled={!hasZoom || !zoomReady || syncing}>{syncing ? "Syncing…" : "Sync from Zoom"}</button>
+          <span className="one-help">{!hasZoom ? "Link a Zoom meeting to this episode first." : !zoomReady ? "Zoom is not connected yet. The owner must add the Zoom settings." : "Pulls the finished session's report from Zoom. Manual links, duplicate decisions and adjustments are kept."}</span>
+        </div>
+        {zs.error && <div role="alert" className="one-error">{zs.error}</div>}
+        {zs.ok && <div role="status" className="one-help">{zs.ok}</div>}
+      </form>
       <form onSubmit={submit} noValidate>
         <div className="one-grid-2">
           <div className="one-field"><label htmlFor="provider">Report source</label>
