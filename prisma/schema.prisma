@@ -863,6 +863,7 @@ model Member {
   certificateName            String?
   certificateNameConfirmedAt DateTime?
   certificates               Certificate[]
+  nudges                     Nudge[]
 
   @@index([chapterId])
   @@map("members")
@@ -1547,4 +1548,24 @@ model OsfZoomRegistrationJobs {
 
   @@map("zoom_registration_jobs")
   @@schema("osf")
+}
+
+/// An in-app suggestion for a student (N06, DC-074). One row per (member, key) so a nudge is never repeated; dismissed ones stay for that reason.
+model Nudge {
+  id          String    @id @default(uuid())
+  memberId    String
+  member      Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  kind        String // NEW_ROLE | ROLE_SKILLS | PROJECT_ADDED | INTERNSHIP_ADDED | SESSION_DONE | PROFILE_INCOMPLETE | TARGET_ROLE (hidden baseline)
+  key         String
+  title       String
+  body        String
+  href        String
+  meta        Json?
+  createdAt   DateTime  @default(now())
+  dismissedAt DateTime?
+
+  @@unique([memberId, key])
+  @@index([memberId, dismissedAt])
+  @@map("nudges")
+  @@schema("one")
 }

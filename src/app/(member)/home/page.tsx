@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { requireMember } from "@/server/member-auth";
+import { listNudges } from "@/server/nudges";
 import { homeData } from "@/server/student-sessions";
 import { noticeText } from "@/lib/notices";
 import { FlashNotice } from "@/components/admin/chrome";
+import { NudgeList } from "./nudge-list";
 import { dayLabel, epLabel, JoinBlock, startLabel, statusLabel } from "../session-parts";
 
 export const metadata = { title: { absolute: "Home · DOS Club One" } };
@@ -10,7 +12,7 @@ export const metadata = { title: { absolute: "Home · DOS Club One" } };
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
   const me = await requireMember();
   const { notice } = await searchParams;
-  const h = await homeData(me.memberId);
+  const [h, nudges] = await Promise.all([homeData(me.memberId), listNudges(me.memberId)]);
   const n = h.next;
   return (
     <>
@@ -18,6 +20,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <h1>Hello, {h.name.split(" ")[0]}</h1>
       <p className="one-muted">Here is your week.</p>
       <div className="m-grid">
+        <NudgeList nudges={nudges} />
         <section className="one-card m-wide" aria-labelledby="next-h">
           <span className="one-badge one-badge-info" id="next-h">Next session</span>
           {n ? (
@@ -32,9 +35,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           )}
         </section>
         <section className="one-card">
-          <span className="one-badge one-badge-muted">Skills</span>
+          <span className="one-badge one-badge-info">Skills</span>
           <h3>Map your skills to roles</h3>
-          <p>Coming in Jan</p>
+          <p className="m-gap"><Link className="one-link" href="/student">Open My skills</Link></p>
         </section>
         <section className="one-card">
           <span className="one-badge one-badge-muted">Hackathons</span>

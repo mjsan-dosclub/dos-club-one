@@ -4,6 +4,8 @@ import { StatusChip } from "@/components/states";
 import { Meter, ReadinessChip } from "@/components/skills/level-bar";
 import { studentAttendance } from "@/server/attendance";
 import { studentPrograms } from "@/server/internships";
+import { NudgeList } from "../../(member)/home/nudge-list";
+import { listNudges } from "@/server/nudges";
 import { getProfile } from "@/server/profile";
 import { requireStudentPage } from "@/server/student/session";
 import { StudentNav } from "./student-nav";
@@ -19,7 +21,7 @@ export default async function StudentHome() {
       status: { select: { name: true, color: true } }, colourTeam: { select: { name: true } }
     },
   });
-  const [profile, att, internships] = await Promise.all([getProfile(me.studentId), studentAttendance(me.studentId), studentPrograms(me.studentId)]);
+  const [profile, att, internships, nudges] = await Promise.all([getProfile(me.studentId), studentAttendance(me.studentId), studentPrograms(me.studentId), listNudges(me.userId)]);
   const dash = <span className="hint">Not set</span>;
   const rows: [string, React.ReactNode][] = [
     ["Student code", <span key="c" className="mono">{s.studentCode}</span>],
@@ -39,6 +41,7 @@ export default async function StudentHome() {
   return (
     <div style={{ display: "grid", gap: "1.25rem" }}>
       <StudentNav name={s.fullName} />
+      <NudgeList nudges={nudges} skin="portal" />
       <section className="glass card">
         <div className="hint">Welcome</div>
         <h1 className="page-title">{s.fullName}</h1>
