@@ -41,6 +41,7 @@ export async function changeCertificateName(actor: SessionAdmin, memberId: strin
 }
 
 // ---- Issue screen (canvas 28) ----
+export type SpeakerRow = { speaker_id: number; name: string; certificate: { certificateId: string; status: "ISSUED" | "REVOKED" } | null; state: "issued" | "revoked" | "ready" };
 export type IssueRow = {
   registration_id: number; student_name: string | null; email: string | null; minutes: number; seconds: number;
   result: "present" | "partial" | "absent" | "not_synced"; eligible: boolean;
@@ -74,8 +75,14 @@ export async function issueRoster(actor: SessionAdmin, episodeId: number) {
       certificate: c ? { certificateId: c.certificateId, status: c.status } : null, state,
     };
   });
+  const links = await db.osfEpisodeSpeakers.findMany({ where: { episode_id: episodeId }, include: { speakers: true }, orderBy: { sort: "asc" } });
+  const sc = await db.certificate.findMany({ where: { episodeId, kind: "RECOGNITION" } });
+  const speakers: SpeakerRow[] = links.map((l) => {
+    const c = sc.find((x) => x.speakerId === l.speaker_id) ?? null;
+    return { speaker_id: l.speaker_id, name: l.speakers.name, certificate: c ? { certificateId: c.certificateId, status: c.status } : null, state: c ? (c.status === "REVOKED" ? "revoked" : "issued") : "ready" };
+  });
   const blocker = e.is_test ? "A test event cannot issue certificates." : e.episode_number == null ? "This event has no episode number." : !e.certificate_title ? "This event has no certificate title. Edit the event and add one." : null;
-  return { event: { id: e.id, episode_number: e.episode_number, title: e.title, certificate_title: e.certificate_title, event_date: day(e.event_date), is_test: e.is_test }, blocker, rows, ready: rows.filter((r) => r.state === "ready").length };
+  return { event: { id: e.id, episode_number: e.episode_number, title: e.title, certificate_title: e.certificate_title, event_date: day(e.event_date), is_test: e.is_test }, blocker, rows, ready: rows.filter((r) => r.state === "ready").length, speakers, speakersReady: speakers.filter((x) => x.state === "ready").length };
 }
 
 /** Issues one certificate to every ready student. Safe to repeat: students who already have one are skipped. */
@@ -143,7 +150,7 @@ export async function getOwnCertificate(memberId: string, certificateId: string)
 // ---- public verification (canvas 59) ----
 export type Verification =
   | { state: "limited" | "not_found" }
-  | { state: "valid" | "revoked"; certificateId: string; recipientName: string; certificateTitle: string; episodeNumber: number; sessionDate: string; sessionTitle: string | null; issuedAt: Date; speaker: string | null };
+  | { state: "valid" | "revoked"; kind: "PARTICIPATION" | "RECOGNITION"; certificateId: string; recipientName: string; certificateTitle: string; episodeNumber: number; sessionDate: string; sessionTitle: string | null; issuedAt: Date; speaker: string | null };
 
 /** Shows who a certificate was issued to and for which session. Never minutes, a download or any other student's data. Rate limited per address. */
 export async function verifyCertificate(id: string, ip: string, now = new Date()): Promise<Verification> {
@@ -152,8 +159,8 @@ export async function verifyCertificate(id: string, ip: string, now = new Date()
   if (!c) return { state: "not_found" };
   const e = await db.osfEpisodes.findUnique({ where: { id: c.episodeId }, select: { title: true, presenter_name: true } });
   return {
-    state: c.status === "ISSUED" ? "valid" : "revoked", certificateId: c.certificateId, recipientName: printedName(c.recipientName), certificateTitle: c.certificateTitle,
-    episodeNumber: c.episodeNumber, sessionDate: day(c.sessionDate), sessionTitle: e?.title ?? null, issuedAt: c.issuedAt, speaker: e?.presenter_name ?? null,
+    state: c.status === "ISSUED" ? "valid" : "revoked", kind: c.kind, certificateId: c.certificateId, recipientName: printedName(c.recipientName), certificateTitle: c.certificateTitle,
+    episodeNumber: c.episodeNumber, sessionDate: day(c.sessionDate), sessionTitle: e?.title ?? null, issuedAt: c.issuedAt, speaker: c.kind === "PARTICIPATION" ? e?.presenter_name ?? null : null, // on a speaker's own certificate the recipient is the speaker
   };
 }
 
@@ -167,4 +174,52 @@ export async function certificateEvents(actor: SessionAdmin) {
     issued: counts.filter((c) => c.episodeId === e.id && c.status === "ISSUED").reduce((n, c) => n + c._count._all, 0),
     revoked: counts.filter((c) => c.episodeId === e.id && c.status === "REVOKED").reduce((n, c) => n + c._count._all, 0),
   }));
+}
+
+/** Recognition certificates (DC-053 I): one for each speaker linked to the event who has none yet. Safe to repeat. */
+export async function issueSpeakerCertificates(actor: SessionAdmin, episodeId: number, meta: Meta = {}) {
+  requireSuper(actor);
+  const roster = await issueRoster(actor, episodeId);
+  if (roster.blocker) throw new HttpError(409, roster.blocker);
+  const ev = roster.event;
+  let issued = 0;
+  for (const sp of roster.speakers.filter((x) => x.state === "ready")) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        await db.$transaction(async (tx) => {
+          const c = await tx.certificate.create({
+            data: { certificateId: newCertificateId(), kind: "RECOGNITION", speakerId: sp.speaker_id, episodeId, episodeNumber: ev.episode_number!, recipientName: sp.name, certificateTitle: ev.certificate_title!, sessionDate: new Date(`${ev.event_date}T00:00:00Z`), seconds: 0, issuedBy: actor.id },
+          });
+          await audit(tx, { actorId: actor.id, action: "certificate.issue_recognition", entity: "certificate", entityId: c.id, after: { episode: ev.episode_number, speakerId: sp.speaker_id }, ...meta });
+        });
+        issued++;
+        break;
+      } catch (e) {
+        if ((e as { code?: string }).code !== "P2002") throw e;
+        if (await db.certificate.findUnique({ where: { speakerId_episodeId_kind: { speakerId: sp.speaker_id, episodeId, kind: "RECOGNITION" } } })) break;
+      }
+    }
+  }
+  return { issued };
+}
+
+/** Fixes a speaker's name on their issued certificate (the frozen text), with a reason. */
+export async function renameSpeakerCertificate(actor: SessionAdmin, certificateId: string, name: string, reason: string, meta: Meta = {}) {
+  requireSuper(actor);
+  const v = parse(certificateNameSchema.safeParse(name));
+  const why = parse(reasonSchema.safeParse(reason));
+  await db.$transaction(async (tx) => {
+    const c = await tx.certificate.findUnique({ where: { certificateId } });
+    if (!c || c.kind !== "RECOGNITION") throw new HttpError(404, "Certificate not found");
+    await tx.certificate.update({ where: { id: c.id }, data: { recipientName: v } });
+    await audit(tx, { actorId: actor.id, action: "certificate.name_change", entity: "certificate", entityId: c.id, before: { name: c.recipientName }, after: { name: v }, reason: why, ...meta });
+  });
+}
+
+/** A speaker's certificate for download by a Super Admin (speakers have no One account). */
+export async function getSpeakerCertificate(actor: SessionAdmin, episodeId: number, certificateId: string) {
+  requireSuper(actor);
+  const c = await db.certificate.findFirst({ where: { certificateId, episodeId, kind: "RECOGNITION", status: "ISSUED" } });
+  if (!c) throw new HttpError(404, "Certificate not found");
+  return c;
 }

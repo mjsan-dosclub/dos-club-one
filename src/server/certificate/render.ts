@@ -22,7 +22,7 @@ const fontsReady = (() => {
   };
 })();
 
-export type CertificateFace = { certificateId: string; recipientName: string; certificateTitle: string; sessionDate: string };
+export type CertificateFace = { kind?: "PARTICIPATION" | "RECOGNITION"; certificateId: string; recipientName: string; certificateTitle: string; sessionDate: string };
 
 export async function renderCertificatePng(c: CertificateFace): Promise<Buffer> {
   fontsReady();
@@ -39,7 +39,8 @@ export async function renderCertificatePng(c: CertificateFace): Promise<Buffer> 
     const w = x.measureText(text).width - spacing; // centre the visible letters, not the trailing space
     x.fillText(text, (W - w) / 2, top);
   };
-  line("PARTICIPATION", 196, 70, 400, palette.title, 5);
+  const speaker = c.kind === "RECOGNITION";
+  line(speaker ? "RECOGNITION" : "PARTICIPATION", 196, 70, 400, palette.title, 5);
   line("CERTIFICATE", 274, 66, 700, palette.certificateWord, 4);
   line("THIS CERTIFICATE IS PRESENTED TO", 376, 21, 400, palette.body, 3.5);
   line(printedName(c.recipientName), 424, 52, 700, palette.recipient, 1, "Poppins");
@@ -54,9 +55,17 @@ export async function renderCertificatePng(c: CertificateFace): Promise<Buffer> 
     x.strokeStyle = palette.rule;
     x.stroke();
   }
-  line("for participating at Opensource Friday Session on", 545, 19, 400, palette.body);
-  line(c.certificateTitle, 572, 25, 700, palette.certificateTitle);
-  line(`on ${sessionDateLong(c.sessionDate)} via Zoom Meeting, organized by Descience Opensource Club.`, 612, 19, 400, palette.body);
+  if (speaker) {
+    line("in recognition of your valuable contribution as a speaker", 522, 19, 400, palette.body);
+    line("at Opensource Friday Session on", 548, 19, 400, palette.body);
+    line(c.certificateTitle, 580, 25, 700, palette.certificateTitle);
+    line(`on ${sessionDateLong(c.sessionDate)}, with thanks for sharing your knowledge`, 620, 19, 400, palette.body);
+    line("with the Descience Opensource Club community.", 646, 19, 400, palette.body);
+  } else {
+    line("for participating at Opensource Friday Session on", 545, 19, 400, palette.body);
+    line(c.certificateTitle, 572, 25, 700, palette.certificateTitle);
+    line(`on ${sessionDateLong(c.sessionDate)} via Zoom Meeting, organized by Descience Opensource Club.`, 612, 19, 400, palette.body);
+  }
   const qr = await QRCode.toBuffer(verifyUrl(c.certificateId), { margin: 0, width: 56 * SCALE });
   x.drawImage(await loadImage(qr), 630, 858, 56, 56);
   x.font = "400 10px Lora";

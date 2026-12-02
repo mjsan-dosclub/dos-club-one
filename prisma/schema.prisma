@@ -988,8 +988,9 @@ model Certificate {
   certificateId    String            @unique // random OSF-XXXX-XXXX-XXXX, no episode inside
   kind             CertificateKind   @default(PARTICIPATION)
   status           CertificateStatus @default(ISSUED)
-  memberId         String
-  member           Member            @relation(fields: [memberId], references: [id])
+  memberId         String? // Participation: the student
+  member           Member?           @relation(fields: [memberId], references: [id])
+  speakerId        Int? // Recognition: osf.speakers.id (no foreign key across schemas)
   episodeId        Int // osf.episodes.id (no foreign key across schemas)
   episodeNumber    Int
   recipientName    String
@@ -1003,6 +1004,7 @@ model Certificate {
   revokedReason    String?
 
   @@unique([memberId, episodeId, kind])
+  @@unique([speakerId, episodeId, kind])
   @@index([episodeId])
   @@map("certificates")
   @@schema("one")

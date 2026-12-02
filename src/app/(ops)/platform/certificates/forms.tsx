@@ -22,11 +22,11 @@ export function ReasonForm({ action, label, fields, danger }: { action: Action; 
   );
 }
 
-export function IssueForm({ action, ready, disabled }: { action: Action; ready: number; disabled?: boolean }) {
+export function IssueForm({ action, ready, disabled, noun = "certificate" }: { action: Action; ready: number; disabled?: boolean; noun?: string }) {
   const [state, run, pending] = useActionState<CertState, FormData>(action, {});
   return (
     <form action={run}>
-      <button className="one-btn" type="submit" disabled={pending || disabled || ready === 0}>{pending ? "Issuing…" : `Issue ${ready} certificate${ready === 1 ? "" : "s"}`}</button>
+      <button className="one-btn" type="submit" disabled={pending || disabled || ready === 0}>{pending ? "Issuing…" : `Issue ${ready} ${noun}${ready === 1 ? "" : "s"}`}</button>
       {state.error && <div role="alert" className="one-error">{state.error}</div>}
       {state.ok && <div role="status" className="one-help">{state.ok}</div>}
     </form>

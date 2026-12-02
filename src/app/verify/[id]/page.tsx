@@ -25,6 +25,7 @@ export default async function VerifyPage({ params }: { params: Promise<{ id: str
               <span className={`one-badge ${v.state === "valid" ? "one-badge-ok" : "one-badge-danger"}`}>{v.state === "valid" ? "Valid" : "Revoked"}</span>
               <h3>{v.recipientName}</h3>
               <p className="one-mono">{v.certificateId}</p>
+              <p>{v.kind === "RECOGNITION" ? "Speaker Recognition Certificate" : "Participation Certificate"}</p>
               <dl className="m-list m-gap">
                 <li><dt>Certificate</dt><dd>{v.certificateTitle}</dd></li>
                 <li><dt>Episode</dt><dd>EP {v.episodeNumber}{v.sessionTitle ? ` · ${v.sessionTitle}` : ""}</dd></li>

@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { db } from "@/lib/db";
 import { makeAdmin, resetData } from "../helpers";
 import { normaliseEmail } from "@/server/identity/resolve";
-import { changeCertificateName, confirmCertificateName, getOwnCertificate, issueCertificates, issueRoster, listMemberCertificates, previewFace, revokeCertificate, verifyCertificate } from "@/server/certificates";
+import { changeCertificateName, confirmCertificateName, getOwnCertificate, getSpeakerCertificate, issueCertificates, issueRoster, issueSpeakerCertificates, renameSpeakerCertificate, listMemberCertificates, previewFace, revokeCertificate, verifyCertificate } from "@/server/certificates";
 import { renderCertificatePdf, renderCertificatePng } from "@/server/certificate/render";
 import type { SessionAdmin } from "@/server/auth/session";
 
@@ -26,7 +26,7 @@ beforeEach(async () => {
   await db.invite.deleteMany();
   await db.identityLink.deleteMany();
   await db.member.deleteMany();
-  for (const m of [db.osfAttendanceAudit, db.osfAttendanceOverrides, db.osfAttendanceParticipants, db.osfAttendanceTasks, db.osfAttendanceSyncs, db.osfZoomRegistrationJobs, db.osfEpisodeRegistrations, db.osfEpisodeSpeakers, db.osfHallOfFame, db.osfEpisodes, db.osfStudents]) await (m as unknown as { deleteMany: () => Promise<unknown> }).deleteMany();
+  for (const m of [db.osfAttendanceAudit, db.osfAttendanceOverrides, db.osfAttendanceParticipants, db.osfAttendanceTasks, db.osfAttendanceSyncs, db.osfZoomRegistrationJobs, db.osfEpisodeRegistrations, db.osfEpisodeSpeakers, db.osfHallOfFame, db.osfEpisodes, db.osfSpeakers, db.osfStudents]) await (m as unknown as { deleteMany: () => Promise<unknown> }).deleteMany();
   su = asSession((await makeAdmin("SUPER_ADMIN")).admin);
   ep = (await db.osfEpisodes.create({ data: { episode_number: 21, title: "Docs as Code", certificate_title: "Docs as Code: a live walkthrough", event_date: new Date("2026-12-04T00:00:00Z"), event_time: "7:00 PM - 8:00 PM", event_mode: "Online", presenter_name: "Meena Speaker" } })).id;
 });
@@ -148,5 +148,63 @@ describe("student sees the certificate in the Events list (canvas 09)", () => {
     expect((await listSessions(a.m!.id, now))[0]!.certificate).toBe("eligible");
     await issueCertificates(su, ep);
     expect((await listSessions(a.m!.id, now))[0]!.certificate).toBe("download");
+  });
+});
+
+describe("speaker recognition certificates (DC-053 I)", () => {
+  async function speaker(name: string, link = true) {
+    const sp = await db.osfSpeakers.create({ data: { name } });
+    if (link) await db.osfEpisodeSpeakers.create({ data: { episode_id: ep, speaker_id: sp.id } });
+    return sp;
+  }
+  it("CRS01 one Recognition certificate for each linked speaker, safe to repeat; an unlinked speaker gets none", async () => {
+    const a = await speaker("Meena Speaker");
+    await speaker("Not Linked", false);
+    expect((await issueRoster(su, ep)).speakersReady).toBe(1);
+    expect((await issueSpeakerCertificates(su, ep)).issued).toBe(1);
+    expect((await issueSpeakerCertificates(su, ep)).issued).toBe(0);
+    const c = await db.certificate.findFirstOrThrow({ where: { kind: "RECOGNITION" } });
+    expect(c).toMatchObject({ speakerId: a.id, memberId: null, recipientName: "Meena Speaker", episodeNumber: 21, certificateTitle: "Docs as Code: a live walkthrough", seconds: 0 });
+    expect((await issueRoster(su, ep)).speakers[0]!.state).toBe("issued");
+  });
+  it("CRS02 only a Super Admin; blocked events refuse; a speaker who also attended gets two separate certificates", async () => {
+    const sp = await speaker("Asha Both");
+    const admin2 = asSession((await makeAdmin("ADMIN")).admin);
+    await expect(issueSpeakerCertificates(admin2, ep)).rejects.toThrow(/Only a Super Admin/);
+    await db.osfEpisodes.update({ where: { id: ep }, data: { is_test: true } });
+    await expect(issueSpeakerCertificates(su, ep)).rejects.toThrow(/test event/);
+    await db.osfEpisodes.update({ where: { id: ep }, data: { is_test: false } });
+    await attendee(1, 3000);
+    await issueCertificates(su, ep);
+    await issueSpeakerCertificates(su, ep);
+    expect(await db.certificate.count({ where: { episodeId: ep } })).toBe(2);
+    expect(sp.id).toBeGreaterThan(0);
+  });
+  it("CRS03 Verify names the speaker as recipient with the right kind and no separate speaker line; students cannot fetch it; admin download is Super Admin only", async () => {
+    await speaker("Meena Speaker");
+    await issueSpeakerCertificates(su, ep);
+    const c = await db.certificate.findFirstOrThrow({ where: { kind: "RECOGNITION" } });
+    const v = await verifyCertificate(c.certificateId, "9.9.9.5");
+    expect(v).toMatchObject({ state: "valid", kind: "RECOGNITION", recipientName: "MEENA SPEAKER", speaker: null });
+    const m = (await attendee(2, 3000)).m!;
+    await expect(getOwnCertificate(m.id, c.certificateId)).rejects.toThrow(/not found/);
+    const admin2 = asSession((await makeAdmin("ADMIN")).admin);
+    await expect(getSpeakerCertificate(admin2, ep, c.certificateId)).rejects.toThrow(/Only a Super Admin/);
+    await expect(getSpeakerCertificate(su, ep + 1, c.certificateId)).rejects.toThrow(/not found/);
+    expect((await getSpeakerCertificate(su, ep, c.certificateId)).certificateId).toBe(c.certificateId);
+  });
+  it("CRS04 a name fix needs a reason and is audited; revoke works as for students; the face renders", async () => {
+    await speaker("Meena Spaker");
+    await issueSpeakerCertificates(su, ep);
+    const c = await db.certificate.findFirstOrThrow({ where: { kind: "RECOGNITION" } });
+    await expect(renameSpeakerCertificate(su, c.certificateId, "Meena Speaker", "")).rejects.toThrow(/reason/i);
+    await renameSpeakerCertificate(su, c.certificateId, "Meena Speaker", "Typo in the speaker record");
+    expect((await db.certificate.findUniqueOrThrow({ where: { id: c.id } })).recipientName).toBe("Meena Speaker");
+    expect(await db.auditLog.count({ where: { action: "certificate.name_change", reason: "Typo in the speaker record" } })).toBe(1);
+    const png = await renderCertificatePng({ kind: "RECOGNITION", certificateId: c.certificateId, recipientName: "Meena Speaker", certificateTitle: "Docs", sessionDate: "2026-12-04" });
+    expect(png.subarray(0, 4).toString("hex")).toBe("89504e47");
+    await revokeCertificate(su, c.certificateId, "Issued in error");
+    expect((await issueSpeakerCertificates(su, ep)).issued).toBe(0);
+    await expect(getSpeakerCertificate(su, ep, c.certificateId)).rejects.toThrow(/not found/);
   });
 });
