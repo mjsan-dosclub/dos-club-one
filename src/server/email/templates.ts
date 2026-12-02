@@ -180,4 +180,12 @@ export function certificateIssued(p: { firstName: string; episodeTitle: string; 
   });
 }
 
+export function speakerCertificate(p: { firstName: string; episodeTitle: string; sessionDate: string; certificateUrl: string; verifyUrl: string }): Email {
+  return make(`Your speaker certificate for ${p.episodeTitle}`, "Thank you for speaking. Your certificate is ready.", {
+    hero: true, eyebrow: "Speaker recognition", title: `Thank you, ${p.firstName}.`, lead: "Thank you for sharing your knowledge with the Descience Opensource Club community. Your recognition certificate is ready to download and share.",
+    rows: [{ label: "Session", value: p.episodeTitle }, { label: "Date", value: p.sessionDate }],
+    cta: { label: "View your certificate", url: p.certificateUrl }, notes: ["This link is private to you. Please do not forward it.", `Anyone can check that the certificate is genuine at ${safeUrl(p.verifyUrl)}`],
+  });
+}
+
 export const ALL = { studentInvite, paidWelcome, renewalReminder, approvalRequest, approvalResult, paymentFailed, certificateIssued };

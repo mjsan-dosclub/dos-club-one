@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { db } from "@/lib/db";
 import { makeAdmin, resetData } from "../helpers";
 import { normaliseEmail } from "@/server/identity/resolve";
-import { changeCertificateName, confirmCertificateName, getOwnCertificate, getSpeakerCertificate, issueCertificates, issueRoster, issueSpeakerCertificates, renameSpeakerCertificate, listMemberCertificates, previewFace, revokeCertificate, verifyCertificate } from "@/server/certificates";
+import { changeCertificateName, confirmCertificateName, getOwnCertificate, certificateForLink, emailSpeakerCertificateLink, getSpeakerCertificate, issueCertificates, issueRoster, issueSpeakerCertificates, renameSpeakerCertificate, listMemberCertificates, previewFace, revokeCertificate, verifyCertificate } from "@/server/certificates";
 import { renderCertificatePdf, renderCertificatePng } from "@/server/certificate/render";
 import type { SessionAdmin } from "@/server/auth/session";
 
@@ -206,5 +206,71 @@ describe("speaker recognition certificates (DC-053 I)", () => {
     await revokeCertificate(su, c.certificateId, "Issued in error");
     expect((await issueSpeakerCertificates(su, ep)).issued).toBe(0);
     await expect(getSpeakerCertificate(su, ep, c.certificateId)).rejects.toThrow(/not found/);
+  });
+});
+
+describe("speaker's private link", () => {
+  const live = { environment: "production" as const, production: true, zoomTestAllowlist: [] as string[] };
+  async function issued() {
+    const sp = await db.osfSpeakers.create({ data: { name: "Meena Speaker" } });
+    await db.osfEpisodeSpeakers.create({ data: { episode_id: ep, speaker_id: sp.id } });
+    await issueSpeakerCertificates(su, ep);
+    return db.certificate.findFirstOrThrow({ where: { kind: "RECOGNITION" } });
+  }
+  const capture = () => {
+    const sent: { to: string; text: string }[] = [];
+    return { sent, deps: { flags: live, origin: "https://one.example.test", mail: async (m: { to: { email: string }; text: string }) => { sent.push({ to: m.to.email, text: m.text }); return { ok: true as const, provider: "resend" as const, id: "m1" }; } } };
+  };
+  const tokenOf = (text: string) => /speaker-certificate\/([A-Za-z0-9_-]+)/.exec(text)![1]!;
+
+  it("CRL01 the speaker is emailed a private link that opens only their certificate; only a hash is stored", async () => {
+    const c = await issued();
+    const { sent, deps } = capture();
+    await emailSpeakerCertificateLink(su, ep, c.certificateId, "Speaker@Example.test", {}, deps);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]!.to).toBe("speaker@example.test");
+    const t = tokenOf(sent[0]!.text);
+    const row = await db.certificate.findUniqueOrThrow({ where: { id: c.id } });
+    expect(row.linkTokenHash).not.toBe(t);
+    expect(row.linkTokenHash).toHaveLength(64);
+    expect(row).toMatchObject({ linkSentTo: "speaker@example.test" });
+    const r = await certificateForLink(t, "9.9.8.1");
+    expect(r.state === "ok" && r.cert.certificateId).toBe(c.certificateId);
+    expect(sent[0]!.text).toContain("https://osf.descienceosclub.com/verify/");
+  });
+  it("CRL02 a new link replaces the old one; a revoked certificate's link stops working; guesses find nothing", async () => {
+    const c = await issued();
+    const { sent, deps } = capture();
+    await emailSpeakerCertificateLink(su, ep, c.certificateId, "s@example.test", {}, deps);
+    await emailSpeakerCertificateLink(su, ep, c.certificateId, "s@example.test", {}, deps);
+    const [first, second] = sent.map((m) => tokenOf(m.text));
+    expect((await certificateForLink(first!, "9.9.8.2")).state).toBe("none");
+    expect((await certificateForLink(second!, "9.9.8.2")).state).toBe("ok");
+    expect((await certificateForLink("A".repeat(43), "9.9.8.2")).state).toBe("none");
+    expect((await certificateForLink("short", "9.9.8.2")).state).toBe("none");
+    await revokeCertificate(su, c.certificateId, "Issued in error");
+    expect((await certificateForLink(second!, "9.9.8.2")).state).toBe("none");
+  });
+  it("CRL03 only a Super Admin; a bad address is refused; a failed send stores no link", async () => {
+    const c = await issued();
+    const { deps } = capture();
+    const admin2 = asSession((await makeAdmin("ADMIN")).admin);
+    await expect(emailSpeakerCertificateLink(admin2, ep, c.certificateId, "s@example.test", {}, deps)).rejects.toThrow(/Only a Super Admin/);
+    await expect(emailSpeakerCertificateLink(su, ep, c.certificateId, "not-an-email", {}, deps)).rejects.toThrow(/valid email/);
+    await expect(emailSpeakerCertificateLink(su, ep, c.certificateId, "s@example.test", {}, { ...deps, mail: async () => ({ ok: false as const, reason: "unavailable" as const }) })).rejects.toThrow(/could not be sent/);
+    expect((await db.certificate.findUniqueOrThrow({ where: { id: c.id } })).linkTokenHash).toBeNull();
+  });
+  it("CRL04 outside the live site, or on a test event, only the test list receives it", async () => {
+    const c = await issued();
+    const { sent, deps } = capture();
+    const preview = { environment: "preview" as const, production: false, zoomTestAllowlist: ["owner@example.test"] };
+    await expect(emailSpeakerCertificateLink(su, ep, c.certificateId, "s@example.test", {}, { ...deps, flags: preview })).rejects.toThrow(/test list/);
+    await emailSpeakerCertificateLink(su, ep, c.certificateId, "owner@example.test", {}, { ...deps, flags: preview });
+    expect(sent).toHaveLength(1);
+  });
+  it("CRL05 lookups of links are rate limited per address", async () => {
+    let last = "";
+    for (let i = 0; i < 61; i++) last = (await certificateForLink("B".repeat(43), "9.9.8.9")).state;
+    expect(last).toBe("limited");
   });
 });

@@ -1,9 +1,14 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { certificateNameSchema, earnsCertificate, newCertificateId, printedName, reasonSchema } from "@/lib/certificate";
+import { z } from "zod";
+import { sessionDateLong, verifyUrl, certificateNameSchema, earnsCertificate, newCertificateId, printedName, reasonSchema } from "@/lib/certificate";
 import type { SessionAdmin } from "./auth/session";
 import { audit } from "./audit";
 import { hit } from "./auth/rate-limit";
+import { randomToken, sha256Hex } from "./auth/crypto";
+import { sendEmail, type EmailMessage, type SendResult } from "./email/send";
+import { emailAssets, speakerCertificate } from "./email/templates";
+import { runtimeFlags, zoomMayRegister, type RuntimeFlags } from "./runtime-flags";
 import { HttpError } from "./http";
 import { attendanceOf } from "./student-sessions";
 
@@ -41,7 +46,7 @@ export async function changeCertificateName(actor: SessionAdmin, memberId: strin
 }
 
 // ---- Issue screen (canvas 28) ----
-export type SpeakerRow = { speaker_id: number; name: string; certificate: { certificateId: string; status: "ISSUED" | "REVOKED" } | null; state: "issued" | "revoked" | "ready" };
+export type SpeakerRow = { speaker_id: number; name: string; certificate: { certificateId: string; status: "ISSUED" | "REVOKED"; linkSentTo: string | null; linkSentAt: Date | null } | null; state: "issued" | "revoked" | "ready" };
 export type IssueRow = {
   registration_id: number; student_name: string | null; email: string | null; minutes: number; seconds: number;
   result: "present" | "partial" | "absent" | "not_synced"; eligible: boolean;
@@ -79,7 +84,7 @@ export async function issueRoster(actor: SessionAdmin, episodeId: number) {
   const sc = await db.certificate.findMany({ where: { episodeId, kind: "RECOGNITION" } });
   const speakers: SpeakerRow[] = links.map((l) => {
     const c = sc.find((x) => x.speakerId === l.speaker_id) ?? null;
-    return { speaker_id: l.speaker_id, name: l.speakers.name, certificate: c ? { certificateId: c.certificateId, status: c.status } : null, state: c ? (c.status === "REVOKED" ? "revoked" : "issued") : "ready" };
+    return { speaker_id: l.speaker_id, name: l.speakers.name, certificate: c ? { certificateId: c.certificateId, status: c.status, linkSentTo: c.linkSentTo, linkSentAt: c.linkSentAt } : null, state: c ? (c.status === "REVOKED" ? "revoked" : "issued") : "ready" };
   });
   const blocker = e.is_test ? "A test event cannot issue certificates." : e.episode_number == null ? "This event has no episode number." : !e.certificate_title ? "This event has no certificate title. Edit the event and add one." : null;
   return { event: { id: e.id, episode_number: e.episode_number, title: e.title, certificate_title: e.certificate_title, event_date: day(e.event_date), is_test: e.is_test }, blocker, rows, ready: rows.filter((r) => r.state === "ready").length, speakers, speakersReady: speakers.filter((x) => x.state === "ready").length };
@@ -222,4 +227,37 @@ export async function getSpeakerCertificate(actor: SessionAdmin, episodeId: numb
   const c = await db.certificate.findFirst({ where: { certificateId, episodeId, kind: "RECOGNITION", status: "ISSUED" } });
   if (!c) throw new HttpError(404, "Certificate not found");
   return c;
+}
+
+// ---- the speaker's private link (owner, chat 2 Dec: the speaker gets the certificate by email as a link) ----
+export type LinkDeps = { mail?: (m: EmailMessage) => Promise<SendResult>; origin?: string; flags?: RuntimeFlags };
+const emailSchema = z.string({ error: "Enter the speaker's email address." }).trim().toLowerCase().email("Enter a valid email address.").max(200);
+
+/** Emails the speaker a new private link (any earlier link stops working). Outside the live site, or for a test event, only addresses on the test list receive it. */
+export async function emailSpeakerCertificateLink(actor: SessionAdmin, episodeId: number, certificateId: string, email: string, meta: Meta = {}, deps: LinkDeps = {}) {
+  requireSuper(actor);
+  const to = parse(emailSchema.safeParse(email));
+  const c = await getSpeakerCertificate(actor, episodeId, certificateId);
+  const ep = await db.osfEpisodes.findUnique({ where: { id: episodeId }, select: { is_test: true, title: true } });
+  if (!zoomMayRegister(deps.flags ?? runtimeFlags(), { email: to, isTest: ep?.is_test === true })) throw new HttpError(409, "This address is not on the test list, so no email was sent (test event or not the live site).");
+  const origin = (deps.origin ?? process.env.APP_ORIGIN ?? "").replace(/\/$/, "");
+  if (!origin) throw new HttpError(500, "The site address is not set");
+  const token = randomToken();
+  emailAssets.logoUrl = origin.startsWith("https://") ? `${origin}/brand/dos-club-logo.png` : undefined;
+  const day = c.sessionDate.toISOString().slice(0, 10);
+  const mail = speakerCertificate({ firstName: c.recipientName.split(" ")[0] ?? c.recipientName, episodeTitle: c.certificateTitle, sessionDate: sessionDateLong(day), certificateUrl: `${origin}/speaker-certificate/${token}`, verifyUrl: verifyUrl(c.certificateId) });
+  const res = await (deps.mail ?? sendEmail)({ to: { email: to, name: c.recipientName }, subject: mail.subject, text: mail.text, html: mail.html });
+  if (!res.ok) throw new HttpError(502, "The email could not be sent. Please try again in a few minutes.");
+  await db.$transaction(async (tx) => {
+    await tx.certificate.update({ where: { id: c.id }, data: { linkTokenHash: sha256Hex(token), linkSentTo: to, linkSentAt: new Date() } });
+    await audit(tx, { actorId: actor.id, action: "certificate.speaker_link_sent", entity: "certificate", entityId: c.id, after: { speakerId: c.speakerId }, ...meta });
+  });
+}
+
+/** The certificate behind a private link, or null. Revoked certificates and unknown links give null; lookups are rate limited per address. */
+export async function certificateForLink(token: string, ip: string, now = new Date()): Promise<{ state: "limited" } | { state: "none" } | { state: "ok"; cert: NonNullable<Awaited<ReturnType<typeof db.certificate.findFirst>>> }> {
+  if (!(await hit(`spklink:${ip}`, 60, 60_000, now))) return { state: "limited" };
+  if (!/^[A-Za-z0-9_-]{20,200}$/.test(token)) return { state: "none" };
+  const cert = await db.certificate.findFirst({ where: { linkTokenHash: sha256Hex(token), kind: "RECOGNITION", status: "ISSUED" } });
+  return cert ? { state: "ok", cert } : { state: "none" };
 }

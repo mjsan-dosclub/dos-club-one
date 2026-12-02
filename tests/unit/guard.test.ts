@@ -85,7 +85,7 @@ describe("Guardrails", () => {
       // DC-053: M3c student area
       "/home", "/sessions", "/sessions/[id]",
       // DC-053, DC-055: M3c step 2 certificates
-      "/certificates", "/platform/certificates", "/platform/certificates/[eventId]", "/verify/[id]",
+      "/certificates", "/platform/certificates", "/platform/certificates/[eventId]", "/verify/[id]", "/speaker-certificate/[token]",
       // CP-1 / INT-1..3: career plan split + international internships
       "/student/career-plan", "/student/internships", "/internships", "/internships/[id]",
     ]);

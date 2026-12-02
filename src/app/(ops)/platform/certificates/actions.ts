@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { HttpError } from "@/server/http";
 import { requirePageAdmin } from "@/server/page-auth";
-import { changeCertificateName, issueCertificates, issueSpeakerCertificates, renameSpeakerCertificate, revokeCertificate } from "@/server/certificates";
+import { changeCertificateName, emailSpeakerCertificateLink, issueCertificates, issueSpeakerCertificates, renameSpeakerCertificate, revokeCertificate } from "@/server/certificates";
 
 export type CertState = { error?: string; ok?: string };
 
@@ -59,5 +59,13 @@ export async function renameSpeakerAction(eventId: number, certificateId: string
   return run(`/platform/certificates/${eventId}`, async () => {
     await renameSpeakerCertificate(me, certificateId, String(fd.get("name") ?? ""), String(fd.get("reason") ?? ""), await meta());
     return "The name was changed.";
+  });
+}
+
+export async function emailLinkAction(eventId: number, certificateId: string, _p: CertState, fd: FormData): Promise<CertState> {
+  const me = await requirePageAdmin(["SUPER_ADMIN"]);
+  return run(`/platform/certificates/${eventId}`, async () => {
+    await emailSpeakerCertificateLink(me, eventId, certificateId, String(fd.get("email") ?? ""), await meta());
+    return "The link was emailed to the speaker.";
   });
 }

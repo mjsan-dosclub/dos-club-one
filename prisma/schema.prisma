@@ -1002,6 +1002,9 @@ model Certificate {
   revokedAt        DateTime?
   revokedBy        String?
   revokedReason    String?
+  linkTokenHash    String?           @unique // speaker certificates: sha256 of the emailed private link token
+  linkSentTo       String?
+  linkSentAt       DateTime?
 
   @@unique([memberId, episodeId, kind])
   @@unique([speakerId, episodeId, kind])
