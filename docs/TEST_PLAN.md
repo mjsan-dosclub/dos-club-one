@@ -142,7 +142,7 @@
 | ONT-04 | Role search "agentic" | Returns exactly "Agentic AI Engineer" (F1.10) | E |
 | ONT-05 | Every role skill code exists in the skills table | FK integrity passes | I |
 | ONT-06 | Category drill-down | Each of the 11 categories shows its subcategories; the sum across categories = 51 | E |
-| ONT-07 | 27-Day Program view | 27 workshops in order n=1..27, titles from the source | E |
+| ONT-07 | (Removed, DC-079) 27-Day Program view | The program tab and page are gone; the workshop data stays in the database | I |
 | ONT-08 | Ontology write access (updated by ONT-EDIT) | Viewer gets 403 on every ontology mutation; every mutating ontology handler uses the Admin/Super Admin guard | I |
 | ONT-09 | Source field (D11) | `source` stored for all 165 skills; no source/licence text rendered on ontology pages | E |
 

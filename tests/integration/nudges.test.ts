@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { normaliseEmail } from "@/server/identity/resolve";
 import { ensureStudentForMember } from "@/server/member-student";
-import { dismissNudge, ensureNudges, listNudges } from "@/server/nudges";
+import { countOpenNudges, dismissAllNudges, dismissNudge, ensureNudges, listAllNudges, listNudges } from "@/server/nudges";
 import { resetData } from "../helpers";
 
 const DAY = 86_400_000;
@@ -125,5 +125,20 @@ describe("student nudges (N06, DC-074)", () => {
     const gone = await student();
     await db.member.update({ where: { id: gone.m.id }, data: { status: "DEACTIVATED" } });
     expect(await listNudges(gone.m.id, NOW)).toEqual([]);
+  });
+
+  it("NUD09 clear all clears only the student's own open nudges; the page lists open ones first and cleared ones after; the bell count follows", async () => {
+    const a = await student();
+    const b = await student();
+    await ensureNudges(a.m.id, NOW); await ensureNudges(b.m.id, NOW);
+    expect(await countOpenNudges(a.m.id)).toBe(1);
+    expect(await dismissAllNudges(a.m.id)).toBe(1);
+    expect(await countOpenNudges(a.m.id)).toBe(0);
+    expect(await countOpenNudges(b.m.id)).toBe(1); // someone else's is untouched
+    expect(await dismissAllNudges(a.m.id)).toBe(0);
+    const all = await listAllNudges(a.m.id);
+    expect(all.open).toEqual([]);
+    expect(all.cleared.map((x) => x.title)).toEqual(["Finish your profile"]);
+    expect((await listAllNudges(b.m.id)).open.length).toBe(1);
   });
 });

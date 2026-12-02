@@ -96,6 +96,27 @@ export async function listNudges(memberId: string, now = Date.now()): Promise<Nu
   return rows.map((r) => ({ id: r.id, kind: r.kind, title: r.title, body: r.body, href: r.href, createdAt: r.createdAt.toISOString() }));
 }
 
+/** Everything on the Notifications page: open ones first, then the last cleared ones. */
+export async function listAllNudges(memberId: string, limit = 50): Promise<{ open: NudgeRow[]; cleared: NudgeRow[] }> {
+  await ensureNudges(memberId).catch(() => undefined);
+  const base = { memberId, kind: { not: "TARGET_ROLE" } } as const;
+  const [open, cleared] = await Promise.all([
+    db.nudge.findMany({ where: { ...base, dismissedAt: null }, orderBy: { createdAt: "desc" }, take: limit }),
+    db.nudge.findMany({ where: { ...base, dismissedAt: { not: null } }, orderBy: { dismissedAt: "desc" }, take: 20 }),
+  ]);
+  const row = (r: (typeof open)[number]): NudgeRow => ({ id: r.id, kind: r.kind, title: r.title, body: r.body, href: r.href, createdAt: r.createdAt.toISOString() });
+  return { open: open.map(row), cleared: cleared.map(row) };
+}
+
+/** How many open nudges the student has (the bell count). */
+export const countOpenNudges = (memberId: string) => db.nudge.count({ where: { memberId, dismissedAt: null, kind: { not: "TARGET_ROLE" } } });
+
+/** Clear every open nudge of this student. Returns how many were cleared. */
+export async function dismissAllNudges(memberId: string): Promise<number> {
+  const r = await db.nudge.updateMany({ where: { memberId, dismissedAt: null, kind: { not: "TARGET_ROLE" } }, data: { dismissedAt: new Date() } });
+  return r.count;
+}
+
 /** Dismiss one of your own nudges. */
 export async function dismissNudge(memberId: string, id: string): Promise<void> {
   const r = await db.nudge.updateMany({ where: { id, memberId, dismissedAt: null }, data: { dismissedAt: new Date() } });

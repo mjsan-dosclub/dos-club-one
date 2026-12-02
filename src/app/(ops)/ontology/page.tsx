@@ -39,11 +39,6 @@ export default async function OntologyOverview() {
           <div className="stat-num">{s.roles}</div>
           <div className="hint">one per role, step by step through the levels</div>
         </section>
-        <section className="glass card">
-          <div className="hint">Runway · CodeZap 3.0</div>
-          <div className="stat-num">{s.workshops}</div>
-          <div className="hint">workshops mapped to roles and levels</div>
-        </section>
       </div>
     </div>
   );

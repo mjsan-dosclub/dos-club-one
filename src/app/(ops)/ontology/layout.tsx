@@ -5,10 +5,10 @@ import { OntologyTabs } from "./tabs";
 export default async function OntologyLayout({ children }: LayoutProps<"/ontology">) {
   const admin = await requirePageAdmin();
   return (
-    <>
-      <PageHeader title="Skills Ontology" subtitle={canEdit(admin) ? "DOS Club's ICT skills framework for Indian job-market roles. Use Manage to keep it current." : "DOS Club's ICT skills framework for Indian job-market roles."} />
-      <OntologyTabs canManage={canEdit(admin)} />
-      {children}
-    </>
+    <div className="m-skills">
+      <PageHeader title="Skills ontology" subtitle={canEdit(admin) ? "DOS Club's ICT skills framework for Indian job-market roles. Use Manage to keep it current." : "DOS Club's ICT skills framework for Indian job-market roles."} />
+      <div style={{ marginTop: 18 }}><OntologyTabs canManage={canEdit(admin)} /></div>
+      <div className="m-skills-body">{children}</div>
+    </div>
   );
 }

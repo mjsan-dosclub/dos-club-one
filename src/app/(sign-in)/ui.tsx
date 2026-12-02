@@ -99,8 +99,8 @@ export function BellIcon({ size = 20 }: { size?: number }) {
   );
 }
 
-/** Student header: logo, One tag, notification bell (count of open suggestions) and the signed-in student. */
-export function AppHeader({ name, unread = 0 }: { name: string; unread?: number }) {
+/** Student header: logo, One tag, the main menu is below it; on the right the notification bell (passed in) and the student. */
+export function AppHeader({ name, bell }: { name: string; bell?: ReactNode }) {
   return (
     <header className="one-app-header">
       <Link href="/home" className="one-brand" style={{ textDecoration: "none" }}>
@@ -108,10 +108,7 @@ export function AppHeader({ name, unread = 0 }: { name: string; unread?: number 
         <span className="one-tag">ONE</span>
       </Link>
       <div className="one-app-user">
-        <Link href="/home#nudges" className="one-bell" aria-label={unread > 0 ? `Notifications, ${unread} new` : "Notifications"}>
-          <BellIcon />
-          {unread > 0 && <span className="one-bell-count">{unread}</span>}
-        </Link>
+        {bell}
         <div className="one-app-who">
           <div>{name}</div>
           <div className="one-mono one-muted">Student</div>

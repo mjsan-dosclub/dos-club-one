@@ -7,9 +7,8 @@ export const dynamic = "force-dynamic";
 
 // HELP-1 student guide. Public: shows only framework data (no personal data). Phase 1 = students don't sign in yet.
 export default async function StudentGuide() {
-  const [levels, workshops, roles, skills, categories, statuses] = await Promise.all([
+  const [levels, roles, skills, categories, statuses] = await Promise.all([
     db.ontLevel.findMany({ orderBy: { n: "asc" } }),
-    db.ontWorkshop.findMany({ orderBy: { n: "asc" } }),
     db.ontRole.count({ where: { isActive: true } }),
     db.ontSkill.count({ where: { isActive: true } }),
     db.ontCategory.findMany({ orderBy: { id: "asc" }, select: { id: true, name: true } }),
@@ -35,7 +34,7 @@ export default async function StudentGuide() {
         </div>
       </section>
 
-      <Toc items={[["signin", "Sign in"], ["record", "Your record"], ["correct", "Keep it correct"], ["status", "Your status"], ["skills", "Plan with the skills framework"], ["program", "27-Day Program"], ["internships", "Internship reports"], ["privacy", "Your privacy"], ["next", "Coming next"], ["faq", "Questions"]]} />
+      <Toc items={[["signin", "Sign in"], ["record", "Your record"], ["correct", "Keep it correct"], ["status", "Your status"], ["skills", "Plan with the skills framework"], ["internships", "Internship reports"], ["privacy", "Your privacy"], ["next", "Coming next"], ["faq", "Questions"]]} />
 
       <GuideSection id="signin" kicker="Student portal" title="0. Set up your account and sign in">
         <Steps
@@ -126,20 +125,8 @@ export default async function StudentGuide() {
         <Tip>Most students start at <strong>L1 Foundation</strong> or <strong>L2 Practitioner</strong>. That&apos;s expected. The framework shows the path, not a judgement.</Tip>
       </GuideSection>
 
-      <GuideSection id="program" title={`5. The ${workshops.length}-Day Program (Runway · CodeZap 3.0)`}>
-        <p style={{ lineHeight: 1.6 }}>Each workshop day builds towards a target role and level. Attend in order where you can.</p>
-        <ol style={{ listStyle: "none", padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(15rem, 1fr))", gap: "0.6rem" }}>
-          {workshops.map((w) => (
-            <li key={w.n} style={{ padding: "0.7rem 0.85rem", background: "var(--glass-strong)", borderRadius: "var(--r-lg)", border: "1px solid var(--hairline)" }}>
-              <span className="chip tone-accent mono">Day {w.n}</span>
-              <div style={{ fontWeight: 600, marginTop: "0.35rem" }}>{w.title}</div>
-              <div className="hint">{w.roleText}</div>
-            </li>
-          ))}
-        </ol>
-      </GuideSection>
 
-      <GuideSection id="internships" kicker="International internships" title="6. Weekly reports for your internship">
+      <GuideSection id="internships" kicker="International internships" title="5. Weekly reports for your internship">
         <Steps
           items={[
             <>When DOS Club assigns you to a client&apos;s internship, it appears under <strong>Internships</strong> with the company, description, location, duration and dates.</>,
@@ -150,7 +137,7 @@ export default async function StudentGuide() {
         />
       </GuideSection>
 
-      <GuideSection id="privacy" title="7. How we protect your data">
+      <GuideSection id="privacy" title="6. How we protect your data">
         <ul style={{ paddingLeft: "1.2rem", display: "grid", gap: "0.4rem", lineHeight: 1.55 }}>
           <li>Only authorised DOS Club admins can see your record, and each signs in with a password <strong>and</strong> Google Authenticator.</li>
           <li>Admins see only what their role allows. Every change and export is logged.</li>
@@ -159,7 +146,7 @@ export default async function StudentGuide() {
         </ul>
       </GuideSection>
 
-      <GuideSection id="next" kicker="Coming next" title="8. Coming next">
+      <GuideSection id="next" kicker="Coming next" title="7. Coming next">
         <p style={{ lineHeight: 1.6 }}>Your full job-portal style profile is already on My profile. Coming later:</p>
         <ul style={{ columns: "16rem", paddingLeft: "1.2rem", lineHeight: 1.7 }}>
           <li>Job and internship listings matched to your target role</li>
