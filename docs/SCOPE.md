@@ -2,7 +2,7 @@
 Source: owner's chat decisions, recorded in the scenarios doc (N01-N11) and plan doc. Anything not here is not approved. Change only via a DECISIONS row.
 
 ## Product
-One app, `one.descienceosclub.com`, merging OSF (Open Source Friday), SkillsDNA (T-Portal), HackOS (hackathons) and TalentOS. Rs 1000 per student covers 52 weeks. osf.descienceosclub.com stays unchanged except the new join form, payment, result and public certificate verification pages.
+One app, `one.descienceosclub.com`, merging OSF (Open Source Friday), SkillsDNA (T-Portal), HackOS (hackathons) and TalentOS. Rs 1000 per student covers 52 weeks (college chapter students; Rs 2500 for a B2C passed-out student, see Chapters). osf.descienceosclub.com stays unchanged except the new join form, payment, result and public certificate verification pages.
 
 ## Payments and access
 - Colleges pay offline; the Super Admin activates the chapter and its seats. Individuals pay on the OSF site via Razorpay and get a personal invitation email.
@@ -15,6 +15,8 @@ One app, `one.descienceosclub.com`, merging OSF (Open Source Friday), SkillsDNA 
 - College admins and Super Admin: username + password + required two-step verification, via unlisted pages. T-Portal auth is the base (argon2, 2FA, sessions, audit log).
 
 ## Chapters (N01, N02)
+- **College chapter (DC-066):** only students currently studying in that college. Year of study: 1st to 4th year only. Rs 1000 per student.
+- **B2C (the common DOS Club chapter, individuals):** the only place "Passed out" is offered. B2C covers: (1) students of a college whose chapter was not renewed, (2) students removed from the next year's batch of their college chapter, (3) a student who joined in 1st year and wants to continue with us. Price for a B2C passed-out student: Rs 2500. Price for other B2C students: not stated (see OQ-47).
 Every student belongs to exactly one chapter. A student who registers or upgrades after the chapter expired, or has no college chapter, joins the common DOS Club chapter as an individual. Skills, Insights and Internships read students from chapters (batch = chapter; degree and department from the profile). No student upload or maintenance inside Skills.
 
 ## Attendance and certificates

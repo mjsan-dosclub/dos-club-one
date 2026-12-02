@@ -87,3 +87,4 @@
 - 2026-12-02 DC-064: OQ-46 closed: owner runs the cutover switch and watches the site. Docs only.
 - 2026-12-02 Cutover checklist written: docs/CUTOVER-CHECKLIST.md (owner runs; rehearsal items still unverified).
 - 2026-12-02 DC-065: OQ-8/9/10/11/12/13/14/3 answered. Year list now 1st-4th year + Passed out (YR01); sign-in page shows real episode/registration counts (ST01-02, src/server/public-stats.ts).
+- 2026-12-02 DC-066: SCOPE.md and DECISIONS updated: college chapter years 1st-4th at Rs 1000; Passed out and Rs 2500 for B2C only. Code NOT yet changed (first-time form still shows Passed out to everyone); OQ-47 open.
