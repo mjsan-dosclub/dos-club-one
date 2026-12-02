@@ -12,7 +12,7 @@ export default async function MemberLayout({ children }: { children: ReactNode }
   return (
     <div className="one-shell">
       <AppHeader name={me.name} />
-      <MemberNav items={[{ href: "/home", label: "Home" }, { href: "/sessions", label: "Events" }]} />
+      <MemberNav items={[{ href: "/home", label: "Home" }, { href: "/sessions", label: "Events" }, { href: "/certificates", label: "Certificates" }]} />
       <div className="m-chapter">
         <span className="one-badge one-badge-ok">Active</span>
         <span>{m?.chapter ? `${m.chapter.name} · Chapter valid until ${m.chapter.endsOn.toISOString().slice(0, 10)}` : "DOS Club"}</span>

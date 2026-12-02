@@ -1,0 +1,56 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { issueRoster, type IssueRow } from "@/server/certificates";
+import { HttpError } from "@/server/http";
+import { requirePageAdmin } from "@/server/page-auth";
+import { DataTable, PersonCell } from "@/components/admin/data-table";
+import { PageHead } from "../../../events/ui";
+import { issueAction, renameAction, revokeAction } from "../actions";
+import { IssueForm, ReasonForm } from "../forms";
+
+export const metadata = { title: { absolute: "Issue certificates · DOS Club One" } };
+
+const STATE: Record<IssueRow["state"], string> = {
+  issued: "Issued", revoked: "Revoked", ready: "Ready to issue", no_member: "Has not signed in to One", no_name: "Has not confirmed a name", under_40: "Under 40 minutes",
+};
+
+export default async function IssuePage({ params }: { params: Promise<{ eventId: string }> }) {
+  const me = await requirePageAdmin(["SUPER_ADMIN"]);
+  const { eventId } = await params;
+  if (!/^[1-9]\d{0,9}$/.test(eventId)) notFound();
+  const id = Number(eventId);
+  let r;
+  try { r = await issueRoster(me, id); } catch (e) { if (e instanceof HttpError && e.status === 404) notFound(); throw e; }
+  const shown = r.rows.filter((x) => x.eligible || x.certificate);
+  return (
+    <>
+      <PageHead title={`Issue certificates · EP ${r.event.episode_number ?? "–"}`} sub={`${r.event.title ?? ""} · certificate title: ${r.event.certificate_title ?? "not set"}`}>
+        <Link className="one-btn one-btn-ghost" href={`/platform/certificates/${id}/preview`} target="_blank">Preview one</Link>
+        <IssueForm action={issueAction.bind(null, id)} ready={r.ready} disabled={!!r.blocker} />
+      </PageHead>
+      {r.blocker && <div role="alert" className="one-error">{r.blocker}</div>}
+      <p className="one-muted">Students with 40 minutes or more in the call. Time is counted to the second.</p>
+      <div className="m-gap">
+        <DataTable
+          caption="Attendees" base={`/platform/certificates/${id}`} q={{}} rows={shown} getKey={(x) => x.registration_id} empty="Nobody has 40 minutes or more yet."
+          columns={[
+            { header: "Student", width: "2fr", render: (x) => <PersonCell name={x.student_name} sub={x.email} /> },
+            { header: "Time in call", render: (x) => `${Math.floor(x.seconds / 60)}:${String(Math.floor(x.seconds % 60)).padStart(2, "0")}` },
+            { header: "Result", render: (x) => x.result },
+            { header: "Certificate", width: "1.4fr", render: (x) => STATE[x.state] },
+            {
+              header: "Actions", width: "2.2fr",
+              render: (x) => x.member_id && (x.state === "issued" || x.state === "ready" || x.state === "revoked") ? (
+                <details>
+                  <summary>Change name or revoke</summary>
+                  <ReasonForm action={renameAction.bind(null, id, x.member_id)} label="Change name" fields={[{ name: "name", label: "Name on certificates", placeholder: "Full name" }, { name: "reason", label: "Reason" }]} />
+                  {x.certificate?.status === "ISSUED" && <ReasonForm danger action={revokeAction.bind(null, id, x.certificate.certificateId)} label="Revoke" fields={[{ name: "reason", label: "Reason" }]} />}
+                </details>
+              ) : null,
+            },
+          ]}
+        />
+      </div>
+    </>
+  );
+}

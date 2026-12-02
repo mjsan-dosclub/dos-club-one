@@ -84,6 +84,8 @@ describe("Guardrails", () => {
       "/events", "/events/new", "/events/[id]/edit", "/events/[id]/roster", "/events/[id]/attendance", "/events/[id]/review", "/events/[id]/hall-of-fame", "/contacts/[id]", "/members/[id]", "/events/[id]/archive", "/events/[id]/trash", "/events/past", "/events/archived", "/events/trash",
       // DC-053: M3c student area
       "/home", "/sessions", "/sessions/[id]",
+      // DC-053, DC-055: M3c step 2 certificates
+      "/certificates", "/platform/certificates", "/platform/certificates/[eventId]", "/verify/[id]",
       // CP-1 / INT-1..3: career plan split + international internships
       "/student/career-plan", "/student/internships", "/internships", "/internships/[id]",
     ]);

@@ -1,5 +1,5 @@
 {
-  "_note": "GRD-06 allowlist. PROJECT_PLAN \u00a77 list + additions recorded in docs/DECISIONS.md (DEP-1). Adding a package here needs a PM decision.",
+  "_note": "GRD-06 allowlist. PROJECT_PLAN §7 list + additions recorded in docs/DECISIONS.md (DEP-1). Adding a package here needs a PM decision.",
   "planned": [
     "next",
     "react",
@@ -25,7 +25,7 @@
     "@prisma/adapter-pg": "Prisma 7 requires a driver adapter for PostgreSQL",
     "pg": "PostgreSQL driver used by the adapter and the test DB reset",
     "dotenv": "Prisma 7 no longer loads .env automatically (prisma.config.ts)",
-    "qrcode": "Renders the Google Authenticator QR code server-side as a data URL",
+    "qrcode": "Makes the QR code on the certificate. Owner approved 2026-12-02 (DECISIONS DC-055)",
     "libphonenumber-js": "Validates Indian mobile numbers to E.164 (P3, UPL-05)",
     "server-only": "Build-time guard that server modules never reach the browser bundle",
     "embedded-postgres": "Local Postgres for dev/tests without Docker (ENV-1); dev only",
@@ -36,11 +36,13 @@
     "@types/react-dom": "types",
     "@types/papaparse": "types",
     "@types/pg": "types",
-    "@types/qrcode": "types",
+    "@types/qrcode": "Type definitions for qrcode (dev only; no code). Covered by the DC-055 approval of qrcode",
     "react-quill-new": "DC-040 rich text editor",
     "sanitize-html": "DC-040 clean saved rich text",
     "@types/sanitize-html": "DC-040 types for sanitize-html",
     "sharp": "DC-044 image shrinking for media upload",
-    "react-easy-crop": "DC-045 interactive crop for event pictures"
+    "react-easy-crop": "DC-045 interactive crop for event pictures",
+    "@napi-rs/canvas": "Draws the certificate PNG over the approved background with the bundled fonts. Owner approved 2026-12-02 (DECISIONS DC-055)",
+    "pdf-lib": "Wraps the certificate image in a PDF page. Owner approved 2026-12-02 (DECISIONS DC-055)"
   }
 }

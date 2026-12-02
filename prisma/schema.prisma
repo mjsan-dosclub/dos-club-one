@@ -23,29 +23,28 @@ enum Role {
 }
 
 model AdminUser {
-  id             String         @id @default(uuid())
-  email          String         @unique
-  name           String
-  role           Role
-  passwordHash   String
-  totpSecretEnc  String?
-  totpEnabled    Boolean        @default(false)
-  totpLastStep   Int?
-  failedAttempts Int            @default(0)
-  lockedUntil    DateTime?
-  lastLoginAt    DateTime?
-  isActive       Boolean        @default(true)
-  canExport      Boolean        @default(false) // only meaningful for VIEWER (D12)
-  mustChangePassword Boolean    @default(false) // set for a College admin created with a one-time password (DC-015); cleared when they choose their own
-  tablePrefs     Json?
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
-  recoveryCodes  RecoveryCode[]
-  sessions       Session[]
-  chapterAdmin   ChapterAdmin?
+  id                 String         @id @default(uuid())
+  email              String         @unique
+  name               String
+  role               Role
+  passwordHash       String
+  totpSecretEnc      String?
+  totpEnabled        Boolean        @default(false)
+  totpLastStep       Int?
+  failedAttempts     Int            @default(0)
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
+  isActive           Boolean        @default(true)
+  canExport          Boolean        @default(false) // only meaningful for VIEWER (D12)
+  mustChangePassword Boolean        @default(false) // set for a College admin created with a one-time password (DC-015); cleared when they choose their own
+  tablePrefs         Json?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  recoveryCodes      RecoveryCode[]
+  sessions           Session[]
+  chapterAdmin       ChapterAdmin?
 
   @@map("admin_users")
-
   @@schema("public")
 }
 
@@ -58,7 +57,6 @@ model RecoveryCode {
 
   @@index([adminId])
   @@map("recovery_codes")
-
   @@schema("public")
 }
 
@@ -75,7 +73,6 @@ model Session {
 
   @@index([adminId])
   @@map("sessions")
-
   @@schema("public")
 }
 
@@ -86,7 +83,6 @@ model RateLimit {
   lockedUntil DateTime?
 
   @@map("rate_limits")
-
   @@schema("public")
 }
 
@@ -106,7 +102,6 @@ model Institution {
   students  Student[]
 
   @@map("institutions")
-
   @@schema("public")
 }
 
@@ -129,7 +124,6 @@ model Degree {
   students  Student[]
 
   @@map("degrees")
-
   @@schema("public")
 }
 
@@ -145,7 +139,6 @@ model Department {
   students  Student[]
 
   @@map("departments")
-
   @@schema("public")
 }
 
@@ -158,7 +151,6 @@ model DepartmentAlias {
 
   @@index([departmentId])
   @@map("department_aliases")
-
   @@schema("public")
 }
 
@@ -176,7 +168,6 @@ model Batch {
   workshopSessions WorkshopSession[]
 
   @@map("batches")
-
   @@schema("public")
 }
 
@@ -191,7 +182,6 @@ model ColourTeam {
   students  Student[]
 
   @@map("colour_teams")
-
   @@schema("public")
 }
 
@@ -208,7 +198,6 @@ model StudentStatus {
   students      Student[]
 
   @@map("student_statuses")
-
   @@schema("public")
 }
 
@@ -285,7 +274,6 @@ model Student {
   @@index([graduationYear])
   @@index([createdAt])
   @@map("students")
-
   @@schema("public")
 }
 
@@ -294,7 +282,6 @@ model CodeCounter {
   last Int @default(0)
 
   @@map("code_counters")
-
   @@schema("public")
 }
 
@@ -340,7 +327,6 @@ model UploadJob {
 
   @@index([uploadedById, createdAt])
   @@map("upload_jobs")
-
   @@schema("public")
 }
 
@@ -358,7 +344,6 @@ model UploadRow {
 
   @@unique([jobId, rowNo])
   @@map("upload_rows")
-
   @@schema("public")
 }
 
@@ -381,7 +366,6 @@ model AuditLog {
   @@index([actorId])
   @@index([createdAt])
   @@map("audit_logs")
-
   @@schema("public")
 }
 
@@ -394,7 +378,6 @@ model OntCategory {
   roles         OntRole[]
 
   @@map("ontology_categories")
-
   @@schema("public")
 }
 
@@ -407,7 +390,6 @@ model OntSubcategory {
   skills     OntSkill[]
 
   @@map("ontology_subcategories")
-
   @@schema("public")
 }
 
@@ -427,7 +409,6 @@ model OntSkill {
   studentSkills StudentSkill[]
 
   @@map("ontology_skills")
-
   @@schema("public")
 }
 
@@ -449,7 +430,6 @@ model OntRole {
   students      Student[]
 
   @@map("ontology_roles")
-
   @@schema("public")
 }
 
@@ -463,7 +443,6 @@ model OntRoleSkill {
   @@id([roleId, skillCode])
   @@index([skillCode])
   @@map("ontology_role_skills")
-
   @@schema("public")
 }
 
@@ -480,7 +459,6 @@ model OntRoadmapStep {
 
   @@unique([roleId, sort])
   @@map("ontology_roadmap_steps")
-
   @@schema("public")
 }
 
@@ -490,7 +468,6 @@ model OntLevel {
   description String
 
   @@map("ontology_levels")
-
   @@schema("public")
 }
 
@@ -502,7 +479,6 @@ model OntWorkshop {
   attendances      Attendance[]
 
   @@map("ontology_workshops")
-
   @@schema("public")
 }
 
@@ -526,7 +502,6 @@ model StudentUser {
   sessions              StudentSession[]
 
   @@map("student_users")
-
   @@schema("public")
 }
 
@@ -539,7 +514,6 @@ model StudentRecoveryCode {
 
   @@index([studentUserId])
   @@map("student_recovery_codes")
-
   @@schema("public")
 }
 
@@ -556,7 +530,6 @@ model StudentSession {
 
   @@index([studentUserId])
   @@map("student_sessions")
-
   @@schema("public")
 }
 
@@ -577,7 +550,6 @@ model StudentSkill {
   @@id([studentId, skillCode])
   @@index([skillCode])
   @@map("student_skills")
-
   @@schema("public")
 }
 
@@ -598,7 +570,6 @@ model StudentProject {
 
   @@index([studentId])
   @@map("student_projects")
-
   @@schema("public")
 }
 
@@ -622,7 +593,6 @@ model WorkshopSession {
 
   @@id([batchId, workshopN])
   @@map("workshop_sessions")
-
   @@schema("public")
 }
 
@@ -638,7 +608,6 @@ model Attendance {
   @@id([studentId, workshopN])
   @@index([workshopN])
   @@map("attendance")
-
   @@schema("public")
 }
 
@@ -661,7 +630,6 @@ model StudentProfile {
   student            Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@map("student_profiles")
-
   @@schema("public")
 }
 
@@ -685,7 +653,6 @@ model StudentEducation {
 
   @@index([studentId])
   @@map("student_educations")
-
   @@schema("public")
 }
 
@@ -707,7 +674,6 @@ model StudentInternship {
 
   @@index([studentId])
   @@map("student_internships")
-
   @@schema("public")
 }
 
@@ -728,7 +694,6 @@ model StudentCertification {
 
   @@index([studentId])
   @@map("student_certifications")
-
   @@schema("public")
 }
 
@@ -747,7 +712,6 @@ model StudentAccomplishment {
 
   @@index([studentId])
   @@map("student_accomplishments")
-
   @@schema("public")
 }
 
@@ -764,7 +728,6 @@ model StudentTool {
 
   @@unique([studentId, nameKey])
   @@map("student_tools")
-
   @@schema("public")
 }
 
@@ -777,7 +740,6 @@ model StudentResume {
   student    Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@map("student_resumes")
-
   @@schema("public")
 }
 
@@ -804,7 +766,6 @@ model InternshipProgram {
 
   @@index([status])
   @@map("internship_programs")
-
   @@schema("public")
 }
 
@@ -822,7 +783,6 @@ model InternshipAssignment {
   @@unique([programId, studentId])
   @@index([studentId])
   @@map("internship_assignments")
-
   @@schema("public")
 }
 
@@ -845,7 +805,6 @@ model WeeklyReport {
 
   @@unique([assignmentId, weekNo])
   @@map("weekly_reports")
-
   @@schema("public")
 }
 
@@ -870,29 +829,33 @@ enum IdentityProvider {
 }
 
 model Member {
-  id            String           @id @default(uuid())
-  name          String
-  email         String
-  emailKey      String           @unique // normaliseEmail(email) (I04); the stored email stays as typed
-  status        MemberStatus     @default(INVITED)
-  activatedAt   DateTime?
-  deactivatedAt DateTime?
+  id                         String         @id @default(uuid())
+  name                       String
+  email                      String
+  emailKey                   String         @unique // normaliseEmail(email) (I04); the stored email stays as typed
+  status                     MemberStatus   @default(INVITED)
+  activatedAt                DateTime?
+  deactivatedAt              DateTime?
   // First-time registration (canvas 02-FirstTime). `registeredAt` null = still has to register. Chapter/college link comes in M2.
-  mobile        String?
-  yearOfStudy   String?
-  college       String?
-  whatsappOptIn Boolean          @default(false)
-  consentedAt   DateTime?
-  registeredAt  DateTime?
+  mobile                     String?
+  yearOfStudy                String?
+  college                    String?
+  whatsappOptIn              Boolean        @default(false)
+  consentedAt                DateTime?
+  registeredAt               DateTime?
   // null = the common DOS Club chapter (every student belongs to exactly one chapter, canvas 39). Seats used = members of a chapter who are not deactivated.
-  chapterId     String?
-  chapter       Chapter?         @relation(fields: [chapterId], references: [id])
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
-  identities    IdentityLink[]
-  invites       Invite[]
-  emailMessages EmailMessage[]
-  session       MemberSession?
+  chapterId                  String?
+  chapter                    Chapter?       @relation(fields: [chapterId], references: [id])
+  createdAt                  DateTime       @default(now())
+  updatedAt                  DateTime       @updatedAt
+  identities                 IdentityLink[]
+  invites                    Invite[]
+  emailMessages              EmailMessage[]
+  session                    MemberSession?
+  // The name the student confirmed for certificates (DC-055); afterwards only Super Admin changes it, with a reason.
+  certificateName            String?
+  certificateNameConfirmedAt DateTime?
+  certificates               Certificate[]
 
   @@index([chapterId])
   @@map("members")
@@ -931,17 +894,17 @@ model Invite {
 
 /// Own session store (not JWT). `memberId` is unique, so a member has at most one active session: a new sign-in replaces the old row.
 model MemberSession {
-  id         String   @id // sha256(token)
-  memberId   String   @unique
-  createdAt  DateTime @default(now())
-  lastSeenAt DateTime @default(now())
+  id         String    @id // sha256(token)
+  memberId   String    @unique
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
   expiresAt  DateTime
   ip         String?
   userAgent  String?
   // Set when this sign-in replaced another device's session, so that device can be told "signed in elsewhere" (canvas 06/07).
   previousId String?
   replacedAt DateTime?
-  member     Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  member     Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
 
   @@index([previousId])
   @@map("member_sessions")
@@ -960,23 +923,23 @@ enum ChapterKind {
 /// A college chapter (seats bought offline, 52-week term) or the one common DOS Club chapter (id "common", always on).
 /// Status (not started, active, grace, expired) is computed from the dates in src/lib/chapter.ts, never stored.
 model Chapter {
-  id         String       @id @default(uuid())
-  kind       ChapterKind  @default(COLLEGE)
-  name       String
-  website    String?
-  seats      Int? // null for the common chapter
-  startsOn   DateTime     @db.Date
-  endsOn     DateTime     @db.Date // start + 52 weeks, stored so a term never shifts later
-  paymentRef String? // offline payment reference
-  adminName  String?
-  adminEmail String?
-  extraEmail String? // receives chapter notices only, cannot sign in
-  createdBy  String? // AdminUser id of the Super Admin
-  createdAt  DateTime     @default(now())
+  id          String         @id @default(uuid())
+  kind        ChapterKind    @default(COLLEGE)
+  name        String
+  website     String?
+  seats       Int? // null for the common chapter
+  startsOn    DateTime       @db.Date
+  endsOn      DateTime       @db.Date // start + 52 weeks, stored so a term never shifts later
+  paymentRef  String? // offline payment reference
+  adminName   String?
+  adminEmail  String?
+  extraEmail  String? // receives chapter notices only, cannot sign in
+  createdBy   String? // AdminUser id of the Super Admin
+  createdAt   DateTime       @default(now())
   suspendedAt DateTime? // set while a Super Admin has suspended the chapter (DC-025); students and the college admin are blocked
   deletedAt   DateTime? // soft delete into the Recycle bin (DC-025); only an empty chapter can be deleted
-  members    Member[]
-  admins     ChapterAdmin[]
+  members     Member[]
+  admins      ChapterAdmin[]
 
   @@map("chapters")
   @@schema("one")
@@ -1002,6 +965,46 @@ enum EmailStatus {
   BOUNCED
   FAILED
 
+  @@schema("one")
+}
+
+enum CertificateKind {
+  PARTICIPATION
+  RECOGNITION
+
+  @@schema("one")
+}
+
+enum CertificateStatus {
+  ISSUED
+  REVOKED
+
+  @@schema("one")
+}
+
+/// A certificate for one session (DC-053, DC-055). The name, title and date are frozen at issuance. No speaker details are stored.
+model Certificate {
+  id               String            @id @default(uuid())
+  certificateId    String            @unique // random OSF-XXXX-XXXX-XXXX, no episode inside
+  kind             CertificateKind   @default(PARTICIPATION)
+  status           CertificateStatus @default(ISSUED)
+  memberId         String
+  member           Member            @relation(fields: [memberId], references: [id])
+  episodeId        Int // osf.episodes.id (no foreign key across schemas)
+  episodeNumber    Int
+  recipientName    String
+  certificateTitle String
+  sessionDate      DateTime          @db.Date
+  seconds          Int
+  issuedAt         DateTime          @default(now())
+  issuedBy         String?
+  revokedAt        DateTime?
+  revokedBy        String?
+  revokedReason    String?
+
+  @@unique([memberId, episodeId, kind])
+  @@index([episodeId])
+  @@map("certificates")
   @@schema("one")
 }
 
@@ -1037,13 +1040,13 @@ model OsfAdminLoginAttempts {
 }
 
 model OsfAttendanceAudit {
-  id              Int      @id @default(autoincrement())
+  id              Int         @id @default(autoincrement())
   episode_id      Int
   registration_id Int?
   action          String
   detail          String
   admin_id        Int?
-  created_at      DateTime @default(now()) @db.Timestamptz(6)
+  created_at      DateTime    @default(now()) @db.Timestamptz(6)
   episodes        OsfEpisodes @relation(fields: [episode_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@map("attendance_audit")
@@ -1051,11 +1054,11 @@ model OsfAttendanceAudit {
 }
 
 model OsfAttendanceOverrides {
-  registration_id       Int                   @id
+  registration_id       Int                     @id
   status                String
   note                  String
   updated_by            Int?
-  updated_at            DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime                @default(now()) @db.Timestamptz(6)
   episode_registrations OsfEpisodeRegistrations @relation(fields: [registration_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@map("attendance_overrides")
@@ -1063,21 +1066,21 @@ model OsfAttendanceOverrides {
 }
 
 model OsfAttendanceParticipants {
-  id                    String                 @id
+  id                    String                   @id
   episode_id            Int
   registration_id       Int?
   registrant_id         String?
   email                 String?
-  name                  String                 @default("")
-  join_time             DateTime?              @db.Timestamptz(6)
-  leave_time            DateTime?              @db.Timestamptz(6)
+  name                  String                   @default("")
+  join_time             DateTime?                @db.Timestamptz(6)
+  leave_time            DateTime?                @db.Timestamptz(6)
   duration_seconds      Int
-  match_method          String                 @default("unmatched")
+  match_method          String                   @default("unmatched")
   duplicate_of          String?
   review_note           String?
   reviewed_by           Int?
-  reviewed_at           DateTime?              @db.Timestamptz(6)
-  episodes              OsfEpisodes               @relation(fields: [episode_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  reviewed_at           DateTime?                @db.Timestamptz(6)
+  episodes              OsfEpisodes              @relation(fields: [episode_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   episode_registrations OsfEpisodeRegistrations? @relation(fields: [registration_id], references: [id], onUpdate: NoAction)
 
   @@index([episode_id], map: "attendance_participants_episode_idx")
@@ -1087,13 +1090,13 @@ model OsfAttendanceParticipants {
 }
 
 model OsfAttendanceSyncs {
-  episode_id        Int      @id
+  episode_id        Int         @id
   meeting_uuid      String
-  threshold_minutes Int      @default(30)
+  threshold_minutes Int         @default(30)
   source            String
-  synced_at         DateTime @default(now()) @db.Timestamptz(6)
+  synced_at         DateTime    @default(now()) @db.Timestamptz(6)
   synced_by         Int?
-  report_complete   Boolean  @default(false)
+  report_complete   Boolean     @default(false)
   episodes          OsfEpisodes @relation(fields: [episode_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@map("attendance_syncs")
@@ -1101,10 +1104,10 @@ model OsfAttendanceSyncs {
 }
 
 model OsfAttendanceTasks {
-  episode_id      Int      @id
-  status          String   @default("pending")
-  next_attempt_at DateTime @default(now()) @db.Timestamptz(6)
-  attempts        Int      @default(0)
+  episode_id      Int         @id
+  status          String      @default("pending")
+  next_attempt_at DateTime    @default(now()) @db.Timestamptz(6)
+  attempts        Int         @default(0)
   last_error      String?
   episodes        OsfEpisodes @relation(fields: [episode_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
@@ -1124,24 +1127,24 @@ model OsfDomains {
 }
 
 model OsfEpisodeRegistrations {
-  id                         Int                       @id @default(autoincrement())
+  id                         Int                         @id @default(autoincrement())
   student_id                 Int?
   episode_id                 Int?
-  registered_at              DateTime?                 @default(now()) @db.Timestamp(6)
+  registered_at              DateTime?                   @default(now()) @db.Timestamp(6)
   whatsapp_opt_in            Boolean?
-  whatsapp_consent_at        DateTime?                 @db.Timestamptz(6)
+  whatsapp_consent_at        DateTime?                   @db.Timestamptz(6)
   whatsapp_notice_version    String?
   whatsapp_notice_text       String?
   whatsapp_consent_number    String?
   whatsapp_consent_source    String?
-  whatsapp_withdrawn_at      DateTime?                 @db.Timestamptz(6)
+  whatsapp_withdrawn_at      DateTime?                   @db.Timestamptz(6)
   whatsapp_withdrawn_by      Int?
   whatsapp_withdrawal_source String?
   added_by_admin_id          Int?
   attendance_overrides       OsfAttendanceOverrides?
   attendance_participants    OsfAttendanceParticipants[]
-  episodes                   OsfEpisodes?                 @relation(fields: [episode_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  students                   OsfStudents?                 @relation(fields: [student_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  episodes                   OsfEpisodes?                @relation(fields: [episode_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  students                   OsfStudents?                @relation(fields: [student_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   zoom_registration_jobs     OsfZoomRegistrationJobs?
 
   @@index([episode_id, registered_at(sort: Desc), id(sort: Desc)], map: "er_episode_recent_idx")
@@ -1154,7 +1157,7 @@ model OsfEpisodeRegistrations {
 model OsfEpisodeSpeakers {
   episode_id Int
   speaker_id Int
-  sort       Int      @default(0) @db.SmallInt
+  sort       Int         @default(0) @db.SmallInt
   episodes   OsfEpisodes @relation(fields: [episode_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   speakers   OsfSpeakers @relation(fields: [speaker_id], references: [id], onUpdate: NoAction)
 
@@ -1180,35 +1183,35 @@ model OsfEpisodeTrash {
 }
 
 model OsfEpisodes {
-  id                      Int                       @id @default(autoincrement())
-  episode_number          Int?                      @unique
-  title                   String?                   @db.VarChar(255)
+  id                      Int                         @id @default(autoincrement())
+  episode_number          Int?                        @unique
+  title                   String?                     @db.VarChar(255)
   description             String?
-  event_date              DateTime?                 @db.Timestamp(6)
-  event_time              String?                   @db.VarChar(50)
-  presenter_name          String?                   @db.VarChar(255)
-  presenter_designation   String?                   @db.VarChar(255)
+  event_date              DateTime?                   @db.Timestamp(6)
+  event_time              String?                     @db.VarChar(50)
+  presenter_name          String?                     @db.VarChar(255)
+  presenter_designation   String?                     @db.VarChar(255)
   presenter_photo_url     String?
-  is_active               Boolean?                  @default(true)
+  is_active               Boolean?                    @default(true)
   cover_photo_url         String?
   past_cover_photo_url    String?
   meta_description        String?
-  event_mode              String?                   @default("Online") @db.VarChar(50)
-  reminder_sent           Boolean?                  @default(false)
-  is_registration_open    Boolean?                  @default(true)
-  zoom_meeting_id         String?                   @db.VarChar(11)
-  is_silent               Boolean                   @default(false)
-  starting_now_sent       Boolean                   @default(false)
-  is_test                 Boolean                   @default(false)
-  archived_at             DateTime?                 @db.Timestamptz(6)
+  event_mode              String?                     @default("Online") @db.VarChar(50)
+  reminder_sent           Boolean?                    @default(false)
+  is_registration_open    Boolean?                    @default(true)
+  zoom_meeting_id         String?                     @db.VarChar(11)
+  is_silent               Boolean                     @default(false)
+  starting_now_sent       Boolean                     @default(false)
+  is_test                 Boolean                     @default(false)
+  archived_at             DateTime?                   @db.Timestamptz(6)
   domain                  String?
-  agenda                  Json                      @default("[]")
+  agenda                  Json                        @default("[]")
   short_blurb             String?
   recap                   String?
   lounge_notes            String?
   recording_url           String?
-  materials               Json                      @default("[]")
-  certificate_title String?
+  materials               Json                        @default("[]")
+  certificate_title       String?
   attendance_audit        OsfAttendanceAudit[]
   attendance_participants OsfAttendanceParticipants[]
   attendance_syncs        OsfAttendanceSyncs?
@@ -1224,7 +1227,7 @@ model OsfEpisodes {
 }
 
 model OsfHallOfFame {
-  id                Int      @id @default(autoincrement())
+  id                Int         @id @default(autoincrement())
   episode_id        Int
   award             String
   registration_id   Int?
@@ -1232,9 +1235,9 @@ model OsfHallOfFame {
   college           String?
   stat              String?
   photo_url         String?
-  consent_confirmed Boolean  @default(false)
-  is_published      Boolean  @default(false)
-  updated_at        DateTime @default(now()) @db.Timestamptz(6)
+  consent_confirmed Boolean     @default(false)
+  is_published      Boolean     @default(false)
+  updated_at        DateTime    @default(now()) @db.Timestamptz(6)
   episodes          OsfEpisodes @relation(fields: [episode_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@unique([episode_id, award])
@@ -1243,13 +1246,13 @@ model OsfHallOfFame {
 }
 
 model OsfInviteBatches {
-  id                   String              @id @db.Uuid
-  campaign_id          String              @db.Uuid
+  id                   String                @id @db.Uuid
+  campaign_id          String                @db.Uuid
   group_id             String?
   provider_campaign_id String?
-  status               String              @default("preparing")
-  created_at           DateTime            @default(now()) @db.Timestamptz(6)
-  submitted_at         DateTime?           @db.Timestamptz(6)
+  status               String                @default("preparing")
+  created_at           DateTime              @default(now()) @db.Timestamptz(6)
+  submitted_at         DateTime?             @db.Timestamptz(6)
   last_error           String?
   provider_diagnostic  Json?
   invite_campaigns     OsfInviteCampaigns    @relation(fields: [campaign_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
@@ -1260,25 +1263,25 @@ model OsfInviteBatches {
 }
 
 model OsfInviteCampaigns {
-  id                      String                    @id @db.Uuid
+  id                      String                     @id @db.Uuid
   episode_id              Int
   subject                 String
   body                    String
   batch_size              Int
   interval_minutes        Int
-  status                  String                    @default("draft")
-  next_batch_at           DateTime                  @default(now()) @db.Timestamptz(6)
-  created_at              DateTime                  @default(now()) @db.Timestamptz(6)
+  status                  String                     @default("draft")
+  next_batch_at           DateTime                   @default(now()) @db.Timestamptz(6)
+  created_at              DateTime                   @default(now()) @db.Timestamptz(6)
   created_by              Int?
   last_error              String?
-  reports_synced_at       DateTime?                 @db.Timestamptz(6)
-  pause_after_first_batch Boolean                   @default(true)
-  pilot_reviewed_at       DateTime?                 @db.Timestamptz(6)
-  deleted_at              DateTime?                 @db.Timestamptz(6)
+  reports_synced_at       DateTime?                  @db.Timestamptz(6)
+  pause_after_first_batch Boolean                    @default(true)
+  pilot_reviewed_at       DateTime?                  @db.Timestamptz(6)
+  deleted_at              DateTime?                  @db.Timestamptz(6)
   deleted_by              Int?
-  started_at              DateTime?                 @db.Timestamptz(6)
+  started_at              DateTime?                  @db.Timestamptz(6)
   invite_batches          OsfInviteBatches[]
-  episodes                OsfEpisodes                  @relation(fields: [episode_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  episodes                OsfEpisodes                @relation(fields: [episode_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   invite_delivery_imports OsfInviteDeliveryImports[]
   invite_recipients       OsfInviteRecipients[]
 
@@ -1287,10 +1290,10 @@ model OsfInviteCampaigns {
 }
 
 model OsfInviteDeliveryImports {
-  id               Int               @id @default(autoincrement())
-  campaign_id      String?           @db.Uuid
+  id               Int                 @id @default(autoincrement())
+  campaign_id      String?             @db.Uuid
   imported_by      Int?
-  imported_at      DateTime          @default(now()) @db.Timestamptz(6)
+  imported_at      DateTime            @default(now()) @db.Timestamptz(6)
   row_count        Int
   invite_campaigns OsfInviteCampaigns? @relation(fields: [campaign_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
@@ -1299,24 +1302,24 @@ model OsfInviteDeliveryImports {
 }
 
 model OsfInviteRecipients {
-  id               Int              @id @default(autoincrement())
-  campaign_id      String           @db.Uuid
-  batch_id         String?          @db.Uuid
+  id               Int                @id @default(autoincrement())
+  campaign_id      String             @db.Uuid
+  batch_id         String?            @db.Uuid
   email            String
-  full_name        String           @default("")
-  college          String           @default("")
-  department       String           @default("")
-  year             String           @default("")
-  send_status      String           @default("queued")
+  full_name        String             @default("")
+  college          String             @default("")
+  department       String             @default("")
+  year             String             @default("")
+  send_status      String             @default("queued")
   skip_reason      String?
-  sent_at          DateTime?        @db.Timestamptz(6)
-  opened_at        DateTime?        @db.Timestamptz(6)
-  clicked_at       DateTime?        @db.Timestamptz(6)
-  hard_bounced_at  DateTime?        @db.Timestamptz(6)
-  soft_bounced_at  DateTime?        @db.Timestamptz(6)
-  unsubscribed_at  DateTime?        @db.Timestamptz(6)
-  complained_at    DateTime?        @db.Timestamptz(6)
-  delivered_at     DateTime?        @db.Timestamptz(6)
+  sent_at          DateTime?          @db.Timestamptz(6)
+  opened_at        DateTime?          @db.Timestamptz(6)
+  clicked_at       DateTime?          @db.Timestamptz(6)
+  hard_bounced_at  DateTime?          @db.Timestamptz(6)
+  soft_bounced_at  DateTime?          @db.Timestamptz(6)
+  unsubscribed_at  DateTime?          @db.Timestamptz(6)
+  complained_at    DateTime?          @db.Timestamptz(6)
+  delivered_at     DateTime?          @db.Timestamptz(6)
   delivery_source  String?
   invite_batches   OsfInviteBatches?  @relation(fields: [batch_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   invite_campaigns OsfInviteCampaigns @relation(fields: [campaign_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
@@ -1346,15 +1349,15 @@ model OsfInviteSuppressions {
 }
 
 model OsfLoungeCodes {
-  id             Int       @id @default(autoincrement())
+  id             Int         @id @default(autoincrement())
   student_id     Int
   code_hash      String
-  attempts       Int       @default(0) @db.SmallInt
-  expires_at     DateTime  @db.Timestamptz(6)
-  used_at        DateTime? @db.Timestamptz(6)
-  created_at     DateTime  @default(now()) @db.Timestamptz(6)
+  attempts       Int         @default(0) @db.SmallInt
+  expires_at     DateTime    @db.Timestamptz(6)
+  used_at        DateTime?   @db.Timestamptz(6)
+  created_at     DateTime    @default(now()) @db.Timestamptz(6)
   episode_number Int?
-  students       OsfStudents  @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  students       OsfStudents @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@index([student_id, created_at(sort: Desc)], map: "lounge_codes_student_idx")
   @@map("lounge_codes")
@@ -1457,7 +1460,7 @@ model OsfSpeakerApplications {
 }
 
 model OsfSpeakers {
-  id               Int                @id @default(autoincrement())
+  id               Int                  @id @default(autoincrement())
   name             String
   honorific        String?
   designation      String?
@@ -1465,11 +1468,11 @@ model OsfSpeakers {
   bio              String?
   photo_url        String?
   linkedin_url     String?
-  domains          String[]           @default([])
-  is_published     Boolean            @default(true)
-  created_at       DateTime           @default(now()) @db.Timestamptz(6)
-  updated_at       DateTime           @default(now()) @db.Timestamptz(6)
-  is_featured      Boolean            @default(false)
+  domains          String[]             @default([])
+  is_published     Boolean              @default(true)
+  created_at       DateTime             @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime             @default(now()) @db.Timestamptz(6)
+  is_featured      Boolean              @default(false)
   episode_speakers OsfEpisodeSpeakers[]
   tips             OsfTips[]
 
@@ -1478,19 +1481,19 @@ model OsfSpeakers {
 }
 
 model OsfStudents {
-  id                    Int                     @id @default(autoincrement())
-  email                 String?                 @unique @db.VarChar(255)
-  whatsapp_number       String?                 @unique @db.VarChar(50)
-  full_name             String?                 @db.VarChar(255)
-  gender                String?                 @db.VarChar(50)
-  college               String?                 @db.VarChar(255)
-  degree                String?                 @db.VarChar(255)
-  department            String?                 @db.VarChar(255)
-  year_of_study         String?                 @db.VarChar(50)
-  is_dos_club_member    String?                 @db.VarChar(50)
+  id                    Int                       @id @default(autoincrement())
+  email                 String?                   @unique @db.VarChar(255)
+  whatsapp_number       String?                   @unique @db.VarChar(50)
+  full_name             String?                   @db.VarChar(255)
+  gender                String?                   @db.VarChar(50)
+  college               String?                   @db.VarChar(255)
+  degree                String?                   @db.VarChar(255)
+  department            String?                   @db.VarChar(255)
+  year_of_study         String?                   @db.VarChar(50)
+  is_dos_club_member    String?                   @db.VarChar(50)
   excited_topic         String?
-  created_at            DateTime?               @default(now()) @db.Timestamp(6)
-  country_code          String?                 @default("+91") @db.VarChar(10)
+  created_at            DateTime?                 @default(now()) @db.Timestamp(6)
+  country_code          String?                   @default("+91") @db.VarChar(10)
   episode_registrations OsfEpisodeRegistrations[]
   lounge_codes          OsfLoungeCodes[]
 
@@ -1499,15 +1502,15 @@ model OsfStudents {
 }
 
 model OsfTips {
-  id             Int       @id @default(autoincrement())
+  id             Int          @id @default(autoincrement())
   text           String
   episode_id     Int?
   speaker_id     Int?
   domain         String?
-  is_tip_of_week Boolean   @default(false)
-  published_at   DateTime? @db.Timestamptz(6)
-  created_at     DateTime  @default(now()) @db.Timestamptz(6)
-  updated_at     DateTime  @default(now()) @db.Timestamptz(6)
+  is_tip_of_week Boolean      @default(false)
+  published_at   DateTime?    @db.Timestamptz(6)
+  created_at     DateTime     @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime     @default(now()) @db.Timestamptz(6)
   episodes       OsfEpisodes? @relation(fields: [episode_id], references: [id], onUpdate: NoAction)
   speakers       OsfSpeakers? @relation(fields: [speaker_id], references: [id], onUpdate: NoAction)
 
@@ -1516,18 +1519,18 @@ model OsfTips {
 }
 
 model OsfZoomRegistrationJobs {
-  registration_id       Int                   @id
-  meeting_id            String                @db.VarChar(11)
-  status                String                @default("pending")
-  attempts              Int                   @default(0)
-  next_attempt_at       DateTime              @default(now()) @db.Timestamptz(6)
+  registration_id       Int                     @id
+  meeting_id            String                  @db.VarChar(11)
+  status                String                  @default("pending")
+  attempts              Int                     @default(0)
+  next_attempt_at       DateTime                @default(now()) @db.Timestamptz(6)
   registrant_id         String?
   join_url              String?
   last_error            String?
-  invitation_status     String                @default("pending")
-  invitation_sent_at    DateTime?             @db.Timestamptz(6)
+  invitation_status     String                  @default("pending")
+  invitation_sent_at    DateTime?               @db.Timestamptz(6)
   invitation_message_id String?
-  zoom_registered_at    DateTime?             @db.Timestamptz(6)
+  zoom_registered_at    DateTime?               @db.Timestamptz(6)
   episode_registrations OsfEpisodeRegistrations @relation(fields: [registration_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@map("zoom_registration_jobs")

@@ -10,6 +10,7 @@ import { dayLabel, epLabel, RegisterButton, statusLabel } from "../session-parts
 export const metadata = { title: { absolute: "Events · DOS Club One" } };
 
 const CERT: Record<CertificateColumn, string> = {
+  download: "Download",
   dash: "—",
   eligible: "Not issued yet",
   needs_40: "Needs 40 min",
@@ -33,7 +34,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
             { header: "Session", width: "2.4fr", render: (r) => <Link className="dt-name" href={`/sessions/${r.id}`}>{epLabel(r.episode_number, r.title)}</Link> },
             { header: "Date", width: "1fr", render: (r) => dayLabel(r.event_date) },
             { header: "Status", width: "1.3fr", render: (r) => (r.registered || !r.upcoming ? statusLabel(r) : r.can_register ? <RegisterButton episode={r.id} /> : <span className="one-muted">Closed</span>) },
-            { header: "Certificate", width: "1.4fr", render: (r) => CERT[r.certificate] },
+            { header: "Certificate", width: "1.4fr", render: (r) => (r.certificate === "download" ? <Link className="dt-name" href="/certificates">Download</Link> : CERT[r.certificate]) },
           ]}
         />
       </div>

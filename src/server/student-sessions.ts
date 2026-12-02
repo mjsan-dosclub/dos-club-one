@@ -30,15 +30,15 @@ async function contactOf(email: string) {
 
 const visible: Prisma.OsfEpisodesWhereInput = { is_test: false, OR: [{ is_active: true }, { is_active: null }] };
 
-type RegWithAttendance = Awaited<ReturnType<typeof loadRegistrations>>[number];
-async function loadRegistrations(studentId: number) {
+export type RegWithAttendance = Awaited<ReturnType<typeof loadRegistrations>>[number];
+export async function loadRegistrations(studentId: number) {
   return db.osfEpisodeRegistrations.findMany({
     where: { student_id: studentId, episodes: { is_test: false } },
     include: { episodes: { include: { attendance_syncs: true } }, attendance_overrides: true, zoom_registration_jobs: true, attendance_participants: { where: { duplicate_of: null } } },
   });
 }
 
-function attendanceOf(r: RegWithAttendance) {
+export function attendanceOf(r: RegWithAttendance) {
   const parts = r.attendance_participants.map((p) => ({ join_time: p.join_time?.toISOString() ?? null, leave_time: p.leave_time?.toISOString() ?? null, duration_seconds: p.duration_seconds ?? 0 }));
   const seconds = combinedSeconds(parts as Parameters<typeof combinedSeconds>[0]);
   const status = attendanceStatus({
@@ -53,6 +53,7 @@ export async function listSessions(memberId: string, now = Date.now()): Promise<
   const contact = await contactOf(m.email);
   const regs = contact ? await loadRegistrations(contact.id) : [];
   const byEpisode = new Map(regs.map((r) => [r.episode_id, r]));
+  const issued = new Set((await db.certificate.findMany({ where: { memberId, status: "ISSUED" }, select: { episodeId: true } })).map((c) => c.episodeId));
   const open = await db.osfEpisodes.findMany({ where: { ...visible, archived_at: null } });
   const episodes = new Map<number, (typeof open)[number]>();
   for (const e of open) episodes.set(e.id, e);
@@ -70,7 +71,7 @@ export async function listSessions(memberId: string, now = Date.now()): Promise<
       id: e.id, episode_number: e.episode_number, title: e.title, event_date: t.event_date, event_time: e.event_time, event_mode: e.event_mode,
       upcoming, registered: !!reg, can_register: !reg && registrationIsOpen({ ...t, is_active: e.is_active, is_registration_open: e.is_registration_open }, now), status,
       minutes: a ? Math.round((a.seconds / 60) * 10) / 10 : 0,
-      certificate: certificateColumn({ upcoming, status: a?.status ?? "not_synced", seconds: a?.seconds ?? 0, reportComplete: a?.reportComplete ?? false }),
+      certificate: issued.has(e.id) ? "download" : certificateColumn({ upcoming, status: a?.status ?? "not_synced", seconds: a?.seconds ?? 0, reportComplete: a?.reportComplete ?? false }),
     });
   }
   rows.sort((x, y) => (eventStart({ event_date: y.event_date, event_time: y.event_time }) ?? 0) - (eventStart({ event_date: x.event_date, event_time: x.event_time }) ?? 0));
@@ -96,7 +97,8 @@ export async function registerForSession(memberId: string, episodeId: number, no
     return { registrationId: reg.id, already: false };
   });
   // Give the student their personal link at once when Zoom answers; if it does not, the job stays pending for the Friday run.
-  if (!result.already) await processZoomJobs({ limit: 1, registrationId: result.registrationId }).catch(() => 0);
+  if (!result.already) // The job is due "now" by the database clock, so ask a moment ahead of ours to avoid missing it by a millisecond.
+  if (!result.already) await processZoomJobs({ limit: 1, registrationId: result.registrationId, now: () => Date.now() + 5000 }).catch(() => 0);
   return result;
 }
 
@@ -120,13 +122,14 @@ export async function getSession(memberId: string, episodeId: number, now = Date
   const end = eventEnd(t);
   const upcoming = end !== null && now < end;
   const a = reg ? attendanceOf(reg) : null;
+  const hasCert = !!(await db.certificate.findFirst({ where: { memberId, episodeId, status: "ISSUED" }, select: { id: true } }));
   const joined = a?.status === "present" || a?.status === "partial";
   return {
     id: e.id, episode_number: e.episode_number, title: e.title, event_date: t.event_date, event_time: e.event_time, event_mode: e.event_mode, recap: e.recap, upcoming,
     registered: !!reg, can_register: !reg && registrationIsOpen({ ...t, is_active: e.is_active, is_registration_open: e.is_registration_open }, now),
     // The link is personal (DC-053 B, C): only for the registered student, and only when Zoom has issued it.
     join: { state: joinState(t, now), opens_at: joinOpensAt(t), url: reg?.zoom_registration_jobs?.status === "registered" ? (reg.zoom_registration_jobs.join_url ?? null) : null },
-    attendance: reg && !upcoming && a ? { status: a.status, minutes: Math.round((a.seconds / 60) * 10) / 10, certificate: certificateColumn({ upcoming, status: a.status, seconds: a.seconds, reportComplete: a.reportComplete }) } : null,
+    attendance: reg && !upcoming && a ? { status: a.status, minutes: Math.round((a.seconds / 60) * 10) / 10, certificate: hasCert ? "download" : certificateColumn({ upcoming, status: a.status, seconds: a.seconds, reportComplete: a.reportComplete }) } : null,
     // The attendee lounge opens only to a student who was in the call.
     lounge: joined ? { notes: e.lounge_notes, recording_url: e.recording_url, materials: e.materials } : null,
     speaker: { name: e.presenter_name, designation: e.presenter_designation, photo: e.presenter_photo_url },

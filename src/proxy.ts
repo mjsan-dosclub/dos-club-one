@@ -7,6 +7,7 @@ import { NextResponse, type NextRequest } from "next/server";
 //    always repeated on the server (requirePageAdmin / withAuth). This is only UX.
 
 const PUBLIC_PATHS = ["/login", "/login/totp", "/login/recovery", "/enrol-2fa", "/how-it-works", "/sign-in", "/sign-in/pending", "/sign-in/blocked", "/sign-in/first-time", "/sign-in/other-device", "/ops/sign-in", "/college/sign-in"];
+const PUBLIC_PREFIXES = ["/invite/", "/verify/"];
 // Phase 2 student pages that work before sign-in (PH2-5).
 // One's student area (DC-053): needs the student session cookie; the page re-checks everything on the server.
 const MEMBER_AREA = ["/home", "/sessions", "/certificates"];
@@ -22,7 +23,7 @@ export function proxy(request: NextRequest) {
       }
     } else if (MEMBER_AREA.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
       if (!request.cookies.has("dos_member_session")) return withSecurityHeaders(NextResponse.redirect(new URL("/sign-in", request.url)), null);
-    } else if (!PUBLIC_PATHS.includes(pathname) && !pathname.startsWith("/invite/") && !request.cookies.has("dos_session")) {
+    } else if (!PUBLIC_PATHS.includes(pathname) && !PUBLIC_PREFIXES.some((p) => pathname.startsWith(p)) && !request.cookies.has("dos_session")) {
       return withSecurityHeaders(NextResponse.redirect(new URL("/login", request.url)), null);
     }
   }

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireMember } from "@/server/member-auth";
 import { getSession } from "@/server/student-sessions";
@@ -35,6 +36,7 @@ export default async function SessionPage({ params, searchParams }: { params: Pr
             <span className="one-badge one-badge-muted">Your attendance</span>
             <h3>{Math.round(d.attendance.minutes)} minutes</h3>
             <p>{statusLabel({ status: d.attendance.status, minutes: d.attendance.minutes })}</p>
+            {d.attendance.certificate === "download" && <p className="m-gap"><Link className="one-btn" href="/certificates">Download certificate</Link></p>}
           </section>
         )}
         <section className="one-card">

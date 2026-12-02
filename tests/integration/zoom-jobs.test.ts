@@ -85,7 +85,7 @@ describe("test events and the Zoom test list (DC-051)", () => {
     await db.osfEpisodes.update({ where: { id: ep }, data: { is_test: true } });
     await db.$transaction((tx) => enqueueZoomRegistrations(tx, ep));
     const calls: string[] = [];
-    await processZoomJobs({ zoom: fake({ calls }), flags: flags() });
+    await processZoomJobs({ zoom: fake({ calls }), flags: flags(), now: () => Date.now() + 5000 }); // the job is due "now" by the database clock; a moment ahead avoids a one-millisecond miss
     expect(calls).toEqual(["register s1@example.test"]);
     const jobs = await db.osfZoomRegistrationJobs.findMany({ orderBy: { registration_id: "asc" } });
     expect(jobs[0]).toMatchObject({ status: "registered" });
@@ -95,12 +95,12 @@ describe("test events and the Zoom test list (DC-051)", () => {
   it("ZJ07 a real event on the live site registers everyone; outside the live site only the test list is registered", async () => {
     await db.$transaction((tx) => enqueueZoomRegistrations(tx, ep));
     const calls: string[] = [];
-    await processZoomJobs({ zoom: fake({ calls }), flags: flags() });
+    await processZoomJobs({ zoom: fake({ calls }), flags: flags(), now: () => Date.now() + 5000 }); // the job is due "now" by the database clock; a moment ahead avoids a one-millisecond miss
     expect(calls.sort()).toEqual(["register s1@example.test", "register s2@example.test"]);
     await db.osfZoomRegistrationJobs.deleteMany();
     await db.$transaction((tx) => enqueueZoomRegistrations(tx, ep));
     const preview: string[] = [];
-    await processZoomJobs({ zoom: fake({ calls: preview }), flags: flags({ production: false }) });
+    await processZoomJobs({ zoom: fake({ calls: preview }), flags: flags({ production: false }), now: () => Date.now() + 5000 });
     expect(preview).toEqual(["register s1@example.test"]);
   });
 });

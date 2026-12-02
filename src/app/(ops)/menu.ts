@@ -9,8 +9,11 @@ export const MODULES: Module[] = [
     id: "platform",
     label: "Platform",
     home: "/chapters",
-    prefixes: ["/chapters"],
-    groups: [{ title: "Chapters", items: [{ label: "Chapters", href: "/chapters" }] }],
+    prefixes: ["/chapters", "/platform"],
+    groups: [
+      { title: "Chapters", items: [{ label: "Chapters", href: "/chapters" }] },
+      { title: "Certificates", items: [{ label: "Issue certificates", href: "/platform/certificates" }] },
+    ],
   },
   {
     id: "events",

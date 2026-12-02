@@ -29,6 +29,7 @@
     "prod:admin": "tsx --env-file=.env.prod.local scripts/create-super-admin.ts"
   },
   "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "@node-rs/argon2": "^2.2.2",
     "@prisma/adapter-pg": "^7.10.0",
     "@prisma/client": "^7.10.0",
@@ -39,6 +40,7 @@
     "next-auth": "5.0.0-beta.32",
     "otplib": "^13.5.0",
     "papaparse": "^5.7.0",
+    "pdf-lib": "^1.17.1",
     "pg": "^8.23.1",
     "qrcode": "^1.5.4",
     "react": "19.3.0",

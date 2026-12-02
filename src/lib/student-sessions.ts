@@ -18,7 +18,7 @@ export function joinState(e: EventTimes, now: number): "before" | "open" | "over
   return now >= opens ? "open" : "before";
 }
 
-export type CertificateColumn = "dash" | "waiting" | "needs_40" | "none_under_40" | "eligible";
+export type CertificateColumn = "download" | "dash" | "waiting" | "needs_40" | "none_under_40" | "eligible";
 
 /** Canvas 09 Certificate column. Time is counted to the second: 40:00 or more earns it (SCOPE). "Download" shows once a certificate is issued (step 2). */
 export function certificateColumn(o: { upcoming: boolean; status: AttendanceStatus; seconds: number; reportComplete: boolean }): CertificateColumn {
