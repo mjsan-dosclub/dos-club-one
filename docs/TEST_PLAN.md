@@ -25,6 +25,7 @@
 | GRD-12 | DOS Club One: keep-alive route exists and is scheduled in vercel.json | present | U |
 | GRD-13 | DOS Club One: every colour in src/server/email/palette.json exists in src/styles/tokens.css | all found | U |
 | GRD-14 | DOS Club One: the pre-push check exists, runs npm run preflight (verify and build) and is switched on by npm install | present and executable | U |
+| GRD-15 | DOS Club One: no label element is styled as a button (button heights and alignment stay equal) | 0 hits | U |
 | EML-01 | Every email template renders subject, html and text with no leftovers | none | U |
 | EML-02 | Names and values in emails are HTML-escaped | no raw markup | U |
 | EML-03 | Only https links are accepted in emails | others throw | U |

@@ -51,4 +51,17 @@ describe("DOS Club One guardrails", () => {
     expect(pkg.scripts.preflight).toBe("npm run verify && npm run build");
     expect(pkg.scripts.prepare).toContain("core.hooksPath .githooks");
   });
+
+  it("GRD-15 no label is styled as a button (a label inside a form field takes the field label's layout and drifts out of line)", () => {
+    const hits: string[] = [];
+    const walk = (dir: string) => {
+      for (const d of readdirSync(dir, { withFileTypes: true })) {
+        const f = path.join(dir, d.name);
+        if (d.isDirectory()) walk(f);
+        else if (/\.tsx$/.test(d.name) && /<label[^>]*one-btn/.test(readFileSync(f, "utf8"))) hits.push(path.relative(ROOT, f));
+      }
+    };
+    walk(path.join(ROOT, "src"));
+    expect(hits).toEqual([]);
+  });
 });
