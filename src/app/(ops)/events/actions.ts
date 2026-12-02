@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { noticeQuery } from "@/lib/notices";
 import { archiveEvent, createEvent, purgeTrash, removeRegistration, restoreEvent, retryZoomRegistration, setRegistrationOpen, trashEvent, unarchiveEvent, updateEvent, withdrawWhatsapp } from "@/server/events";
 import { addParticipant, searchStudents, type StudentChoice } from "@/server/participants";
 import { HttpError } from "@/server/http";
@@ -36,25 +37,28 @@ function fail(e: unknown, values: Record<string, string>): EventFormState {
 export async function createEventAction(_p: EventFormState, fd: FormData): Promise<EventFormState> {
   const me = await requirePageAdmin(["SUPER_ADMIN"]);
   const { values, input } = eventInputFromForm(fd, false);
+  let episode: number;
   try {
-    await createEvent(input, me, await meta());
+    episode = (await createEvent(input, me, await meta())).episode_number;
   } catch (e) {
     return fail(e, values);
   }
-  revalidatePath("/events");
-  redirect("/events");
+  revalidatePath("/events", "layout");
+  redirect(`/events?${noticeQuery("created", episode)}`);
 }
 
 export async function updateEventAction(id: number, _p: EventFormState, fd: FormData): Promise<EventFormState> {
   const me = await requirePageAdmin(["SUPER_ADMIN"]);
   const { values, input } = eventInputFromForm(fd, true);
+  let done: { episode_number: number; past: boolean };
   try {
-    await updateEvent(id, input, me, await meta());
+    done = await updateEvent(id, input, me, await meta());
   } catch (e) {
     return fail(e, values);
   }
-  revalidatePath("/events");
-  redirect("/events");
+  revalidatePath("/events", "layout");
+  // A finished event goes back to Past events, an upcoming one to the dashboard, each with a confirmation.
+  redirect(`${done.past ? "/events/past" : "/events"}?${noticeQuery("saved", done.episode_number)}`);
 }
 
 async function run(fn: (me: Awaited<ReturnType<typeof requirePageAdmin>>, m: Awaited<ReturnType<typeof meta>>) => Promise<string | void>): Promise<SimpleState> {
@@ -76,13 +80,15 @@ export const withdrawAction = async (episodeId: number, registrationId: number):
 export const removeRegistrationAction = async (episodeId: number, studentId: number): Promise<SimpleState> => run(async (me, m) => { await removeRegistration(episodeId, studentId, me, m); return "Registration removed."; });
 
 export async function archiveAction(id: number, _p: SimpleState, fd: FormData): Promise<SimpleState> {
-  const r = await run((me, m) => archiveEvent(id, String(fd.get("confirmation") ?? ""), me, m));
-  if (r.ok) redirect("/events/archived");
+  let episode: number | null = null;
+  const r = await run(async (me, m) => { episode = (await archiveEvent(id, String(fd.get("confirmation") ?? ""), me, m)).episode_number; });
+  if (r.ok) redirect(`/events/archived?${noticeQuery("archived", episode)}`);
   return r;
 }
 export async function trashAction(id: number, fingerprint: string, _p: SimpleState, fd: FormData): Promise<SimpleState> {
-  const r = await run(async (me, m) => { await trashEvent(id, { confirmation: String(fd.get("confirmation") ?? ""), fingerprint }, me, m); });
-  if (r.ok) redirect("/events/trash");
+  let episode: number | null = null;
+  const r = await run(async (me, m) => { episode = (await trashEvent(id, { confirmation: String(fd.get("confirmation") ?? ""), fingerprint }, me, m)).episode.episode_number; });
+  if (r.ok) redirect(`/events/trash?${noticeQuery("trashed", episode)}`);
   return r;
 }
 export async function purgeAction(trashId: string, _p: SimpleState, fd: FormData): Promise<SimpleState> {

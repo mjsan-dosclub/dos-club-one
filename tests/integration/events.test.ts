@@ -313,3 +313,30 @@ describe("events list download (DC-047)", () => {
     expect((await eventsCsv({ period: "upcoming", search: "nothing-here" }, su, NOW)).trim().split("\r\n")).toHaveLength(1);
   });
 });
+
+import { dashboardData } from "@/server/events";
+describe("dashboard (DC-050)", () => {
+  it("EVT33 the dashboard lists upcoming and live events nearest first, with totals, the programme week and the newest registrations", async () => {
+    const a = await createEvent(form({ episode_number: "20", title: "Past one", event_date: "2026-11-27" }), su);
+    const b = await createEvent(form({ episode_number: "22", title: "Later", event_date: "2026-12-11" }), su);
+    const c = await createEvent(form({ episode_number: "21", title: "Tonight", event_date: "2026-12-04" }), su);
+    for (let i = 1; i <= 6; i++) await register(a.id, (await student(i)).id, { registered_at: new Date(Date.UTC(2026, 10, 20, 10, i)) });
+    const live = Date.parse("2026-12-04T19:30:00+05:30");
+    const d = await dashboardData(su, live);
+    expect(d.upcoming.map((e) => [e.episode_number, e.live])).toEqual([[21, true], [22, false]]);
+    expect(d.totals).toEqual({ episodes: 3, registrations: 6 });
+    expect(d.recent).toHaveLength(5);
+    expect(d.recent[0]).toMatchObject({ episode_number: 20, full_name: "Student 6" });
+    expect(d.week).toBe(21);
+    expect(b.id).not.toBe(c.id);
+    const admin = asSession((await makeAdmin("ADMIN")).admin);
+    await expect(dashboardData(admin)).rejects.toMatchObject({ status: 403 });
+  });
+  it("EVT34 create, save and archive hand back the episode number and whether it is past, for the confirmation", async () => {
+    const created = await createEvent(form({ episode_number: "30" }), su);
+    expect(created.episode_number).toBe(30);
+    expect(await updateEvent(created.id, form({ episode_number: "30", title: "Renamed" }), su, {}, NOW)).toEqual({ episode_number: 30, past: false });
+    const later = Date.parse("2026-12-05T10:00:00+05:30");
+    expect(await archiveEvent(created.id, "ARCHIVE EPISODE 30", su, {}, later)).toEqual({ episode_number: 30 });
+  });
+});

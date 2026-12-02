@@ -72,3 +72,24 @@ describe("Friday job window (DC-034)", () => {
     expect(istParts(at("2026-12-04T22:00:00Z"))).toMatchObject({ weekday: 6, day: "2026-12-05" }); // 03:30 Saturday IST
   });
 });
+
+import { programWeek } from "../../src/lib/events/time";
+import { noticeQuery, noticeText } from "../../src/lib/notices";
+describe("dashboard helpers (DC-050)", () => {
+  it("UIX10 the programme week follows OSF's rule: week 1 up to the first Friday, then one more every 7 days, at most 52", () => {
+    expect(programWeek(Date.parse("2026-07-10T00:00:00Z"))).toBe(1);
+    expect(programWeek(Date.parse("2026-07-17T23:59:59Z"))).toBe(1);
+    expect(programWeek(Date.parse("2026-07-18T00:00:00Z"))).toBe(2);
+    expect(programWeek(Date.parse("2026-12-03T10:00:00Z"))).toBe(21); // as shown on the live OSF dashboard
+    expect(programWeek(Date.parse("2028-01-01T00:00:00Z"))).toBe(52);
+  });
+  it("UIX11 confirmations come from a fixed list of codes and a plain episode number", () => {
+    expect(noticeText("saved", "21")).toBe("Episode 21 was saved. Your changes are in place.");
+    expect(noticeText("created", undefined)).toBe("The event was created.");
+    expect(noticeText("trashed", "<script>")).toBe("The event was moved to Event trash. You can restore it from here.");
+    expect(noticeText("hacked", "21")).toBeNull();
+    expect(noticeText(undefined, "21")).toBeNull();
+    expect(noticeQuery("saved", 21)).toBe("notice=saved&ep=21");
+    expect(noticeQuery("archived", null)).toBe("notice=archived");
+  });
+});

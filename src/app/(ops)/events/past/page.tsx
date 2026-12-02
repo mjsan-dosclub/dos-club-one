@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { FlashNotice } from "@/components/admin/chrome";
+import { noticeText } from "@/lib/notices";
 import { requirePageAdmin } from "@/server/page-auth";
 import { listEvents } from "@/server/events";
 import { HttpError } from "@/server/http";
@@ -27,6 +29,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         <Link className="one-btn one-btn-ghost" href="/events">Events</Link>
         <Link className="one-btn one-btn-ghost" href="/events/trash">Event trash</Link>
       </PageHead>
+      <FlashNotice text={noticeText(q.notice, q.ep)} dismissHref="/events/past" />
       <FilterBar fields={fields} q={q} action="/events/past" exportHref={`/events/export?${new URLSearchParams({ ...Object.fromEntries(Object.entries(q).filter((e): e is [string, string] => !!e[1] && e[0] !== "page")), period: "past" }).toString()}`} />
       {error && <div role="alert" className="one-error" style={{ margin: "12px 0" }}>{error}</div>}
       <div style={{ marginTop: 16 }}>

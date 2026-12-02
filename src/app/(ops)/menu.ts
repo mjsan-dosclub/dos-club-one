@@ -18,7 +18,7 @@ export const MODULES: Module[] = [
     home: "/events",
     prefixes: ["/events"],
     groups: [
-      { title: "Events", items: [{ label: "Upcoming", href: "/events" }, { label: "Create event", href: "/events/new" }] },
+      { title: "Events", items: [{ label: "Dashboard", href: "/events" }, { label: "Create event", href: "/events/new" }] },
       { title: "History", items: [{ label: "Past events", href: "/events/past" }, { label: "Archived", href: "/events/archived" }, { label: "Event trash", href: "/events/trash" }] },
     ],
   },

@@ -25,3 +25,15 @@ export function EventTabs({ id, active, reviewCount = 0 }: { id: number | string
     </nav>
   );
 }
+
+/** A short confirmation after something was saved (the address carries a code, see lib/notices). "Dismiss" just reopens the page without it. */
+export function FlashNotice({ text, dismissHref }: { text: string | null; dismissHref: string }) {
+  if (!text) return null;
+  return (
+    <div className="flash" role="status">
+      <span className="flash-icon" aria-hidden="true">✓</span>
+      <span style={{ flex: 1 }}>{text}</span>
+      <Link href={dismissHref} className="flash-x" aria-label="Dismiss">×</Link>
+    </div>
+  );
+}

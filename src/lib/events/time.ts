@@ -102,3 +102,12 @@ export const isAttendanceJobWindow = (now: number) => {
   const p = istParts(now);
   return p.weekday === 5 && p.minutes >= 20 * 60 + 45;
 };
+
+/** The programme week shown on the dashboard (OSF Dashboard.jsx): week 1 until the first Friday session is over, then one more each 7 days, at most 52. */
+export const PROGRAM_START = Date.parse("2026-07-17T23:59:59Z");
+export const PROGRAM_WEEKS = 52;
+export function programWeek(now: number): number {
+  if (now <= PROGRAM_START) return 1;
+  const days = Math.ceil(Math.abs(now - PROGRAM_START) / 86_400_000);
+  return Math.min(PROGRAM_WEEKS, 1 + Math.ceil(days / 7));
+}

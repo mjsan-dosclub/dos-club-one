@@ -3,7 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { toCsv } from "@/lib/csv-export";
-import { eventEnd, eventPolicy, eventStart, type EventPolicy } from "@/lib/events/time";
+import { eventEnd, eventPolicy, eventStart, programWeek, type EventPolicy } from "@/lib/events/time";
 import { eventListSchema, eventSchema, rosterSchema, type EventInput } from "@/lib/validation/event";
 import { audit } from "./audit";
 import type { SessionAdmin } from "./auth/session";
@@ -134,7 +134,7 @@ async function numberTaken(tx: Tx, n: number, exceptId?: number) {
   if (hit) throw new HttpError(409, "An episode with this number already exists.", { fields: { episode_number: "An episode with this number already exists." } });
 }
 
-export async function createEvent(raw: unknown, actor: SessionAdmin, meta: Meta = {}): Promise<{ id: number }> {
+export async function createEvent(raw: unknown, actor: SessionAdmin, meta: Meta = {}): Promise<{ id: number; episode_number: number }> {
   requireSuperAdmin(actor);
   const v = parseInput(raw);
   await checkZoomMeeting(v.zoom_meeting_id, v);
@@ -144,7 +144,7 @@ export async function createEvent(raw: unknown, actor: SessionAdmin, meta: Meta 
     const e = await tx.osfEpisodes.create({ data: { ...data(v), is_test: v.is_test } });
     if (v.speaker_ids) await setSpeakers(tx, e.id, v.speaker_ids);
     await audit(tx, { actorId: actor.id, action: "event.create", entity: "event", entityId: String(e.id), after: { episode_number: e.episode_number, title: e.title }, ...meta });
-    return { id: e.id };
+    return { id: e.id, episode_number: v.episode_number };
   });
 }
 
@@ -185,10 +185,10 @@ export async function listDomainChoices(actor: SessionAdmin) {
 }
 
 /** Edit rules are OSF's (server.js PUT /api/episodes/:id). */
-export async function updateEvent(id: number, raw: unknown, actor: SessionAdmin, meta: Meta = {}, now = Date.now()): Promise<void> {
+export async function updateEvent(id: number, raw: unknown, actor: SessionAdmin, meta: Meta = {}, now = Date.now()): Promise<{ episode_number: number; past: boolean }> {
   requireSuperAdmin(actor);
   const v = parseInput(raw);
-  await db.$transaction(async (tx) => {
+  return db.$transaction(async (tx) => {
     const [old] = await tx.$queryRaw<{ id: number }[]>`SELECT id FROM osf.episodes WHERE id = ${id} FOR UPDATE`;
     if (!old) throw new HttpError(404, "Episode not found");
     const cur = await tx.osfEpisodes.findUniqueOrThrow({ where: { id } });
@@ -219,6 +219,7 @@ export async function updateEvent(id: number, raw: unknown, actor: SessionAdmin,
       await tx.osfInviteCampaigns.updateMany({ where: { episode_id: id, status: "running" }, data: { status: "paused", last_error: "Episode schedule changed. Review the message and schedule before resuming." } });
     }
     await audit(tx, { actorId: actor.id, action: "event.update", entity: "event", entityId: String(id), before: { episode_number: cur.episode_number, event_date: before.event_date, event_time: cur.event_time }, after: { episode_number: v.episode_number, event_date: v.event_date, event_time: v.event_time }, ...meta });
+    return { episode_number: v.episode_number, past: eventPolicy({ event_date: v.event_date, event_time: v.event_time, is_test: cur.is_test, archived_at: cur.archived_at }, now).past };
   });
 }
 
@@ -274,7 +275,7 @@ export async function dashboardOverview(actor: SessionAdmin) {
     db.osfEpisodeRegistrations.count(),
     db.osfEpisodeRegistrations.findMany({ orderBy: [{ registered_at: "desc" }, { id: "desc" }], take: 5, include: { episodes: { select: { episode_number: true } }, students: { select: { id: true, full_name: true, college: true } } } }),
   ]);
-  return { totals: { episodes, registrations }, recent: recent.map((r) => ({ episode_number: r.episodes?.episode_number ?? null, student_id: r.students?.id ?? null, full_name: r.students?.full_name ?? null, college: r.students?.college ?? null })) };
+  return { totals: { episodes, registrations }, recent: recent.map((r) => ({ registered_at: r.registered_at ? r.registered_at.toISOString() : null, episode_number: r.episodes?.episode_number ?? null, student_id: r.students?.id ?? null, full_name: r.students?.full_name ?? null, college: r.students?.college ?? null })) };
 }
 
 // ---- Roster (OSF AttendeesPage) ----
@@ -375,9 +376,9 @@ export async function removeRegistration(episodeId: number, studentId: number, a
 }
 
 // ---- Archive ----
-export async function archiveEvent(id: number, confirmation: string, actor: SessionAdmin, meta: Meta = {}, now = Date.now()) {
+export async function archiveEvent(id: number, confirmation: string, actor: SessionAdmin, meta: Meta = {}, now = Date.now()): Promise<{ episode_number: number | null }> {
   requireSuperAdmin(actor);
-  await db.$transaction(async (tx) => {
+  return db.$transaction(async (tx) => {
     const ep = await tx.osfEpisodes.findUnique({ where: { id } });
     if (!ep) throw new HttpError(404, "Episode not found.");
     if (!eventPolicy({ ...times(ep), is_test: ep.is_test, archived_at: ep.archived_at }, now).can_archive) conflict("Only completed, unarchived events can be archived.");
@@ -385,6 +386,7 @@ export async function archiveEvent(id: number, confirmation: string, actor: Sess
     await tx.osfEpisodes.update({ where: { id }, data: { archived_at: new Date(now), is_active: false, is_registration_open: false } });
     await tx.osfInviteCampaigns.updateMany({ where: { episode_id: id, status: "running" }, data: { status: "paused", last_error: "Event archived. Registration history is retained." } });
     await audit(tx, { actorId: actor.id, action: "event.archive", entity: "event", entityId: String(id), ...meta });
+    return { episode_number: ep.episode_number };
   });
 }
 
@@ -551,4 +553,16 @@ export async function eventsCsv(rawQuery: unknown, actor: SessionAdmin, now = Da
   const status = (e: EventRow) => (e.archived_at ? "Archived" : e.policy.past ? "Completed" : e.is_registration_open === false ? "Registration closed" : "Registration open");
   return toCsv(["Episode", "Title", "Presenter", "Mode", "Date", "Time (IST)", "Registrations", "Status", "Test event", "Zoom meeting ID"],
     rows.map((e) => [e.episode_number, e.title, e.presenter_name, e.event_mode, e.event_date, e.event_time, e.registration_count, status(e), e.is_test ? "Yes" : "No", e.zoom_meeting_id]));
+}
+
+/** Everything the Dashboard shows: totals, the programme week, upcoming and live workshops (nearest first) and the newest registrations. */
+export async function dashboardData(actor: SessionAdmin, now = Date.now()) {
+  requireSuperAdmin(actor);
+  const [list, overview] = await Promise.all([listEvents({ period: "upcoming", sort: "date_asc", page_size: 50 }, actor, now), dashboardOverview(actor)]);
+  const upcoming = list.data.map((e) => {
+    const t = { event_date: e.event_date, event_time: e.event_time };
+    const s = eventStart(t), f = eventEnd(t);
+    return { ...e, live: s !== null && f !== null && s <= now && now < f };
+  });
+  return { upcoming, totals: overview.totals, recent: overview.recent, week: programWeek(now) };
 }

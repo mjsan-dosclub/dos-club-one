@@ -310,3 +310,44 @@ textarea.one-input { min-height: 0; padding: 10px 14px; line-height: 1.4; }
 @media (max-width: 720px) { .ef-mat { grid-template-columns: 1fr; } }
 /* A button that sits inside a form field must not pick up the field label's block layout, size or weight. */
 .one-field label.one-btn { display: inline-flex; margin: 0; font-size: 11.5px; font-weight: 500; }
+
+/* Dashboard (OSF layout) and confirmations (DC-050) */
+.flash { display: flex; align-items: center; gap: 10px; background: var(--one-green-tint); border: 1px solid var(--dos-primary-soft); color: var(--text); border-radius: 12px; padding: 10px 14px; margin: 0 0 14px; font-size: 13.5px; }
+.flash-icon { width: 20px; height: 20px; border-radius: 50%; background: var(--dos-primary-dark); color: var(--surface); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; flex: none; }
+.flash-x { color: var(--text-muted); text-decoration: none; font-size: 18px; line-height: 1; padding: 0 4px; }
+.dash-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+.dash-k { font-family: var(--font-code); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+.dash-green { background: var(--dos-primary-dark); color: var(--surface); border-color: var(--dos-primary-dark); }
+.dash-green .dash-k, .dash-sub { color: var(--surface); opacity: 0.85; font-size: 12px; }
+.dash-bar { height: 6px; border-radius: 999px; background: var(--bg-soft); margin-top: 10px; overflow: hidden; }
+.dash-bar span { display: block; height: 100%; background: var(--dos-primary); border-radius: 999px; }
+.dash-cols { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; align-items: start; }
+@media (max-width: 1000px) { .dash-stats, .dash-cols { grid-template-columns: 1fr; } }
+.dash-panel { padding: 18px 20px; }
+.dash-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; border-bottom: 1px solid var(--one-border); padding-bottom: 12px; margin-bottom: 4px; }
+.dash-head h2 { margin: 0; font-size: 18px; }
+.dash-link { color: var(--dos-primary-dark); font-weight: 600; font-size: 13px; text-decoration: none; }
+.dash-link:hover { text-decoration: underline; }
+.dash-ev { padding: 16px 0; border-bottom: 1px solid var(--one-border); }
+.dash-ev:last-child { border-bottom: 0; }
+.dash-chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+.dash-chip { font-size: 12px; padding: 3px 10px; border-radius: 999px; color: var(--text-muted); }
+.dash-chip-dark { background: var(--one-chip); color: var(--text); font-weight: 600; }
+.dash-chip-ok { background: var(--one-green-tint); color: var(--dos-primary-dark); }
+.dash-chip-warn { color: var(--one-amber); }
+.dash-chip-ep { background: var(--one-green-tint); color: var(--text); font-weight: 600; padding: 4px 10px; border-radius: 8px; }
+.dash-title { margin: 0 0 8px; font-size: 18px; }
+.dash-title a { color: var(--dos-primary-dark); text-decoration: none; }
+.dash-title a:hover { text-decoration: underline; }
+.dash-meta { color: var(--text-muted); font-size: 13.5px; margin-bottom: 4px; }
+.dash-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.seg { display: inline-flex; border: 1px solid var(--one-border); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.seg a { padding: 8px 16px; font-size: 13px; font-weight: 600; color: var(--text); text-decoration: none; border-left: 1px solid var(--one-border); }
+.seg a:first-child { border-left: 0; }
+.seg a:hover { background: var(--bg-soft); }
+.seg .seg-green { color: var(--dos-primary-dark); }
+.seg .seg-red { color: var(--one-red); }
+.dash-reg { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.dash-recent { list-style: none; margin: 0; padding: 0; }
+.dash-recent li { display: grid; grid-template-columns: 24px auto 1fr; gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--one-border); }
+.dash-recent li:last-child { border-bottom: 0; }
