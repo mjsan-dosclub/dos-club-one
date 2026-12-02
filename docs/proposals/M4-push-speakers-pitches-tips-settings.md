@@ -1,0 +1,30 @@
+# M4 proposal: Push notifications, Speakers, Speaker pitches, Tips, Site settings (for owner approval)
+
+Source: OSF repo `v2.0-main` read this session (server/v2-routes.js, speaker-applications.js, speaker-receipts.js, admin-alerts.js, server.js push endpoints, episode-reminders.js, mobile-push.js; client AdminNavigation, SiteSettingsPage, DomainsAdminPage). Rules: DC-033 (reuse OSF admin, same fields), DC-047 (data tables), DC-052 (Push scope), DC-051 (test and silent events).
+All tables already exist in schema `osf` (copied in M3a): speakers, speaker_applications, tips, site_settings, domains, push_subscriptions, push_notification_history, mobile_devices. No new tables are needed.
+
+## 1. What M4 delivers (Super Admin only; every action re-checked on the server, audited)
+| Module | Route | What OSF has, ported as is |
+|---|---|---|
+| Site settings | /site-settings, /site-settings/domains | Club numbers: up to 8 value + label pairs (value up to 20 characters, label up to 40) shown on the OSF home page; a note listing the numbers the site computes itself. Domains: add, rename, hide (keys never change); counts of speakers and episodes per domain. |
+| Tips | /tips | Data table (text, episode, speaker, domain, tip of the week, publish date); add, edit, delete. Text up to 500 characters; only one tip of the week (setting one clears the previous in the same transaction); publish date optional (blank = draft). |
+| Speakers | /speakers, /speakers/new, /speakers/[id]/edit | Data table with search and domain filter; form: name (unique), honorific, designation, company, bio (1,200), photo (the same upload and crop as events), LinkedIn URL (https linkedin.com), domains, published, featured star for the home page. Editing a speaker updates the presenter shown on every linked event. |
+| Speaker pitches | /pitches, /pitches/[id] | Data table: status filter (New by default, Contacted, Scheduled, Declined), search, domain, received date range, sortable columns, Download CSV, new-pitch count in the menu. Detail page with every submitted field. Change status. Thank-you email: queue or retry (statuses Pending, Sending, Sent, Failed, Skipped, Unknown). Trash, restore, delete permanently (type DELETE), empty trash (type EMPTY TRASH). |
+| Push notifications | /push | As DC-052: send form (title, optional target URL, message, Send to all subscribers), counters (browsers, app installs, welcome messages sent), history data table (Date and time IST, Type Automated or Manual, Title, Body; search, type, date range; Download CSV; pages), delete selected or all with typed confirmation, audited. |
+
+Menu: Speakers, Speaker pitches, Tips and Push join the Events module sidebar (as in OSF's top bar); Site settings and Domains sit under Platform. Same copy, fields, limits and messages as OSF.
+
+## 2. Decisions for you (my recommendation first)
+- **A. Who writes the public side.** The OSF website (unchanged) today saves pitches, push subscriptions and reads tips, stats and settings from Neon. One's admin edits Supabase. Until the OSF site is pointed at One, an edit made in One will not show on the public site, and the next `osf:copy` run would overwrite a copied row with Neon's version. Recommend: M4 builds the admin only and the One screens are for testing until the cutover date; the cutover (OSF site reads and writes One's database, or One serves those public endpoints by host, OQ-24) is its own milestone you schedule. Tell me the date you want One to become the source of truth so I stop the copy for these tables.
+- **B. Push sending.** Needs the `web-push` package (approve the exact name) and the SAME VAPID keys OSF uses today (existing browser subscriptions only accept those keys). You put VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_SUBJECT in Vercel; I never see them. Outside the live site only PUSH_TEST_ALLOWLIST subscribers receive anything, as OSF. The Android app (Firebase) is left out of M4: only the counter "app installs" is shown from the copied devices; sending to the app is a later step if you want it (needs firebase-admin and a service account).
+- **C. Automated pushes** (30 minutes before, Starting now, new episode created). The first two need a once-a-minute job on Fridays; Vercel's free plan runs daily jobs only. Recommend: I build the endpoint and the rules (never for silent or test events, once per event, as OSF) and you point a free external scheduler (for example cron-job.org) at it with CRON_SECRET; the new-episode push is sent when an event is created. Or skip automated pushes in M4.
+- **D. Pitch emails.** OSF sends the thank-you through Sender.net with its own HTML and alerts the team (PITCH_ALERT_EMAIL) on every new pitch. Alerts need pitches to arrive in One (decision A), so they wait. The thank-you button in the admin: recommend One's email provider with the OSF wording in One's email style; please confirm the wording is unchanged.
+- **E. Domains** in Site settings as OSF has it (recommended yes).
+- **F. Rich text (DC-037)**: Speakers, Bio (1,200 characters, plain in OSF) and Tips, Tip (500, plain in OSF). Recommend both stay plain text. Tell me if you want formatting for either.
+- **G. Delivery.** Order: Site settings, Tips, Speakers, Pitches, Push. Each tested locally; recommend two pushes: after Speakers, and after Push, unless you say otherwise.
+
+## 3. Tests (first)
+Super Admin only (others refused); input limits and messages per field; unique speaker name; one tip of the week; domain keys never change; pitch status changes, trash, restore, typed confirmations and the trash snapshot; thank-you status rules (no resend while Sending or Sent); CSV escaping; pagination and sorting; push send respects the test list and silent and test events; history and counters; audit rows for every change; no secrets in logs.
+
+## 4. Not in M4
+Campaigns (invitation emails), Contacts import, Hall of fame public page, lounge codes, the OSF public pages and the pitch form, the Android app sends, LinkedIn button (on hold).
