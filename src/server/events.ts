@@ -117,16 +117,18 @@ async function setSpeakers(tx: Tx, episodeId: number, ids: number[]) {
   if (!ids.length) return;
   await tx.osfEpisodeSpeakers.createMany({ data: ids.map((speaker_id, sort) => ({ episode_id: episodeId, speaker_id, sort })) });
   const chosen = await tx.osfSpeakers.findMany({ where: { id: { in: ids } } });
-  const ordered = ids.map((i) => chosen.find((c) => c.id === i)!);
+  await tx.osfEpisodes.update({ where: { id: episodeId }, data: presenterFields(ids.map((i) => chosen.find((c) => c.id === i)!)) });
+}
+
+type SpeakerLike = { honorific: string | null; name: string; designation: string | null; company: string | null; photo_url: string | null };
+/** The presenter columns for an ordered speaker list: names joined with " & ", the lead's role and photo (OSF syncPresenterColumns). Also used when a speaker is edited. */
+export function presenterFields(ordered: SpeakerLike[]) {
   const lead = ordered[0]!;
-  await tx.osfEpisodes.update({
-    where: { id: episodeId },
-    data: {
-      presenter_name: ordered.map((x) => [x.honorific, x.name].filter(Boolean).join(" ")).join(" & "),
-      presenter_designation: [lead.designation, lead.company].filter(Boolean).join(", ") || null,
-      ...(lead.photo_url ? { presenter_photo_url: lead.photo_url } : {}),
-    },
-  });
+  return {
+    presenter_name: ordered.map((x) => [x.honorific, x.name].filter(Boolean).join(" ")).join(" & "),
+    presenter_designation: [lead.designation, lead.company].filter(Boolean).join(", ") || null,
+    ...(lead.photo_url ? { presenter_photo_url: lead.photo_url } : {}),
+  };
 }
 
 async function numberTaken(tx: Tx, n: number, exceptId?: number) {

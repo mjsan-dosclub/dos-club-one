@@ -76,3 +76,4 @@
 - 2026-12-02 M4 proposal written: docs/proposals/M4-push-speakers-pitches-tips-settings.md (OQ-44), waiting for owner approval. LinkedIn button on hold (owner).
 - 2026-12-02 M4 Site settings + Domains (DC-058): club numbers form, Domains list (add, rename, hide), own sidebar entries; tests SET01-07. Not pushed.
 - 2026-12-02 M4 Tips: list (search, domain, status, tip of the week, sort, pager, CSV), add/edit form, typed DELETE; one tip of the week; tests TIP01-06; test helper clearOsfContent. Not pushed. Known intermittent: chapters-tables CH08 failed once in 3 full runs (not caused by this work; to investigate).
+- 2026-12-02 M4 Speakers: list (search, domain, website, featured star, sort, pager, CSV), new/edit form with photo upload and crop, unique name, editing updates linked events' presenter (presenterFields shared with events); tests SPK01-08. Not pushed.
