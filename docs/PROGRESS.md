@@ -66,3 +66,4 @@
 - 2026-12-02 Events landing page rebuilt as the OSF-style Dashboard and confirmations after create, save, archive and trash (DC-050); tests UIX10-11, EVT33-34.
 - 2026-12-02 Environment guard and test-event rule for Zoom (DC-051): test events and any non-live environment register only ZOOM_TEST_ALLOWLIST emails; dashboard CSV link removed (CSV stays on Past events and Archived). Tests RT01-03, ZJ06-07.
 - 2026-12-02 Owner confirmed the test-event Zoom rule (DC-051).
+- 2026-12-02 M3c proposal written: docs/proposals/M3c-student-side.md (OQ-39), waiting for owner approval.
