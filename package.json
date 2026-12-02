@@ -19,6 +19,8 @@
     "test:e2e": "playwright test",
     "postinstall": "prisma generate",
     "verify": "npm run lint && npm run typecheck && npm run guard && npm test",
+    "preflight": "npm run verify && npm run build",
+    "prepare": "git config core.hooksPath .githooks || true",
     "verify:all": "npm run verify && npm run build && npm run test:e2e",
     "help:screens": "tsx scripts/capture-help-screens.ts",
     "prod:migrate": "node --env-file=.env.prod.local ./node_modules/prisma/build/index.js migrate deploy",

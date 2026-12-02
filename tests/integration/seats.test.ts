@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { createHash } from "node:crypto";
 import { db } from "@/lib/db";
 import { makeAdmin, resetData } from "../helpers";
-import { addStudent, copyAllPending, copyInviteMessage, fixEmail, listSeats, removeStudent, revokeInvite } from "@/server/seats";
+import { seatsCsv, addStudent, copyAllPending, copyInviteMessage, fixEmail, listSeats, removeStudent, revokeInvite } from "@/server/seats";
 import { getInvitePreview } from "@/server/identity/invite";
 import { createMemberSession } from "@/server/identity/session";
 import type { SessionAdmin } from "@/server/auth/session";
@@ -249,5 +249,20 @@ describe("invites", () => {
     const rows = await db.auditLog.findMany({ where: { action: "seat.add" } });
     expect(rows).toHaveLength(1);
     expect(JSON.stringify([rows[0]!.before, rows[0]!.after])).not.toContain(tokenIn(sent[0]!));
+  });
+});
+
+describe("seat list download (DC-047)", () => {
+  it("CH28 the college admin can download their own seat list, formula cells are neutralised, and nobody else's students appear", async () => {
+    const a = await setup(5, "2027-01-01", "2027-12-31", "Alpha College");
+    const b = await setup(5, "2027-01-01", "2027-12-31", "Beta College");
+    const { deps } = mailbox();
+    await addStudent(a.actor, { name: "=Asha()", email: "asha@college.example.test" }, meta, deps);
+    await addStudent(b.actor, { name: "Other", email: "other@college.example.test" }, meta, deps);
+    const csv = await seatsCsv(a.actor);
+    expect(csv.split("\r\n")[0]).toBe("Name,Email,Status");
+    expect(csv).toContain("'=Asha()");
+    expect(csv).not.toContain("other@college");
+    expect(csv.trim().split("\r\n")).toHaveLength(2);
   });
 });

@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { toCsv } from "@/lib/csv-export";
 import { canEnrol, chapterStatus, todayInIndia, type ChapterStatus } from "@/lib/chapter";
 import { checkCsvUpload, parseStudentCsv } from "@/lib/csv";
 import { addStudentSchema, newEmailSchema } from "@/lib/validation/seat";
@@ -193,4 +194,10 @@ export async function importStudents(actor: SessionAdmin, file: { name: string; 
   skipped.sort((a, b) => a.line - b.line);
   await audit(db, { actorId: actor.id, action: "seat.import", entity: "chapter", entityId: ch.id, after: { added, emailsSent, skipped: skipped.length }, ip: meta.ip, userAgent: meta.userAgent });
   return { added, emailsSent, skipped };
+}
+
+/** The college admin's own seat list as CSV (Name, Email, Status). The list is scoped to their chapter, as on screen. */
+export async function seatsCsv(actor: SessionAdmin): Promise<string> {
+  const { seats } = await listSeats(actor);
+  return toCsv(["Name", "Email", "Status"], seats.map((s) => [s.name, s.email, s.status]));
 }

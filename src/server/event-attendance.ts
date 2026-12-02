@@ -155,7 +155,7 @@ export async function reviewDuplicate(episodeId: number, o: { participantId: str
 export const reportQuerySchema = pageSchema.extend({
   search: z.string().trim().max(150).optional(), college: z.string().trim().max(150).optional(),
   status: z.enum(["present", "partial", "absent", "not_synced"]).optional(), joined: z.enum(["yes", "no"]).optional(),
-  sort: z.enum(["newest", "oldest", "name", "name_desc", "minutes_desc", "minutes_asc"]).optional(),
+  sort: z.enum(["newest", "oldest", "name", "name_desc", "minutes_desc", "minutes_asc", "joined_desc", "joined_asc", "status_asc", "status_desc", "sessions_desc", "sessions_asc"]).optional(),
 });
 
 export type AttendanceRow = {
@@ -184,6 +184,8 @@ async function allRows(episodeId: number) {
   return { sync, participants, live, rows };
 }
 
+const STATUS_ORDER: Record<AttendanceStatus, number> = { present: 0, partial: 1, absent: 2, not_synced: 3 };
+
 function filterRows(rows: AttendanceRow[], q: z.infer<typeof reportQuerySchema>) {
   const s = (q.search ?? "").toLowerCase(), c = (q.college ?? "").toLowerCase();
   const out = rows.filter((r) => (!s || `${r.full_name} ${r.email} ${r.college ?? ""}`.toLowerCase().includes(s)) && (!c || (r.college ?? "").toLowerCase().includes(c)) && (!q.status || r.status === q.status) && (!q.joined || r.joined === (q.joined === "yes")));
@@ -191,6 +193,9 @@ function filterRows(rows: AttendanceRow[], q: z.infer<typeof reportQuerySchema>)
   const sorts: Record<string, (a: AttendanceRow, b: AttendanceRow) => number> = {
     newest: (a, b) => t(b) - t(a), oldest: (a, b) => t(a) - t(b), name: (a, b) => a.full_name.localeCompare(b.full_name), name_desc: (a, b) => b.full_name.localeCompare(a.full_name),
     minutes_desc: (a, b) => b.duration_seconds - a.duration_seconds, minutes_asc: (a, b) => a.duration_seconds - b.duration_seconds,
+    joined_desc: (a, b) => Number(b.joined) - Number(a.joined), joined_asc: (a, b) => Number(a.joined) - Number(b.joined),
+    status_asc: (a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status], status_desc: (a, b) => STATUS_ORDER[b.status] - STATUS_ORDER[a.status],
+    sessions_desc: (a, b) => b.sessions - a.sessions, sessions_asc: (a, b) => a.sessions - b.sessions,
   };
   return out.sort((a, b) => sorts[q.sort ?? "newest"]!(a, b) || b.registration_id - a.registration_id);
 }

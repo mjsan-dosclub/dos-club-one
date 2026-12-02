@@ -287,3 +287,17 @@ describe("trash", () => {
     expect(await listTrash(su)).toEqual([]);
   });
 });
+
+import { eventsCsv } from "@/server/events";
+describe("events list download (DC-047)", () => {
+  it("EVT31 the events CSV follows the filters and neutralises formulas", async () => {
+    await createEvent(form({ episode_number: "20", title: "=SUM(A1)", event_date: "2026-11-27" }), su);
+    await createEvent(form({ episode_number: "21", event_date: "2026-12-04" }), su);
+    const past = await eventsCsv({ period: "past" }, su, NOW);
+    expect(past.split("\r\n")[0]).toBe("Episode,Title,Presenter,Mode,Date,Time (IST),Registrations,Status,Test event,Zoom meeting ID");
+    expect(past.trim().split("\r\n")).toHaveLength(2);
+    expect(past).toContain("'=SUM(A1)");
+    expect((await eventsCsv({ period: "upcoming" }, su, NOW)).trim().split("\r\n")).toHaveLength(2);
+    expect((await eventsCsv({ period: "upcoming", search: "nothing-here" }, su, NOW)).trim().split("\r\n")).toHaveLength(1);
+  });
+});

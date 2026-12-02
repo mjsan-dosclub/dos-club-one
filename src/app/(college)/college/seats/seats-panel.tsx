@@ -1,5 +1,6 @@
 "use client";
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useMemo, useState, useTransition } from "react";
+import { PAGE_SIZES, pageWindow, showing } from "@/lib/pagination";
 import type { SeatRow } from "@/server/seats";
 import { addStudentAction, copyAllAction, copyInviteAction, fixEmailAction, importCsvAction, removeAction, revokeAction, type ActionState, type ImportState } from "./actions";
 
@@ -13,6 +14,10 @@ export function SeatsPanel({ seats, canAdd }: { seats: SeatRow[]; canAdd: boolea
   const [note, setNote] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [manual, setManual] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [find, setFind] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState<number>(10);
   const [addState, addAction, addBusy] = useActionState<ActionState, FormData>(async (prev, fd) => {
     const r = await addStudentAction(prev, fd);
     if (r.ok) {
@@ -21,6 +26,14 @@ export function SeatsPanel({ seats, canAdd }: { seats: SeatRow[]; canAdd: boolea
     }
     return r;
   }, {});
+
+  const filtered = useMemo(() => {
+    const f = find.trim().toLowerCase();
+    return seats.filter((x) => (!f || `${x.name} ${x.email}`.toLowerCase().includes(f)) && (!statusFilter || x.status === statusFilter));
+  }, [seats, find, statusFilter]);
+  const pages = Math.max(1, Math.ceil(filtered.length / size));
+  const cur = Math.min(page, pages);
+  const shown = filtered.slice((cur - 1) * size, cur * size);
 
   async function copy(text: string, done: string) {
     try {
@@ -101,24 +114,47 @@ export function SeatsPanel({ seats, canAdd }: { seats: SeatRow[]; canAdd: boolea
         {manual && <textarea className="seat-copybox" readOnly value={manual} onFocus={(e) => e.currentTarget.select()} aria-label="Message to copy" style={{ marginBottom: 12 }} />}
       </div>
 
-      <div className="ops-table" role="table" aria-label="Students and invites">
-        <div className="seat-row ops-head" role="row"><div role="columnheader">Name</div><div role="columnheader">Email</div><div role="columnheader">Status</div><div role="columnheader">Action</div></div>
-        {seats.length === 0 && <div className="ops-empty" role="row">No students yet. Add the first student to send an invite.</div>}
-        {seats.map((s) => (
-          <SeatLine key={s.id} seat={s} busy={pending} onCopy={(id) => run(() => copyInviteAction(id), (r) => r.text && copy(r.text, "Invite message copied."))} onRevoke={(id) => run(() => revokeAction(id))} onRemove={(id) => run(() => removeAction(id))} onFix={(id, email) => run(() => fixEmailAction(id, email))} />
+      <div className="fl" role="search" aria-label="Filters">
+        <div className="fl-main">
+          <div className="fl-search"><label htmlFor="seat-find" className="sr-only">Search students</label><input id="seat-find" className="one-input" placeholder="Name or email" value={find} onChange={(e) => { setFind(e.target.value); setPage(1); }} /></div>
+          <button type="button" className="one-btn one-btn-ghost" onClick={() => { setFind(""); setStatusFilter(""); setPage(1); }}>Reset filters</button>
+          <a className="one-btn one-btn-ghost" href="/college/seats/export">Download CSV</a>
+        </div>
+        <details className="fl-more" open={!!statusFilter}>
+          <summary>More filters{statusFilter ? " (in use)" : ""}</summary>
+          <div className="fl-grid"><div className="one-field"><label htmlFor="seat-status">Status</label>
+            <select id="seat-status" className="one-input" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}><option value="">All students</option><option value="active">Active</option><option value="invited">Invited</option><option value="bounced">Bounced</option></select></div></div>
+        </details>
+      </div>
+
+      <div className="dt" role="table" aria-label="Students and invites">
+        <div className="dt-row dt-head seat-row" role="row"><div role="columnheader">S.NO.</div><div role="columnheader">Student</div><div role="columnheader">Email</div><div role="columnheader">Status</div><div role="columnheader">Action</div></div>
+        {filtered.length === 0 && <div className="dt-empty" role="row">{seats.length === 0 ? "No students yet. Add the first student to send an invite." : "No students match."}</div>}
+        {shown.map((s, i) => (
+          <SeatLine key={s.id} index={(cur - 1) * size + i + 1} seat={s} busy={pending} onCopy={(id) => run(() => copyInviteAction(id), (r) => r.text && copy(r.text, "Invite message copied."))} onRevoke={(id) => run(() => revokeAction(id))} onRemove={(id) => run(() => removeAction(id))} onFix={(id, email) => run(() => fixEmailAction(id, email))} />
         ))}
       </div>
+      <nav className="pg" aria-label="Pages">
+        <span className="one-sub">{showing(cur, size, filtered.length)}</span>
+        <span className="pg-group"><span className="one-sub">Per page</span>{PAGE_SIZES.map((n) => <button key={n} type="button" className={`pg-n${n === size ? " pg-on" : ""}`} onClick={() => { setSize(n); setPage(1); }}>{n}</button>)}</span>
+        <span className="pg-group">
+          <button type="button" className="pg-n" disabled={cur <= 1} onClick={() => setPage(cur - 1)}>Previous</button>
+          {pageWindow(cur, pages).map((n, i) => (n === "…" ? <span key={`g${i}`} className="one-muted">…</span> : <button key={n} type="button" className={`pg-n${n === cur ? " pg-on" : ""}`} onClick={() => setPage(n)}>{n}</button>))}
+          <button type="button" className="pg-n" disabled={cur >= pages} onClick={() => setPage(cur + 1)}>Next</button>
+        </span>
+      </nav>
     </>
   );
 }
 
-function SeatLine({ seat, busy, onCopy, onRevoke, onRemove, onFix }: { seat: SeatRow; busy: boolean; onCopy: (id: string) => void; onRevoke: (id: string) => void; onRemove: (id: string) => void; onFix: (id: string, email: string) => void }) {
+function SeatLine({ index, seat, busy, onCopy, onRevoke, onRemove, onFix }: { index: number; seat: SeatRow; busy: boolean; onCopy: (id: string) => void; onRevoke: (id: string) => void; onRemove: (id: string) => void; onFix: (id: string, email: string) => void }) {
   const [mode, setMode] = useState<null | "revoke" | "remove" | "fix">(null);
   const [email, setEmail] = useState(seat.email);
   const [cls, label] = BADGE[seat.status];
   return (
-    <div className="seat-row" role="row">
-      <div role="cell">{seat.name}</div>
+    <div className="dt-row seat-row" role="row">
+      <div role="cell" className="one-muted">{index}</div>
+      <div role="cell"><div className="dt-person"><span className="dt-avatar" aria-hidden="true">{(seat.name.trim()[0] ?? "?").toUpperCase()}</span><b>{seat.name}</b></div></div>
       <div role="cell" style={{ wordBreak: "break-all" }}>{seat.email}</div>
       <div role="cell"><span className={`one-badge ${cls}`}>{label}</span></div>
       <div role="cell" className="seat-actions">

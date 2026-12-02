@@ -33,10 +33,10 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         <div className="one-card"><div className="one-mono one-muted">Events held</div><b className="ev-num">{overview.totals.episodes}</b></div>
         <div className="one-card"><div className="one-mono one-muted">Registrations</div><b className="ev-num">{overview.totals.registrations}</b></div>
       </div>
-      <FilterBar fields={fields} q={q} action="/events" />
+      <FilterBar fields={fields} q={q} action="/events" exportHref={`/events/export?${new URLSearchParams({ ...Object.fromEntries(Object.entries(q).filter((e): e is [string, string] => !!e[1] && e[0] !== "page")), period: "upcoming" }).toString()}`} />
       {error && <div role="alert" className="one-error" style={{ margin: "12px 0" }}>{error}</div>}
       <div style={{ marginTop: 16 }}>
-        <EventTable rows={list?.data ?? []} caption="Upcoming events" empty="No upcoming events. Create the next Friday session." base="/events" q={q} sort={q.sort ?? "date_asc"} />
+        <EventTable rows={list?.data ?? []} caption="Upcoming events" empty="No upcoming events. Create the next Friday session." base="/events" q={q} sort={q.sort ?? "date_asc"} startIndex={list ? (list.page - 1) * list.page_size : 0} />
         {list && <Pager page={list} base="/events" q={q} />}
       </div>
       {overview.recent.length > 0 && (

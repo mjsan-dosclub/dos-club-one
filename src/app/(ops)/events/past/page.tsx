@@ -27,10 +27,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         <Link className="one-btn one-btn-ghost" href="/events">Events</Link>
         <Link className="one-btn one-btn-ghost" href="/events/trash">Event trash</Link>
       </PageHead>
-      <FilterBar fields={fields} q={q} action="/events/past" />
+      <FilterBar fields={fields} q={q} action="/events/past" exportHref={`/events/export?${new URLSearchParams({ ...Object.fromEntries(Object.entries(q).filter((e): e is [string, string] => !!e[1] && e[0] !== "page")), period: "past" }).toString()}`} />
       {error && <div role="alert" className="one-error" style={{ margin: "12px 0" }}>{error}</div>}
       <div style={{ marginTop: 16 }}>
-        <EventTable rows={list?.data ?? []} caption="Past events" empty="No events here yet." base="/events/past" q={q} sort={q.sort ?? "date_desc"} />
+        <EventTable rows={list?.data ?? []} caption="Past events" empty="No events here yet." base="/events/past" q={q} sort={q.sort ?? "date_desc"} startIndex={list ? (list.page - 1) * list.page_size : 0} />
         {list && <Pager page={list} base="/events/past" q={q} />}
       </div>
     </>

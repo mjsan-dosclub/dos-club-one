@@ -1,0 +1,5 @@
+#!/bin/sh
+# Runs before every push (DC-048): lint, typecheck, guard, all tests and a production build.
+# A failure here would also have failed on the live site, so fix it instead of pushing. Do not skip this hook.
+echo "pre-push: running npm run preflight (lint, typecheck, guard, tests, build)..."
+npm run preflight || { echo "pre-push: stopped. Fix the problem above, then push again."; exit 1; }

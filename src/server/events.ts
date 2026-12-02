@@ -539,3 +539,15 @@ export async function retryZoomRegistration(episodeId: number, registrationId: n
   const job = await db.osfZoomRegistrationJobs.findUnique({ where: { registration_id: registrationId } });
   return job?.status === "registered" ? "Registered with Zoom. Zoom sends the confirmation email." : (job?.last_error ?? "Zoom registration queued; it will be retried.");
 }
+
+/** The filtered events list as CSV (all pages), for the Events, Past events and Archived downloads. */
+export async function eventsCsv(rawQuery: unknown, actor: SessionAdmin, now = Date.now()): Promise<string> {
+  requireSuperAdmin(actor);
+  const base = { ...(rawQuery as object), page_size: 50 };
+  const first = await listEvents({ ...base, page: 1 }, actor, now);
+  const rows = [...first.data];
+  for (let page = 2; page <= Math.ceil(first.total / 50); page++) rows.push(...(await listEvents({ ...base, page }, actor, now)).data);
+  const status = (e: EventRow) => (e.archived_at ? "Archived" : e.policy.past ? "Completed" : e.is_registration_open === false ? "Registration closed" : "Registration open");
+  return toCsv(["Episode", "Title", "Presenter", "Mode", "Date", "Time (IST)", "Registrations", "Status", "Test event", "Zoom meeting ID"],
+    rows.map((e) => [e.episode_number, e.title, e.presenter_name, e.event_mode, e.event_date, e.event_time, e.registration_count, status(e), e.is_test ? "Yes" : "No", e.zoom_meeting_id]));
+}

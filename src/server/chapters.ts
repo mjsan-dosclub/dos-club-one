@@ -1,6 +1,8 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
+import { filterChapters } from "@/lib/chapter-list";
+import { toCsv } from "@/lib/csv-export";
 import { chapterStatus, termEnd, todayInIndia, type ChapterStatus } from "@/lib/chapter";
 import { createChapterSchema, updateChapterSchema } from "@/lib/validation/chapter";
 import { audit } from "./audit";
@@ -201,4 +203,11 @@ export async function listDeletedChapters(actor: SessionAdmin): Promise<{ id: st
   requireSuperAdmin(actor);
   const rows = await db.chapter.findMany({ where: { kind: "COLLEGE", deletedAt: { not: null } }, orderBy: { deletedAt: "desc" } });
   return rows.map((c) => ({ id: c.id, name: c.name, deletedAt: c.deletedAt!.toISOString() }));
+}
+
+/** The chapters list as CSV, with the same search and status filter as the screen. */
+export async function chaptersCsv(actor: SessionAdmin, q: { search?: string; status?: string; sort?: string } = {}): Promise<string> {
+  const rows = filterChapters(await listChapters(actor), q);
+  return toCsv(["Chapter", "Type", "Seats", "Seats used", "Starts", "Ends", "Status", "College admin", "Admin email", "Payment reference"],
+    rows.map((c) => [c.name, c.kind === "COMMON" ? "Common" : "College", c.seats, c.seatsUsed, c.kind === "COLLEGE" ? c.startsOn : "", c.kind === "COLLEGE" ? c.endsOn : "", c.status.kind, c.adminName, c.adminEmail, c.paymentRef]));
 }

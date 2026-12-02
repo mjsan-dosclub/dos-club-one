@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readdirSync, readFileSync, existsSync } from "node:fs";
+import { readdirSync, readFileSync, existsSync, statSync } from "node:fs";
 import path from "node:path";
 
 const ROOT = path.resolve(__dirname, "../..");
@@ -40,5 +40,15 @@ describe("DOS Club One guardrails", () => {
     const palette = JSON.parse(readFileSync(path.join(ROOT, "src/server/email/palette.json"), "utf8")) as Record<string, string>;
     const missing = Object.entries(palette).filter(([, v]) => !tokens.includes(v.toUpperCase())).map(([k]) => k);
     expect(missing).toEqual([]);
+  });
+
+  it("GRD-14 the pre-push check exists, runs the full preflight, and is switched on for every clone", () => {
+    const hook = path.join(ROOT, ".githooks/pre-push");
+    expect(existsSync(hook)).toBe(true);
+    expect(readFileSync(hook, "utf8")).toContain("npm run preflight");
+    expect((statSync(hook).mode & 0o111) !== 0).toBe(true);
+    const pkg = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")) as { scripts: Record<string, string> };
+    expect(pkg.scripts.preflight).toBe("npm run verify && npm run build");
+    expect(pkg.scripts.prepare).toContain("core.hooksPath .githooks");
   });
 });

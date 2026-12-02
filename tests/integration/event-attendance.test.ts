@@ -49,6 +49,9 @@ describe("attendance page data (OSF AttendanceTool)", () => {
     expect((await attendanceReport(episodeId, { college: "beta" }, su)).total).toBe(3);
     expect((await attendanceReport(episodeId, { joined: "no" }, su)).data.map((x) => x.full_name)).toEqual(["Noshow"]);
     expect((await attendanceReport(episodeId, { sort: "minutes_desc", page_size: "2" }, su)).data.map((x) => x.full_name)).toEqual(["Asha", "Ravi"]);
+    expect((await attendanceReport(episodeId, { sort: "status_asc" }, su)).data.map((x) => x.status)).toEqual(["present", "present", "partial", "absent", "absent"]);
+    expect((await attendanceReport(episodeId, { sort: "joined_asc", page_size: "1" }, su)).data[0]!.joined).toBe(false);
+    expect((await attendanceReport(episodeId, { sort: "sessions_desc", page_size: "1" }, su)).data[0]!.sessions).toBe(1);
     await importIt({ threshold_minutes: 40 });
     expect((await attendanceReport(episodeId, {}, su)).data.find((x) => x.full_name === "Ravi")!.status).toBe("partial"); // 32 < 40
   });
