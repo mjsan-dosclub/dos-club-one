@@ -122,3 +122,6 @@ Owner: the Skills pages were pulled from the old application and did not follow 
 
 ## DC-080 Student screens rebuilt from the canvas (2 Dec 2026)
 Student shell, Home, Events, Event detail, Certificates, Notifications and My profile now follow canvas 06–11 and 44–47: one header (logo image + ONE tag, pill nav Home | Events | Certificates | Skills | Hackathons | Passport, bell drop-down, user menu) and one chapter bar on every student page. My profile shows one summary row per section (status pill + Edit/Add) with the existing form opening under its row; no fields added or removed. Hackathons and Passport show as "soon". No new route, table or dependency. Tips and hall of fame (canvas 10) and the Super Admin shell remain to do.
+
+## DC-081 Career plan two-column; sample-student script (2 Dec 2026)
+Career plan follows canvas 46: target role and skill gaps on the left, roadmap on the right (no new fields; "Recommended sessions" is not built: no source for it). Added scripts/dev-sample-student.ts (local database only, refuses any other) to fill one student's Skills areas, last Friday's attendance, certificate and a registration dated the Monday before, for testing.

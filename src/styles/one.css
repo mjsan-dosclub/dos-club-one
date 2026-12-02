@@ -512,3 +512,9 @@ textarea.one-input { min-height: 0; padding: 10px 14px; line-height: 1.4; }
 .fold-body > section, .fold-body > form { box-shadow: none; border: 0; padding: 0; background: transparent; }
 .fold-body h2 { display: none; }
 @media (max-width: 900px) { .m-profile { grid-template-columns: 1fr; } }
+.m-career { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.m-career-main { display: grid; gap: 20px; min-width: 0; }
+.m-career section h2 { font-size: 17px !important; }
+@media (max-width: 900px) { .m-career { grid-template-columns: 1fr; } }
+.m-career-main section { overflow-x: auto; }
+.m-career table { width: 100%; }

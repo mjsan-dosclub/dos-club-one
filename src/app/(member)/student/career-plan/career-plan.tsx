@@ -18,9 +18,10 @@ export function CareerPlan({ profile, roles, catalog }: { profile: Profile; role
   const g = profile.gap;
   const pct = g.total ? Math.round((g.met / g.total) * 100) : 0;
   return (
-    <div style={{ display: "grid", gap: "1.25rem" }}>
+    <div className="m-career">
+      <div className="m-career-main">
       <section className="glass card" aria-labelledby="cp-role-h" style={{ display: "grid", gap: "0.9rem" }}>
-        <h2 id="cp-role-h" style={{ fontSize: "1.15rem", fontWeight: 600 }}>1 · Target role</h2>
+        <h2 id="cp-role-h" style={{ fontSize: "1.15rem", fontWeight: 600 }}>Target role</h2>
         <TargetRole profile={profile} roles={roles} onSaved={refresh} />
         {profile.targetRole && (
           <div style={{ display: "flex", gap: "1rem", alignItems: "center", flexWrap: "wrap" }} data-testid="cp-summary">
@@ -32,14 +33,15 @@ export function CareerPlan({ profile, roles, catalog }: { profile: Profile; role
       </section>
 
       <section className="glass-strong card" aria-labelledby="cp-gap-h" style={{ display: "grid", gap: "0.9rem" }}>
-        <h2 id="cp-gap-h" style={{ fontSize: "1.15rem", fontWeight: 600 }}>2 · Skill gap</h2>
+        <h2 id="cp-gap-h" style={{ fontSize: "1.15rem", fontWeight: 600 }}>Skill gaps</h2>
         <GapTable key={JSON.stringify(profile.ratings)} profile={profile} mode="student" saveUrl="/api/student/me/skills" onSaved={refresh} />
         <OtherSkills profile={profile} catalog={catalog} onSaved={refresh} />
       </section>
+      </div>
 
       {profile.targetRole && profile.targetRole.roadmap.length > 0 && (
         <section className="glass card" aria-labelledby="cp-road-h" style={{ display: "grid", gap: "0.8rem" }}>
-          <h2 id="cp-road-h" style={{ fontSize: "1.15rem", fontWeight: 600 }}>3 · Roadmap for {profile.targetRole.name}</h2>
+          <h2 id="cp-road-h" style={{ fontSize: "1.15rem", fontWeight: 600 }}>Roadmap for {profile.targetRole.name}</h2>
           <ol style={{ display: "grid", gap: "0.6rem", paddingLeft: "1.2rem" }} data-testid="cp-roadmap">
             {profile.targetRole.roadmap.map((r, i) => (
               <li key={i}>
