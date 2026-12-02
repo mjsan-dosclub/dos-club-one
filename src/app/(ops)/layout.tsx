@@ -5,7 +5,8 @@ import { AuthWatcher } from "@/components/auth-watcher";
 import { ToastProvider } from "@/components/toast";
 import { newPitchCount } from "@/server/pitches";
 import { requirePageAdmin } from "@/server/page-auth";
-import { OpsModules, OpsSidebar } from "./ops-nav";
+import Link from "next/link";
+import { OpsModules, OpsSearch, OpsSidebar } from "./ops-nav";
 
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
 
@@ -24,12 +25,19 @@ export default async function OpsLayout({ children }: { children: ReactNode }) {
           <span className="one-tag">ONE</span>
         </div>
         <OpsModules />
+        <div className="ops-right">
+        <OpsSearch />
+        <Link href="/pitches" className="ops-bell" aria-label={pitches > 0 ? `${pitches} new speaker pitches` : "Notifications"}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0" /></svg>
+          {pitches > 0 && <span className="ops-bell-n">{pitches}</span>}
+        </Link>
         <div className="one-app-user">
           <div className="one-app-who">
             <div>{me.name}</div>
             <div className="one-mono one-muted">Super Admin</div>
           </div>
           <span className="one-avatar" aria-hidden="true">{initials(me.name)}</span>
+        </div>
         </div>
       </header>
       <div className="ops-body">

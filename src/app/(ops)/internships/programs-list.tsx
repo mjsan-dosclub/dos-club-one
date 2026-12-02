@@ -25,7 +25,7 @@ export function ProgramsList({ programs, editable }: { programs: Program[]; edit
 
   return (
     <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "1rem" }}>
-      <section className="glass card" style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "end", padding: "1rem 1.25rem" }}>
+      <div className="ops-pagehead" style={{ marginBottom: 0 }}>
         <div className="field" style={{ flex: "0 1 14rem" }}>
           <label className="label" htmlFor="int-filter">Status</label>
           <select id="int-filter" className="select" value={filter} onChange={(e) => setFilter(e.target.value)}>
@@ -33,37 +33,27 @@ export function ProgramsList({ programs, editable }: { programs: Program[]; edit
             {Object.entries(PROGRAM_STATUS_LABEL).map(([k, l]) => (<option key={k} value={k}>{l}</option>))}
           </select>
         </div>
-        <div style={{ flex: 1 }} />
-        {editable && <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>+ New program</button>}
-      </section>
+        {editable && <button type="button" className="one-btn one-btn-primary" onClick={() => setCreating(true)}>New program</button>}
+      </div>
 
       {shown.length === 0 ? (
         <EmptyState title={programs.length ? "No programs with this status" : "No internship programs yet"} body={editable ? "Add the client's internship: company, description, number of resources and duration." : undefined} />
       ) : (
-        <ul style={{ listStyle: "none", padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(19rem, 1fr))", gap: "0.8rem" }} data-testid="program-list">
+        <div className="ops-table" data-testid="program-list">
+          <div className="ops-row ops-head ops-prog"><div>Program</div><div>Status</div><div>Duration</div><div>Assigned</div><div>Reports</div><div /></div>
           {shown.map((p) => (
-            <li key={p.id}>
-              <Link href={`/internships/${p.id}`} className="glass-strong card" style={{ display: "grid", gap: "0.5rem", textDecoration: "none", color: "var(--text)", height: "100%" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem" }}>
-                  <span className="chip mono">{p.code}</span>
-                  <span className={`chip ${STATUS_TONE[p.status]}`}>{PROGRAM_STATUS_LABEL[p.status as keyof typeof PROGRAM_STATUS_LABEL]}</span>
-                </div>
-                <div>
-                  <div className="display" style={{ fontWeight: 600, fontSize: "1.05rem" }}>{p.title}</div>
-                  <div className="hint">{p.companyName} · {[p.city, p.country].filter(Boolean).join(", ")} · {MODE_LABEL[p.workMode as keyof typeof MODE_LABEL]}</div>
-                </div>
-                <div className="hint">
-                  {p.durationValue} {p.durationUnit === "WEEKS" ? "week(s)" : "day(s)"} · {p.weeks} weekly report(s){p.startDate ? ` · ${p.startDate} → ${p.endDate}` : " · start date not set"}
-                </div>
-                <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
-                  <span className="chip tone-primary">{p.assigned} / {p.seats} assigned</span>
-                  {p.compliance !== null && <span className="chip tone-accent">{p.compliance}% reports in</span>}
-                  {p.pendingReviews > 0 && <span className="chip tone-deep">{p.pendingReviews} to review</span>}
-                </div>
-              </Link>
-            </li>
+            <div key={p.id} className="ops-row ops-prog">
+              <div><b>{p.title}</b><div className="one-muted" style={{ fontSize: 12 }}><span className="one-mono">{p.code}</span> · {p.companyName} · {[p.city, p.country].filter(Boolean).join(", ")} · {MODE_LABEL[p.workMode as keyof typeof MODE_LABEL]}</div></div>
+              <div><span className={`one-badge ${p.status === "ONGOING" || p.status === "OPEN" ? "" : p.status === "CANCELLED" ? "one-badge-danger" : "one-badge-muted"}`}>{PROGRAM_STATUS_LABEL[p.status as keyof typeof PROGRAM_STATUS_LABEL]}</span></div>
+              <div>{p.durationValue} {p.durationUnit === "WEEKS" ? "week(s)" : "day(s)"}{p.startDate ? <div className="one-muted" style={{ fontSize: 12 }}>{p.startDate} → {p.endDate}</div> : <div className="one-muted" style={{ fontSize: 12 }}>Start date not set</div>}</div>
+              <div>{p.assigned} / {p.seats}</div>
+              <div>
+                {p.pendingReviews > 0 ? <span className="one-badge one-badge-warn">{p.pendingReviews} to review</span> : p.compliance !== null ? <span className="one-badge">{p.compliance}% in</span> : <span className="one-muted">—</span>}
+              </div>
+              <div><Link href={`/internships/${p.id}`} className="one-btn one-btn-ghost">Open</Link></div>
+            </div>
           ))}
-        </ul>
+        </div>
       )}
 
       {creating && (

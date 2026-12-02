@@ -18,6 +18,11 @@ describe("Super Admin menu", () => {
     expect(moduleFor("/internships/abc").id).toBe("skills");
     expect(moduleFor("/insights").id).toBe("skills");
     expect(moduleFor("/masters/degrees").id).toBe("platform");
-    expect(MODULES.map((m) => m.id)).toEqual(["platform", "events", "skills"]);
+    expect(MODULES.map((m) => m.id)).toEqual(["events", "skills", "hackathons", "platform"]);
+  });
+  it("MENU3 Hackathons shows in the top bar as not built yet and has no menu entries (canvas 51)", () => {
+    const h = MODULES.find((m) => m.id === "hackathons")!;
+    expect(h.soon).toBe(true);
+    expect(h.groups).toEqual([]);
   });
 });

@@ -21,7 +21,7 @@ export default async function OntologyOverview() {
           {flow.map(([name, n, desc], i) => (
             <li key={name} className="flow-node" style={{ position: "relative" }}>
               <div className="stat-num" data-testid={`ont-count-${name.toLowerCase()}`}>{n}</div>
-              <div className="display" style={{ fontWeight: 600 }}>{name}{n === 1 ? "" : "s"}</div>
+              <div className="display" style={{ fontWeight: 600 }}>{n === 1 ? name : name.endsWith("y") ? `${name.slice(0, -1)}ies` : `${name}s`}</div>
               <div className="hint" style={{ marginTop: "0.25rem" }}>{desc}</div>
               {i < flow.length - 1 && <span aria-hidden="true" style={{ position: "absolute", right: "-0.65rem", top: "40%", color: "var(--dos-accent)", fontWeight: 700 }}>→</span>}
             </li>

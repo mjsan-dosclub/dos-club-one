@@ -125,3 +125,6 @@ Student shell, Home, Events, Event detail, Certificates, Notifications and My pr
 
 ## DC-081 Career plan two-column; sample-student script (2 Dec 2026)
 Career plan follows canvas 46: target role and skill gaps on the left, roadmap on the right (no new fields; "Recommended sessions" is not built: no source for it). Added scripts/dev-sample-student.ts (local database only, refuses any other) to fill one student's Skills areas, last Friday's attendance, certificate and a registration dated the Monday before, for testing.
+
+## DC-082 Super Admin shell follows canvas 51-55 (2 Dec 2026)
+Top bar now: logo image + ONE, modules Events | Skills | Hackathons (shown as soon, not clickable) | Platform, "Search or jump to… Ctrl K" (finds any menu entry from the one registry), bell (links to Speaker pitches with the new-pitch count), user. Skills admin: Internships is a table (canvas 51), Insights drops the 27-day workshop and attendance-by-batch blocks (canvas 54), ontology count labels fixed ("Categories"). Not built: Announcements (canvas 53, no table yet) and Favourites in the sidebar (needs an owner-approved table).

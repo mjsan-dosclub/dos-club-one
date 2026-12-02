@@ -2,21 +2,9 @@
 // Only built items are listed, so there are no dead links. Hackathons (M6) is added here when it exists.
 export type MenuItem = { label: string; href: string };
 export type MenuGroup = { title: string; items: MenuItem[] };
-export type Module = { id: string; label: string; home: string; prefixes: string[]; groups: MenuGroup[] };
+export type Module = { id: string; label: string; home: string; prefixes: string[]; groups: MenuGroup[]; soon?: boolean };
 
 export const MODULES: Module[] = [
-  {
-    id: "platform",
-    label: "Platform",
-    home: "/chapters",
-    prefixes: ["/chapters", "/platform", "/site-settings", "/masters"],
-    groups: [
-      { title: "Chapters", items: [{ label: "Chapters", href: "/chapters" }] },
-      { title: "Certificates", items: [{ label: "Issue certificates", href: "/platform/certificates" }] },
-      { title: "Masters", items: [{ label: "Masters", href: "/masters" }] },
-      { title: "Website", items: [{ label: "Site settings", href: "/site-settings" }, { label: "Domains", href: "/site-settings/domains" }] },
-    ],
-  },
   {
     id: "events",
     label: "Events",
@@ -36,6 +24,26 @@ export const MODULES: Module[] = [
     groups: [
       { title: "Framework", items: [{ label: "Skills ontology", href: "/ontology" }] },
       { title: "Programs", items: [{ label: "Internships", href: "/internships" }, { label: "Insights", href: "/insights" }] },
+    ],
+  },
+  {
+    id: "hackathons",
+    label: "Hackathons",
+    home: "/hackathons",
+    prefixes: ["/hackathons"],
+    groups: [],
+    soon: true,
+  },
+  {
+    id: "platform",
+    label: "Platform",
+    home: "/chapters",
+    prefixes: ["/chapters", "/platform", "/site-settings", "/masters"],
+    groups: [
+      { title: "Chapters", items: [{ label: "Chapters", href: "/chapters" }] },
+      { title: "Certificates", items: [{ label: "Issue certificates", href: "/platform/certificates" }] },
+      { title: "Masters", items: [{ label: "Masters", href: "/masters" }] },
+      { title: "Website", items: [{ label: "Site settings", href: "/site-settings" }, { label: "Domains", href: "/site-settings/domains" }] },
     ],
   },
 ];

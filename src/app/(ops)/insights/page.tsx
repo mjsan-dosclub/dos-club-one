@@ -46,7 +46,7 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
 
   return (
     <>
-      <PageHeader title="Insights" subtitle="Skill gaps, readiness and attendance across your students. Counts update as students fill in profiles and you mark attendance." />
+      <PageHeader title="Insights" subtitle="Where students stand against their target roles. Counts update as students fill in their profiles." />
 
       <form className="glass card" style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "end", padding: "1rem 1.25rem" }} aria-label="Filters">
         <div className="field" style={{ flex: "1 1 12rem" }}>
@@ -182,36 +182,7 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
                 </ol>
               )}
             </section>
-
-            <section className="glass card" aria-labelledby="ab-h">
-              <h2 id="ab-h" style={{ fontSize: "1.1rem", fontWeight: 600, marginBottom: "0.8rem" }}>Attendance by batch</h2>
-              {data.attendance.byBatch.every((b) => b.held === 0) ? <p className="hint">No workshop sessions marked yet. Use <Link href="/attendance">Attendance</Link>.</p> : (
-                <ul style={{ listStyle: "none", padding: 0, display: "grid", gap: "0.55rem" }} data-testid="attendance-by-batch">
-                  {data.attendance.byBatch.map((b) => (
-                    <li key={b.id}>
-                      <div style={{ fontSize: "0.86rem", marginBottom: "0.15rem", display: "flex", justifyContent: "space-between" }}><span>{b.code}</span><span className="hint">{b.held} of 27 days held · {b.students} students</span></div>
-                      <Bar value={b.pct ?? 0} max={100} label={b.pct === null ? "—" : `${b.pct}%`} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
           </div>
-
-          <section className="glass card" aria-labelledby="aw-h">
-            <h2 id="aw-h" style={{ fontSize: "1.1rem", fontWeight: 600, marginBottom: "0.8rem" }}>Attendance by workshop day (present)</h2>
-            <ol style={{ listStyle: "none", padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(17rem, 1fr))", gap: "0.45rem 1.5rem" }}>
-              {data.attendance.byWorkshop.map((w) => {
-                const max = Math.max(1, ...data.attendance.byWorkshop.map((x) => x.present));
-                return (
-                  <li key={w.n}>
-                    <div style={{ fontSize: "0.82rem", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }} title={w.title}><span className="mono hint">Day {w.n}</span> {w.title}</div>
-                    <Bar value={w.present} max={max} label={w.sessions ? `${w.present}` : "not held"} />
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
 
           <section id="ready" className="glass-strong card" aria-labelledby="rl-h" style={{ scrollMarginTop: "1rem" }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap", alignItems: "center" }}>

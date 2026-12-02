@@ -104,3 +104,4 @@
 - DC-079: Skills admin and student follow the canvas; 27-Day Program removed; bell drop-down, /notifications, clear all (NUD09, SHL01-02)
 - DC-080: student screens match the canvas (shell, Home, Events, Certificates, Notifications, My profile summary rows); admin shell and canvas 10 still open
 - DC-081: Career plan two-column per canvas 46; dev-sample-student script for testing a student end to end
+- DC-082: Super Admin shell per canvas 51-55 (module order, Ctrl K search, bell, Hackathons soon); Internships table; Insights without 27-day blocks (MENU3)

@@ -10,7 +10,7 @@ export default async function InternshipsPage() {
   const programs = await listPrograms();
   return (
     <>
-      <PageHeader title="International internships" subtitle="Add client internship programs, assign students and follow their weekly work reports. A report each week counts as internship attendance." />
+      <PageHeader title="Internships" subtitle="Programs, assignments and weekly reports. A report each week counts as internship attendance." />
       <ProgramsList programs={programs} editable={canEdit(admin)} />
     </>
   );

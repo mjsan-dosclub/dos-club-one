@@ -1,17 +1,72 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { moduleFor, MODULES } from "./menu";
 
-/** Top bar of modules; the active one follows the address. */
+/** Top bar of modules; the active one follows the address. Modules that are not built yet show as "soon". */
 export function OpsModules() {
   const active = moduleFor(usePathname());
   return (
     <nav className="ops-modules" aria-label="Modules">
-      {MODULES.map((m) => (
-        <Link key={m.id} href={m.home} className={`ops-module${m.id === active.id ? " ops-module-active" : ""}`}>{m.label}</Link>
-      ))}
+      {MODULES.map((m) =>
+        m.soon ? (
+          <span key={m.id} className="ops-module ops-module-soon" aria-disabled="true" title="Coming soon">{m.label}</span>
+        ) : (
+          <Link key={m.id} href={m.home} className={`ops-module${m.id === active.id ? " ops-module-active" : ""}`}>{m.label}</Link>
+        ),
+      )}
     </nav>
+  );
+}
+
+/** "Search or jump to…" (Ctrl K): finds any menu entry from the one registry and goes there. */
+export function OpsSearch() {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const [at, setAt] = useState(0);
+  const input = useRef<HTMLInputElement>(null);
+  const entries = MODULES.filter((m) => !m.soon).flatMap((m) => m.groups.flatMap((g) => g.items.map((i) => ({ ...i, where: `${m.label} · ${g.title}` }))));
+  const hits = entries.filter((e) => `${e.label} ${e.where}`.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 8);
+  const show = () => { setQ(""); setAt(0); setOpen(true); };
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); show(); }
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, []);
+  useEffect(() => { if (open) input.current?.focus(); }, [open]);
+  const go = (href: string) => { setOpen(false); router.push(href); };
+  return (
+    <>
+      <button type="button" className="ops-search" onClick={show} aria-label="Search or jump to">
+        <span>Search or jump to…</span><span className="one-mono">Ctrl K</span>
+      </button>
+      {open && (
+        <div className="ops-pal-back" onClick={() => setOpen(false)}>
+          <div className="ops-pal" role="dialog" aria-label="Search or jump to" onClick={(e) => e.stopPropagation()}>
+            <input
+              ref={input} className="input" placeholder="Search or jump to…" value={q} aria-label="Search the menu"
+              onChange={(e) => { setQ(e.target.value); setAt(0); }}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowDown") { e.preventDefault(); setAt((a) => Math.min(a + 1, hits.length - 1)); }
+                if (e.key === "ArrowUp") { e.preventDefault(); setAt((a) => Math.max(a - 1, 0)); }
+                if (e.key === "Enter" && hits[at]) go(hits[at]!.href);
+              }}
+            />
+            <ul>
+              {hits.map((h, i) => (
+                <li key={h.href}><button type="button" className={`ops-pal-item${i === at ? " ops-pal-on" : ""}`} onMouseEnter={() => setAt(i)} onClick={() => go(h.href)}><span>{h.label}</span><span className="one-muted">{h.where}</span></button></li>
+              ))}
+              {hits.length === 0 && <li className="ops-empty">Nothing matches “{q}”.</li>}
+            </ul>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
