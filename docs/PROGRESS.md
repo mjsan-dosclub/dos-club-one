@@ -92,3 +92,4 @@
 - 2026-12-02 DC-068: B2C rules recorded in SCOPE.md (two places: OSF website and One renewal; price by year; manual proof). Renewal flow not built; OQ-48 open.
 - 2026-12-02 DC-069: OQ-48 answered and recorded (renewal on joining anniversary, years restricted by profile, payment on OSF page only, manual random checks, mandatory profile gate). Not built; OQ-49 open.
 - 2026-12-02 DC-070: mandatory profile gate built: courseStartYear and passOutYear on members (migration 20261204100000), first-time form and years-only form, gate in requireMember/sign-in redirects (PRO01-03). Owner runs prod:migrate.
+- 2026-12-02 DC-071: year window is current year -5 to +5 (PRO04); renewal and B2C work deferred until the college chapter is done.

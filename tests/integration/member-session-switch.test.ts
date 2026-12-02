@@ -136,6 +136,17 @@ describe("mandatory profile years (DC-069, DC-070)", () => {
     expect(await db.member.findUniqueOrThrow({ where: { id: m.id } })).toMatchObject({ courseStartYear: 2026, passOutYear: 2030 });
   });
 
+  it("PRO04 years must be within five years back and five years ahead of this year (DC-071)", async () => {
+    const y = new Date().getFullYear();
+    const m = await member();
+    const tooOld = await registerMember(m.id, { ...base, courseStartYear: y - 6, passOutYear: y });
+    expect(tooOld.ok).toBe(false);
+    if (!tooOld.ok) expect(tooOld.errors.courseStartYear).toContain(`${y - 5}`);
+    const tooFar = await registerMember(m.id, { ...base, courseStartYear: y, passOutYear: y + 6 });
+    expect(tooFar.ok).toBe(false);
+    expect((await registerMember(m.id, { ...base, courseStartYear: y - 5, passOutYear: y + 5 })).ok).toBe(true);
+  });
+
   it("PRO02 a registered student without years is not complete; saving the two years opens the gate, and only once", async () => {
     const m = await db.member.create({ data: { name: "Old", email: "old@college.example.test", emailKey: normaliseEmail("old@college.example.test"), registeredAt: new Date() } });
     expect(profileComplete(await db.member.findUniqueOrThrow({ where: { id: m.id } }))).toBe(false);
