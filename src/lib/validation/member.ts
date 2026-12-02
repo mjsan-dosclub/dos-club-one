@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-// TODO(QUESTION) OQ-10: the canvas shows a "Select year" dropdown without its options. Provisional list.
-export const YEAR_OPTIONS = ["1st year", "2nd year", "3rd year", "4th year", "5th year or above"] as const;
+// OQ-10 closed (owner, DC-065): 1st to 4th year, or passed out. There is no 5th year.
+export const YEAR_OPTIONS = ["1st year", "2nd year", "3rd year", "4th year", "Passed out"] as const;
 
 /** One shared schema for the first-time registration form (canvas 02-FirstTime). Email is not here: it comes from the sign-in account. */
 export const registrationSchema = z.object({

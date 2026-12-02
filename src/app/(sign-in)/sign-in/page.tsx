@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { formatClock } from "@/lib/format-time";
 import { SIGN_IN_PATHS } from "@/server/identity/callback";
 import { decodeFlash, FLASH_COOKIE } from "@/server/identity/flash";
+import { signInStats } from "@/server/public-stats";
 import { getInvitePreview } from "@/server/identity/invite";
 import { chapterBlockForToken, MEMBER_SESSION_COOKIE, resolveMemberSession, sessionEndReason } from "@/server/identity/session";
 import { ChapterBlockCard } from "../chapter-block-card";
@@ -83,7 +84,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
     );
   }
 
-  // Main sign-in (canvas Main). The speaker cards and the episode / registration counts in the canvas need OSF data (DECISIONS OQ-11), so they are not shown.
+  // Main sign-in (canvas Main). The counts are real OSF numbers (DC-065); the placeholder speaker cards are still not shown.
+  const stats = await signInStats().catch(() => null);
   return (
     <div className="one-shell">
       <div className="one-split">
@@ -97,6 +99,13 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
               Your Friday night just got a <span className="one-grad-text">commit history.</span>
             </h1>
             <p>Live every Friday at 7 PM IST. Learn from people who ship real software, then map your skills to real roles.</p>
+            {stats && stats.episodes > 0 && (
+              <div className="one-stats" aria-label="Open Source Friday so far">
+                <div><b>{stats.episodes.toLocaleString("en-IN")}</b><span>episodes</span></div>
+                <div><b>{stats.registrations.toLocaleString("en-IN")}</b><span>registrations</span></div>
+                <div><b>52</b><span>weeks of access</span></div>
+              </div>
+            )}
           </div>
           <div className="one-features">
             <div className="one-feature"><b>Certificates</b><span>Every session you attend, verifiable.</span></div>

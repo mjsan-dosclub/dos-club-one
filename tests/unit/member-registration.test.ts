@@ -39,3 +39,11 @@ describe("device description for the other-device prompt (canvas 07-Session)", (
     expect(describeUserAgent("curl/8")).toBe("Another device");
   });
 });
+
+describe("year of study (DC-065)", () => {
+  it("YR01 the list is 1st to 4th year and Passed out; 5th year is refused", () => {
+    expect([...YEAR_OPTIONS]).toEqual(["1st year", "2nd year", "3rd year", "4th year", "Passed out"]);
+    expect(registrationSchema.safeParse({ ...ok, yearOfStudy: "Passed out" }).success).toBe(true);
+    expect(registrationSchema.safeParse({ ...ok, yearOfStudy: "5th year or above" }).success).toBe(false);
+  });
+});
