@@ -24,7 +24,6 @@ export default async function HelpPage() {
           ["ontology", "Update the ontology"],
           ["portal", "Student portal access"],
           ["skills", "Verify skills"],
-          ["attendance", "Attendance"],
           ["internships", "International internships"],
         ] as [string, string][])
       : []),
@@ -193,18 +192,9 @@ export default async function HelpPage() {
             <Steps
               items={[
                 <>Students build a <strong>job-portal style profile</strong> with 12 sections: personal details, headline &amp; summary, education, key skills &amp; tools, projects, internships, certifications, accomplishments, career preferences, resume (PDF), online profiles. Each section has its own completeness %. Separately, on their <strong>Career plan</strong> they choose a target role and rate its skills L0–L6 (this doesn&apos;t change profile %).</>,
-                <>Open a student: <Kbd>Preview</Kbd> → <Kbd>Skills, projects &amp; attendance</Kbd>. You see the skill gap table, every profile section with its %, and a <Kbd>Download</Kbd> link for the resume (downloads are logged).</>,
+                <>Open a student: <Kbd>Preview</Kbd> → <Kbd>Skills &amp; projects</Kbd>. You see the skill gap table, every profile section with its %, and a <Kbd>Download</Kbd> link for the resume (downloads are logged).</>,
                 <>After checking evidence (projects, a short interview or a test), set the <Kbd>Verified</Kbd> level and press <Kbd>Save verified levels</Kbd>. A verified level counts instead of the self-rating, and the student sees ✓.</>,
                 <>To undo, choose <Kbd>Not verified</Kbd> and save.</>,
-              ]}
-            />
-          </GuideSection>
-          <GuideSection id="attendance" title="Mark workshop attendance">
-            <Steps
-              items={[
-                <>Open <Link href="/attendance">Attendance</Link> and choose the <Kbd>DOS Club batch</Kbd>. The overview shows all 27 days with counts.</>,
-                <>Choose the <Kbd>Workshop day</Kbd>, set the <Kbd>Session date</Kbd>, press <Kbd>Mark all present</Kbd>, then change anyone who was <strong>Absent</strong> or <strong>Excused</strong>.</>,
-                <>Press <Kbd>Save attendance</Kbd>. Students see their attended / held count on their portal home. Excused days don&apos;t count against them.</>,
               ]}
             />
           </GuideSection>
@@ -222,7 +212,7 @@ export default async function HelpPage() {
         </>
       )}
 
-      <GuideSection id="insights" title="Insights: gaps, readiness and attendance">
+      <GuideSection id="insights" title="Insights: gaps and readiness">
         <Steps
           items={[
             <>Open <Link href="/insights">Insights</Link>. Filter by batch or institution and press <Kbd>Apply</Kbd>.</>,

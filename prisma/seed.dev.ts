@@ -113,18 +113,7 @@ async function main() {
     }
     rated++;
   }
-  for (const b of batches) {
-    const daysHeld = b.year === 2025 ? 8 : 3;
-    const members = all.filter((s) => s.batchId === b.id);
-    for (let n = 1; n <= daysHeld; n++) {
-      await db.workshopSession.upsert({ where: { batchId_workshopN: { batchId: b.id, workshopN: n } }, create: { batchId: b.id, workshopN: n, heldOn: new Date(Date.UTC(b.year, 6, n)) }, update: {} });
-      for (const [k, m] of members.entries()) {
-        const status = (k + n) % 9 === 0 ? "EXCUSED" : (k * n) % 5 === 0 ? "ABSENT" : "PRESENT";
-        await db.attendance.upsert({ where: { studentId_workshopN: { studentId: m.id, workshopN: n } }, create: { studentId: m.id, workshopN: n, status }, update: {} });
-      }
-    }
-  }
-  console.log(`Dev seed done: ${made} fake students added (total ${existing + made}); ${rated} with target roles and ratings; attendance for early workshop days.`);
+  console.log(`Dev seed done: ${made} fake students added (total ${existing + made}); ${rated} with target roles and ratings.`);
   await db.$disconnect();
 }
 

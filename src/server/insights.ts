@@ -122,30 +122,7 @@ export async function insights(f: InsightFilter = {}) {
     }),
   };
 
-  return { adoption, readiness, skillGaps, heatmap, roles, completeness, attendance: await attendanceInsights(f) };
-}
-
-/** Attendance % per batch = present ÷ (held sessions × students − excused), and per-workshop present counts. */
-export async function attendanceInsights(f: InsightFilter = {}) {
-  const studentWhere = { deletedAt: null, ...(f.batchId ? { batchId: f.batchId } : {}), ...(f.institutionId ? { institutionId: f.institutionId } : {}) };
-  const [batches, sessions, marks, workshops] = await Promise.all([
-    db.batch.findMany({ where: f.batchId ? { id: f.batchId } : {}, select: { id: true, batchCode: true, _count: { select: { students: { where: studentWhere } } } }, orderBy: { batchCode: "asc" } }),
-    db.workshopSession.findMany({ where: f.batchId ? { batchId: f.batchId } : {}, select: { batchId: true, workshopN: true } }),
-    db.attendance.findMany({ where: { student: studentWhere }, select: { status: true, workshopN: true, student: { select: { batchId: true } } } }),
-    db.ontWorkshop.findMany({ orderBy: { n: "asc" }, select: { n: true, title: true } }),
-  ]);
-  const byBatch = batches
-    .filter((b) => b._count.students > 0)
-    .map((b) => {
-      const held = sessions.filter((s) => s.batchId === b.id).length;
-      const mine = marks.filter((m) => m.student.batchId === b.id);
-      const present = mine.filter((m) => m.status === "PRESENT").length;
-      const excused = mine.filter((m) => m.status === "EXCUSED").length;
-      const possible = held * b._count.students - excused;
-      return { id: b.id, code: b.batchCode, students: b._count.students, held, present, pct: possible > 0 ? Math.round((present / possible) * 100) : null };
-    });
-  const byWorkshop = workshops.map((w) => ({ n: w.n, title: w.title, present: marks.filter((m) => m.workshopN === w.n && m.status === "PRESENT").length, sessions: sessions.filter((s) => s.workshopN === w.n).length }));
-  return { byBatch, byWorkshop };
+  return { adoption, readiness, skillGaps, heatmap, roles, completeness };
 }
 
 /** Students whose target role is fully (ready) or ≥80 % (nearly) met. Contains PII; only for admin roles. */

@@ -51,7 +51,6 @@ export async function seedOntology(db: PrismaClient, path?: string) {
         });
       }
       for (const l of ref.levels) await tx.ontLevel.upsert({ where: { n: l.n }, create: { n: l.n, name: l.name, description: l.desc }, update: {} });
-      for (const w of ref.workshops) await tx.ontWorkshop.upsert({ where: { n: w.n }, create: { n: w.n, title: w.t, roleText: w.r }, update: {} });
     },
     { timeout: 120_000 },
   );
@@ -60,14 +59,13 @@ export async function seedOntology(db: PrismaClient, path?: string) {
 }
 
 export async function ontologyCounts(db: PrismaClient) {
-  const [categories, subcategories, skills, roles, roadmaps, levels, workshops] = await Promise.all([
+  const [categories, subcategories, skills, roles, roadmaps, levels] = await Promise.all([
     db.ontCategory.count(),
     db.ontSubcategory.count(),
     db.ontSkill.count(),
     db.ontRole.count(),
     db.ontRole.count({ where: { roadmapSteps: { some: {} } } }),
     db.ontLevel.count(),
-    db.ontWorkshop.count(),
   ]);
-  return { categories, subcategories, skills, roles, roadmaps, levels, workshops };
+  return { categories, subcategories, skills, roles, roadmaps, levels };
 }

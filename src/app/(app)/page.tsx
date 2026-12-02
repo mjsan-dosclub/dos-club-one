@@ -65,7 +65,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <section className="glass card">
           <div className="hint">Skills Ontology</div>
           <div className="stat-num">{ont.roles}</div>
-          <div className="hint">roles · {ont.skills} skills · {ont.workshops} workshops</div>
+          <div className="hint">roles · {ont.skills} skills</div>
           <Link href="/ontology" className="hint">Explore →</Link>
         </section>
       </div>

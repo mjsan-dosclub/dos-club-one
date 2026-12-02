@@ -7,10 +7,8 @@ import { POST as projectsPOST } from "@/app/api/student/me/projects/route";
 import { DELETE as projectDELETE, PUT as projectPUT } from "@/app/api/student/me/projects/[id]/route";
 import { GET as profileGET } from "@/app/api/student/me/profile/route";
 import { PUT as verifyPUT } from "@/app/api/students/[id]/skills/route";
-import { GET as attGET, PUT as attPUT } from "@/app/api/attendance/route";
 import { POST as readyExportPOST } from "@/app/api/insights/ready-export/route";
 import { getProfile } from "@/server/profile";
-import { studentAttendance } from "@/server/attendance";
 import { insights, readyList } from "@/server/insights";
 import { bulkStudents, call, resetData, studentCookie, resetOntology, seedMasters, signedIn, type Masters } from "../helpers";
 
@@ -21,7 +19,7 @@ async function roleByName(name: string) {
   return db.ontRole.findFirstOrThrow({ where: { name }, include: { skills: true } });
 }
 
-describe("Profile, attendance and insights", () => {
+describe("Profile and insights", () => {
   beforeEach(async () => {
     await resetData();
     m = await seedMasters();
@@ -104,39 +102,6 @@ describe("Profile, attendance and insights", () => {
   });
 
   // ── ATT ──
-  it("ATT-01 saving a sheet: batch members only, null clears, date stored, audit per change", async () => {
-    const ad = await signedIn("ADMIN");
-    const b1 = ids.slice(0, 4);
-    const marks = b1.map((id, i) => ({ studentId: id, status: i === 3 ? "ABSENT" : "PRESENT" }));
-    const r = await call(attPUT, { method: "PUT", body: { batchId: m.b1.id, workshopN: 1, heldOn: "2026-07-01", marks }, cookie: ad.cookie });
-    expect(r.json).toEqual({ changed: 4 });
-    expect((await db.workshopSession.findUniqueOrThrow({ where: { batchId_workshopN: { batchId: m.b1.id, workshopN: 1 } } })).heldOn!.toISOString().slice(0, 10)).toBe("2026-07-01");
-    expect(await db.auditLog.count({ where: { action: "attendance.mark" } })).toBe(4);
-    const outsider = await call(attPUT, { method: "PUT", body: { batchId: m.b1.id, workshopN: 1, marks: [{ studentId: ids[5], status: "PRESENT" }] }, cookie: ad.cookie });
-    expect(outsider.status).toBe(400);
-    const clear = await call(attPUT, { method: "PUT", body: { batchId: m.b1.id, workshopN: 1, heldOn: "2026-07-01", marks: [{ studentId: b1[3], status: null }, ...marks.slice(0, 3)] }, cookie: ad.cookie });
-    expect(clear.json).toEqual({ changed: 1 }); // only the cleared one changed
-    expect(await db.attendance.count()).toBe(3);
-    const sheet = await call(attGET, { cookie: ad.cookie, url: `http://localhost:3000/api/attendance?batch=${m.b1.id}&workshop=1` });
-    expect((sheet.json.sheet as { students: unknown[] }).students).toHaveLength(4);
-  });
-
-  it("ATT-02 Viewer can read but not save", async () => {
-    const vw = await signedIn("VIEWER");
-    expect((await call(attGET, { cookie: vw.cookie, url: `http://localhost:3000/api/attendance?batch=${m.b1.id}` })).status).toBe(200);
-    expect((await call(attPUT, { method: "PUT", body: { batchId: m.b1.id, workshopN: 1, marks: [] }, cookie: vw.cookie })).status).toBe(403);
-  });
-
-  it("ATT-03 student attendance % = present ÷ (held − excused)", async () => {
-    const ad = await signedIn("ADMIN");
-    const s = ids[0]!;
-    for (const [n, st] of [[1, "PRESENT"], [2, "ABSENT"], [3, "EXCUSED"], [4, "PRESENT"]] as const) {
-      await call(attPUT, { method: "PUT", body: { batchId: m.b1.id, workshopN: n, marks: [{ studentId: s, status: st }] }, cookie: ad.cookie });
-    }
-    const a = await studentAttendance(s);
-    expect(a).toMatchObject({ present: 2, held: 4, total: 27, pct: 67 }); // 2 ÷ (4 − 1)
-  });
-
   // ── INS ──
   it("INS-01 adoption counts match SQL; deleted excluded; batch filter applies", async () => {
     const ea = await roleByName("Enterprise Architect");
@@ -175,16 +140,6 @@ describe("Profile, attendance and insights", () => {
     const cells = Object.values(d.heatmap.cells);
     const totals = cells.reduce((a, c) => ({ met: a.met + c.met, n: a.n + c.n }), { met: 0, n: 0 });
     expect(totals).toEqual({ met: 1, n: 10 }); // 2 students × 5 required skills
-  });
-
-  it("INS-04 attendance % by batch = present ÷ (held × students − excused)", async () => {
-    const ad = await signedIn("ADMIN");
-    const b1 = ids.slice(0, 4);
-    await call(attPUT, { method: "PUT", body: { batchId: m.b1.id, workshopN: 1, marks: b1.map((id, i) => ({ studentId: id, status: i === 0 ? "EXCUSED" : i === 1 ? "ABSENT" : "PRESENT" })) }, cookie: ad.cookie });
-    await call(attPUT, { method: "PUT", body: { batchId: m.b1.id, workshopN: 2, marks: b1.map((id) => ({ studentId: id, status: "PRESENT" })) }, cookie: ad.cookie });
-    const d = await insights({ batchId: m.b1.id });
-    expect(d.attendance.byBatch[0]).toMatchObject({ code: "2026-B1", students: 4, held: 2, present: 6, pct: 86 }); // 6 ÷ (8 − 1)
-    expect(d.attendance.byWorkshop.find((w) => w.n === 2)!.present).toBe(4);
   });
 
   it("INS-05 ready-list export needs permission, is CSV-safe and audited", async () => {

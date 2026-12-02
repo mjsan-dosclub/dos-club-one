@@ -165,7 +165,6 @@ model Batch {
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
   students         Student[]
-  workshopSessions WorkshopSession[]
 
   @@map("batches")
   @@schema("public")
@@ -260,7 +259,6 @@ model Student {
   accomplishments       StudentAccomplishment[]
   tools                 StudentTool[]
   resume                StudentResume?
-  attendance            Attendance[]
   internshipAssignments InternshipAssignment[]
 
   @@index([deletedAt])
@@ -471,17 +469,6 @@ model OntLevel {
   @@schema("public")
 }
 
-model OntWorkshop {
-  n                Int               @id
-  title            String
-  roleText         String
-  workshopSessions WorkshopSession[]
-  attendances      Attendance[]
-
-  @@map("ontology_workshops")
-  @@schema("public")
-}
-
 // ───────────────────────── Phase 2: student portal access (PH2-1..4) ─────────────────────────
 // Kept fully separate from admin auth: own table, own sessions, own cookie.
 
@@ -570,44 +557,6 @@ model StudentProject {
 
   @@index([studentId])
   @@map("student_projects")
-  @@schema("public")
-}
-
-enum AttendanceStatus {
-  PRESENT
-  ABSENT
-  EXCUSED
-
-  @@schema("public")
-}
-
-/// One workshop day (1–27) held for one DOS Club batch.
-model WorkshopSession {
-  batchId     String
-  workshopN   Int
-  heldOn      DateTime?   @db.Date
-  updatedById String?
-  updatedAt   DateTime    @updatedAt
-  batch       Batch       @relation(fields: [batchId], references: [id], onDelete: Cascade)
-  workshop    OntWorkshop @relation(fields: [workshopN], references: [n])
-
-  @@id([batchId, workshopN])
-  @@map("workshop_sessions")
-  @@schema("public")
-}
-
-model Attendance {
-  studentId  String
-  workshopN  Int
-  status     AttendanceStatus
-  markedById String?
-  markedAt   DateTime         @default(now())
-  student    Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  workshop   OntWorkshop      @relation(fields: [workshopN], references: [n])
-
-  @@id([studentId, workshopN])
-  @@index([workshopN])
-  @@map("attendance")
   @@schema("public")
 }
 

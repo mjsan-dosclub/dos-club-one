@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { studentAttendance } from "@/server/attendance";
 import { canEdit, requirePageAdmin } from "@/server/page-auth";
 import { getProfile } from "@/server/profile";
 import { HttpError } from "@/server/http";
@@ -21,13 +20,13 @@ export default async function AdminStudentProfile({ params }: PageProps<"/studen
     throw e;
   });
   if (!profile) notFound();
-  const [att, roles] = await Promise.all([studentAttendance(id), roleOptions()]);
+  const roles = await roleOptions();
   const roleNames = new Map(roles.map((r) => [r.id, r.name]));
   return (
     <>
       <PageHeader
         title={profile.student.fullName}
-        subtitle={<><span className="mono">{profile.student.studentCode}</span> · skills, projects &amp; attendance</>}
+        subtitle={<><span className="mono">{profile.student.studentCode}</span> · skills &amp; projects</>}
         actions={canEdit(admin) ? <Link className="btn btn-secondary" href={`/students/${id}/edit`}>Edit record</Link> : undefined}
       />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(14rem, 1fr))", gap: "1.25rem" }}>
@@ -40,11 +39,6 @@ export default async function AdminStudentProfile({ params }: PageProps<"/studen
           <div className="hint">Profile complete</div>
           <div className="stat-num">{profile.completeness}%</div>
           <Meter value={profile.completeness} label="Profile completeness" />
-        </section>
-        <section className="glass card">
-          <div className="hint">27-Day Program</div>
-          <div className="stat-num">{att.present}<span className="hint" style={{ fontSize: "1rem" }}> / {att.held} attended</span></div>
-          {att.pct !== null && <Meter value={att.pct} label="Attendance" />}
         </section>
       </div>
       <section className="glass-strong card" aria-labelledby="gap-h" style={{ display: "grid", gap: "0.8rem" }}>

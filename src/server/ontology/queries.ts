@@ -4,16 +4,15 @@ import { db } from "@/lib/db";
 // Ontology read models for the explorer views. Retired skills/roles are hidden (ONT-EDIT). `source` is never selected (D11).
 
 export async function ontologyStats() {
-  const [categories, subcategories, skills, roles, levels, workshops, roleSkillLinks] = await Promise.all([
+  const [categories, subcategories, skills, roles, levels, roleSkillLinks] = await Promise.all([
     db.ontCategory.count(),
     db.ontSubcategory.count(),
     db.ontSkill.count({ where: { isActive: true } }),
     db.ontRole.count({ where: { isActive: true } }),
     db.ontLevel.count(),
-    db.ontWorkshop.count(),
     db.ontRoleSkill.count({ where: { role: { isActive: true }, skill: { isActive: true } } }),
   ]);
-  return { categories, subcategories, skills, roles, levels, workshops, roleSkillLinks };
+  return { categories, subcategories, skills, roles, levels, roleSkillLinks };
 }
 
 export async function categoriesWithTree() {
@@ -55,10 +54,6 @@ export async function getRole(id: string) {
 
 export async function listLevels() {
   return db.ontLevel.findMany({ orderBy: { n: "asc" } });
-}
-
-export async function listWorkshops() {
-  return db.ontWorkshop.findMany({ orderBy: { n: "asc" } });
 }
 
 /** Target-role picker: active roles, plus the student's current role even if it has since been retired (ONT-16). */

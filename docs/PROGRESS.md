@@ -105,3 +105,4 @@
 - DC-080: student screens match the canvas (shell, Home, Events, Certificates, Notifications, My profile summary rows); admin shell and canvas 10 still open
 - DC-081: Career plan two-column per canvas 46; dev-sample-student script for testing a student end to end
 - DC-082: Super Admin shell per canvas 51-55 (module order, Ctrl K search, bell, Hackathons soon); Internships table; Insights without 27-day blocks (MENU3)
+- DC-083: 27-Day Program removed from seed, code, schema and tests; table-drop migration waiting for owner approval

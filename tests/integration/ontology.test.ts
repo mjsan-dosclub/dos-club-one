@@ -6,15 +6,15 @@ import { ontologyCounts, seedOntology } from "@/server/ontology/seed";
 import { getRole, listRoles } from "@/server/ontology/queries";
 
 describe("Skills Ontology", () => {
-  it("ONT-01 seeded counts are exactly 11 / 51 / 165 / 103 / 103 / 6 / 27 (FACTS F1)", async () => {
-    expect(await ontologyCounts(db)).toEqual({ categories: 11, subcategories: 51, skills: 165, roles: 103, roadmaps: 103, levels: 6, workshops: 27 });
+  it("ONT-01 seeded counts are exactly 11 / 51 / 165 / 103 / 103 / 6 (FACTS F1; the 27-day workshops are gone, DC-083)", async () => {
+    expect(await ontologyCounts(db)).toEqual({ categories: 11, subcategories: 51, skills: 165, roles: 103, roadmaps: 103, levels: 6 });
   });
 
   it("ONT-02 re-running the seed is idempotent", async () => {
     const before = await db.ontRoleSkill.count();
     const steps = await db.ontRoadmapStep.count();
     const counts = await seedOntology(db);
-    expect(counts).toEqual({ categories: 11, subcategories: 51, skills: 165, roles: 103, roadmaps: 103, levels: 6, workshops: 27 });
+    expect(counts).toEqual({ categories: 11, subcategories: 51, skills: 165, roles: 103, roadmaps: 103, levels: 6 });
     expect(await db.ontRoleSkill.count()).toBe(before);
     expect(await db.ontRoadmapStep.count()).toBe(steps);
   });
@@ -39,11 +39,6 @@ describe("Skills Ontology", () => {
     const cats = await db.ontCategory.findMany({ include: { _count: { select: { subcategories: true } } } });
     expect(cats).toHaveLength(11);
     expect(cats.reduce((n, c) => n + c._count.subcategories, 0)).toBe(51);
-  });
-
-  it("ONT-07 27 workshops in order n = 1..27", async () => {
-    const ws = await db.ontWorkshop.findMany({ orderBy: { n: "asc" } });
-    expect(ws.map((w) => w.n)).toEqual(Array.from({ length: 27 }, (_, i) => i + 1));
   });
 
   it("ONT-08 every mutating ontology handler is guarded for Admin/Super Admin only (updated by ONT-EDIT)", () => {

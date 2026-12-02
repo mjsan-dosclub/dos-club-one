@@ -142,7 +142,6 @@
 | ONT-04 | Role search "agentic" | Returns exactly "Agentic AI Engineer" (F1.10) | E |
 | ONT-05 | Every role skill code exists in the skills table | FK integrity passes | I |
 | ONT-06 | Category drill-down | Each of the 11 categories shows its subcategories; the sum across categories = 51 | E |
-| ONT-07 | (Removed, DC-079) 27-Day Program view | The program tab and page are gone; the workshop data stays in the database | I |
 | ONT-08 | Ontology write access (updated by ONT-EDIT) | Viewer gets 403 on every ontology mutation; every mutating ontology handler uses the Admin/Super Admin guard | I |
 | ONT-09 | Source field (D11) | `source` stored for all 165 skills; no source/licence text rendered on ontology pages | E |
 
@@ -211,9 +210,6 @@
 
 | ID | Scenario | Expected | Lvl |
 |---|---|---|---|
-| ATT-01 | Save a sheet | Only that batch's students; null clears a mark; session date stored; one audit entry per changed student | I |
-| ATT-02 | Viewer | Can read sheets/overview; save → 403 | I |
-| ATT-03 | Student attendance % | Present ÷ (held days − excused) | I |
 | ATT-04 | Browser: mark all present, mark one absent, save; overview shows counts; student home shows attended / held | Works end to end | E |
 
 ## 6f. Insights (INS). INS-1.
@@ -223,7 +219,6 @@
 | INS-01 | Adoption counts | Match SQL; deleted students excluded; batch filter applies | I |
 | INS-02 | Readiness + ready list | Ready / nearly / developing / no role classified correctly; list holds only ready + nearly; role filter works | I |
 | INS-03 | Skill gaps + heatmap | Skills ranked by students not meeting the requirement; heatmap share = met ÷ counted pairs | I |
-| INS-04 | Attendance by batch | % = present ÷ (held × students − excused) | I |
 | INS-05 | Ready-list export | Needs export permission (Viewer without flag 403); CSV-injection safe; audited | I |
 | INS-06 | Browser: insights page with a batch filter; axe clean | Renders all sections | E |
 | INS-07 | Profile completeness in insights | Average and per-section % match the students' own profile %; completeness bands add up to the cohort | I |
