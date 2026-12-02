@@ -16,7 +16,7 @@ export function OpsModules() {
 }
 
 /** Sidebar with the active module's menu only. */
-export function OpsSidebar() {
+export function OpsSidebar({ badges = {} }: { badges?: Record<string, number> }) {
   const path = usePathname();
   const groups = moduleFor(path).groups;
   const all = groups.flatMap((g) => g.items.map((i) => i.href));
@@ -32,6 +32,7 @@ export function OpsSidebar() {
             return (
               <Link key={i.href} href={i.href} className={`ops-item${active ? " ops-item-active" : ""}`} aria-current={active ? "page" : undefined}>
                 {i.label}
+                {(badges[i.href] ?? 0) > 0 && <span className="one-badge" style={{ marginLeft: 8 }} aria-label={`${badges[i.href]} new`}>{badges[i.href]}</span>}
               </Link>
             );
           })}

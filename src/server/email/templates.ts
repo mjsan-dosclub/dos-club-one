@@ -188,4 +188,15 @@ export function speakerCertificate(p: { firstName: string; episodeTitle: string;
   });
 }
 
+export function speakerThankYou(p: { name: string; title: string; domainLabel?: string | null; callTime?: string | null }): Email {
+  const rows: Row[] = [{ label: "Your session", value: p.title }];
+  if (p.domainLabel) rows.push({ label: "Domain", value: p.domainLabel });
+  if (p.callTime) rows.push({ label: "Best time to call", value: `${p.callTime} IST` });
+  return make("Thank you for your speaker pitch | Open Source Fridays", "Your idea is with our team. Here is what happens next.", {
+    hero: true, eyebrow: "Speaker enquiry received", title: `Thank you, ${p.name}.`,
+    lead: "Your idea has reached the Open Source Fridays team. Thank you for offering your time and experience to help our community learn, build and grow.",
+    rows, notes: ["We\u2019ll review your proposal and get in touch to discuss the fit and next steps. A session date is confirmed only after we speak with you.", "Have something to add? Reply to info@descienceosclub.com. There\u2019s no need to submit the form again."],
+  });
+}
+
 export const ALL = { studentInvite, paidWelcome, renewalReminder, approvalRequest, approvalResult, paymentFailed, certificateIssued };

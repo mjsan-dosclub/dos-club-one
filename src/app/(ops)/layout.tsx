@@ -1,6 +1,7 @@
 import "@/styles/one.css";
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { newPitchCount } from "@/server/pitches";
 import { requirePageAdmin } from "@/server/page-auth";
 import { OpsModules, OpsSidebar } from "./ops-nav";
 
@@ -9,6 +10,8 @@ const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2)
 // Super Admin area (canvas 39, 40). Every page here requires a signed-in Super Admin; actions re-check on the server.
 export default async function OpsLayout({ children }: { children: ReactNode }) {
   const me = await requirePageAdmin(["SUPER_ADMIN"]);
+  // New speaker pitches show as a count beside the menu entry; a failed count must never break the page.
+  const pitches = await newPitchCount(me).catch(() => 0);
   return (
     <div className="one-shell">
       <header className="ops-header">
@@ -26,7 +29,7 @@ export default async function OpsLayout({ children }: { children: ReactNode }) {
         </div>
       </header>
       <div className="ops-body">
-        <OpsSidebar />
+        <OpsSidebar badges={{ "/pitches": pitches }} />
         <main className="ops-main">{children}</main>
       </div>
     </div>
