@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import type { EventFormState } from "./actions";
+import { DatePicker } from "@/components/admin/date-picker";
 import { ImageField } from "./image-field";
 import { LoungeSection, SpeakersSection, type DomainChoice, type SpeakerChoice } from "./event-sections";
 import { RichTextField } from "./rich-text-field";
@@ -42,7 +43,11 @@ export function EventForm({ action, defaults, editing, lockedNote, extras }: { a
       </div>
       <h3 style={{ marginTop: 18 }}>Schedule (IST)</h3>
       <div className="one-grid-2">
-        {f("event_date", "Event Date (IST)", true, { type: "date", required: true })}
+        <div className="one-field">
+          <label htmlFor="event_date">Event Date (IST)<Req /></label>
+          <DatePicker id="event_date" name="event_date" defaultValue={v.event_date ?? ""} required invalid={!!e.event_date} describedBy="event_date-h" />
+          <div id="event_date-h" className={e.event_date ? "one-error" : "one-help"}>{e.event_date ?? ""}</div>
+        </div>
         <div />
         {f("startTime", "Start Time (IST)", true, { type: "time", required: true })}
         {f("endTime", "End Time (IST)", true, { type: "time", required: true }, "Same day, after the start time. Registration closes 30 minutes after the start.")}

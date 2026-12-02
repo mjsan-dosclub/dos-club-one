@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { DatePicker } from "@/components/admin/date-picker";
 import { createChapterAction, type CreateChapterState } from "./actions";
 
 const Req = () => <span className="one-req" aria-hidden="true"> *</span>;
@@ -55,7 +56,7 @@ export function CreateChapterForm() {
         </div>
         <div className="one-field">
           <label htmlFor="startsOn">Chapter start date<Req /></label>
-          <input id="startsOn" name="startsOn" type="date" className="one-input" required defaultValue={v.startsOn ?? ""} aria-invalid={!!e.startsOn} aria-describedby="startsOn-h" />
+          <DatePicker id="startsOn" name="startsOn" required defaultValue={v.startsOn ?? ""} invalid={!!e.startsOn} describedBy="startsOn-h" />
           <div id="startsOn-h" className={e.startsOn ? "one-error" : "one-help"}>{e.startsOn ?? "The 52 weeks run from here."}</div>
         </div>
       </div>

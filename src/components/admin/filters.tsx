@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Query } from "./data-table";
+import { DatePicker } from "./date-picker";
 
 // Minimal filters (DC-047): one search box with Apply and Reset; every other filter sits behind a "More filters" toggle that opens by itself when one is in use.
 // The filtered list can always be downloaded: pass exportHref and it keeps the current filters.
@@ -32,7 +33,9 @@ export function FilterBar({ fields, q, action, hidden = {}, exportHref }: { fiel
             {more.map((f) => (
               <div className="one-field" key={f.key}>
                 <label htmlFor={`f-${f.key}`}>{f.label}</label>
-                {f.options ? (
+                {f.type === "date" ? (
+                  <DatePicker id={`f-${f.key}`} name={f.key} defaultValue={q[f.key] ?? ""} placeholder="Any date" />
+                ) : f.options ? (
                   <select id={`f-${f.key}`} name={f.key} className="one-input" defaultValue={q[f.key] ?? ""}>{f.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
                 ) : (
                   <input id={`f-${f.key}`} name={f.key} type={f.type ?? "text"} className="one-input" placeholder={f.placeholder} defaultValue={q[f.key] ?? ""} />

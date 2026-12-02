@@ -1,4 +1,5 @@
 "use client";
+import { DatePicker } from "@/components/admin/date-picker";
 import Link from "next/link";
 import { useActionState } from "react";
 import { updateChapterAction, type EditState } from "../actions";
@@ -32,7 +33,7 @@ export function EditChapterForm({ id, seatsUsed, startLocked, defaults, adminEma
         </div>
         <div className="one-field">
           <label htmlFor="startsOn">Chapter start date<Req /></label>
-          <input id="startsOn" name="startsOn" type="date" className="one-input" required defaultValue={v.startsOn} readOnly={startLocked} aria-invalid={!!e.startsOn} aria-describedby="startsOn-h" />
+          <DatePicker id="startsOn" name="startsOn" required defaultValue={v.startsOn} readOnly={startLocked} invalid={!!e.startsOn} describedBy="startsOn-h" />
           <div id="startsOn-h" className={e.startsOn ? "one-error" : "one-help"}>{e.startsOn ?? (startLocked ? "The chapter has started, so the start date is fixed." : "Changing it moves the end date too (52 weeks).")}</div>
         </div>
       </div>
