@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterAll } from "vitest";
 import pg from "pg";
 import { db } from "@/lib/db";
-import { COPY_ORDER, copyOsf } from "../../scripts/osf-copy-lib";
+import { CONTENT_TABLES, COPY_ORDER, copyOsf } from "../../scripts/osf-copy-lib";
 
 const URL_ = process.env.TEST_DATABASE_URL ?? "postgresql://dos:dos-local-only@127.0.0.1:54329/dos_test";
 const SRC = "osfsrc";
@@ -100,5 +100,16 @@ describe("OSF copy script", () => {
     await copyOsf(c, c, { apply: true, sourceSchema: SRC }); // the final pull on 25 Dec
     const row = (await c.query(`SELECT title, certificate_title FROM osf.episodes WHERE id = 7`)).rows[0];
     expect(row).toEqual({ title: "Intro (renamed)", certificate_title: "Git for Teams" });
+  });
+  it("OSC07 beta mode copies only the content tables: registrations are not touched and One's own registration survives", async () => {
+    await fakeSource();
+    await copyOsf(c, c, { apply: true, sourceSchema: SRC, tables: CONTENT_TABLES });
+    expect(await count("students")).toBe(2);
+    expect(await count("episodes")).toBe(1);
+    expect(await count("episode_registrations")).toBe(0);
+    await c.query("INSERT INTO osf.episode_registrations (id, student_id, episode_id) VALUES (500, 1, 7)"); // a beta student registered in One
+    const rep = await copyOsf(c, c, { apply: true, prune: true, sourceSchema: SRC, tables: CONTENT_TABLES });
+    expect(rep.map((r) => r.table)).toEqual(["domains", "site_settings", "speakers", "students", "episodes", "episode_speakers", "tips"]);
+    expect(await count("episode_registrations")).toBe(1);
   });
 });

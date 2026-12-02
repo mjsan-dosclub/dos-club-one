@@ -82,3 +82,4 @@
 - 2026-12-02 Owner: Neon handles sessions until 25 Dec; new website enabled after (DC-060, OQ-45 closed). Vercel VAPID keys set; CRON_SECRET exists. M4 pushed (a42d20e). Next: schedule the cutover milestone before 25 Dec.
 - 2026-12-02 M5 cutover proposal written: docs/proposals/M5-cutover.md (recommend flip the OSF server to Supabase on 25 Dec, One-served public API later); waiting for owner decisions 1-4.
 - 2026-12-02 DC-061: invite emails follow the test list (test SEAT-TL; seat tests now pass live flags); LinkedIn Copy details panel on Certificates and speaker page (test CRT-LI), links LinkedIn help a567169; OQ-38, OQ-42, OQ-43 closed. To-do: verify page spec for OSF developer.
+- 2026-12-02 DC-062: cutover answers recorded (option A, content-only copy in beta, before 30 Dec); osf:copy --content-only built (test OSC07). OQ-46 open.

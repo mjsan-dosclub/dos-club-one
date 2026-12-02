@@ -1,4 +1,6 @@
-# M5 proposal: Cutover on 25 Dec 2026 (for owner approval)
+# M5 proposal: Cutover before 30 Dec 2026
+
+**Status (DC-062):** owner approved option A (existing OSF website pointed at One's database), content-only copy during beta (`osf:copy -- --content-only`, built and tested), and a cutover before 30 Dec. Open: OQ-46 (what changes on the OSF website after 25 Dec, who does it, exact night). Dates below that say 25 Dec now mean "the cutover night, 26 to 29 Dec".
 
 Facts: DC-060 (Neon runs the OSF site and sessions until 25 Dec; then the new website is enabled and One is the source of truth), DC-058 A, OQ-24, `scripts/osf-copy.ts` (final pull on 25 Dec already planned). OSF public surface read from the OSF repo (server/server.js, server/v2-routes.js).
 

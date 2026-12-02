@@ -12,6 +12,9 @@ export const COPY_ORDER = [
   "mobile_devices", "push_subscriptions", "push_notification_history", "speaker_applications",
 ] as const;
 
+/** The content tables copied during beta (DC-062): One's admin edits these, so the copy brings OSF's changes in. Registrations, attendance, pitches and push stay untouched. */
+export const CONTENT_TABLES = ["domains", "site_settings", "speakers", "students", "episodes", "episode_speakers", "tips"] as const;
+
 export type TableReport = { table: string; source: number; targetBefore: number; inserted: number; updated: number; pruned: number };
 
 const ident = (s: string) => `"${s.replaceAll('"', '""')}"`;
@@ -21,8 +24,9 @@ const BATCH = 200;
  * `prune` is a one-time repair (for example after copying from the wrong database): it also removes archive rows whose primary key is not in the source.
  * Without it the archive only ever grows. A dry run with prune only counts what would go.
  */
-export async function copyOsf(source: Client, target: Client, opts: { apply: boolean; prune?: boolean; sourceSchema?: string }): Promise<TableReport[]> {
+export async function copyOsf(source: Client, target: Client, opts: { apply: boolean; prune?: boolean; sourceSchema?: string; tables?: readonly string[] }): Promise<TableReport[]> {
   const sourceSchema = opts.sourceSchema ?? "public";
+  const order = opts.tables ? COPY_ORDER.filter((t) => opts.tables!.includes(t)) : COPY_ORDER; // same parent-first order, fewer tables
   const out: TableReport[] = [];
   const pruned = new Map<string, number>();
   const pkOf = async (table: string) => (await target.query<{ attname: string }>(
@@ -33,10 +37,10 @@ export async function copyOsf(source: Client, target: Client, opts: { apply: boo
   try {
     // Counts before anything is changed, so the report shows what the archive held when the run started.
     const held = new Map<string, number>();
-    for (const table of COPY_ORDER) held.set(table, Number((await target.query<{ n: string }>(`SELECT count(*)::text AS n FROM osf.${ident(table)}`)).rows[0]!.n));
+    for (const table of order) held.set(table, Number((await target.query<{ n: string }>(`SELECT count(*)::text AS n FROM osf.${ident(table)}`)).rows[0]!.n));
     if (opts.prune) {
       // Children first, so a parent is never removed while a row still points at it.
-      for (const table of [...COPY_ORDER].reverse()) {
+      for (const table of [...order].reverse()) {
         const pk = await pkOf(table);
         const keys = (await source.query<{ r: unknown }>(`SELECT to_jsonb(t) AS r FROM (SELECT ${pk.map(ident).join(", ")} FROM ${ident(sourceSchema)}.${ident(table)}) t`)).rows.map((x) => x.r);
         const missing = `FROM osf.${ident(table)} x WHERE NOT EXISTS (SELECT 1 FROM jsonb_populate_recordset(NULL::osf.${ident(table)}, $1::jsonb) s WHERE ${pk.map((c) => `s.${ident(c)} = x.${ident(c)}`).join(" AND ")})`;
@@ -44,7 +48,7 @@ export async function copyOsf(source: Client, target: Client, opts: { apply: boo
         else pruned.set(table, Number((await target.query<{ n: string }>(`SELECT count(*)::text AS n ${missing}`, [JSON.stringify(keys)])).rows[0]!.n));
       }
     }
-    for (const table of COPY_ORDER) {
+    for (const table of order) {
       const pk = await pkOf(table);
       if (!pk.length) throw new Error(`osf.${table} has no primary key`);
       // Only the columns the source has: a column that exists only here (for example certificate_title) is never overwritten with empty.
