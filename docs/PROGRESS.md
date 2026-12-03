@@ -124,3 +124,4 @@
 - DC-099: owner answers on student Hackathons (OQ-51..57 closed): limits approved, mandatory LinkedIn/GitHub/Discord, Member reports board 75, Aha picks, no mentors, taxonomy proposed; open OQ-58..60; design only
 - DC-100: GitHub/Discord visible after accept; Interest master board 76; Warn = board 75 actions; Hackathons ready at launch (OQ-61: code badge). OQ-58..60 closed; design only
 - DC-101: OQ-62 answered (scraper-tag queue wanted, Super Admin only). PINNED-1: app-wide Super Admin control screen, later; controls to be suggested then
+- DC-102: student Hackathons tab row (Aha picks, Find your team, Saved and alerts, Zing profile) on boards 69-74; design only
