@@ -141,3 +141,4 @@
 - DC-115: Bulk upload rebuilt to boards 79-81 (Choose file, Check rows, Result; downloads in browser); test HK-14
 - DC-110: Masters rethought (boards 82-84) and college student import (board 85), proposal; open OQ-70..71; design only
 - DC-116: pictures saved the OSF way (base64 in the photo column, no storage keys); upload tests MED04, MED05, MED06, MED09 rewritten
+- DC-111: Masters import keeps the existing dialog workflow, One theme only (board 84 redrawn); supersedes the Masters part of DC-110; design only
