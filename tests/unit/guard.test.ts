@@ -75,7 +75,7 @@ describe("Guardrails", () => {
       // PH2-1/PH2-5 (DECISIONS): student portal access
       "/student", "/notifications", "/community",
       // PRF-1 / ATT-1 / INS-1
-      "/student/profile", "/students/[id]/profile", "/attendance", "/insights", "/announcements", "/hackathons", "/hackathons/events", "/hackathons/events/new", "/hackathons/events/bulk", "/hackathons/events/[id]", "/hackathons/library", "/hackathons/library/templates",
+      "/student/profile", "/students/[id]/profile", "/attendance", "/insights", "/announcements", "/hackathons", "/hackathons/events", "/hackathons/events/new", "/hackathons/events/bulk", "/hackathons/events/[id]", "/hackathons/library", "/hackathons/library/templates", "/hackathons/interests", "/hackathons/reports", "/zing", "/zing/team", "/zing/saved", "/zing/profile", "/zing/connect", "/zing/plan/[id]",
       // DC-010: M1 student sign-in
       "/sign-in", "/sign-in/pending", "/sign-in/blocked", "/sign-in/first-time", "/sign-in/other-device",
       // DC-015: M2 Super Admin chapters

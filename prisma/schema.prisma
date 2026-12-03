@@ -814,6 +814,15 @@ model Member {
   certificateNameConfirmedAt DateTime?
   certificates               Certificate[]
   nudges                     Nudge[]
+  zing                       MemberZing?
+  zingInterests              MemberInterest[]
+  hackathonSaves             HackathonSave[]
+  sentRequests               TeamRequest[]            @relation("requestFrom")
+  receivedRequests           TeamRequest[]            @relation("requestTo")
+  blocksMade                 MemberBlock[]            @relation("blocker")
+  blocksReceived             MemberBlock[]            @relation("blocked")
+  reportsMade                MemberReport[]           @relation("reporter")
+  reportsAgainst             MemberReport[]           @relation("reported")
   pushSubscriptions          MemberPushSubscription[]
 
   @@index([chapterId])
@@ -1538,6 +1547,8 @@ model DegreeDepartment {
 /// A student's browser, subscribed to push on One's own site (DC-076). Separate from the anonymous OSF website subscriptions, which cannot be tied to a person.
 /// A hackathon or similar event (canvas 60 to 62, DC-095). Manually entered or bulk-uploaded events wait in NEEDS_REVIEW until a Super Admin approves them; scraped ones will arrive the same way later.
 model HackathonEvent {
+  saves       HackathonSave[]
+  requests    TeamRequest[]
   id          String            @id @default(uuid())
   title       String
   organizer   String
@@ -1681,5 +1692,143 @@ model MemberPushSubscription {
 
   @@index([memberId])
   @@map("member_push_subscriptions")
+  @@schema("one")
+}
+
+/// Student Hackathons (canvas 69 to 76, DC-098 to DC-108). The master list of interests students pick, follow and are matched on.
+model Interest {
+  id          String           @id @default(uuid())
+  group       String // THEME | TECH | FORMAT | LEVEL
+  name        String
+  nameKey     String
+  description String?
+  active      Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  members     MemberInterest[]
+
+  @@unique([group, nameKey])
+  @@map("interests")
+  @@schema("one")
+}
+
+model MemberInterest {
+  memberId   String
+  member     Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  interestId String
+  interest   Interest @relation(fields: [interestId], references: [id], onDelete: Cascade)
+
+  @@id([memberId, interestId])
+  @@map("member_interests")
+  @@schema("one")
+}
+
+/// A tag the scrapers found that is not in the master yet; only a Super Admin maps it (DC-101).
+model ScraperTag {
+  id         String   @id @default(uuid())
+  name       String
+  nameKey    String   @unique
+  hackathons Int      @default(0)
+  state      String   @default("NEW") // NEW | MAPPED | ADDED | IGNORED
+  interestId String?
+  createdAt  DateTime @default(now())
+
+  @@map("scraper_tags")
+  @@schema("one")
+}
+
+/// A student's zing profile: what they can offer, how far they travel, online profiles, and two consents (both off until turned on).
+model MemberZing {
+  memberId      String    @id
+  member        Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  skills        String?
+  tech          String?
+  rolesHave     String?
+  rolesLearn    String?
+  contribution  String?
+  city          String?
+  travel        String? // REMOTE | NEAR | ANYWHERE
+  linkedin      String?
+  github        String?
+  discord       String?
+  useAnswers    Boolean   @default(false)
+  showCard      Boolean   @default(false)
+  removedAt     DateTime? // removed from matching by a Super Admin (board 75)
+  alertNewMatch Boolean   @default(true)
+  alertDeadline Boolean   @default(true)
+  alertRequests Boolean   @default(true)
+  alertWeekly   Boolean   @default(false)
+  quietHours    Boolean   @default(true)
+  dailyCap      Boolean   @default(true)
+  updatedAt     DateTime  @updatedAt
+
+  @@map("member_zing")
+  @@schema("one")
+}
+
+model HackathonSave {
+  memberId    String
+  member      Member         @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  hackathonId String
+  hackathon   HackathonEvent @relation(fields: [hackathonId], references: [id], onDelete: Cascade)
+  createdAt   DateTime       @default(now())
+
+  @@id([memberId, hackathonId])
+  @@map("hackathon_saves")
+  @@schema("one")
+}
+
+model TeamRequest {
+  id          String         @id @default(uuid())
+  fromId      String
+  from        Member         @relation("requestFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  toId        String
+  to          Member         @relation("requestTo", fields: [toId], references: [id], onDelete: Cascade)
+  hackathonId String
+  hackathon   HackathonEvent @relation(fields: [hackathonId], references: [id], onDelete: Cascade)
+  role        String?
+  brings      String?
+  why         String?
+  state       String         @default("PENDING") // PENDING | ACCEPTED | DECLINED | CANCELLED
+  createdAt   DateTime       @default(now())
+  decidedAt   DateTime?
+  reports     MemberReport[]
+
+  @@unique([fromId, toId, hackathonId])
+  @@index([toId, state])
+  @@map("team_requests")
+  @@schema("one")
+}
+
+model MemberBlock {
+  blockerId String
+  blocker   Member   @relation("blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blockedId String
+  blocked   Member   @relation("blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([blockerId, blockedId])
+  @@map("member_blocks")
+  @@schema("one")
+}
+
+model MemberReport {
+  id         String       @id @default(uuid())
+  seq        Int          @default(autoincrement())
+  reporterId String
+  reporter   Member       @relation("reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reportedId String
+  reported   Member       @relation("reported", fields: [reportedId], references: [id], onDelete: Cascade)
+  requestId  String?
+  request    TeamRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  reason     String // PHONE_OR_PHOTO | HARASSMENT | SPAM | UNSAFE | OTHER
+  state      String       @default("NEW") // NEW | IN_REVIEW | RESOLVED
+  decision   String? // REMOVE | WARN | DISMISS
+  note       String?
+  decidedBy  String?
+  decidedAt  DateTime?
+  createdAt  DateTime     @default(now())
+
+  @@index([state])
+  @@map("member_reports")
   @@schema("one")
 }

@@ -336,3 +336,14 @@
 | LIB-04 | Library access | Super Admin only; bad type or chapter refused | I |
 | LIB-05 | Library uses | Launch defaults, switch sticks, unknown use refused | I |
 | LIB-06 | Library remove | File and its bytes deleted | I |
+| HK3-01 | Interest lists | Confirmed lists seeded (8, 9, 3, 1) | I |
+| HK3-02 | Zing profile | Matching needs three links; links and contribution validated | I |
+| HK3-03 | Aha picks | Ranked by interests, reasons on every card, unreviewed and ended hidden | I |
+| HK3-04 | Saved and alerts | Save, unsave, alert switch | I |
+| HK3-05 | Team match | Off unless consented, masked, token only, no repeat ask | I |
+| HK3-06 | Connect | Accept shares name, college, links, never phone or email | I |
+| HK3-07 | Request limits | 3 open, 5 a day, only the receiver decides | I |
+| HK3-08 | Expiry and Not now | 7-day expiry, no re-ask for the event | I |
+| HK3-09 | Block | Mutual invisibility | I |
+| HK3-10 | Reports | Report blocks, Super Admin decides with note and audit | I |
+| HK3-11 | Interest master | Add, rename, hide keeps followers, merge, scraper tags | I |

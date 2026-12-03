@@ -130,3 +130,4 @@
 - DC-105: OQ-63..65 answered (7 types final, push plus in-app, delete and retention setting default 90 days); board 77 updated; design only
 - DC-106: DC-105 suggestions approved; board 77 confirmed; design only
 - DC-107: Notifications page loads 20 at a time with Load 20 more (board 77); design only
+- DC-108: Student Hackathons (/zing: picks, plan, team match, connect safely, saved and alerts, zing profile), Interest master, Member reports; HK3-01..11

@@ -11,7 +11,7 @@ const PUBLIC_PREFIXES = ["/invite/", "/verify/", "/speaker-certificate/"];
 // Phase 2 student pages that work before sign-in (PH2-5).
 // One's student area (DC-053): needs the student session cookie; the page re-checks everything on the server.
 // The Skills pages under /student use the same One sign-in (DC-072); the old student password pages are no longer a way in.
-const MEMBER_AREA = ["/home", "/sessions", "/certificates", "/student", "/notifications", "/community"];
+const MEMBER_AREA = ["/home", "/sessions", "/certificates", "/student", "/notifications", "/community", "/zing"];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

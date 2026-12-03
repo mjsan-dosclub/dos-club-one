@@ -53,3 +53,8 @@ export function generateRecoveryCodes(n = 10): string[] {
     return `${chars.slice(0, 5)}-${chars.slice(5)}`;
   });
 }
+
+/** A stable opaque id for a masked team-match card: lets a student pick a suggestion without the page ever carrying the other member's real id (DC-098). */
+export function blindId(...parts: string[]): string {
+  return createHmac("sha256", key("APP_ENCRYPTION_KEY")).update(parts.join("|")).digest("base64url").slice(0, 22);
+}
