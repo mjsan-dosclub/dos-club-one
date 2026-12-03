@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { ahaPicks, getZing, saveZing, savedHackathons, setAlert, toggleSave } from "@/server/zing";
 import { decideRequest, myConnections, reportRequest, sendRequest, teamMatches } from "@/server/team";
 import { addInterest, interestMaster, mergeInterest, renameInterest, resolveScraperTag, setInterestActive } from "@/server/interest-master";
-import { decideReport, getReport, listReports } from "@/server/member-reports";
+import { decideReport, getReport, listReports, reportHackathons } from "@/server/member-reports";
 import type { SessionAdmin } from "@/server/auth/session";
 import { makeAdmin, resetData } from "../helpers";
 
@@ -150,6 +150,33 @@ describe("Student Hackathons (canvas 69 to 76, DC-098 to DC-110)", () => {
     expect((await db.adminNotification.findFirstOrThrow({ where: { adminId: a.id } })).doneAt).not.toBeNull(); // reviewed: no longer needs action
     expect(await db.auditLog.count({ where: { entityId: rep.id, action: { in: ["report.open", "report.remove"] } } })).toBe(2);
     await expect(decideReport(a, rep.id, { decision: "DISMISS", note: "again" })).rejects.toMatchObject({ status: 409 });
+  });
+  it("HK3-12 report queue filters on the server by status, reason and hackathon", async () => {
+    const h = await hack(), h2 = await hack();
+    const me = await member({ rolesHave: "Backend", rolesLearn: "UI/UX" });
+    const other = await member({ rolesHave: "UI/UX" });
+    await sendRequest(me.id, h.id, (await teamMatches(me.id, h.id)).picks[0]!.token);
+    await reportRequest(other.id, { requestId: (await db.teamRequest.findFirstOrThrow()).id, reason: "SPAM" });
+    expect(await listReports(a, { state: "NEW" })).toHaveLength(1);
+    expect(await listReports(a, { state: "RESOLVED" })).toHaveLength(0);
+    expect(await listReports(a, { reason: "SPAM" })).toHaveLength(1);
+    expect(await listReports(a, { reason: "HARASSMENT" })).toHaveLength(0);
+    expect(await listReports(a, { hackathonId: h.id })).toHaveLength(1);
+    expect(await listReports(a, { hackathonId: h2.id })).toHaveLength(0);
+    expect((await reportHackathons(a)).map((x) => x.id)).toEqual([h.id]);
+    await expect(listReports(sess((await makeAdmin("COLLEGE_ADMIN")).admin, "COLLEGE_ADMIN"), {})).rejects.toMatchObject({ status: 403 });
+  });
+  it("HK3-13 every decision needs a note (Remove, Warn, Dismiss); Warn and Dismiss do not remove the member", async () => {
+    const h = await hack();
+    const me = await member({ rolesHave: "Backend", rolesLearn: "UI/UX" });
+    const other = await member({ rolesHave: "UI/UX" });
+    await sendRequest(me.id, h.id, (await teamMatches(me.id, h.id)).picks[0]!.token);
+    await reportRequest(other.id, { requestId: (await db.teamRequest.findFirstOrThrow()).id, reason: "HARASSMENT" });
+    const rep = await db.memberReport.findFirstOrThrow();
+    for (const decision of ["REMOVE", "WARN", "DISMISS"]) await expect(decideReport(a, rep.id, { decision, note: " " })).rejects.toMatchObject({ status: 422 });
+    await decideReport(a, rep.id, { decision: "WARN", note: "Spoke to them." });
+    expect((await db.memberZing.findUniqueOrThrow({ where: { memberId: me.id } })).removedAt).toBeNull();
+    expect(await listReports(a, { state: "RESOLVED" })).toHaveLength(1);
   });
   it("HK3-11 interest master: add, rename, hide keeps followers, merge moves them, scraper tags", async () => {
     await addInterest(a, { group: "THEME", name: "Space tech" });

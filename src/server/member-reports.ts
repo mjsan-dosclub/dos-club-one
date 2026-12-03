@@ -14,13 +14,19 @@ const requireSuper = (a: SessionAdmin) => {
 export const reportCode = (seq: number) => `R-${String(seq).padStart(4, "0")}`;
 
 export type ReportRow = { id: string; code: string; reportedOn: string; reason: string; reasonLabel: string; state: string; reported: string; hackathon: string | null };
-export async function listReports(actor: SessionAdmin, filter: { state?: string; reason?: string } = {}): Promise<ReportRow[]> {
+export async function listReports(actor: SessionAdmin, filter: { state?: string; reason?: string; hackathonId?: string } = {}): Promise<ReportRow[]> {
   requireSuper(actor);
   const rows = await db.memberReport.findMany({
-    where: { ...(filter.state ? { state: filter.state } : {}), ...(filter.reason ? { reason: filter.reason } : {}) }, orderBy: { createdAt: "desc" }, take: 200,
+    where: { ...(filter.state ? { state: filter.state } : {}), ...(filter.reason ? { reason: filter.reason } : {}), ...(filter.hackathonId ? { request: { hackathonId: filter.hackathonId } } : {}) }, orderBy: { createdAt: "desc" }, take: 200,
     include: { reported: { select: { name: true, college: true } }, request: { select: { hackathon: { select: { title: true } } } } },
   });
   return rows.map((r) => ({ id: r.id, code: reportCode(r.seq), reportedOn: r.createdAt.toISOString(), reason: r.reason, reasonLabel: REPORT_REASONS[r.reason as keyof typeof REPORT_REASONS] ?? r.reason, state: r.state, reported: `${r.reported.name}${r.reported.college ? ` · ${r.reported.college}` : ""}`, hackathon: r.request?.hackathon.title ?? null }));
+}
+
+/** Hackathons that have at least one report: the options of the Hackathon filter. */
+export async function reportHackathons(actor: SessionAdmin): Promise<{ id: string; title: string }[]> {
+  requireSuper(actor);
+  return db.hackathonEvent.findMany({ where: { requests: { some: { reports: { some: {} } } } }, select: { id: true, title: true }, orderBy: { title: "asc" } });
 }
 
 export async function getReport(actor: SessionAdmin, id: string, meta: Meta = {}) {

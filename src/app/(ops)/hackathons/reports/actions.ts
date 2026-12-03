@@ -1,11 +1,12 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { HttpError } from "@/server/http";
 import { requirePageAdmin } from "@/server/page-auth";
 import { decideReport } from "@/server/member-reports";
 
-export type DecisionState = { error?: string; done?: string };
+export type DecisionState = { error?: string };
 export async function decideAction(_: DecisionState, fd: FormData): Promise<DecisionState> {
   const me = await requirePageAdmin(["SUPER_ADMIN"]);
   const h = await headers();
@@ -17,5 +18,6 @@ export async function decideAction(_: DecisionState, fd: FormData): Promise<Deci
     throw e;
   }
   revalidatePath("/hackathons/reports");
-  return { done: decision === "REMOVE" ? "Member removed from matching. They no longer appear in suggestions." : decision === "WARN" ? "Warning recorded." : "Report dismissed." };
+  // The page shows the "Action saved" card from this query value (board 75), then the report reads as resolved.
+  redirect(`/hackathons/reports?${new URLSearchParams({ id: String(fd.get("id")), saved: decision.toLowerCase() })}`);
 }

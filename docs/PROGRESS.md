@@ -134,3 +134,4 @@
 - DC-108: top bars on 19 canvas boards now use the real logo instead of text; design only
 - DC-109: Super Admin notifications (bell dropdown, /inbox page with 20-at-a-time paging, settings, push, retention job, audit); NTF-01..06
 - DC-111: interest lists sort by name when created together (found in browser test: rows moved after each change)
+- DC-112: Member reports page rebuilt to board 75 (one filter card with Status, Reason and Hackathon selects applied on the server and kept in the URL, Clear filters, status pills, selected row, detail card with "Why you:", note required inline, Action saved / empty / loading / error states); tests HK3-12, HK3-13

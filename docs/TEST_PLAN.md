@@ -353,3 +353,5 @@
 | NTF-04 | Notifications delete | Single and Delete all read audited; unread and Needs action kept | I |
 | NTF-05 | Notifications retention | Daily job removes only old read items per setting, audited | I |
 | NTF-06 | Notifications push | Pushed unless switched off; no details in text; no repeat for a task | I |
+| HK3-12 | Report queue filters | Status, reason and hackathon filter on the server; College admin gets 403 | I |
+| HK3-13 | Report decision note | Remove, Warn and Dismiss all need a note; Warn keeps the member in matching | I |
