@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { communityData } from "@/server/community";
-import { resetData } from "../helpers";
+import { clearOsfContent, resetData } from "../helpers";
 
 const NOW = new Date("2026-12-03T10:00:00Z");
 
@@ -11,9 +11,7 @@ async function episode(n: number, day: string) {
 
 beforeEach(async () => {
   await resetData();
-  await db.osfHallOfFame.deleteMany();
-  await db.osfTips.deleteMany();
-  await db.osfEpisodes.deleteMany({ where: { episode_number: { in: [19, 20] } } });
+  await clearOsfContent(); // registrations left by another test file would block deleting episodes
 });
 
 describe("Tips and hall of fame for students (canvas 10)", () => {
