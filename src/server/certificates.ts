@@ -158,15 +158,20 @@ export type Verification =
   | { state: "valid" | "revoked"; kind: "PARTICIPATION" | "RECOGNITION"; certificateId: string; recipientName: string; certificateTitle: string; episodeNumber: number; sessionDate: string; sessionTitle: string | null; issuedAt: Date; speaker: string | null };
 
 /** Shows who a certificate was issued to and for which session. Never minutes, a download or any other student's data. Rate limited per address. */
-export async function verifyCertificate(id: string, ip: string, now = new Date()): Promise<Verification> {
-  if (!(await hit(`verify:${ip}`, 30, 60_000, now))) return { state: "limited" };
-  const c = await db.certificate.findUnique({ where: { certificateId: id.trim().toUpperCase() } });
-  if (!c) return { state: "not_found" };
+export type CertificateFound = Extract<Verification, { state: "valid" | "revoked" }>;
+/** The read alone (no limiter): used by the JSON route, which has its own guard. */
+export async function lookupCertificate(key: string): Promise<CertificateFound | null> {
+  const c = await db.certificate.findUnique({ where: { certificateId: key.trim().toUpperCase() } });
+  if (!c) return null;
   const e = await db.osfEpisodes.findUnique({ where: { id: c.episodeId }, select: { title: true, presenter_name: true } });
   return {
     state: c.status === "ISSUED" ? "valid" : "revoked", kind: c.kind, certificateId: c.certificateId, recipientName: printedName(c.recipientName), certificateTitle: c.certificateTitle,
     episodeNumber: c.episodeNumber, sessionDate: day(c.sessionDate), sessionTitle: e?.title ?? null, issuedAt: c.issuedAt, speaker: c.kind === "PARTICIPATION" ? e?.presenter_name ?? null : null, // on a speaker's own certificate the recipient is the speaker
   };
+}
+export async function verifyCertificate(id: string, ip: string, now = new Date()): Promise<Verification> {
+  if (!(await hit(`verify:${ip}`, 30, 60_000, now))) return { state: "limited" };
+  return (await lookupCertificate(id)) ?? { state: "not_found" };
 }
 
 /** Events that can issue certificates (past, real, numbered), newest first, with how many are issued. */

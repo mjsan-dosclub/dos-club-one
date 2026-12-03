@@ -1,15 +1,10 @@
-import { checkPassport } from "@/server/passport";
-import { clientIp } from "@/server/http";
+import { isPassportId } from "@/lib/passport";
+import { osfCheck } from "@/server/osf-check";
+import { lookupPassport } from "@/server/passport";
 
-// Public, no sign-in (DC-122, DC-123): One is the data source for the check page on the OSF site.
-// It answers only the status, the ID and the issue date. Status is read live; lookups are rate-limited per address.
-const OSF_ORIGIN = "https://osf.descienceosclub.com";
-const headers = { "Cache-Control": "no-store", "Access-Control-Allow-Origin": OSF_ORIGIN, Vary: "Origin" };
-
+// Public, no sign-in (DC-122, DC-123, DC-127): One is the data source for the check page on the OSF site.
+// It answers only the status, the ID and the issue date. Status is read live; lookups are guarded in osfCheck.
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const r = await checkPassport(id, clientIp(req));
-  if (r.state === "limited") return Response.json({ error: "Too many lookups. Try again in a minute." }, { status: 429, headers: { ...headers, "Retry-After": "60" } });
-  if (r.state === "not_found") return Response.json({ error: "Not found" }, { status: 404, headers });
-  return Response.json({ status: r.status, passportId: r.passportId, issuedAt: r.issuedAt }, { headers });
+  return osfCheck(req, id, { scope: "passport", valid: isPassportId, lookup: (k) => lookupPassport(k), shape: (f) => ({ status: f.status, passportId: f.passportId, issuedAt: f.issuedAt }) });
 }

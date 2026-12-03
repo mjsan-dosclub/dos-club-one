@@ -375,3 +375,11 @@
 | PSP-11 | Expired and deactivated | Read live each time; PDF refused for both | I |
 | PSP-12 | Check rate limit | 30 lookups a minute per address, then limited | I |
 | PSP-13 | PDF content | No Discord, no matching or reports, no minutes or marks; speaker by name and designation | I |
+| OSC-01 | Passport check JSON | Exactly status, passportId, issuedAt; no-store; malformed and unknown IDs give the same Not found | I |
+| OSC-02 | Certificate check JSON | Exact fields for valid and revoked; no minutes or account data; unknown is 404 | I |
+| OSC-03 | Malformed ID | Not found with no database write and no limit used | I |
+| OSC-04 | Per-visitor limit | 30 a minute, 429 with Retry-After 60, another visitor unaffected | I |
+| OSC-05 | OSF key and visitor address | Right key: the visitor address is counted, not OSF's server | I |
+| OSC-06 | Wrong or missing key | Visitor address ignored; counted on the caller's own address | I |
+| OSC-07 | Five misses | Keyed visitor blocked 15 minutes after 5 misses | I |
+| OSC-08 | Global ceiling | 600 a minute per endpoint, separate for each endpoint | I |
