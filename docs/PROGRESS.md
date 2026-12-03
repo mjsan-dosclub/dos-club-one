@@ -136,3 +136,4 @@
 - DC-111: interest lists sort by name when created together (found in browser test: rows moved after each change)
 - DC-112: Member reports page rebuilt to board 75 (one filter card with Status, Reason and Hackathon selects applied on the server and kept in the URL, Clear filters, status pills, selected row, detail card with "Why you:", note required inline, Action saved / empty / loading / error states); tests HK3-12, HK3-13
 - DC-113: the bare domain (/) now opens the student sign-in, not /ops/sign-in (owner report); test SEC-13
+- DC-114: owner answers recorded (OQ-66 yes; 18 HackOS events prepared as one CSV for Bulk upload, all rows pass the hackathon schema)
