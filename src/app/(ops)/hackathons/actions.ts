@@ -37,7 +37,7 @@ export async function hackathonAction(_p: HackState, fd: FormData): Promise<Hack
     return problems(e);
   }
   revalidatePath("/hackathons", "layout");
-  redirect(intent === "create" ? "/hackathons/events?tab=review&saved=created" : intent === "approve" ? "/hackathons/events?saved=approved" : intent === "hide" ? "/hackathons/events?tab=hidden&saved=hidden" : intent === "review" ? "/hackathons/events?tab=review&saved=review" : `/hackathons/events/${id}?saved=saved`);
+  redirect(intent === "create" ? "/hackathons/events?tab=review&saved=created" : intent === "approve" ? "/hackathons/events?saved=approved" : intent === "hide" ? "/hackathons/events?tab=hidden&saved=hidden" : intent === "review" ? "/hackathons/events?tab=review&saved=review" : fd.get("back") === "queue" ? `/hackathons/events?tab=review&id=${id}&saved=corrections` : `/hackathons/events/${id}?saved=saved`);
 }
 
 export type BulkCheckState = { check?: BulkCheck; error?: string };

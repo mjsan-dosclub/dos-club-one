@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
+import { GET as banner } from "@/app/api/hackathons/[id]/banner/route";
 import { bulkImportHackathons, checkBulkHackathons, changeHackathon, createHackathon, hackathonOverview, listHackathons } from "@/server/hackathons";
 import type { SessionAdmin } from "@/server/auth/session";
 import { makeAdmin, resetData } from "../helpers";
@@ -82,6 +83,17 @@ describe("Hackathons admin (canvas 60 to 62, DC-095)", () => {
     await expect(checkBulkHackathons(sess((await makeAdmin("COLLEGE_ADMIN")).admin, "COLLEGE_ADMIN"), file)).rejects.toMatchObject({ status: 403 });
     const big = csv(Array.from({ length: 501 }, (_, i) => `H${i},Org,https://h${i}.example.test,Online,Open,2027-03-01,2027-03-02,,,,,`));
     expect((await checkBulkHackathons(a, big)).fileError).toMatch(/This file has 501 rows/);
+  });
+  it("HK-15 an uploaded banner (base64, the OSF way) is accepted, kept when saved again, and served by a banner route only once approved", async () => {
+    const pic = "data:image/webp;base64,UklGRgAAAABXRUJQ";
+    const { id } = await createHackathon(a, form({ bannerUrl: pic }));
+    expect((await db.hackathonEvent.findUniqueOrThrow({ where: { id } })).bannerUrl).toBe(pic);
+    await expect(createHackathon(a, form({ officialUrl: "https://svg.example.test", bannerUrl: "data:image/svg+xml;base64,AAAA" }))).rejects.toMatchObject({ status: 422 });
+    const get = (i: string) => banner(new Request("http://localhost/x"), { params: Promise.resolve({ id: i }) });
+    expect((await get(id)).status).toBe(404); // still in the review queue
+    await changeHackathon(a, id, "approve", form({ bannerUrl: pic }));
+    const ok = await get(id);
+    expect([ok.status, ok.headers.get("content-type")]).toEqual([200, "image/webp"]);
   });
   it("HK-05 overview counts approved events only", async () => {
     const mk = async (over: Record<string, unknown>, state: "APPROVED" | "NEEDS_REVIEW" = "APPROVED") => { const { id } = await createHackathon(a, form({ officialUrl: `https://o${Math.random()}.example.test`, ...over })); if (state === "APPROVED") await changeHackathon(a, id, "approve", form({ officialUrl: (await db.hackathonEvent.findUniqueOrThrow({ where: { id } })).officialUrl, ...over })); };

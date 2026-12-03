@@ -18,3 +18,7 @@ export function speakerPhotoSrc(stored: string | null | undefined, storageBase?:
 
 /** Where the OSF server serves speaker `id`'s picture (404 when there is none). Used when the stored address is empty or not one we can load. */
 export const osfPhotoById = (id: number, version?: Date | number | null) => `${OSF_API_ORIGIN}/api/speakers/${id}/photo${version ? `?v=${new Date(version).getTime()}` : ""}`;
+
+/** A picture stored in the column (DC-116) is loaded from the OSF route by id; `?v=` is the last update, so a new upload is never hidden by the browser's one-day cache. */
+export const storedPhotoSrc = (stored: string | null | undefined, id: number, updatedAt: Date | string | number | null | undefined): string | null =>
+  stored && /^data:image\//i.test(stored) ? osfPhotoById(id, updatedAt ? new Date(updatedAt) : null) : null;

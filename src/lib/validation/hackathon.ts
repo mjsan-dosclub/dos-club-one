@@ -1,3 +1,4 @@
+import { PHOTO_MAX_CHARS, isStoredPhoto } from "@/lib/media";
 import { z } from "zod";
 import { validDay } from "@/lib/events/time";
 
@@ -20,7 +21,7 @@ export const hackathonSchema = z.object({
   title: z.string({ error: "Title is required." }).trim().min(1, "Title is required.").max(200),
   organizer: z.string({ error: "Organizer is required." }).trim().min(1, "Organizer is required.").max(200),
   officialUrl: url("Official URL"),
-  bannerUrl: z.preprocess(blank, url("Banner image URL").optional()),
+  bannerUrl: z.preprocess(blank, z.string().trim().max(PHOTO_MAX_CHARS).refine(isStoredPhoto, "Banner image: use the upload, or a link starting with https://").optional()),
   description: opt(2000),
   format: z.enum(["ONLINE", "IN_PERSON", "HYBRID"], { error: "Choose the format." }),
   regStatus: z.enum(["OPEN", "UPCOMING", "CLOSED", "ENDED"], { error: "Choose the registration status." }),

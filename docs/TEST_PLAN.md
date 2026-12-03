@@ -357,3 +357,4 @@
 | HK3-13 | Report decision note | Remove, Warn and Dismiss all need a note; Warn keeps the member in matching | I |
 | SEC-13 | Bare domain | `/` with no admin session opens the student sign-in (or /home when signed in as a member); admin sign-ins are only reached by their own URLs | I |
 | HK-14 | Bulk check and result | Check reads every row as Ready, Needs fix or Skipped and saves nothing; import reports every row; College admin gets 403; 501 rows gives the row count | I |
+| HK-15 | Uploaded hackathon banner | A base64 banner is accepted, SVG refused, kept on re-save, served by the banner route only when approved | I |

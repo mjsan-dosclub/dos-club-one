@@ -10,7 +10,7 @@ import { HackathonForm } from "../hackathon-form";
 
 export const metadata = { title: { absolute: "Hackathons · DOS Club One" } };
 
-const SAVED: Record<string, string> = { approved: "Event approved and published.", hidden: "Event hidden.", review: "Event sent back to review.", created: "Added to the review queue." };
+const SAVED: Record<string, string> = { approved: "Event approved and published.", hidden: "Event hidden.", review: "Event sent back to review.", created: "Added to the review queue.", corrections: "Corrections saved." };
 const dayText = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const prizeText = (e: { prizeKind: string; currency: string | null; prizeValue: number | null }) => e.prizeKind === "AMOUNT" ? `${e.currency} ${e.prizeValue?.toLocaleString("en-IN")} cash prizes` : e.prizeKind === "NONE" ? "No cash prize" : "Cash prize not listed";
 
@@ -66,7 +66,7 @@ export default async function HackathonsPage({ searchParams }: { searchParams: P
                 <a className="one-btn one-btn-ghost" href={ev.officialUrl} target="_blank" rel="noopener noreferrer">Open official event ↗</a>
               </div>
               <div className="one-notice m-gap"><span className="one-notice-icon">!</span><div><b>Check the official page</b><span>Verify every detail against the official event page before approval.</span></div></div>
-              <HackathonForm key={ev.id} initial={ev} mode="review" />
+              <HackathonForm key={ev.id} initial={ev} mode="review" back="queue" />
             </>
           )}
         </div>

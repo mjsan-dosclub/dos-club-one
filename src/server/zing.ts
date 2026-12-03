@@ -83,11 +83,11 @@ export async function ahaPicks(memberId: string, limit = 6): Promise<HackCard[]>
     else if (e.format !== "ONLINE" && zing?.travel === "NEAR" && e.format === "IN_PERSON") continue;
     out.push({ ...toCard(e, saved.has(e.id)), beginner, reasons, score });
   }
-  return out.sort((a, b) => b.score - a.score).slice(0, limit).map((c) => ({ id: c.id, title: c.title, organizer: c.organizer, bannerUrl: c.bannerUrl, format: c.format, formatLabel: c.formatLabel, regStatus: c.regStatus, regLabel: c.regLabel, startsOn: c.startsOn, endsOn: c.endsOn, regDeadline: c.regDeadline, city: c.city, beginner: c.beginner, saved: c.saved, reasons: c.reasons }));
+  return out.sort((a, b) => b.score - a.score).slice(0, limit).map((c) => ({ id: c.id, title: c.title, organizer: c.organizer, bannerUrl: bannerSrc(c.id, c.bannerUrl), format: c.format, formatLabel: c.formatLabel, regStatus: c.regStatus, regLabel: c.regLabel, startsOn: c.startsOn, endsOn: c.endsOn, regDeadline: c.regDeadline, city: c.city, beginner: c.beginner, saved: c.saved, reasons: c.reasons }));
 }
 
 function toCard(e: { id: string; title: string; organizer: string; bannerUrl: string | null; format: string; regStatus: string; startsOn: Date; endsOn: Date; regDeadline: Date | null; city: string | null; description: string | null }, saved: boolean): HackCard {
-  return { id: e.id, title: e.title, organizer: e.organizer, bannerUrl: e.bannerUrl, format: e.format, formatLabel: FORMATS[e.format as keyof typeof FORMATS] ?? e.format, regStatus: e.regStatus, regLabel: REG_STATUSES[e.regStatus as keyof typeof REG_STATUSES] ?? e.regStatus, startsOn: day(e.startsOn), endsOn: day(e.endsOn), regDeadline: e.regDeadline ? day(e.regDeadline) : null, city: e.city, beginner: has(`${e.title} ${e.description ?? ""}`.toLowerCase(), "beginner"), saved, reasons: [] };
+  return { id: e.id, title: e.title, organizer: e.organizer, bannerUrl: bannerSrc(e.id, e.bannerUrl), format: e.format, formatLabel: FORMATS[e.format as keyof typeof FORMATS] ?? e.format, regStatus: e.regStatus, regLabel: REG_STATUSES[e.regStatus as keyof typeof REG_STATUSES] ?? e.regStatus, startsOn: day(e.startsOn), endsOn: day(e.endsOn), regDeadline: e.regDeadline ? day(e.regDeadline) : null, city: e.city, beginner: has(`${e.title} ${e.description ?? ""}`.toLowerCase(), "beginner"), saved, reasons: [] };
 }
 
 /** One approved hackathon for the plan page (board 71): why it fits this student, and whether it is saved. Hidden or unreviewed events are "not found". */
@@ -108,4 +108,9 @@ export async function toggleSave(memberId: string, hackathonId: string, on: bool
 export async function savedHackathons(memberId: string): Promise<HackCard[]> {
   const rows = await db.hackathonSave.findMany({ where: { memberId, hackathon: { state: "APPROVED" } }, orderBy: { createdAt: "desc" }, include: { hackathon: true } });
   return rows.map((r) => toCard(r.hackathon, true));
+}
+
+/** A banner uploaded in One is a base64 picture in the row; lists point at the banner route instead of carrying it (DC-116). */
+function bannerSrc(id: string, v: string | null): string | null {
+  return v && /^data:image\//i.test(v) ? `/api/hackathons/${id}/banner` : v;
 }

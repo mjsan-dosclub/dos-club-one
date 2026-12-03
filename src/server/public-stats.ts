@@ -1,5 +1,5 @@
 import "server-only";
-import { osfPhotoById, speakerPhotoSrc } from "@/lib/speaker-photo";
+import { osfPhotoById, speakerPhotoSrc, storedPhotoSrc } from "@/lib/speaker-photo";
 import { osfSpeakerPhotos } from "./osf-photos";
 import { db } from "@/lib/db";
 
@@ -24,7 +24,7 @@ export async function signInSpeakers(limit = 6, deps: { osfPhotos?: () => Promis
   });
   const base = process.env.SUPABASE_URL;
   const osf = await (deps.osfPhotos ?? osfSpeakerPhotos)(); // which speakers have a picture on the OSF server; null when it cannot be reached
-  const all = rows.map((s) => ({ id: s.id, name: [s.honorific, s.name].filter(Boolean).join(" "), role: [s.designation, s.company].filter(Boolean).join(" · "), photo: speakerPhotoSrc(s.photo_url, base) ?? speakerPhotoSrc(osf?.get(s.id), base) ?? (osf ? null : osfPhotoById(s.id, s.updated_at)) }));
+  const all = rows.map((s) => ({ id: s.id, name: [s.honorific, s.name].filter(Boolean).join(" "), role: [s.designation, s.company].filter(Boolean).join(" · "), photo: storedPhotoSrc(s.photo_url, s.id, s.updated_at) ?? speakerPhotoSrc(s.photo_url, base) ?? speakerPhotoSrc(osf?.get(s.id), base) ?? (osf ? null : osfPhotoById(s.id, s.updated_at)) }));
   for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j]!, all[i]!]; }
   return all.sort((a, b) => Number(!!b.photo) - Number(!!a.photo)).slice(0, limit); // ones with a picture first; the rest show initials
 }
