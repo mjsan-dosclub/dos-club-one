@@ -17,7 +17,7 @@ export type MasterRow = { id: string; group: string; name: string; active: boole
 export async function interestMaster(actor: SessionAdmin): Promise<{ rows: MasterRow[]; tags: { id: string; name: string; hackathons: number }[] }> {
   requireSuper(actor);
   const [list, events, tags] = await Promise.all([
-    db.interest.findMany({ orderBy: [{ group: "asc" }, { createdAt: "asc" }], include: { _count: { select: { members: true } } } }),
+    db.interest.findMany({ orderBy: [{ group: "asc" }, { createdAt: "asc" }, { name: "asc" }], include: { _count: { select: { members: true } } } }),
     db.hackathonEvent.findMany({ where: { state: "APPROVED" }, select: { title: true, description: true } }),
     db.scraperTag.findMany({ where: { state: "NEW" }, orderBy: { createdAt: "asc" } }),
   ]);

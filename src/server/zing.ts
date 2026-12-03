@@ -11,7 +11,7 @@ export { GROUPS, type InterestRow } from "./zing-lists";
 import type { InterestRow } from "./zing-lists";
 
 export async function activeInterests(): Promise<InterestRow[]> {
-  return db.interest.findMany({ where: { active: true }, orderBy: [{ group: "asc" }, { createdAt: "asc" }], select: { id: true, group: true, name: true } });
+  return db.interest.findMany({ where: { active: true }, orderBy: [{ group: "asc" }, { createdAt: "asc" }, { name: "asc" }], select: { id: true, group: true, name: true } });
 }
 
 export async function getZing(memberId: string) {
