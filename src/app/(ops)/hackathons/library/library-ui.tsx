@@ -36,8 +36,8 @@ export function AddFilesForm({ chapters }: { chapters: { id: string; name: strin
     router.refresh();
   }
   return (
-    <form onSubmit={submit} className="one-card" aria-labelledby="lib-add-h">
-      <h2 id="lib-add-h" style={{ marginTop: 0 }}>Add files</h2>
+    <form onSubmit={submit} className="one-card lb-form" aria-labelledby="lib-add-h">
+      <h2 id="lib-add-h">Add files</h2>
       <div className="one-field"><label htmlFor="lib-type">Type <span aria-hidden="true">*</span></label>
         <select id="lib-type" name="type" className="one-input" required defaultValue="">
           <option value="" disabled>Choose a type</option>
@@ -61,9 +61,9 @@ export function UseToggle({ k, label, hint, enabled }: { k: string; label: strin
   const [pending, start] = useTransition();
   const [err, setErr] = useState("");
   return (
-    <div className="one-card" style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center" }}>
+    <div className="lb-use">
       <div><b>{label}</b><div className="one-help">{hint}</div>{err && <div role="alert" className="one-error">{err}</div>}</div>
-      <label><input type="checkbox" role="switch" checked={enabled} disabled={pending} onChange={(e) => start(async () => setErr((await toggleUseAction(k, e.target.checked)).error ?? ""))} /> {enabled ? "On" : "Off"}</label>
+      <label><input type="checkbox" role="switch" className="one-switch" checked={enabled} disabled={pending} onChange={(e) => start(async () => setErr((await toggleUseAction(k, e.target.checked)).error ?? ""))} /> {enabled ? "On" : "Off"}</label>
     </div>
   );
 }

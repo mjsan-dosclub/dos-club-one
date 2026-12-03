@@ -395,3 +395,4 @@
 | DSH-01 | Hackathons admin design | Computed styles of the built Super Admin Hackathons overview and list equal boards 60 and 61 at 1280px | E |
 | HKR-01 | Hackathons save destination | Approve and Save corrections in the review queue stay in Scraped and manual review; hide, send back and add go where they did | U |
 | HKD-01 | Bulk hackathon cleanup script | Without --yes it counts only; with --yes it deletes every Bulk event with rewards and keeps manual ones; safe to repeat | I |
+| DSH-02 | Hackathons forms design | Computed styles of the built add, review, library and templates pages equal boards 62, 61b, 63 and 63b at 1280px | E |

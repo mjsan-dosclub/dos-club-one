@@ -36,18 +36,22 @@ export function HackathonForm({ initial, mode, back }: { initial?: HackathonRow;
   const [prize, setPrize] = useState(e.prizeKind);
   const [rewards, setRewards] = useState(e.rewards.length ? e.rewards : []);
   const set = (i: number, patch: Partial<(typeof rewards)[number]>) => setRewards((r) => r.map((x, j) => (j === i ? { ...x, ...patch } : x)));
-  return (
-    <form action={run} noValidate className="hk-form" aria-label={mode === "add" ? "Add hackathon" : "Event details"}>
-      <input type="hidden" name="id" value={e.id} />
+  const banner = (
+    <>
+      <input type="hidden" name="bannerUrl" value={e.bannerUrl ?? ""} />
+      <ImageField name="bannerUrl" label="Banner image" hint="Banner image (16:9)" kind="hackathon" current={e.bannerUrl ?? ""} />
+      <div className="one-help" style={{ marginTop: -6 }}>No custom image? A DeScience branded banner is generated from the title and organizer. PNG, JPG or WebP, up to 10 MB.</div>
+    </>
+  );
+  const fields = (
+    <>
       <div className="hk-two">
         <Text id="hk-title" label="Title" name="title" value={e.title} required max={200} />
         <Text id="hk-org" label="Organizer" name="organizer" value={e.organizer} required max={200} />
       </div>
       <Text id="hk-url" label="Official URL" name="officialUrl" value={e.officialUrl} required placeholder="https://" max={1000} />
       {back === "queue" && <input type="hidden" name="back" value="queue" />}
-      <input type="hidden" name="bannerUrl" value={e.bannerUrl ?? ""} />
-      <ImageField name="bannerUrl" label="Banner image" hint="Banner image (16:9)" kind="hackathon" current={e.bannerUrl ?? ""} />
-      <div className="one-help" style={{ marginTop: -6 }}>No custom image? A DeScience branded banner is generated from the title and organizer. PNG, JPG or WebP, up to 10 MB.</div>
+      {mode !== "add" && banner}
       <div className="one-field">
         <label htmlFor="hk-desc">Description <span className="one-muted">optional</span></label>
         <textarea id="hk-desc" name="description" className="one-input" rows={4} maxLength={2000} defaultValue={e.description ?? ""} placeholder="Short summary of the event" style={{ padding: 14 }} />
@@ -99,6 +103,17 @@ export function HackathonForm({ initial, mode, back }: { initial?: HackathonRow;
         {(mode === "review" || mode === "approved") && <button className="one-btn one-btn-ghost" name="intent" value="hide" type="submit" disabled={pending}>Hide event</button>}
         {mode === "add" && <Link className="one-btn one-btn-ghost" href="/hackathons/events">Cancel</Link>}
       </div>
+    </>
+  );
+  return (
+    <form action={run} noValidate className={mode === "add" ? "hk-form hk-add" : "hk-form"} aria-label={mode === "add" ? "Add hackathon" : "Event details"}>
+      <input type="hidden" name="id" value={e.id} />
+      {mode === "add" ? (
+        <>
+          <div className="one-card"><div className="hk-inner">{fields}</div></div>
+          <div className="one-card hk-side">{banner}</div>
+        </>
+      ) : fields}
     </form>
   );
 }

@@ -17,13 +17,19 @@ export default async function LibraryPage() {
     <>
       <PageHead title="Member knowledge library" sub="Files about members and the club, kept private and used only with consent." />
       <p><Link href="/hackathons/library/templates" className="one-btn one-btn-ghost">Download templates</Link></p>
-      <AddFilesForm chapters={chapters} />
-      <h2>What the library powers</h2>
-      <p className="one-help">Turn a use off and nothing reads the files for it. Nothing is sent to a model in this release.</p>
-      <div style={{ display: "grid", gap: 8 }}>{uses.map((u) => <UseToggle key={u.key} k={u.key} label={u.label} hint={u.hint} enabled={u.enabled} />)}</div>
-      <h2>File types</h2>
-      <ul className="one-help">{Object.values(LIBRARY_TYPES).map((t) => <li key={t.label}><b>{t.label}</b>: {t.hint}</li>)}</ul>
-      <h2>Stored files</h2>
+      <div className="lb-grid">
+        <AddFilesForm chapters={chapters} />
+        <div className="one-card lb-uses">
+          <h2>What the library powers</h2>
+          <p className="one-help">Turn a use off and nothing reads the files for it. Nothing is sent to a model in this release.</p>
+          {uses.map((u) => <UseToggle key={u.key} k={u.key} label={u.label} hint={u.hint} enabled={u.enabled} />)}
+        </div>
+      </div>
+      <div className="one-card lb-grid-card" style={{ marginBottom: 16, padding: 22 }}>
+        <h2 style={{ fontSize: 16, fontWeight: 600, margin: "0 0 10px" }}>File types</h2>
+        <ul className="lb-types">{Object.values(LIBRARY_TYPES).map((t) => <li key={t.label}><b>{t.label}</b>{t.hint}</li>)}</ul>
+      </div>
+      <h2 className="lb-h">Stored files</h2>
       <DataTable
         caption="Stored files"
         rows={files}

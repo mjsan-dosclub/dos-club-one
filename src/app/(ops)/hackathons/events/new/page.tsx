@@ -12,7 +12,7 @@ export default async function AddHackathonPage() {
       <PageHead title="Add hackathon manually" sub="Goes to the review queue first. Nothing is published until approved.">
         <Link className="one-btn one-btn-ghost" href="/hackathons/events/bulk">Bulk upload</Link>
       </PageHead>
-      <div className="one-card" style={{ maxWidth: 820 }}><HackathonForm mode="add" /></div>
+      <HackathonForm mode="add" />
     </>
   );
 }

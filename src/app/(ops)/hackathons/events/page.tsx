@@ -58,7 +58,7 @@ export default async function HackathonsPage({ searchParams }: { searchParams: P
           ))}
           <p className="one-help">{queue.length} event{queue.length === 1 ? "" : "s"} need review</p>
         </div>
-        <div className="one-card">
+        <div className="one-card hk-detail">
           {ev && (
             <>
               <div className="hk-rhead">
