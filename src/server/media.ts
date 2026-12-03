@@ -1,16 +1,12 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
 import sharp from "sharp";
-import { IMAGE_KINDS, sniffImage, type ImageKind } from "@/lib/media";
+import { IMAGE_KINDS, PHOTO_MAX_CHARS, sniffImage, type ImageKind } from "@/lib/media";
 import { db } from "@/lib/db";
-import { logError } from "@/lib/log";
 import { audit } from "./audit";
 import type { SessionAdmin } from "./auth/session";
 import { HttpError } from "./http";
 
-// Media upload for events (DC-038, DC-041, DC-044). The picture is checked by its real bytes, cropped from the centre to the kind's
-// shape, shrunk (never enlarged) and saved as WebP in the public Supabase bucket `event-media`. Metadata such as GPS is dropped.
-const BUCKET = "event-media";
+// Media upload for events (DC-038, DC-041, DC-044, DC-116). The picture is checked by its real bytes, cropped from the centre to the kind's shape, shrunk (never enlarged) and saved as WebP. Metadata such as GPS is dropped.
 
 /** Crop and shrink. Throws 400 when the bytes are not a picture we accept or cannot be decoded. */
 export async function processImage(input: Buffer, kind: ImageKind): Promise<Buffer> {
@@ -37,24 +33,12 @@ export async function processImage(input: Buffer, kind: ImageKind): Promise<Buff
   }
 }
 
-export async function uploadEventImage(opts: { buffer: Buffer; kind: ImageKind; actor: SessionAdmin; fetchImpl?: typeof fetch; ip?: string; userAgent?: string | null }): Promise<{ url: string }> {
+/** Saves the picture the OSF way: the shrunk WebP is returned as a base64 data address and stored in the photo column itself (OSF serves it from there). No storage keys needed. */
+export async function uploadEventImage(opts: { buffer: Buffer; kind: ImageKind; actor: SessionAdmin; ip?: string; userAgent?: string | null }): Promise<{ url: string }> {
   if (opts.actor.role !== "SUPER_ADMIN") throw new HttpError(403, "Only a Super Admin can upload event pictures");
-  const base = process.env.SUPABASE_URL?.replace(/\/+$/, "");
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!base || !key) throw new HttpError(503, "Picture storage is not set up yet. Ask the owner to add the storage keys.");
   const webp = await processImage(opts.buffer, opts.kind);
-  const path = `events/${opts.kind}-${randomUUID()}.webp`;
-  const res = await (opts.fetchImpl ?? fetch)(`${base}/storage/v1/object/${BUCKET}/${path}`, {
-    method: "POST",
-    // New secret keys (sb_secret_...) are not JWTs and go in apikey only; the old service_role key is a JWT and may also go in Authorization (Supabase docs).
-    headers: { apikey: key, ...(/^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(key) ? { Authorization: `Bearer ${key}` } : {}), "Content-Type": "image/webp" },
-    body: new Uint8Array(webp),
-    signal: AbortSignal.timeout(20_000),
-  });
-  if (!res.ok) {
-    logError("media.upload", new Error(`Supabase Storage answered HTTP ${res.status}`)); // status only: never the key, the file or a person's details
-    throw new HttpError(502, "The picture could not be saved. Please try again.");
-  }
-  await audit(db, { actorId: opts.actor.id, action: "media.upload", entity: "event_media", entityId: path, ip: opts.ip, userAgent: opts.userAgent });
-  return { url: `${base}/storage/v1/object/public/${BUCKET}/${path}` };
+  const url = `data:image/webp;base64,${webp.toString("base64")}`;
+  if (url.length > PHOTO_MAX_CHARS) throw new HttpError(400, "That picture is too large even after shrinking. Try a smaller one.");
+  await audit(db, { actorId: opts.actor.id, action: "media.upload", entity: "event_media", entityId: opts.kind, ip: opts.ip, userAgent: opts.userAgent });
+  return { url };
 }

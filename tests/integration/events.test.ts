@@ -48,7 +48,7 @@ describe("event form rules (OSF AdminEpisodeForm)", () => {
     expect(err({ event_time: "8:00 PM - 7:00 PM" })).toContain("Use a valid event date and a same-day time range with end time after start time (IST).");
     expect(err({ zoom_meeting_id: "123" })).toContain("Enter a Zoom Meeting ID containing 9–11 digits (without spaces).");
     expect(err({ event_mode: "Offline", zoom_meeting_id: "12345678901" })).toContain("Zoom meetings can only be linked to online episodes.");
-    expect(err({ cover_photo_url: "javascript:alert(1)" })).toContain("Use a link starting with https://");
+    expect(err({ cover_photo_url: "javascript:alert(1)" })).toContain("Use a picture from the upload, or a link starting with https://");
   });
 });
 
@@ -151,7 +151,7 @@ describe("speakers, website details and lounge on the event form (OSF AdminEpiso
 });
 
 describe("event pictures on the form (DC-038)", () => {
-  it("EVT29 a picture is kept when the form does not send it, replaced by a new https link, cleared by an empty value; inline data is refused", async () => {
+  it("EVT29 a picture is kept when the form does not send it, replaced by a new https link, cleared by an empty value; an uploaded picture (base64, as OSF) is accepted, SVG is not", async () => {
     const legacy = "data:image/png;base64,AAAA";
     const { id } = await createEvent(form(), su);
     await db.osfEpisodes.update({ where: { id }, data: { cover_photo_url: legacy, presenter_photo_url: "https://old.example.test/p.jpg" } });
@@ -159,7 +159,8 @@ describe("event pictures on the form (DC-038)", () => {
     expect(await db.osfEpisodes.findUniqueOrThrow({ where: { id } })).toMatchObject({ cover_photo_url: legacy, presenter_photo_url: "https://old.example.test/p.jpg" });
     await updateEvent(id, form({ cover_photo_url: "https://proj.supabase.co/storage/v1/object/public/event-media/events/cover-1.webp", presenter_photo_url: "" }), su, {}, NOW);
     expect(await db.osfEpisodes.findUniqueOrThrow({ where: { id } })).toMatchObject({ cover_photo_url: "https://proj.supabase.co/storage/v1/object/public/event-media/events/cover-1.webp", presenter_photo_url: null });
-    expect(eventSchema.safeParse(form({ cover_photo_url: legacy })).success).toBe(false);
+    expect(eventSchema.safeParse(form({ cover_photo_url: legacy })).success).toBe(true); // DC-116: the OSF way
+    expect(eventSchema.safeParse(form({ cover_photo_url: "data:image/svg+xml;base64,AAAA" })).success).toBe(false);
     expect(eventSchema.safeParse(form({ cover_photo_url: "http://insecure.test/a.png" })).success).toBe(false);
   });
 });

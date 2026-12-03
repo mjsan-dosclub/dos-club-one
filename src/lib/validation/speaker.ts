@@ -1,3 +1,4 @@
+import { PHOTO_MAX_CHARS, PHOTO_MESSAGE, isStoredPhoto } from "@/lib/media";
 import { z } from "zod";
 import { pageSchema } from "./event";
 
@@ -14,7 +15,7 @@ export const speakerSchema = z.object({
   linkedin_url: z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? null : v), z.string().trim().max(300, "LinkedIn URL can be 300 characters at most.")
     .regex(/^https:\/\/([a-z]+\.)?linkedin\.com\//, "LinkedIn URL must start with https://www.linkedin.com/.").nullable()).default(null),
   // undefined = keep the stored picture; "" or null = remove it; otherwise the https address returned by the upload.
-  photo_url: z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? null : v), z.string().trim().max(2000).refine((u) => /^https:\/\//i.test(u), "Use a link starting with https://").nullable().optional()),
+  photo_url: z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? null : v), z.string().trim().max(PHOTO_MAX_CHARS).refine(isStoredPhoto, PHOTO_MESSAGE).nullable().optional()),
   domains: z.array(z.string().trim().min(1).max(40)).max(40).default([]),
   is_published: z.boolean().default(true),
 });

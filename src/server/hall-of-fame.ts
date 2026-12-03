@@ -1,4 +1,5 @@
 import "server-only";
+import { PHOTO_MAX_CHARS, PHOTO_MESSAGE, isStoredPhoto } from "@/lib/media";
 import { db } from "@/lib/db";
 import { z } from "zod";
 import { audit } from "./audit";
@@ -26,7 +27,7 @@ const saveSchema = z.object({
   display_name: z.string().trim().min(1, "Name is required.").max(120, "Name must be 120 characters or fewer."),
   college: blank(160), stat: blank(80),
   // The photo comes from the picture upload (https link). Not sent: keep. Empty: remove.
-  photo_url: z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? null : v), z.string().trim().max(2000).refine((u) => /^https:\/\//i.test(u), "Use a link starting with https://").nullable().optional()),
+  photo_url: z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? null : v), z.string().trim().max(PHOTO_MAX_CHARS).refine(isStoredPhoto, PHOTO_MESSAGE).nullable().optional()),
   consent_confirmed: z.boolean().default(false), is_published: z.boolean().default(false),
 });
 

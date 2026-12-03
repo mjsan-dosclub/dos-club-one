@@ -1,3 +1,4 @@
+import { PHOTO_MAX_CHARS, PHOTO_MESSAGE, isStoredPhoto } from "@/lib/media";
 import { z } from "zod";
 import { parseMeetingId, validSchedule } from "@/lib/events/time";
 import { cleanRichText } from "@/lib/rich-text";
@@ -8,7 +9,7 @@ const text = (max: number, message?: string, required?: string) => z.string(requ
 const optionalText = (max: number) => z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? null : v), z.string().trim().max(max).nullable().optional());
 const optionalUrl = z.preprocess(
   (v) => (typeof v === "string" && v.trim() === "" ? null : v),
-  z.string().trim().max(2000).refine((u) => /^https:\/\//i.test(u), "Use a link starting with https://").nullable().optional(),
+  z.string().trim().max(PHOTO_MAX_CHARS).refine(isStoredPhoto, PHOTO_MESSAGE).nullable().optional(),
 );
 
 export const EVENT_MODES = ["Online", "Offline", "Hybrid"] as const;

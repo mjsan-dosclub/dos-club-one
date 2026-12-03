@@ -8,6 +8,7 @@ export const OSF_API_ORIGIN = "https://open-source-friday.onrender.com";
 export function speakerPhotoSrc(stored: string | null | undefined, storageBase?: string | null): string | null {
   const v = stored?.trim();
   if (!v) return null;
+  if (/^data:/i.test(v)) return null; // the picture itself is stored in the column (DC-116); lists load it from the OSF photo route by id
   if (/^https:\/\//i.test(v)) return v;
   if (/^\/api\/speakers\/\d+\/photo(\?[\w=&.-]*)?$/.test(v)) return `${OSF_API_ORIGIN}${v}`;
   const base = storageBase?.replace(/\/+$/, "");

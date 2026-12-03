@@ -20,3 +20,9 @@ export function cropOutputSize(area: { width: number; height: number }, maxSide 
   const scale = Math.min(1, maxSide / Math.max(area.width, area.height));
   return { width: Math.max(1, Math.round(area.width * scale)), height: Math.max(1, Math.round(area.height * scale)) };
 }
+
+/** A stored picture, the OSF way (OSF server/v2-data.js `photo`): an https link, or the picture itself as a base64 JPEG, PNG or WebP (about 2 MB at most). */
+export const PHOTO_MAX_CHARS = 2_800_000;
+export const isStoredPhoto = (u: string): boolean =>
+  (/^https:\/\//i.test(u) && u.length <= 2000) || (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u) && u.length <= PHOTO_MAX_CHARS);
+export const PHOTO_MESSAGE = "Use a picture from the upload, or a link starting with https://";
