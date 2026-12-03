@@ -60,6 +60,14 @@ describe("Security", () => {
     expect(anon.headers.get("location")).toBe("http://localhost:3000/login");
   });
 
+  it("SEC-13 the bare domain opens the student door, never an admin sign-in", () => {
+    const anon = proxy(new NextRequest("http://localhost:3000/"));
+    expect(anon.headers.get("location")).toBe("http://localhost:3000/sign-in");
+    const member = proxy(new NextRequest("http://localhost:3000/", { headers: { cookie: "dos_member_session=x" } }));
+    expect(member.headers.get("location")).toBe("http://localhost:3000/home");
+    expect(proxy(new NextRequest("http://localhost:3000/", { headers: { cookie: "dos_session=x" } })).headers.get("location")).toBeNull();
+  });
+
   it("SEC-08 production error bodies carry no stack traces, SQL or PII", async () => {
     const m = await seedMasters();
     const { cookie } = await signedIn("ADMIN");

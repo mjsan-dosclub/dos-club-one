@@ -18,6 +18,9 @@ export function proxy(request: NextRequest) {
   if (!pathname.startsWith("/api")) {
     if (MEMBER_AREA.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
       if (!request.cookies.has("dos_member_session")) return withSecurityHeaders(NextResponse.redirect(new URL("/sign-in", request.url)), null);
+    } else if (pathname === "/" && !request.cookies.has("dos_session")) {
+      // The bare domain is the student door (owner, 3 Dec 2026). Admins use /ops/sign-in or /college/sign-in directly.
+      return withSecurityHeaders(NextResponse.redirect(new URL(request.cookies.has("dos_member_session") ? "/home" : "/sign-in", request.url)), null);
     } else if (!PUBLIC_PATHS.includes(pathname) && !PUBLIC_PREFIXES.some((p) => pathname.startsWith(p)) && !request.cookies.has("dos_session")) {
       return withSecurityHeaders(NextResponse.redirect(new URL("/login", request.url)), null);
     }
