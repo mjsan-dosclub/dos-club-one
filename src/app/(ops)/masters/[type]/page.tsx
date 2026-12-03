@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: PageProps<"/masters/[type]">)
 export default async function MasterPage({ params }: PageProps<"/masters/[type]">) {
   const admin = await requirePageAdmin();
   const { type } = await params;
-  if (!(MASTER_TYPES as readonly string[]).includes(type)) notFound();
+  if (!(MASTER_TYPES as readonly string[]).includes(type) || type === "batches" || type === "colour-teams") notFound(); // not shown in Masters (DC-120)
   const t = type as MasterType;
   const rows = await listMaster(t);
   return (

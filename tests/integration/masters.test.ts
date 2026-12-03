@@ -45,7 +45,7 @@ describe("Master tables", () => {
     expect(dept.total).toBe(await db.department.count());
     expect(dept.inUse).toBeGreaterThanOrEqual(1);
     expect(dept.inUse).toBeLessThanOrEqual(dept.total);
-    expect(o.map((x) => x.type)).toEqual(["institutions", "degrees", "departments", "batches", "colour-teams", "statuses"]);
+    expect(o.map((x) => x.type)).toEqual(["institutions", "degrees", "departments", "statuses"]);
   });
   it("MST-03 a deactivated value is hidden from new-student options but kept for existing records", async () => {
     const m = await seedMasters();

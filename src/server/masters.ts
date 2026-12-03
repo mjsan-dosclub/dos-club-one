@@ -56,18 +56,16 @@ export async function listMaster(type: MasterType, opts: { activeOnly?: boolean 
   }
 }
 
-/** The six master cards (board 82): how many values each has and how many are in use by a student record. */
+/** The four master cards shown in Masters (batches and colour teams are not shown, DC-120) (board 82): how many values each has and how many are in use by a student record. */
 export async function masterOverview(): Promise<{ type: MasterType; total: number; inUse: number }[]> {
   const used = { students: { some: { deletedAt: null } } };
-  const [i, d, p, b, c, s] = await Promise.all([
+  const [i, d, p, s] = await Promise.all([
     Promise.all([db.institution.count(), db.institution.count({ where: used })]),
     Promise.all([db.degree.count(), db.degree.count({ where: used })]),
     Promise.all([db.department.count(), db.department.count({ where: used })]),
-    Promise.all([db.batch.count(), db.batch.count({ where: used })]),
-    Promise.all([db.colourTeam.count(), db.colourTeam.count({ where: used })]),
     Promise.all([db.studentStatus.count(), db.studentStatus.count({ where: used })]),
   ]);
-  return (["institutions", "degrees", "departments", "batches", "colour-teams", "statuses"] as const).map((type, k) => ({ type, total: [i, d, p, b, c, s][k]![0], inUse: [i, d, p, b, c, s][k]![1] }));
+  return (["institutions", "degrees", "departments", "statuses"] as const).map((type, k) => ({ type, total: [i, d, p, s][k]![0], inUse: [i, d, p, s][k]![1] }));
 }
 
 /** Active options for dropdowns (MST-03), plus any extra ids so existing records still show their (inactive) value. */
