@@ -89,7 +89,7 @@ describe("Guardrails", () => {
       // DC-058: M4 Site settings and Domains
       "/site-settings", "/site-settings/domains", "/tips", "/tips/new", "/tips/[id]/edit", "/speakers", "/speakers/new", "/speakers/[id]/edit", "/pitches", "/pitches/trash", "/pitches/[id]", "/push",
       // CP-1 / INT-1..3: career plan split + international internships
-      "/student/career-plan", "/student/internships", "/internships", "/internships/[id]",
+      "/student/career-plan", "/passport", "/verify/passport/[id]", "/student/internships", "/internships", "/internships/[id]",
     ]);
     expect(pages.filter((p) => !approved.has(p))).toEqual([]);
     const all = walk(app).map(rel).join("\n");

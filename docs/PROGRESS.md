@@ -153,3 +153,4 @@
 - DC-124: batches and colour teams removed everywhere (schema + migration, student form/table/export/upload, Masters, Insights, dashboard); code year = graduation year; tests updated (MST-09 removed).
 - DC-125: Masters import dialog to board 84 (One theme, csv only, row limit and could-not-read states, toast); statuses have no bulk import; MST-12.
 - Test isolation: community.test.ts now clears OSF content with clearOsfContent() (a test file that ran before it left episode registrations and blocked deleting episodes; failed pre-push on DC-124/125).
+- DC-126: Passport (page, PDF, public check, JSON check API, one.passport_cards migration 20261205190000); tests PSP-01..PSP-13; owner runs prod:migrate after merge.

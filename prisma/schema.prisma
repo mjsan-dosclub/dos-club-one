@@ -777,6 +777,7 @@ model Member {
   certificateName            String?
   certificateNameConfirmedAt DateTime?
   certificates               Certificate[]
+  passport                   PassportCard?
   nudges                     Nudge[]
   zing                       MemberZing?
   zingInterests              MemberInterest[]
@@ -791,6 +792,21 @@ model Member {
 
   @@index([chapterId])
   @@map("members")
+  @@schema("one")
+}
+
+/// A student's Passport (DC-121 to DC-123): one ID per member, made once and never reused. The contact switches are off until the student turns them on.
+model PassportCard {
+  id         String   @id @default(uuid())
+  memberId   String   @unique
+  member     Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  passportId String   @unique // DOSCLUB-PASS-XXXX-XXXX
+  issuedAt   DateTime @default(now())
+  showEmail  Boolean  @default(false)
+  showMobile Boolean  @default(false)
+  updatedAt  DateTime @updatedAt
+
+  @@map("passport_cards")
   @@schema("one")
 }
 

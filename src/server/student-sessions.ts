@@ -13,7 +13,7 @@ import { HttpError } from "./http";
 
 export type SessionRow = {
   id: number; episode_number: number | null; title: string | null; event_date: string; event_time: string | null; event_mode: string | null;
-  upcoming: boolean; registered: boolean; can_register: boolean; status: AttendanceStatus | "registered"; minutes: number; certificate: CertificateColumn;
+  upcoming: boolean; registered: boolean; can_register: boolean; status: AttendanceStatus | "registered"; minutes: number; seconds: number; certificate: CertificateColumn;
 };
 
 const day = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : "");
@@ -72,6 +72,7 @@ export async function listSessions(memberId: string, now = Date.now()): Promise<
       id: e.id, episode_number: e.episode_number, title: e.title, event_date: t.event_date, event_time: e.event_time, event_mode: e.event_mode,
       upcoming, registered: !!reg, can_register: !reg && registrationIsOpen({ ...t, is_active: e.is_active, is_registration_open: e.is_registration_open }, now), status,
       minutes: a ? Math.round((a.seconds / 60) * 10) / 10 : 0,
+      seconds: a?.seconds ?? 0,
       certificate: issued.has(e.id) ? "download" : certificateColumn({ upcoming, status: a?.status ?? "not_synced", seconds: a?.seconds ?? 0, reportComplete: a?.reportComplete ?? false }),
     });
   }

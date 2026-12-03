@@ -362,3 +362,16 @@
 | BNR03 | Banner failure | A bad banner link never blocks approval; the link stays | I |
 | MST-12 | Statuses bulk import | Student statuses have no import or template (404); institutions, degrees and departments do | I |
 | MST-11 | Masters overview | Each of the four master cards shows its total and how many are in use | I |
+| PSP-01 | Passport ID | DOSCLUB-PASS-XXXX-XXXX, no 0/O/1/I/L, 5,000 made with no clash | U |
+| PSP-02 | Passport file name and check address | DOS-Club-Passport-<ID>.pdf; osf.descienceosclub.com/verify/passport/<ID> | U |
+| PSP-03 | Passport contact choices | Two yes/no switches only; sections cannot be hidden | U |
+| PSP-04 | Speaker line | Name and designation, never the company | U |
+| PSP-05 | One ID per student | Made once, kept, never shared or reused | I |
+| PSP-06 | 40-minute sessions only | 40:00 shown; 39:59, partial, pending and missing records show nothing, never Absent | I |
+| PSP-07 | Contact switches | Email and mobile off until switched on; LinkedIn and GitHub always shown | I |
+| PSP-08 | Required LinkedIn and GitHub | Missing ones keep the checklist open with Add now links and the PDF locked | I |
+| PSP-09 | PDF gate | Locked until Education, Key skills, LinkedIn, GitHub and one certificate; then downloads with ID, file name and issue date | I |
+| PSP-10 | Public check | Only status, ID and issue date; no name or email; unknown or malformed ID is 404 | I |
+| PSP-11 | Expired and deactivated | Read live each time; PDF refused for both | I |
+| PSP-12 | Check rate limit | 30 lookups a minute per address, then limited | I |
+| PSP-13 | PDF content | No Discord, no matching or reports, no minutes or marks; speaker by name and designation | I |

@@ -15,7 +15,7 @@ const ITEMS = [
   { href: "/certificates", label: "Certificates" },
   { href: "/student", label: "Skills" },
   { href: "/zing", label: "Hackathons" },
-  { href: "/passport", label: "Passport", soon: true },
+  { href: "/passport", label: "Passport" },
 ];
 const longDay = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
