@@ -587,3 +587,25 @@ textarea.one-input { min-height: 0; padding: 10px 14px; line-height: 1.4; }
 
 /* Degree and department links (DC-091): a wrapping grid of ticks per degree. */
 .dl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px 16px; margin: 8px 0 12px; }
+
+/* Hackathons admin (canvas 60 to 62, DC-095). */
+.hk-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.hk-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.hk-bar { margin-bottom: 12px; font-size: 13px; }
+.hk-bar > div:first-child { display: flex; justify-content: space-between; }
+.hk-tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--one-border); margin-bottom: 16px; flex-wrap: wrap; }
+.hk-tabs a { padding: 10px 2px; font-size: 13.5px; font-weight: 500; color: var(--text-muted); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.hk-tabs .hk-tab-on { font-weight: 600; color: var(--dos-primary-dark); border-bottom-color: var(--dos-primary-dark); }
+.hk-review { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start; }
+.hk-q { display: block; border: 1px solid var(--one-border); background: var(--surface); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; text-decoration: none; color: var(--text); }
+.hk-q b { display: block; font-size: 13.5px; }
+.hk-q span { color: var(--text-muted); font-size: 12px; }
+.hk-q-on { border-color: var(--dos-primary-dark); background: var(--one-green-tint); }
+.hk-rhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.hk-form { display: grid; gap: 14px; margin-top: 14px; }
+.hk-set { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+.hk-set legend { font-size: 14px; font-weight: 600; padding: 0; margin-bottom: 6px; }
+.hk-reward { display: grid; grid-template-columns: 110px minmax(0, 1fr) minmax(0, 1.4fr) auto; gap: 8px; align-items: center; }
+.hk-actions { border-top: 1px solid var(--one-border); padding-top: 14px; }
+.hk-errs { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--text-muted); }
+@media (max-width: 900px) { .hk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hk-two, .hk-review, .hk-reward { grid-template-columns: 1fr; } }

@@ -322,3 +322,11 @@
 | FAV-03 | Removed entry | An entry no longer in the menu is not listed | I |
 | DGL-01 | Degree and department links | Save replaces the links, none ticked clears them, audited | I |
 | DGL-02 | Links rules | Super Admin only; unknown degree or department refused | I |
+
+| SGN-01 | Sign-in totals | College chapters and registered active students in chapters; hidden below 500 | I |
+| SGN-02 | Sign-in totals | Shown from 500 students | I |
+| HK-01 | Hackathon review queue | Manual event waits in review, approving publishes it, audited | I |
+| HK-02 | Hide / back to review | Hide, send back, save corrections keeps state | I |
+| HK-03 | Hackathon form rules | https URL, dates, prize only when announced, one event per URL, Super Admin only | I |
+| HK-04 | Bulk upload | Good rows to review, repeats skipped, bad rows listed, bad file saves nothing | I |
+| HK-05 | Hackathons overview | Counts approved events only | I |

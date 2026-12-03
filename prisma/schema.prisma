@@ -1535,6 +1535,53 @@ model DegreeDepartment {
 }
 
 /// A student's browser, subscribed to push on One's own site (DC-076). Separate from the anonymous OSF website subscriptions, which cannot be tied to a person.
+/// A hackathon or similar event (canvas 60 to 62, DC-095). Manually entered or bulk-uploaded events wait in NEEDS_REVIEW until a Super Admin approves them; scraped ones will arrive the same way later.
+model HackathonEvent {
+  id          String            @id @default(uuid())
+  title       String
+  organizer   String
+  officialUrl String            @unique
+  description String?
+  bannerUrl   String?
+  format      String // ONLINE | IN_PERSON | HYBRID
+  regStatus   String // OPEN | UPCOMING | CLOSED | ENDED
+  city        String?
+  country     String?
+  startsOn    DateTime          @db.Date
+  endsOn      DateTime          @db.Date
+  regDeadline DateTime?         @db.Date
+  prizeKind   String            @default("NOT_ANNOUNCED") // AMOUNT | NOT_ANNOUNCED | NONE
+  currency    String?
+  prizeValue  Decimal?          @db.Decimal(14, 2)
+  goodies     Boolean           @default(false)
+  source      String            @default("MANUAL") // MANUAL | BULK (scrapers add DEVFOLIO, UNSTOP later)
+  state       String            @default("NEEDS_REVIEW") // NEEDS_REVIEW | APPROVED | HIDDEN
+  createdBy   String?
+  approvedBy  String?
+  approvedAt  DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  rewards     HackathonReward[]
+
+  @@index([state, startsOn])
+  @@map("hackathon_events")
+  @@schema("one")
+}
+
+/// A cash or non-cash reward listed on the official event page.
+model HackathonReward {
+  id      String         @id @default(uuid())
+  eventId String
+  event   HackathonEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  kind    String // CASH | NON_CASH
+  label   String
+  details String?
+
+  @@index([eventId])
+  @@map("hackathon_rewards")
+  @@schema("one")
+}
+
 /// A Super Admin's pinned menu entries, shown under "Favourites" in the sidebar (DC-090). No foreign key: admin accounts live in schema public.
 model AdminFavourite {
   id        String   @id @default(uuid())

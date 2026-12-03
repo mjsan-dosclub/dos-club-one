@@ -116,3 +116,5 @@
 - DC-091: Degree and department links screen (/masters/degree-links); DGL-01..02
 - DC-092: sign-in speaker pictures from the OSF speaker list (live site showed initials); SPF-04
 - DC-093: Masters pages restyled to match Skills ontology (m-skills scope, pill tabs in a Masters layout); no behaviour change
+- DC-094: sign-in summary row removed; chapters/students totals appear from 500 students; SGN-01..02
+- DC-095: Hackathons module part 1 (overview, approved/review/hidden list, add, bulk CSV, approve/hide; tables hackathon_events/rewards); HK-01..05

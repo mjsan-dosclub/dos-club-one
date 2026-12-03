@@ -21,9 +21,10 @@ describe("Super Admin menu", () => {
     expect(moduleFor("/masters/degrees").id).toBe("platform");
     expect(MODULES.map((m) => m.id)).toEqual(["events", "skills", "hackathons", "platform"]);
   });
-  it("MENU3 Hackathons shows in the top bar as not built yet and has no menu entries (canvas 51)", () => {
+  it("MENU3 Hackathons is a live module with Overview and Hackathons (canvas 60, 61); the member library is not listed until built", () => {
     const h = MODULES.find((m) => m.id === "hackathons")!;
-    expect(h.soon).toBe(true);
-    expect(h.groups).toEqual([]);
+    expect(h.soon).toBeUndefined();
+    expect(h.groups.flatMap((g) => g.items.map((i) => i.label))).toEqual(["Overview", "Hackathons"]);
+    expect(moduleFor("/hackathons/events/abc").id).toBe("hackathons");
   });
 });
