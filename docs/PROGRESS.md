@@ -125,3 +125,4 @@
 - DC-100: GitHub/Discord visible after accept; Interest master board 76; Warn = board 75 actions; Hackathons ready at launch (OQ-61: code badge). OQ-58..60 closed; design only
 - DC-101: OQ-62 answered (scraper-tag queue wanted, Super Admin only). PINNED-1: app-wide Super Admin control screen, later; controls to be suggested then
 - DC-102: student Hackathons tab row (Aha picks, Find your team, Saved and alerts, Zing profile) on boards 69-74; design only
+- DC-103: Super Admin bell dropdown (board 78) and Notifications page (board 77), proposal; open OQ-63..65; design only
