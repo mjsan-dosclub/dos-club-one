@@ -154,3 +154,4 @@
 - DC-125: Masters import dialog to board 84 (One theme, csv only, row limit and could-not-read states, toast); statuses have no bulk import; MST-12.
 - Test isolation: community.test.ts now clears OSF content with clearOsfContent() (a test file that ran before it left episode registrations and blocked deleting episodes; failed pre-push on DC-124/125).
 - DC-126: Passport (page, PDF, public check, JSON check API, one.passport_cards migration 20261205190000); tests PSP-01..PSP-13; owner runs prod:migrate after merge.
+- DC-124: strict design fidelity policy (CLAUDE.md §10, docs/DESIGN-SPEC.md); fidelity pass of built screens to follow; open OQ-83 (button contrast)
