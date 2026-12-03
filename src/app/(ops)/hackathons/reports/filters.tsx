@@ -12,7 +12,7 @@ export function ReportFilters({ state, reason, hackathon, states, reasons, hacka
     router.replace(`/hackathons/reports${p.size ? `?${p}` : ""}`);
   };
   return (
-    <form className="one-card rep-filters" role="search" aria-label="Filter reports" onSubmit={(e) => e.preventDefault()}>
+    <form className="rep-filters" role="search" aria-label="Filter reports" onSubmit={(e) => e.preventDefault()}>
       <div><label htmlFor="rf-state">Status</label><select id="rf-state" className="rep-select" value={state} onChange={(e) => go({ state: e.target.value })}><option value="">All</option>{states.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
       <div><label htmlFor="rf-reason">Reason</label><select id="rf-reason" className="rep-select" value={reason} onChange={(e) => go({ reason: e.target.value })}><option value="">All reasons</option>{reasons.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
       <div><label htmlFor="rf-hack">Hackathon</label><select id="rf-hack" className="rep-select" value={hackathon} onChange={(e) => go({ hackathon: e.target.value })}><option value="">All hackathons</option>{hackathons.map((h) => <option key={h.id} value={h.id}>{h.title}</option>)}</select></div>
