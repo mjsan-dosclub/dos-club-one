@@ -383,3 +383,11 @@
 | OSC-06 | Wrong or missing key | Visitor address ignored; counted on the caller's own address | I |
 | OSC-07 | Five misses | Keyed visitor blocked 15 minutes after 5 misses | I |
 | OSC-08 | Global ceiling | 600 a minute per endpoint, separate for each endpoint | I |
+| DSN-01 | Design tokens | Colour tokens equal DESIGN-SPEC | U |
+| DSN-02 | Button | Mono 12.5px, weight 500, .02em, pill, 20px padding; disabled is flat | U |
+| DSN-03 | Card | Radius 18px, padding 22px, board shadow | U |
+| DSN-04 | Pill | Mono 11px, .03em, 4px 10px | U |
+| DSN-05 | Banner | Radius 14px, 12px 14px, 22px icon, 20% line | U |
+| DSN-06 | Page | Main 28px 40px, h1 32 (student) and 28 (admin), gaps 10 and 18 | U |
+| DSN-07 | Header | 12px 40px, logo 30px, nav pills 8px 14px | U |
+| DSN-08 | Eyebrow label | Mono 11px, .1em, uppercase | U |

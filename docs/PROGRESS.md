@@ -156,3 +156,4 @@
 - DC-126: Passport (page, PDF, public check, JSON check API, one.passport_cards migration 20261205190000); tests PSP-01..PSP-13; owner runs prod:migrate after merge.
 - DC-124: strict design fidelity policy (CLAUDE.md §10, docs/DESIGN-SPEC.md); fidelity pass of built screens to follow; open OQ-83 (button contrast)
 - DC-127: public check JSON for OSF (passport + certificate) with shared guard (OSF key, per-visitor, global, miss block); tests OSC-01..08.
+- DC-128 PR 1: shared One components aligned to DESIGN-SPEC (tokens, button, card, header, gaps, h1); tests DSN-01..08. Differences not yet measured per screen: see OQ-88 list.

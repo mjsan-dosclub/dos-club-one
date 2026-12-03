@@ -41,7 +41,7 @@ export default async function MemberLayout({ children }: { children: ReactNode }
         <span>{m?.chapter ? `${m.chapter.name} · ${grace ? "Chapter ended" : "Chapter valid until"} ${longDay(m.chapter.endsOn)}` : "DOS Club"}</span>
         <span className="one-mono m-chapter-note">Signed in on this device only</span>
       </div>
-      <main className="one-app-main m-main">{children}</main>
+      <main className="one-app-main m-main one-student">{children}</main>
     </div>
   );
 }

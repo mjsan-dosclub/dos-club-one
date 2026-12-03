@@ -71,7 +71,7 @@
   /* DOS Club One screens: colours from the design canvas, FACTS F3.14 to F3.23 (DECISIONS DC-011). Names are scoped with --one-. */
   --one-border: #DCE5EA;
   --one-red: #C0392B;
-  --one-red-tint: #FBE7E4;
+  --one-red-tint: #FBE9E7;
   --one-amber: #B7791F;
   --one-amber-tint: #FBF1DD;
   --one-blue-tint: #E3F3FA;
@@ -84,5 +84,10 @@
   --one-red-line: rgb(192 57 43 / 0.2);
   --one-blue-line: rgb(21 147 195 / 0.2);
   --one-scrim: rgb(16 34 43 / 0.45);
+  --one-muted: #5B6F7A;
+  --one-disabled-bg: #EEF2F4;
+  --one-disabled-text: #6B7B84;
+  --one-amber-line: rgb(183 121 31 / 0.2);
+  --one-header-bg: rgb(255 255 255 / 0.95);
   --one-shadow-card: 0 8px 24px rgb(16 34 43 / 0.05);
 }

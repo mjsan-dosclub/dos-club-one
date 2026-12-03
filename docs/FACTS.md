@@ -83,7 +83,7 @@ Paste this block into FACTS.md after F3.13 (the source is the canvas, owner-appr
 |---|---|---|
 | F3.14 | Card / input border | `#DCE5EA` |
 | F3.15 | Danger (badge text, error icon) | `#C0392B` |
-| F3.16 | Danger tint (badge and notice background) | `#FBE7E4` |
+| F3.16 | Danger tint (badge and notice background) | `#FBE9E7` (owner order 3 Dec 2026, DESIGN-SPEC section 2; was `#FBE7E4`) |
 | F3.17 | Warning (badge text) | `#B7791F` |
 | F3.18 | Warning tint | `#FBF1DD` |
 | F3.19 | Info tint (blue notice, "Seat invite" badge) | `#E3F3FA` |
@@ -91,6 +91,9 @@ Paste this block into FACTS.md after F3.13 (the source is the canvas, owner-appr
 | F3.21 | Provider icon chip background | `#EAF0F3` |
 | F3.22 | Input placeholder text | `#9AA9B1` |
 | F3.23 | Starred-speaker star | `#E0A100` |
+| F3.24 | Disabled button background (DESIGN-SPEC section 2, owner order 3 Dec 2026) | `#EEF2F4` |
+| F3.25 | Disabled button text (DESIGN-SPEC section 2, owner order 3 Dec 2026) | `#6B7B84` |
+| F3.26 | Muted text on DOS Club One screens (DESIGN-SPEC; one digit from F3.8) | `#5B6F7A` |
 
 Notes: the canvas muted text is `#5B6F7A`; FACTS F3.8 has `#5B6F79` (one digit apart), so the build uses F3.8. The canvas uses `#2F8A36` (F3.4) as the button fill with white text; F3.4 is "large/bold text only" (4.37:1), so the 12.5px button labels are below 4.5:1. The owner chose this look in the canvas.
 These also settle the open D3 item (danger and warning hues) in tokens.css.
