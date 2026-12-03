@@ -16,7 +16,7 @@ export const PASSWORD = randomBytes(12).toString("base64url");
 export async function resetData() {
   await db.$executeRawUnsafe(`ALTER TABLE audit_logs DISABLE TRIGGER USER`);
   await db.$executeRawUnsafe(
-    `TRUNCATE student_sessions, student_recovery_codes, student_users, students, code_counters, upload_rows, upload_jobs, sessions, recovery_codes, rate_limits, admin_users, audit_logs, department_aliases, departments, institutions, batches, colour_teams RESTART IDENTITY CASCADE`,
+    `TRUNCATE student_sessions, student_recovery_codes, student_users, students, code_counters, upload_rows, upload_jobs, sessions, recovery_codes, rate_limits, admin_users, audit_logs, department_aliases, departments, institutions RESTART IDENTITY CASCADE`,
   );
   await db.$executeRawUnsafe(`ALTER TABLE audit_logs ENABLE TRIGGER USER`);
   await db.studentStatus.updateMany({ data: { isActive: true } });
@@ -102,13 +102,10 @@ export async function seedMasters() {
   const inst2 = await db.institution.create({ data: { name: "Sample College", nameKey: nameKey("Sample College") } });
   const cse = await db.department.create({ data: { name: "Computer Science and Engineering", nameKey: nameKey("Computer Science and Engineering"), shortCode: "CSE", aliases: { create: [{ alias: "Computer Science", aliasKey: nameKey("Computer Science") }, { alias: "CSE", aliasKey: "cse" }] } } });
   const ece = await db.department.create({ data: { name: "Electronics and Communication Engineering", nameKey: nameKey("Electronics and Communication Engineering"), shortCode: "ECE" } });
-  const b1 = await db.batch.create({ data: { batchCode: "2026-B1", codeKey: "2026-b1", year: 2026 } });
-  const b2 = await db.batch.create({ data: { batchCode: "2025-B2", codeKey: "2025-b2", year: 2025 } });
-  const team = await db.colourTeam.create({ data: { name: "Green", nameKey: "green" } });
   const degree = await db.degree.findFirstOrThrow({ where: { nameKey: "b.e." } });
   const active = await db.studentStatus.findFirstOrThrow({ where: { isDefault: true } });
   const alumni = await db.studentStatus.findFirstOrThrow({ where: { nameKey: "alumni" } });
-  return { inst, inst2, cse, ece, b1, b2, team, degree, active, alumni };
+  return { inst, inst2, cse, ece, degree, active, alumni };
 }
 export type Masters = Awaited<ReturnType<typeof seedMasters>>;
 
@@ -121,7 +118,6 @@ export function studentInput(m: Masters, i: number, over: Record<string, unknown
     degreeId: m.degree.id,
     departmentId: m.cse.id,
     graduationYear: new Date().getUTCFullYear() + 1,
-    batchId: m.b1.id,
     statusId: m.active.id,
     ...over,
   };

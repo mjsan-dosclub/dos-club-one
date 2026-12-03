@@ -10,7 +10,7 @@ export default async function RecycleBinPage() {
   return (
     <>
       <PageHeader title="Recycle Bin" subtitle="Soft-deleted students. Restore them, or permanently purge records deleted more than 30 days ago." />
-      <StudentsTable options={await masterOptions()} role={admin.role} canExport={false} initialHidden={["degree", "colourTeam", "email"]} mode="recycle" />
+      <StudentsTable options={await masterOptions()} role={admin.role} canExport={false} initialHidden={["degree", "email"]} mode="recycle" />
     </>
   );
 }

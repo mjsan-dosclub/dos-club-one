@@ -30,13 +30,12 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
   const admin = await requirePageAdmin();
   const sp = await searchParams;
   const str = (k: string) => (typeof sp[k] === "string" && UUID.test(sp[k] as string) ? (sp[k] as string) : undefined);
-  const f = { batchId: str("batch"), institutionId: str("institution") };
+  const f = { institutionId: str("institution") };
   const roleId = str("role");
   const level = sp.level === "ready" || sp.level === "nearly" ? sp.level : undefined;
-  const [data, ready, batches, institutions] = await Promise.all([
+  const [data, ready, institutions] = await Promise.all([
     insights(f),
     readyList({ ...f, roleId, level }),
-    db.batch.findMany({ orderBy: [{ year: "desc" }, { batchCode: "asc" }], select: { id: true, batchCode: true } }),
     db.institution.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
   ]);
   const a = data.adoption;
@@ -49,16 +48,12 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
       <PageHeader title="Insights" subtitle="Where students stand against their target roles. Counts update as students fill in their profiles." />
 
       <form className="glass card" style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "end", padding: "1rem 1.25rem" }} aria-label="Filters">
-        <div className="field" style={{ flex: "1 1 12rem" }}>
-          <label className="label" htmlFor="in-batch">Batch</label>
-          <FormSelect id="in-batch" name="batch" growing defaultValue={f.batchId ?? ""} placeholder="All batches" options={batches.map((b) => ({ value: b.id, label: b.batchCode }))} />
-        </div>
         <div className="field" style={{ flex: "2 1 16rem" }}>
           <label className="label" htmlFor="in-inst">Institution</label>
           <FormSelect id="in-inst" name="institution" growing defaultValue={f.institutionId ?? ""} placeholder="All institutions" options={institutions.map((i) => ({ value: i.id, label: i.name }))} />
         </div>
         <button type="submit" className="btn btn-primary">Apply</button>
-        {(f.batchId || f.institutionId) && <Link className="btn btn-ghost" href="/insights">Clear</Link>}
+        {f.institutionId && <Link className="btn btn-ghost" href="/insights">Clear</Link>}
       </form>
 
       {a.total === 0 ? (
@@ -129,22 +124,22 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
           </section>
 
           <section className="glass-strong card" aria-labelledby="hm-h">
-            <h2 id="hm-h" style={{ fontSize: "1.1rem", fontWeight: 600 }}>Skill readiness by area and batch</h2>
+            <h2 id="hm-h" style={{ fontSize: "1.1rem", fontWeight: 600 }}>Skill readiness by area and institution</h2>
             <p className="hint" style={{ margin: "0.25rem 0 0.8rem" }}>Share of required skill levels already met, for students with a target role. Darker = more ready. Cells show % and how many skill requirements were counted.</p>
             {data.heatmap.categories.length === 0 ? <p className="hint">No target roles chosen yet.</p> : (
               <div className="table-wrap">
                 <table className="dtable heat" data-testid="heatmap" style={{ background: "var(--surface)" }}>
                   <thead>
-                    <tr><th scope="col">Skill area</th>{data.heatmap.batches.map((b) => (<th key={b.id} scope="col" style={{ textAlign: "center" }}>{b.code}</th>))}</tr>
+                    <tr><th scope="col">Skill area</th>{data.heatmap.institutions.map((b) => (<th key={b.id} scope="col" style={{ textAlign: "center" }}>{b.name}</th>))}</tr>
                   </thead>
                   <tbody>
                     {data.heatmap.categories.map((c) => (
                       <tr key={c.id}>
                         <th scope="row" style={{ position: "static", background: "transparent", fontWeight: 500 }}>{c.name}</th>
-                        {data.heatmap.batches.map((b) => {
+                        {data.heatmap.institutions.map((b) => {
                           const cell = data.heatmap.cells[`${c.id}|${b.id}`];
                           return cell ? (
-                            <td key={b.id} className="cell" style={{ background: heatBg(cell.share) }} title={`${c.name} · ${b.code}: ${Math.round(cell.share * 100)}% met (${cell.met} of ${cell.n})`}>
+                            <td key={b.id} className="cell" style={{ background: heatBg(cell.share) }} title={`${c.name} · ${b.name}: ${Math.round(cell.share * 100)}% met (${cell.met} of ${cell.n})`}>
                               <strong>{Math.round(cell.share * 100)}%</strong>
                               <div className="hint" style={{ color: "var(--text)" }}>n={cell.n}</div>
                             </td>
@@ -173,7 +168,7 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
                   {data.roles.slice(0, 10).map((r) => (
                     <li key={r.id}>
                       <div style={{ fontSize: "0.86rem", marginBottom: "0.15rem", display: "flex", justifyContent: "space-between", gap: "0.5rem" }}>
-                        <Link href={`/insights?${new URLSearchParams({ ...(f.batchId ? { batch: f.batchId } : {}), ...(f.institutionId ? { institution: f.institutionId } : {}), role: r.id })}#ready`}>{r.name}</Link>
+                        <Link href={`/insights?${new URLSearchParams({ ...(f.institutionId ? { institution: f.institutionId } : {}), role: r.id })}#ready`}>{r.name}</Link>
                         <span className="hint">{r.ready} ready · {r.nearly} nearly</span>
                       </div>
                       <Bar value={r.students} max={maxRole} label={`${r.students}`} />
@@ -191,7 +186,7 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
                 <p className="hint">{ready.length} student(s){roleId ? " for the selected role" : ""}. Use this for placement shortlists.</p>
               </div>
               <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-                {roleId && <Link className="btn btn-ghost" href={`/insights?${new URLSearchParams({ ...(f.batchId ? { batch: f.batchId } : {}), ...(f.institutionId ? { institution: f.institutionId } : {}) })}#ready`}>All roles</Link>}
+                {roleId && <Link className="btn btn-ghost" href={`/insights?${new URLSearchParams({ ...(f.institutionId ? { institution: f.institutionId } : {}) })}#ready`}>All roles</Link>}
                 {canExport(admin) && ready.length > 0 && <ExportReady filter={{ ...f, roleId, level }} />}
               </div>
             </div>
@@ -200,13 +195,12 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
             ) : (
               <div className="table-wrap" style={{ marginTop: "0.75rem", maxHeight: "50vh" }}>
                 <table className="dtable" data-testid="ready-list">
-                  <thead><tr><th>Student</th><th>Code</th><th>Batch</th><th>Target role</th><th>Readiness</th><th>Skills met</th><th>Verified</th><th>Profile</th></tr></thead>
+                  <thead><tr><th>Student</th><th>Code</th><th>Target role</th><th>Readiness</th><th>Skills met</th><th>Verified</th><th>Profile</th></tr></thead>
                   <tbody>
                     {ready.slice(0, 200).map((r) => (
                       <tr key={r.id}>
                         <td style={{ fontWeight: 600 }}><Link href={`/students/${r.id}/profile`}>{r.fullName}</Link></td>
                         <td className="mono" style={{ whiteSpace: "nowrap" }}>{r.studentCode}</td>
-                        <td>{r.batch}</td>
                         <td>{r.role}</td>
                         <td><span className={`chip ${r.readiness === "ready" ? "tone-primary" : "tone-accent"}`}>{r.readiness === "ready" ? "✓ Ready" : "◐ Nearly"}</span></td>
                         <td className="mono">{r.met}/{r.total}</td>

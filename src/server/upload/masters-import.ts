@@ -13,8 +13,6 @@ export const MASTER_HEADERS: Record<MasterType, { required: string[]; optional: 
   institutions: { required: ["name"], optional: ["short_code", "city", "state", "is_partner"], toField: { name: "name", short_code: "shortCode", city: "city", state: "state", is_partner: "isPartner" }, example: ["Example Institute of Technology", "EIT", "Chennai", "Tamil Nadu", "yes"] },
   degrees: { required: ["name", "level"], optional: [], toField: { name: "name", level: "level" }, example: ["B.E.", "UG"] },
   departments: { required: ["name"], optional: ["short_code", "aliases"], toField: { name: "name", short_code: "shortCode", aliases: "aliases" }, example: ["Computer Science and Engineering", "CSE", "Computer Science;Comp Sci;CS"] },
-  batches: { required: ["batch_code", "year"], optional: ["start_date", "end_date"], toField: { batch_code: "batchCode", year: "year", start_date: "startDate", end_date: "endDate" }, example: ["2026-B1", "2026", "2026-01-05", "2026-06-30"] },
-  "colour-teams": { required: ["name"], optional: ["hex_color"], toField: { name: "name", hex_color: "hexColor" }, example: ["Example Team", ""] },
   statuses: { required: ["name"], optional: ["color", "is_active_state"], toField: { name: "name", color: "color", is_active_state: "isActiveState" }, example: ["On Hold", "muted", "no"] },
 };
 
@@ -48,7 +46,7 @@ export async function importMasters(type: MasterType, file: { name: string; type
       continue;
     }
     const data = parsed.data as Record<string, unknown>;
-    const key = nameKey(type === "batches" ? data.batchCode : data.name);
+    const key = nameKey(data.name);
     if (existing.has(key)) {
       preview.push({ rowNo: r.rowNo, values: r.cells, status: "DUPLICATE", message: "Already exists in Masters" });
       continue;

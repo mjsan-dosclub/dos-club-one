@@ -13,7 +13,7 @@ import type { MasterOptions } from "@/server/masters";
 import type { StudentDetail } from "@/server/students";
 
 type Values = Record<string, string>;
-const FIELDS = ["fullName", "email", "phone", "gender", "dateOfBirth", "institutionId", "degreeId", "departmentId", "yearOfStudy", "graduationYear", "batchId", "colourTeamId", "statusId", "city", "state", "linkedinUrl", "githubUrl", "notes", "targetRoleId"] as const;
+const FIELDS = ["fullName", "email", "phone", "gender", "dateOfBirth", "institutionId", "degreeId", "departmentId", "yearOfStudy", "graduationYear", "statusId", "city", "state", "linkedinUrl", "githubUrl", "notes", "targetRoleId"] as const;
 
 function fromStudent(s?: StudentDetail | null, defaults: Partial<Values> = {}): Values {
   const v: Values = {};
@@ -180,9 +180,7 @@ export function StudentForm({ options, roles, student }: { options: MasterOption
       {section(
         "DOS Club",
         <>
-          {sel("batchId", "DOS Club batch", options.batches)}
           {sel("statusId", "Status", options.statuses)}
-          {sel("colourTeamId", "Colour team", options.colourTeams, false)}
           <Field id="targetRoleId" label="Target role (Skills Ontology)" error={errors.targetRoleId}>
             <Select id="targetRoleId" growing value={values.targetRoleId} onChange={(v) => set("targetRoleId")({ target: { value: v } })} placeholder="None" options={roles.map((r) => ({ value: r.id, label: r.name }))} />
           </Field>

@@ -25,7 +25,7 @@ export default async function StudentsPage() {
           ) : undefined
         }
       />
-      <StudentsTable options={options} role={admin.role} canExport={canExport(admin)} initialHidden={prefs.hiddenColumns ?? ["degree", "colourTeam"]} initialPageSize={prefs.pageSize} />
+      <StudentsTable options={options} role={admin.role} canExport={canExport(admin)} initialHidden={prefs.hiddenColumns ?? ["degree"]} initialPageSize={prefs.pageSize} />
     </>
   );
 }

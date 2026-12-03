@@ -15,7 +15,7 @@ import { STATUS_TONE } from "../programs-list";
 
 type Assignment = ProgramDetail["assignments"][number];
 type Report = Assignment["reports"][number];
-type Candidate = { id: string; studentCode: string; fullName: string; institution: string; partner: boolean; batch: string; activated: boolean; assigned: boolean };
+type Candidate = { id: string; studentCode: string; fullName: string; institution: string; partner: boolean; activated: boolean; assigned: boolean };
 
 const kb = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
 /** Partner-college students are privileged for internships (INT-4). Text + icon, never colour alone. */
@@ -76,7 +76,7 @@ export function ProgramDetailView({ data, editable }: { data: ProgramDetail; edi
                   <tr key={a.id} data-testid={`assignment-${a.student.studentCode}`}>
                     <td>
                       <Link href={`/students/${a.student.id}/profile`} style={{ fontWeight: 600 }}>{a.student.fullName}</Link>{a.student.partner && <PartnerBadge />}
-                      <div className="hint"><span className="mono">{a.student.studentCode}</span> · {a.student.institution} · {a.student.batch}</div>
+                      <div className="hint"><span className="mono">{a.student.studentCode}</span> · {a.student.institution}</div>
                       {!a.student.activated && <span className="chip tone-muted" style={{ marginTop: "0.25rem" }}>Portal not activated</span>}
                     </td>
                     <td style={{ whiteSpace: "nowrap" }}>
@@ -204,7 +204,7 @@ function AssignModal({ programId, seatsLeft, onClose }: { programId: string; sea
             <p className="hint" style={{ padding: "0.75rem" }}>No students match.</p>
           ) : (
             <table className="dtable" data-testid="candidate-table">
-              <thead><tr><th><span className="sr-only">Select</span></th><th>Student</th><th>Institution · batch</th><th>Portal</th></tr></thead>
+              <thead><tr><th><span className="sr-only">Select</span></th><th>Student</th><th>Institution</th><th>Portal</th></tr></thead>
               <tbody>
                 {result.list.map((c) => (
                   <tr key={c.id}>
@@ -219,7 +219,7 @@ function AssignModal({ programId, seatsLeft, onClose }: { programId: string; sea
                       />
                     </td>
                     <td><span style={{ fontWeight: 600 }}>{c.fullName}</span> <span className="hint mono">{c.studentCode}</span>{c.partner && <PartnerBadge />}{c.assigned && <span className="chip tone-primary" style={{ marginLeft: "0.35rem" }}>Assigned</span>}</td>
-                    <td className="hint">{c.institution} · {c.batch}</td>
+                    <td className="hint">{c.institution}</td>
                     <td>{c.activated ? <span className="chip tone-primary">Active</span> : <span className="chip tone-muted">Not activated</span>}</td>
                   </tr>
                 ))}

@@ -154,36 +154,6 @@ model DepartmentAlias {
   @@schema("public")
 }
 
-model Batch {
-  id        String    @id @default(uuid())
-  batchCode String
-  codeKey   String    @unique
-  year      Int
-  startDate DateTime? @db.Date
-  endDate   DateTime? @db.Date
-  isActive  Boolean   @default(true)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  students  Student[]
-
-  @@map("batches")
-  @@schema("public")
-}
-
-model ColourTeam {
-  id        String    @id @default(uuid())
-  name      String
-  nameKey   String    @unique
-  hexColor  String?
-  isActive  Boolean   @default(true)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  students  Student[]
-
-  @@map("colour_teams")
-  @@schema("public")
-}
-
 model StudentStatus {
   id            String    @id @default(uuid())
   name          String
@@ -224,8 +194,6 @@ model Student {
   departmentId          String
   yearOfStudy           Int?
   graduationYear        Int
-  batchId               String
-  colourTeamId          String?
   statusId              String
   city                  String?
   state                 String?
@@ -244,8 +212,6 @@ model Student {
   institution           Institution             @relation(fields: [institutionId], references: [id])
   degree                Degree                  @relation(fields: [degreeId], references: [id])
   department            Department              @relation(fields: [departmentId], references: [id])
-  batch                 Batch                   @relation(fields: [batchId], references: [id])
-  colourTeam            ColourTeam?             @relation(fields: [colourTeamId], references: [id])
   status                StudentStatus           @relation(fields: [statusId], references: [id])
   targetRole            OntRole?                @relation(fields: [targetRoleId], references: [id])
   portalUser            StudentUser?
@@ -266,9 +232,7 @@ model Student {
   @@index([institutionId])
   @@index([departmentId])
   @@index([degreeId])
-  @@index([batchId])
   @@index([statusId])
-  @@index([colourTeamId])
   @@index([graduationYear])
   @@index([createdAt])
   @@map("students")

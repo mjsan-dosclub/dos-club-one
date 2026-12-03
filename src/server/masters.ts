@@ -16,10 +16,6 @@ export type MasterRow = {
   fields: Record<string, unknown>;
 };
 
-function fmtDate(d: Date | null | undefined) {
-  return d ? d.toISOString().slice(0, 10) : null;
-}
-
 /** All rows of a master with usage counts (in-use rows can't be deleted, MST-02). */
 export async function listMaster(type: MasterType, opts: { activeOnly?: boolean } = {}): Promise<MasterRow[]> {
   const where = opts.activeOnly ? { isActive: true } : {};
@@ -39,15 +35,6 @@ export async function listMaster(type: MasterType, opts: { activeOnly?: boolean 
         id: r.id, label: r.name, isActive: r.isActive, usage: r._count.students,
         fields: { name: r.name, shortCode: r.shortCode, aliases: r.aliases.map((a) => a.alias) },
       }));
-    case "batches":
-      return (await db.batch.findMany({ where, orderBy: [{ year: "desc" }, { batchCode: "asc" }], include: usage })).map((r) => ({
-        id: r.id, label: r.batchCode, isActive: r.isActive, usage: r._count.students,
-        fields: { batchCode: r.batchCode, year: r.year, startDate: fmtDate(r.startDate), endDate: fmtDate(r.endDate) },
-      }));
-    case "colour-teams":
-      return (await db.colourTeam.findMany({ where, orderBy: { name: "asc" }, include: usage })).map((r) => ({
-        id: r.id, label: r.name, isActive: r.isActive, usage: r._count.students, fields: { name: r.name, hexColor: r.hexColor },
-      }));
     case "statuses":
       return (await db.studentStatus.findMany({ where, orderBy: { name: "asc" }, include: usage })).map((r) => ({
         id: r.id, label: r.name, isActive: r.isActive, usage: r._count.students,
@@ -56,7 +43,7 @@ export async function listMaster(type: MasterType, opts: { activeOnly?: boolean 
   }
 }
 
-/** The four master cards shown in Masters (batches and colour teams are not shown, DC-120) (board 82): how many values each has and how many are in use by a student record. */
+/** The four master cards shown in Masters (board 82): how many values each has and how many are in use by a student record. */
 export async function masterOverview(): Promise<{ type: MasterType; total: number; inUse: number }[]> {
   const used = { students: { some: { deletedAt: null } } };
   const [i, d, p, s] = await Promise.all([
@@ -71,20 +58,16 @@ export async function masterOverview(): Promise<{ type: MasterType; total: numbe
 /** Active options for dropdowns (MST-03), plus any extra ids so existing records still show their (inactive) value. */
 export async function masterOptions(includeIds: string[] = []) {
   const w = { OR: [{ isActive: true }, { id: { in: includeIds } }] };
-  const [institutions, degrees, departments, batches, teams, statuses] = await Promise.all([
+  const [institutions, degrees, departments, statuses] = await Promise.all([
     db.institution.findMany({ where: w, orderBy: { name: "asc" }, select: { id: true, name: true, isActive: true } }),
     db.degree.findMany({ where: w, orderBy: { name: "asc" }, select: { id: true, name: true, isActive: true } }),
     db.department.findMany({ where: w, orderBy: { name: "asc" }, select: { id: true, name: true, isActive: true } }),
-    db.batch.findMany({ where: w, orderBy: [{ year: "desc" }, { batchCode: "asc" }], select: { id: true, batchCode: true, isActive: true } }),
-    db.colourTeam.findMany({ where: w, orderBy: { name: "asc" }, select: { id: true, name: true, isActive: true } }),
     db.studentStatus.findMany({ where: w, orderBy: { name: "asc" }, select: { id: true, name: true, isActive: true, isDefault: true, color: true } }),
   ]);
   return {
     institutions: institutions.map((r) => ({ id: r.id, label: r.name, isActive: r.isActive })),
     degrees: degrees.map((r) => ({ id: r.id, label: r.name, isActive: r.isActive })),
     departments: departments.map((r) => ({ id: r.id, label: r.name, isActive: r.isActive })),
-    batches: batches.map((r) => ({ id: r.id, label: r.batchCode, isActive: r.isActive })),
-    colourTeams: teams.map((r) => ({ id: r.id, label: r.name, isActive: r.isActive })),
     statuses: statuses.map((r) => ({ id: r.id, label: r.name, isActive: r.isActive, isDefault: r.isDefault, color: r.color })),
   };
 }
@@ -100,10 +83,8 @@ async function assertUnique(type: MasterType, key: string, exceptId?: string) {
     type === "institutions" ? await db.institution.findFirst({ where: { nameKey: key, ...not } })
     : type === "degrees" ? await db.degree.findFirst({ where: { nameKey: key, ...not } })
     : type === "departments" ? await db.department.findFirst({ where: { nameKey: key, ...not } })
-    : type === "batches" ? await db.batch.findFirst({ where: { codeKey: key, ...not } })
-    : type === "colour-teams" ? await db.colourTeam.findFirst({ where: { nameKey: key, ...not } })
     : await db.studentStatus.findFirst({ where: { nameKey: key, ...not } });
-  if (hit) duplicate(type === "batches" ? "Batch code" : "A value with this name");
+  if (hit) duplicate("A value with this name");
 }
 
 async function assertAliasesFree(aliases: string[], departmentId: string | undefined, nameK: string) {
@@ -119,7 +100,7 @@ async function assertAliasesFree(aliases: string[], departmentId: string | undef
 }
 
 function keyFor<T extends MasterType>(type: T, data: MasterInput<T>): string {
-  return type === "batches" ? nameKey((data as MasterInput<"batches">).batchCode) : nameKey((data as { name: string }).name);
+  return nameKey((data as { name: string }).name);
 }
 
 export async function createMaster<T extends MasterType>(type: T, raw: unknown, actor: SessionAdmin, meta: Meta) {
@@ -149,14 +130,6 @@ async function insert<T extends MasterType>(tx: Tx, type: T, data: MasterInput<T
     case "departments": {
       const d = data as MasterInput<"departments">;
       return (await tx.department.create({ data: { name: d.name, nameKey: key, shortCode: d.shortCode, aliases: { create: d.aliases.map((a) => ({ alias: a, aliasKey: nameKey(a) })) } } })).id;
-    }
-    case "batches": {
-      const d = data as MasterInput<"batches">;
-      return (await tx.batch.create({ data: { batchCode: d.batchCode, codeKey: key, year: d.year, startDate: d.startDate ? new Date(d.startDate) : null, endDate: d.endDate ? new Date(d.endDate) : null } })).id;
-    }
-    case "colour-teams": {
-      const d = data as MasterInput<"colour-teams">;
-      return (await tx.colourTeam.create({ data: { name: d.name, nameKey: key, hexColor: d.hexColor } })).id;
     }
     default: {
       const d = data as MasterInput<"statuses">;
@@ -191,16 +164,6 @@ export async function updateMaster<T extends MasterType>(type: T, id: string, ra
         if (d.aliases.length) await tx.departmentAlias.createMany({ data: d.aliases.map((a) => ({ alias: a, aliasKey: nameKey(a), departmentId: id })) });
         break;
       }
-      case "batches": {
-        const d = data as MasterInput<"batches">;
-        await tx.batch.update({ where: { id }, data: { batchCode: d.batchCode, codeKey: key, year: d.year, startDate: d.startDate ? new Date(d.startDate) : null, endDate: d.endDate ? new Date(d.endDate) : null } });
-        break;
-      }
-      case "colour-teams": {
-        const d = data as MasterInput<"colour-teams">;
-        await tx.colourTeam.update({ where: { id }, data: { name: d.name, nameKey: key, hexColor: d.hexColor ?? null } });
-        break;
-      }
       default: {
         const d = data as MasterInput<"statuses">;
         await tx.studentStatus.update({ where: { id }, data: { name: d.name, nameKey: key, color: d.color ?? null, isActiveState: d.isActiveState ?? true } });
@@ -219,8 +182,6 @@ export async function setMasterActive(type: MasterType, id: string, isActive: bo
     if (type === "institutions") await tx.institution.update({ where: { id }, data });
     else if (type === "degrees") await tx.degree.update({ where: { id }, data });
     else if (type === "departments") await tx.department.update({ where: { id }, data });
-    else if (type === "batches") await tx.batch.update({ where: { id }, data });
-    else if (type === "colour-teams") await tx.colourTeam.update({ where: { id }, data });
     else await tx.studentStatus.update({ where: { id }, data });
     await audit(tx, { actorId: actor.id, action: isActive ? "master.activate" : "master.deactivate", entity: `master:${type}`, entityId: id, before: { isActive: row.isActive }, after: data, ip: meta.ip, userAgent: meta.userAgent });
   });
@@ -230,7 +191,7 @@ export async function setMasterActive(type: MasterType, id: string, isActive: bo
 export async function deleteMaster(type: MasterType, id: string, actor: SessionAdmin, meta: Meta) {
   const row = (await listMaster(type)).find((r) => r.id === id);
   if (!row) throw new HttpError(404, "Not found");
-  const fk = { [type === "institutions" ? "institutionId" : type === "degrees" ? "degreeId" : type === "departments" ? "departmentId" : type === "batches" ? "batchId" : type === "colour-teams" ? "colourTeamId" : "statusId"]: id };
+  const fk = { [type === "institutions" ? "institutionId" : type === "degrees" ? "degreeId" : type === "departments" ? "departmentId" : "statusId"]: id };
   const anyUse = await db.student.count({ where: fk });
   if (anyUse > 0) {
     throw new HttpError(409, `In use by ${anyUse} student record(s). Deactivate it instead.`, { inUse: anyUse, canDeactivate: true });
@@ -239,8 +200,6 @@ export async function deleteMaster(type: MasterType, id: string, actor: SessionA
     if (type === "institutions") await tx.institution.delete({ where: { id } });
     else if (type === "degrees") await tx.degree.delete({ where: { id } });
     else if (type === "departments") await tx.department.delete({ where: { id } });
-    else if (type === "batches") await tx.batch.delete({ where: { id } });
-    else if (type === "colour-teams") await tx.colourTeam.delete({ where: { id } });
     else await tx.studentStatus.delete({ where: { id } });
     await audit(tx, { actorId: actor.id, action: "master.delete", entity: `master:${type}`, entityId: id, before: row.fields, ip: meta.ip, userAgent: meta.userAgent });
   });
@@ -248,13 +207,11 @@ export async function deleteMaster(type: MasterType, id: string, actor: SessionA
 
 /** Lookup maps used by the upload mapper (names, codes and department aliases → id). */
 export async function masterLookups() {
-  const [inst, deg, dept, aliases, batches, teams, statuses] = await Promise.all([
+  const [inst, deg, dept, aliases, statuses] = await Promise.all([
     db.institution.findMany({ where: { isActive: true } }),
     db.degree.findMany({ where: { isActive: true } }),
     db.department.findMany({ where: { isActive: true } }),
     db.departmentAlias.findMany({ where: { department: { isActive: true } } }),
-    db.batch.findMany({ where: { isActive: true } }),
-    db.colourTeam.findMany({ where: { isActive: true } }),
     db.studentStatus.findMany({ where: { isActive: true } }),
   ]);
   const m = (pairs: [string | null | undefined, string][]) => {
@@ -266,11 +223,8 @@ export async function masterLookups() {
     institution: m([...inst.map((r) => [r.name, r.id] as [string, string]), ...inst.map((r) => [r.shortCode, r.id] as [string | null, string])]),
     degree: m(deg.map((r) => [r.name, r.id])),
     department: m([...dept.map((r) => [r.name, r.id] as [string, string]), ...dept.map((r) => [r.shortCode, r.id] as [string | null, string]), ...aliases.map((a) => [a.alias, a.departmentId] as [string, string])]),
-    batch: m(batches.map((r) => [r.batchCode, r.id])),
-    colourTeam: m(teams.map((r) => [r.name, r.id])),
     status: m(statuses.map((r) => [r.name, r.id])),
     defaultStatusId: statuses.find((s) => s.isDefault)?.id ?? null,
-    batchYear: new Map(batches.map((b) => [b.id, b.year])),
   };
 }
 export type MasterLookups = Awaited<ReturnType<typeof masterLookups>>;

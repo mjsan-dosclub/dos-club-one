@@ -8,14 +8,14 @@ import type { SessionAdmin } from "./auth/session";
 
 // Insights (INS-1). Aggregates computed from current data; deleted students excluded everywhere.
 
-export type InsightFilter = { batchId?: string; institutionId?: string };
+export type InsightFilter = { institutionId?: string };
 
 async function loadCohort(f: InsightFilter) {
   const students = await db.student.findMany({
-    where: { deletedAt: null, ...(f.batchId ? { batchId: f.batchId } : {}), ...(f.institutionId ? { institutionId: f.institutionId } : {}) },
+    where: { deletedAt: null, ...(f.institutionId ? { institutionId: f.institutionId } : {}) },
     select: {
-      id: true, studentCode: true, fullName: true, batchId: true, targetRoleId: true,
-      batch: { select: { batchCode: true } }, institution: { select: { name: true } },
+      id: true, studentCode: true, fullName: true, institutionId: true, targetRoleId: true,
+      institution: { select: { name: true } },
       portalUser: { select: { id: true } },
       skills: { select: { skillCode: true, selfLevel: true, verifiedLevel: true } },
       gender: true, dateOfBirth: true, city: true, state: true, linkedinUrl: true, githubUrl: true, portfolioUrl: true,
@@ -79,16 +79,16 @@ export async function insights(f: InsightFilter = {}) {
     }
   const skillGaps = [...demand.values()].map((d) => ({ ...d, notMet: d.needed - d.met })).sort((a, b) => b.notMet - a.notMet || b.gapLevels - a.gapLevels || a.code.localeCompare(b.code));
 
-  // Heatmap: category × batch → share of (student, required skill) pairs met.
-  const batches = new Map<string, string>();
+  // Heatmap: category × institution (DC-121) → share of (student, required skill) pairs met.
+  const insts = new Map<string, string>();
   const cats = new Map<number, string>();
   const cells = new Map<string, { met: number; n: number }>();
   for (const e of evaluated) {
-    batches.set(e.s.batchId, e.s.batch.batchCode);
+    insts.set(e.s.institutionId, e.s.institution.name);
     for (const r of e.required) {
       cats.set(r.category.id, r.category.name);
       const row = e.gap.rows.find((x) => x.code === r.code)!;
-      const k = `${r.category.id}|${e.s.batchId}`;
+      const k = `${r.category.id}|${e.s.institutionId}`;
       const c = cells.get(k) ?? { met: 0, n: 0 };
       c.n++;
       if (row.met) c.met++;
@@ -96,7 +96,7 @@ export async function insights(f: InsightFilter = {}) {
     }
   }
   const heatmap = {
-    batches: [...batches.entries()].map(([id, code]) => ({ id, code })).sort((a, b) => a.code.localeCompare(b.code)),
+    institutions: [...insts.entries()].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name)),
     categories: [...cats.entries()].map(([id, name]) => ({ id, name })).sort((a, b) => a.id - b.id),
     cells: Object.fromEntries([...cells.entries()].map(([k, v]) => [k, { met: v.met, n: v.n, share: v.n ? v.met / v.n : 0 }])),
   };
@@ -132,7 +132,7 @@ export async function readyList(f: InsightFilter & { roleId?: string; level?: "r
   return evaluated
     .filter((e) => e.role && want.includes(e.gap.readiness) && (!f.roleId || e.role.id === f.roleId))
     .map((e) => ({
-      id: e.s.id, studentCode: e.s.studentCode, fullName: e.s.fullName, batch: e.s.batch.batchCode, institution: e.s.institution.name,
+      id: e.s.id, studentCode: e.s.studentCode, fullName: e.s.fullName, institution: e.s.institution.name,
       role: e.role!.name, readiness: e.gap.readiness, met: e.gap.met, total: e.gap.total, verified: e.gap.rows.filter((r) => r.source === "verified").length, completeness: e.completeness,
     }))
     .sort((a, b) => (a.readiness === b.readiness ? b.met / b.total - a.met / a.total : a.readiness === "ready" ? -1 : 1) || a.fullName.localeCompare(b.fullName));
@@ -142,7 +142,7 @@ export async function readyListCsv(f: InsightFilter & { roleId?: string; level?:
   const rows = await readyList(f);
   await audit(db, { actorId: actor.id, action: "insights.ready_export", entity: "student", after: { count: rows.length, filter: f }, ip: meta.ip, userAgent: meta.userAgent });
   return toCsv(
-    ["Student code", "Full name", "DOS Club batch", "Institution", "Target role", "Readiness", "Skills met", "Skills required", "Verified skills", "Profile complete %"],
-    rows.map((r) => [r.studentCode, r.fullName, r.batch, r.institution, r.role, r.readiness === "ready" ? "Ready for role" : "Nearly ready", r.met, r.total, r.verified, r.completeness]),
+    ["Student code", "Full name", "Institution", "Target role", "Readiness", "Skills met", "Skills required", "Verified skills", "Profile complete %"],
+    rows.map((r) => [r.studentCode, r.fullName, r.institution, r.role, r.readiness === "ready" ? "Ready for role" : "Nearly ready", r.met, r.total, r.verified, r.completeness]),
   );
 }

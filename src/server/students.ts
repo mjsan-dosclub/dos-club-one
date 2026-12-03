@@ -18,9 +18,7 @@ const listInclude = {
   institution: { select: { name: true } },
   department: { select: { name: true } },
   degree: { select: { name: true } },
-  batch: { select: { batchCode: true } },
   status: { select: { name: true, color: true } },
-  colourTeam: { select: { name: true } },
 } satisfies Prisma.StudentInclude;
 
 export function buildWhere(f: Partial<StudentFilter>): Prisma.StudentWhereInput {
@@ -40,8 +38,6 @@ export function buildWhere(f: Partial<StudentFilter>): Prisma.StudentWhereInput 
   if (f.institutionId?.length) and.push({ institutionId: { in: f.institutionId } });
   if (f.departmentId?.length) and.push({ departmentId: { in: f.departmentId } });
   if (f.degreeId?.length) and.push({ degreeId: { in: f.degreeId } });
-  if (f.batchId?.length) and.push({ batchId: { in: f.batchId } });
-  if (f.colourTeamId?.length) and.push({ colourTeamId: { in: f.colourTeamId } });
   if (f.statusId?.length) and.push({ statusId: { in: f.statusId } });
   if (f.graduationYear?.length) and.push({ graduationYear: { in: f.graduationYear } });
   return { AND: and };
@@ -56,10 +52,8 @@ function orderBy(sort: StudentQuery["sort"], dir: "asc" | "desc"): Prisma.Studen
     institution: { institution: { name: dir } },
     department: { department: { name: dir } },
     degree: { degree: { name: dir } },
-    batch: { batch: { batchCode: dir } },
     graduationYear: { graduationYear: dir },
     status: { status: { name: dir } },
-    colourTeam: { colourTeam: { name: dir } },
     createdAt: { createdAt: dir },
     updatedAt: { updatedAt: dir },
   };
@@ -75,11 +69,9 @@ export type StudentRow = {
   institution: string;
   department: string;
   degree: string;
-  batch: string;
   graduationYear: number;
   status: string;
   statusColor: string | null;
-  colourTeam: string | null;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
@@ -96,11 +88,9 @@ function toRow(s: ListRecord): StudentRow {
     institution: s.institution.name,
     department: s.department.name,
     degree: s.degree.name,
-    batch: s.batch.batchCode,
     graduationYear: s.graduationYear,
     status: s.status.name,
     statusColor: s.status.color,
-    colourTeam: s.colourTeam?.name ?? null,
     createdAt: s.createdAt.toISOString(),
     updatedAt: s.updatedAt.toISOString(),
     deletedAt: s.deletedAt?.toISOString() ?? null,
@@ -144,10 +134,6 @@ export async function getStudent(id: string, viewer: SessionAdmin) {
     department: s.department.name,
     yearOfStudy: s.yearOfStudy,
     graduationYear: s.graduationYear,
-    batchId: s.batchId,
-    batch: s.batch.batchCode,
-    colourTeamId: s.colourTeamId,
-    colourTeam: s.colourTeam?.name ?? null,
     statusId: s.statusId,
     status: s.status.name,
     statusColor: s.status.color,
@@ -165,14 +151,12 @@ export async function getStudent(id: string, viewer: SessionAdmin) {
 }
 
 /** Masters must exist; new values must be active. Unchanged (already-linked) inactive values are allowed (MST-03). */
-async function assertMasters(d: StudentData, existing?: Pick<StudentData, "institutionId" | "degreeId" | "departmentId" | "batchId" | "statusId"> & { colourTeamId?: string | null; targetRoleId?: string | null }) {
+async function assertMasters(d: StudentData, existing?: Pick<StudentData, "institutionId" | "degreeId" | "departmentId" | "statusId"> & { targetRoleId?: string | null }) {
   const checks: [string, string | undefined, () => Promise<{ isActive: boolean } | null>, string | null | undefined][] = [
     ["institutionId", d.institutionId, () => db.institution.findUnique({ where: { id: d.institutionId }, select: { isActive: true } }), existing?.institutionId],
     ["degreeId", d.degreeId, () => db.degree.findUnique({ where: { id: d.degreeId }, select: { isActive: true } }), existing?.degreeId],
     ["departmentId", d.departmentId, () => db.department.findUnique({ where: { id: d.departmentId }, select: { isActive: true } }), existing?.departmentId],
-    ["batchId", d.batchId, () => db.batch.findUnique({ where: { id: d.batchId }, select: { isActive: true } }), existing?.batchId],
     ["statusId", d.statusId, () => db.studentStatus.findUnique({ where: { id: d.statusId }, select: { isActive: true } }), existing?.statusId],
-    ["colourTeamId", d.colourTeamId, () => db.colourTeam.findUnique({ where: { id: d.colourTeamId! }, select: { isActive: true } }), existing?.colourTeamId],
   ];
   const fields: Record<string, string> = {};
   for (const [field, value, load, prev] of checks) {
@@ -208,7 +192,7 @@ function duplicateError(dups: Awaited<ReturnType<typeof findDuplicates>>): never
   });
 }
 
-/** DOS-{YYYY}-{00001}; YYYY = batch year (D13). Counter row is locked by the UPDATE inside the transaction. */
+/** DOS-{YYYY}-{00001}; YYYY = the student's graduation year (DC-121, replaces batch year D13). Counter row is locked by the UPDATE inside the transaction. */
 export async function nextStudentCode(tx: Tx, year: number): Promise<string> {
   const c = await tx.codeCounter.upsert({ where: { year }, create: { year, last: 1 }, update: { last: { increment: 1 } } });
   return `DOS-${year}-${String(c.last).padStart(5, "0")}`;
@@ -226,8 +210,6 @@ function dataFor(d: StudentData) {
     departmentId: d.departmentId,
     yearOfStudy: d.yearOfStudy ?? null,
     graduationYear: d.graduationYear,
-    batchId: d.batchId,
-    colourTeamId: d.colourTeamId ?? null,
     statusId: d.statusId,
     city: d.city ?? null,
     state: d.state ?? null,
@@ -239,8 +221,7 @@ function dataFor(d: StudentData) {
 }
 
 export async function createStudentFromData(tx: Tx, d: StudentData, actorId: string, meta: Meta, action = "student.create") {
-  const batch = await tx.batch.findUniqueOrThrow({ where: { id: d.batchId }, select: { year: true } });
-  const studentCode = await nextStudentCode(tx, batch.year);
+  const studentCode = await nextStudentCode(tx, d.graduationYear);
   const s = await tx.student.create({ data: { ...dataFor(d), studentCode, createdById: actorId, updatedById: actorId } });
   await audit(tx, { actorId, action, entity: "student", entityId: s.id, after: { ...d, studentCode }, ip: meta.ip, userAgent: meta.userAgent });
   return s;
@@ -397,10 +378,8 @@ export const EXPORT_COLUMNS = [
   ["institution", "Institution"],
   ["degree", "Degree"],
   ["department", "Department"],
-  ["batch", "DOS Club batch"],
   ["graduationYear", "Graduation year"],
   ["status", "Status"],
-  ["colourTeam", "Colour team"],
 ] as const;
 
 /** CSV export with formula-injection escaping (P10, STU-14). Notes and DOB are never exported. */

@@ -89,8 +89,6 @@ export function studentSchema(now = new Date()) {
           .min(year - 5, `Graduation year must be between ${year - 5} and ${year + 6}`)
           .max(year + 6, `Graduation year must be between ${year - 5} and ${year + 6}`),
       ),
-      batchId: z.string().uuid("Choose a DOS Club batch"),
-      colourTeamId: optionalId,
       statusId: z.string().uuid("Choose a status"),
       city: optionalText(80),
       state: optionalText(80),
@@ -120,15 +118,13 @@ export const studentQuerySchema = z.object({
   page: z.number().int().min(1).default(1),
   pageSize: z.union([z.literal(25), z.literal(50), z.literal(100)]).default(25),
   sort: z
-    .enum(["studentCode", "fullName", "email", "phone", "institution", "department", "degree", "batch", "graduationYear", "status", "colourTeam", "createdAt", "updatedAt"])
+    .enum(["studentCode", "fullName", "email", "phone", "institution", "department", "degree", "graduationYear", "status", "createdAt", "updatedAt"])
     .default("createdAt"),
   dir: z.enum(["asc", "desc"]).default("desc"),
   q: z.string().max(100).optional(),
   institutionId: z.array(z.string().uuid()).optional(),
   departmentId: z.array(z.string().uuid()).optional(),
   degreeId: z.array(z.string().uuid()).optional(),
-  batchId: z.array(z.string().uuid()).optional(),
-  colourTeamId: z.array(z.string().uuid()).optional(),
   statusId: z.array(z.string().uuid()).optional(),
   graduationYear: z.array(z.number().int()).optional(),
   deleted: z.boolean().default(false),

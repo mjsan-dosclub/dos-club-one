@@ -5,28 +5,24 @@ import { db } from "@/lib/db";
 /** Dashboard counts (PRD §5.6). Aggregates only, no PII rows (DSH-02). */
 export async function dashboardStats() {
   const live = { deletedAt: null };
-  const [total, activeCount, byBatch, byInstitution, byStatus, recentUploads, recentActivity, batches, institutions, statuses] = await Promise.all([
+  const [total, activeCount, byInstitution, byStatus, recentUploads, recentActivity, institutions, statuses] = await Promise.all([
     db.student.count({ where: live }),
     db.student.count({ where: { ...live, status: { isActiveState: true } } }),
-    db.student.groupBy({ by: ["batchId"], where: live, _count: true }),
     db.student.groupBy({ by: ["institutionId"], where: live, _count: true }),
     db.student.groupBy({ by: ["statusId"], where: live, _count: true }),
     db.uploadJob.findMany({ where: { kind: "students" }, orderBy: { createdAt: "desc" }, take: 5, select: { id: true, fileName: true, status: true, total: true, imported: true, createdAt: true } }),
     db.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 8, select: { id: true, action: true, entity: true, createdAt: true, actorId: true } }),
-    db.batch.findMany({ select: { id: true, batchCode: true } }),
     db.institution.findMany({ select: { id: true, name: true } }),
     db.studentStatus.findMany({ select: { id: true, name: true, color: true } }),
   ]);
   const actors = await db.adminUser.findMany({ where: { id: { in: recentActivity.map((a) => a.actorId).filter((x): x is string => !!x) } }, select: { id: true, name: true } });
   const nameOf = new Map(actors.map((a) => [a.id, a.name]));
   const label = <T extends { id: string }>(rows: T[], key: keyof T) => new Map(rows.map((r) => [r.id, String(r[key])]));
-  const bl = label(batches, "batchCode");
   const il = label(institutions, "name");
   const sl = new Map(statuses.map((s) => [s.id, s]));
   return {
     total,
     active: activeCount,
-    byBatch: byBatch.map((b) => ({ label: bl.get(b.batchId) ?? "?", count: b._count })).sort((a, b) => b.count - a.count),
     byInstitution: byInstitution.map((b) => ({ label: il.get(b.institutionId) ?? "?", count: b._count })).sort((a, b) => b.count - a.count),
     byStatus: byStatus.map((b) => ({ label: sl.get(b.statusId)?.name ?? "?", color: sl.get(b.statusId)?.color ?? null, count: b._count })).sort((a, b) => b.count - a.count),
     recentUploads: recentUploads.map((u) => ({ ...u, createdAt: u.createdAt.toISOString() })),

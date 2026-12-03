@@ -12,10 +12,10 @@ import { call, resetData, seedMasters, signedIn, type Masters } from "../helpers
 let m: Masters;
 let actor: SessionAdmin;
 const YEAR = new Date().getUTCFullYear() + 1;
-const HEADER = "full_name,email,phone,institution,degree,department,graduation_year,batch,date_of_birth,notes";
+const HEADER = "full_name,email,phone,institution,degree,department,graduation_year,date_of_birth,notes";
 
 function row(i: number, over: Partial<Record<string, string>> = {}) {
-  const r = { full_name: `Student ${"abcdefghij"[i % 10]}${"klmnopqrst"[Math.floor(i / 10) % 10]}${"uvwxyz"[Math.floor(i / 100) % 6]}`, email: `u${i}@example.test`, phone: `90000${String(10000 + i).slice(-5)}`, institution: "Example Institute of Technology", degree: "B.E.", department: "CSE", graduation_year: String(YEAR), batch: "2026-B1", date_of_birth: "", notes: "", ...over };
+  const r = { full_name: `Student ${"abcdefghij"[i % 10]}${"klmnopqrst"[Math.floor(i / 10) % 10]}${"uvwxyz"[Math.floor(i / 100) % 6]}`, email: `u${i}@example.test`, phone: `90000${String(10000 + i).slice(-5)}`, institution: "Example Institute of Technology", degree: "B.E.", department: "CSE", graduation_year: String(YEAR), date_of_birth: "", notes: "", ...over };
   return HEADER.split(",").map((h) => csvCell(r[h as keyof typeof r] ?? "")).join(",");
 }
 function csvCell(v: string) {
@@ -34,7 +34,7 @@ function xlsxFile(aoa: unknown[][], opts: { merges?: XLSX.Range[]; extraSheet?: 
   return { name: "students.xlsx", type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buffer: XLSX.write(wb, { type: "buffer", bookType: "xlsx" }) as Buffer };
 }
 function aoaRow(i: number, over: Partial<Record<string, unknown>> = {}) {
-  const base: Record<string, unknown> = { full_name: `Student ${"abcdefghij"[i % 10]}`, email: `x${i}@example.test`, phone: `90000${String(20000 + i).slice(-5)}`, institution: "EIT", degree: "B.E.", department: "CSE", graduation_year: YEAR, batch: "2026-B1", date_of_birth: "", notes: "", ...over };
+  const base: Record<string, unknown> = { full_name: `Student ${"abcdefghij"[i % 10]}`, email: `x${i}@example.test`, phone: `90000${String(20000 + i).slice(-5)}`, institution: "EIT", degree: "B.E.", department: "CSE", graduation_year: YEAR, date_of_birth: "", notes: "", ...over };
   return HEADER.split(",").map((h) => base[h]);
 }
 async function rejects(p: Promise<unknown>) {
@@ -60,7 +60,7 @@ describe("Bulk upload", () => {
     const header = text.split("\r\n")[0]!;
     expect(header.split(",")).toEqual([...TEMPLATE_HEADERS]);
     const rows = [0, 1, 2].map((i) =>
-      TEMPLATE_HEADERS.map((h) => ({ full_name: `Priya ${"abc"[i]}`, email: `p${i}@example.test`, phone: `9000030${i}00`, institution: "EIT", degree: "B.Tech", department: "Computer Science", graduation_year: String(YEAR), batch: "2026-B1", status: "Active" } as Record<string, string>)[h] ?? "").join(","),
+      TEMPLATE_HEADERS.map((h) => ({ full_name: `Priya ${"abc"[i]}`, email: `p${i}@example.test`, phone: `9000030${i}00`, institution: "EIT", degree: "B.Tech", department: "Computer Science", graduation_year: String(YEAR), status: "Active" } as Record<string, string>)[h] ?? "").join(","),
     );
     const job = await createStudentUpload({ name: "t.csv", type: "text/csv", buffer: Buffer.from([text.trimEnd(), ...rows].join("\r\n")) }, actor);
     expect(job.notes.join(" ")).toMatch(/example row was ignored/);
@@ -171,7 +171,7 @@ describe("Bulk upload", () => {
   });
 
   it("UPL-11 =HYPERLINK(...) is stored as plain text, never evaluated", async () => {
-    const f = xlsxFile([HEADER.split(","), aoaRow(1), aoaRow(2)], { formulaAt: { r: 1, c: 9, f: 'HYPERLINK("http://evil.example","x")' } });
+    const f = xlsxFile([HEADER.split(","), aoaRow(1), aoaRow(2)], { formulaAt: { r: 1, c: 8, f: 'HYPERLINK("http://evil.example","x")' } });
     const csv = csvFile([row(5, { notes: '=HYPERLINK("http://evil.example","x")' })]);
     for (const file of [f, csv]) {
       const j = await createStudentUpload(file, actor);
@@ -202,7 +202,7 @@ describe("Bulk upload", () => {
         beforeBatch: async (n) => {
           if (n !== 1) return;
           await db.student.create({
-            data: { studentCode: "DOS-2099-00001", fullName: "Race Condition", email: "u550@example.test", phone: "+919000099999", institutionId: m.inst.id, degreeId: m.degree.id, departmentId: m.cse.id, graduationYear: YEAR, batchId: m.b1.id, statusId: m.active.id },
+            data: { studentCode: "DOS-2099-00001", fullName: "Race Condition", email: "u550@example.test", phone: "+919000099999", institutionId: m.inst.id, degreeId: m.degree.id, departmentId: m.cse.id, graduationYear: YEAR, statusId: m.active.id },
           });
         },
       }),

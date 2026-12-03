@@ -28,14 +28,11 @@ export async function ensureStudentForMember(memberId: string): Promise<string> 
       if (!id) {
         if (await tx.student.findFirst({ where: { phone: mobile }, select: { id: true } })) throw new HttpError(409, "This mobile number is already used by another student. Ask your college admin to check it.");
         const institution = await tx.institution.upsert({ where: { nameKey: nameKey(college) }, create: { name: college.trim(), nameKey: nameKey(college) }, update: {} });
-        const batchCode = m.chapter ? m.chapter.name : `DOS Club ${courseStartYear}`;
-        const batchYear = m.chapter ? m.chapter.startsOn.getUTCFullYear() : courseStartYear;
-        const batch = await tx.batch.upsert({ where: { codeKey: nameKey(batchCode) }, create: { batchCode, codeKey: nameKey(batchCode), year: batchYear }, update: {} });
         const status = (await tx.studentStatus.findFirst({ where: { isDefault: true } })) ?? (await tx.studentStatus.findFirstOrThrow({ where: { isActiveState: true } }));
         const created = await tx.student.create({
           data: {
-            studentCode: await nextStudentCode(tx, batch.year), fullName: m.name, email: m.email.trim().toLowerCase(), phone: mobile,
-            institutionId: institution.id, degreeId, departmentId, yearOfStudy: yearNumber(m.yearOfStudy), graduationYear: passOutYear, batchId: batch.id, statusId: status.id,
+            studentCode: await nextStudentCode(tx, passOutYear), fullName: m.name, email: m.email.trim().toLowerCase(), phone: mobile,
+            institutionId: institution.id, degreeId, departmentId, yearOfStudy: yearNumber(m.yearOfStudy), graduationYear: passOutYear, statusId: status.id,
           },
         });
         id = created.id;

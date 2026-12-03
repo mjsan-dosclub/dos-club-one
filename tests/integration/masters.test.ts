@@ -60,7 +60,7 @@ describe("Master tables", () => {
   it("MST-04 department alias 'CSE' auto-maps during upload", async () => {
     const m = await seedMasters();
     const { evals } = await evaluateRows(
-      [{ rowNo: 2, raw: { full_name: "Arun Kumar", email: "arun@example.test", phone: "9000012345", institution: "EIT", degree: "B.E.", department: "cse", graduation_year: String(new Date().getUTCFullYear() + 1), batch: "2026-B1" } }],
+      [{ rowNo: 2, raw: { full_name: "Arun Kumar", email: "arun@example.test", phone: "9000012345", institution: "EIT", degree: "B.E.", department: "cse", graduation_year: String(new Date().getUTCFullYear() + 1) } }],
       {},
     );
     expect(evals[0]!.status).toBe("VALID");
@@ -98,17 +98,10 @@ describe("Master tables", () => {
 
   it("MST-08 master CSV with 1,001 rows is rejected", async () => {
     const { cookie } = await signedIn("ADMIN");
-    const csv = ["name", ...Array.from({ length: 1001 }, (_, i) => `Team ${i}`)].join("\n");
-    const r = await call(importPOST, { form: csvForm("teams.csv", csv, true), cookie, params: { type: "colour-teams" } });
+    const csv = ["name", ...Array.from({ length: 1001 }, (_, i) => `College ${i}`)].join("\n");
+    const r = await call(importPOST, { form: csvForm("colleges.csv", csv, true), cookie, params: { type: "institutions" } });
     expect(r.status).toBe(400);
     expect(String(r.json.error)).toMatch(/1,000/);
-  });
-
-  it("MST-09 batch end date before start date is rejected", async () => {
-    const { cookie } = await signedIn("ADMIN");
-    const r = await call(mastersPOST, { body: { batchCode: "2026-B9", year: 2026, startDate: "2026-06-01", endDate: "2026-01-01" }, cookie, params: { type: "batches" } });
-    expect(r.status).toBe(400);
-    expect((r.json.fields as Record<string, string>).endDate).toMatch(/after/);
   });
 
   it("MST-10 Viewer can't create or edit masters", async () => {

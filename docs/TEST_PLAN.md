@@ -77,19 +77,18 @@
 | MST-06 | Same alias on two departments | Rejected | I |
 | MST-07 | Master CSV import, 20 valid rows + 2 duplicates | Preview flags 2; confirm imports 20 | I |
 | MST-08 | Master CSV with 1,001 rows | Rejected with limit message | I |
-| MST-09 | Batch with end_date before start_date | Rejected | U |
 | MST-10 | Viewer tries to create or edit a master | 403 | I |
 
 ## 4. Students: CRUD, datatable, bulk actions (STU). M4. Pain points P1, P4, P11, P12, P13.
 
 | ID | Scenario | Expected | Lvl |
 |---|---|---|---|
-| STU-01 | Manual add valid student | Saved; code `DOS-YYYY-NNNNN` generated (YYYY per D13) | I |
+| STU-01 | Manual add valid student | Saved; code `DOS-YYYY-NNNNN` generated (YYYY = graduation year, DC-121) | I |
 | STU-02 | Manual add with duplicate email or phone | Blocked, with link to the existing record | E |
 | STU-03 | Edit and save | Updated; audit shows before/after | I |
 | STU-04 | Two admins edit the same student; second saves | Second save blocked with a conflict message and a diff | I |
 | STU-05 | Search by partial phone (`98765`) | Matches | I |
-| STU-06 | Filter batch + department + status combined | Correct server-side count | I |
+| STU-06 | Filter graduation year + department + status combined | Correct server-side count | I |
 | STU-07 | Sort by name across pages | Global sort, not per page; Tamil names sort with a stable collation | I |
 | STU-08 | Select all on page (25) → bulk status | Exactly 25 updated | E |
 | STU-09 | "Select all 812 matching" → bulk status | Exactly 812 updated; reason stored; selection uses the filter applied on the server, not client IDs | I |
@@ -216,7 +215,7 @@
 
 | ID | Scenario | Expected | Lvl |
 |---|---|---|---|
-| INS-01 | Adoption counts | Match SQL; deleted students excluded; batch filter applies | I |
+| INS-01 | Adoption counts | Match SQL; deleted students excluded; institution filter applies | I |
 | INS-02 | Readiness + ready list | Ready / nearly / developing / no role classified correctly; list holds only ready + nearly; role filter works | I |
 | INS-03 | Skill gaps + heatmap | Skills ranked by students not meeting the requirement; heatmap share = met ÷ counted pairs | I |
 | INS-05 | Ready-list export | Needs export permission (Viewer without flag 403); CSV-injection safe; audited | I |
@@ -227,7 +226,7 @@
 
 | ID | Scenario | Expected | Lvl |
 |---|---|---|---|
-| DSH-01 | Seeded fixture of known counts | Totals by status, batch and institution match a SQL count | I |
+| DSH-01 | Seeded fixture of known counts | Totals by status and institution match a SQL count | I |
 | DSH-02 | Viewer opens the dashboard | Sees counts; no PII rows | E |
 
 ## 8. UI, UX & accessibility (UI). M1, re-run at M7.

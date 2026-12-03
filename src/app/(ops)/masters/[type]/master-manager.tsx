@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { api, downloadGet } from "@/components/api";
 import { Field } from "@/components/field";
 import { Drawer, Modal } from "@/components/modal";
-import { EmptyState, StatusChip } from "@/components/states";
+import { StatusChip } from "@/components/states";
 import { useToast } from "@/components/toast";
 import { MASTER_LABELS, STATUS_COLOR_TOKENS, type MasterType } from "@/lib/validation/masters";
 import type { MasterRow } from "@/server/masters";
@@ -29,16 +29,6 @@ const FIELDS: Record<MasterType, FieldDef[]> = {
     { key: "shortCode", label: "Short code", hint: "Also used to match uploads" },
     { key: "aliases", label: "Aliases", kind: "list", hint: "Separate with ; e.g. CSE; Computer Science; Comp Sci" },
   ],
-  batches: [
-    { key: "batchCode", label: "Batch code", required: true, hint: "e.g. 2026-B1" },
-    { key: "year", label: "Year", kind: "number", required: true, hint: "Used in student codes DOS-YYYY-NNNNN" },
-    { key: "startDate", label: "Start date", kind: "date" },
-    { key: "endDate", label: "End date", kind: "date" },
-  ],
-  "colour-teams": [
-    { key: "name", label: "Name", required: true },
-    { key: "hexColor", label: "Colour (hex)", hint: "Optional, format #RRGGBB" },
-  ],
   statuses: [
     { key: "name", label: "Name", required: true },
     { key: "color", label: "Chip colour", kind: "select", options: [...STATUS_COLOR_TOKENS] },
@@ -54,7 +44,7 @@ function display(v: unknown) {
 }
 
 const PER_PAGE = [10, 25, 50];
-const COLS: Record<MasterType, string> = { institutions: ".4fr 2fr .7fr 1fr 1fr .8fr .7fr .8fr 1.2fr", degrees: ".4fr 2fr 1fr .7fr .8fr 1.2fr", departments: ".4fr 2fr .8fr 2fr .7fr .8fr 1.2fr", batches: ".4fr 1.4fr .7fr 1fr 1fr .7fr .8fr 1.2fr", "colour-teams": ".4fr 2fr 1fr .7fr .8fr 1.2fr", statuses: ".4fr 2fr 1fr 1fr .7fr .8fr 1.2fr" };
+const COLS: Record<MasterType, string> = { institutions: ".4fr 2fr .7fr 1fr 1fr .8fr .7fr .8fr 1.2fr", degrees: ".4fr 2fr 1fr .7fr .8fr 1.2fr", departments: ".4fr 2fr .8fr 2fr .7fr .8fr 1.2fr", statuses: ".4fr 2fr 1fr 1fr .7fr .8fr 1.2fr" };
 
 export function MasterManager({ type, rows, editable }: { type: MasterType; rows: MasterRow[]; editable: boolean }) {
   const router = useRouter();
@@ -182,9 +172,7 @@ export function MasterManager({ type, rows, editable }: { type: MasterType; rows
           <dt>Institutions</dt><dd>Name*, Short code, City, State, Academic partner (yes or no)</dd>
           <dt>Degrees</dt><dd>Name* (for example B.E., B.Tech, MCA), Level* (UG, PG or Diploma)</dd>
           <dt>Departments</dt><dd>Name*, Short code (also used to match uploads), Aliases (separate with ;)</dd>
-          <dt>DOS Club Batches</dt><dd>Batch code* (for example 2026-B1), Year* (used in student codes DOS-YYYY-NNNNN), Start date, End date</dd>
-          <dt>Colour Teams</dt><dd>Name*, Colour (hex, optional, #RRGGBB)</dd>
-          <dt>Student Statuses</dt><dd>Name*, Chip colour (from the fixed colour list), Counts as active (yes or no)</dd>
+                              <dt>Student Statuses</dt><dd>Name*, Chip colour (from the fixed colour list), Counts as active (yes or no)</dd>
         </dl></section>
 
       <Drawer open={!!editing} onOpenChange={(o) => !o && setEditing(null)} title={editing?.id ? `Edit ${label.singular.toLowerCase()}` : `Add ${label.singular.toLowerCase()}`}>

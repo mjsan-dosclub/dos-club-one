@@ -92,17 +92,16 @@ test("PRF-08 / ATT-04 / UX-02 student builds a profile; admin verifies a level a
 
 test.describe("insights", () => {
   test.use({ storageState: statePath("SUPER_ADMIN") });
-  test("INS-06 insights page with a batch filter renders every section; axe clean", async ({ page }) => {
+  test("INS-06 insights page with an institution filter renders every section; axe clean", async ({ page }) => {
     await page.goto("/insights");
     await expect(page.getByTestId("adoption")).toBeVisible();
     await expect(page.getByTestId("readiness-breakdown")).toBeVisible();
     await expect(page.getByTestId("skill-gaps").locator("li").first()).toBeVisible();
     await expect(page.getByTestId("heatmap")).toBeVisible();
     await expect(page.getByTestId("top-roles")).toBeVisible();
-    await expect(page.getByTestId("attendance-by-batch")).toBeVisible();
-    await choose(page, "Batch", { index: 1 }, true);
+    await choose(page, "Institution", { index: 1 }, true);
     await page.getByRole("button", { name: "Apply" }).click();
-    await expect(page).toHaveURL(/batch=[0-9a-f-]{36}/);
+    await expect(page).toHaveURL(/institution=[0-9a-f-]{36}/);
     expect(page.url()).not.toMatch(/@|%40/); // only ids in the URL
     await expect(page.getByTestId("adoption")).toBeVisible();
     const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();

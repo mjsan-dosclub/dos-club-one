@@ -13,17 +13,15 @@ import { checkHeaders, parseFile } from "./parse";
 export const MAX_ROWS = 10_000; // P6
 export const IMPORT_BATCH = 500;
 
-export const REQUIRED_HEADERS = ["full_name", "email", "phone", "institution", "degree", "department", "graduation_year", "batch"] as const;
-export const OPTIONAL_HEADERS = ["gender", "date_of_birth", "year_of_study", "colour_team", "status", "city", "state", "linkedin_url", "github_url", "notes"] as const;
-export const TEMPLATE_HEADERS = ["full_name", "email", "phone", "gender", "date_of_birth", "institution", "degree", "department", "year_of_study", "graduation_year", "batch", "colour_team", "status", "city", "state", "linkedin_url", "github_url", "notes"] as const;
+export const REQUIRED_HEADERS = ["full_name", "email", "phone", "institution", "degree", "department", "graduation_year"] as const;
+export const OPTIONAL_HEADERS = ["gender", "date_of_birth", "year_of_study", "status", "city", "state", "linkedin_url", "github_url", "notes"] as const;
+export const TEMPLATE_HEADERS = ["full_name", "email", "phone", "gender", "date_of_birth", "institution", "degree", "department", "year_of_study", "graduation_year", "status", "city", "state", "linkedin_url", "github_url", "notes"] as const;
 
 /** Columns that reference master tables; unknown values go through the mapping step (P2, UPL-07). */
 export const MAPPED_FIELDS = {
   institution: { lookup: "institution", target: "institutionId", label: "Institution", master: "institutions" },
   degree: { lookup: "degree", target: "degreeId", label: "Degree", master: "degrees" },
   department: { lookup: "department", target: "departmentId", label: "Department", master: "departments" },
-  batch: { lookup: "batch", target: "batchId", label: "DOS Club batch", master: "batches" },
-  colour_team: { lookup: "colourTeam", target: "colourTeamId", label: "Colour team", master: "colour-teams" },
   status: { lookup: "status", target: "statusId", label: "Status", master: "statuses" },
 } as const;
 type MappedHeader = keyof typeof MAPPED_FIELDS;
@@ -33,7 +31,7 @@ export type Mapping = Partial<Record<MappedHeader, Record<string, string | null>
 export const EXAMPLE_ROW: Record<(typeof TEMPLATE_HEADERS)[number], string> = {
   full_name: "Example Student", email: "example.student@example.test", phone: "+91 90000 12345", gender: "Female", date_of_birth: "2005-03-15",
   institution: "(exact name from Masters → Institutions)", degree: "B.E.", department: "CSE", year_of_study: "2", graduation_year: "",
-  batch: "(exact batch code from Masters → Batches)", colour_team: "", status: "Active", city: "Chennai", state: "Tamil Nadu",
+  status: "Active", city: "Chennai", state: "Tamil Nadu",
   linkedin_url: "https://www.linkedin.com/in/example", github_url: "https://github.com/example", notes: "",
 };
 
@@ -311,7 +309,7 @@ export async function runImport(jobId: string, actor: SessionAdmin, meta: { ip?:
                 data: {
                   fullName: d.fullName, email: d.email, phone: d.phone, gender: d.gender ?? before.gender, dateOfBirth: d.dateOfBirth ? new Date(d.dateOfBirth + "T00:00:00Z") : before.dateOfBirth,
                   institutionId: d.institutionId, degreeId: d.degreeId, departmentId: d.departmentId, yearOfStudy: d.yearOfStudy ?? before.yearOfStudy,
-                  graduationYear: d.graduationYear, batchId: d.batchId, colourTeamId: d.colourTeamId ?? before.colourTeamId, statusId: d.statusId,
+                  graduationYear: d.graduationYear, statusId: d.statusId,
                   city: d.city ?? before.city, state: d.state ?? before.state, linkedinUrl: d.linkedinUrl ?? before.linkedinUrl, githubUrl: d.githubUrl ?? before.githubUrl, notes: d.notes ?? before.notes,
                   version: { increment: 1 }, updatedById: actor.id,
                 },

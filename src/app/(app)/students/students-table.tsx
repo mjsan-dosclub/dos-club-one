@@ -19,8 +19,6 @@ type Query = {
   institutionId: string;
   departmentId: string;
   degreeId: string;
-  batchId: string;
-  colourTeamId: string;
   statusId: string;
   graduationYear: string;
 };
@@ -33,13 +31,11 @@ const COLUMNS: { key: keyof StudentRow; label: string; sort?: string; always?: b
   { key: "institution", label: "Institution", sort: "institution" },
   { key: "department", label: "Department", sort: "department" },
   { key: "degree", label: "Degree", sort: "degree" },
-  { key: "batch", label: "Batch", sort: "batch" },
   { key: "graduationYear", label: "Grad. year", sort: "graduationYear" },
   { key: "status", label: "Status", sort: "status" },
-  { key: "colourTeam", label: "Team", sort: "colourTeam" },
 ];
 
-const EMPTY_QUERY: Query = { page: 1, pageSize: 25, sort: "createdAt", dir: "desc", q: "", institutionId: "", departmentId: "", degreeId: "", batchId: "", colourTeamId: "", statusId: "", graduationYear: "" };
+const EMPTY_QUERY: Query = { page: 1, pageSize: 25, sort: "createdAt", dir: "desc", q: "", institutionId: "", departmentId: "", degreeId: "", statusId: "", graduationYear: "" };
 const STORAGE_KEY = "dos.students.query";
 
 function toApi(q: Query, deleted: boolean) {
@@ -53,8 +49,6 @@ function toApi(q: Query, deleted: boolean) {
     institutionId: arr(q.institutionId),
     departmentId: arr(q.departmentId),
     degreeId: arr(q.degreeId),
-    batchId: arr(q.batchId),
-    colourTeamId: arr(q.colourTeamId),
     statusId: arr(q.statusId),
     graduationYear: q.graduationYear ? [Number(q.graduationYear)] : undefined,
     deleted,
@@ -62,7 +56,7 @@ function toApi(q: Query, deleted: boolean) {
 }
 function filterOnly(q: Query, deleted: boolean) {
   const a = toApi(q, deleted);
-  return { q: a.q, institutionId: a.institutionId, departmentId: a.departmentId, degreeId: a.degreeId, batchId: a.batchId, colourTeamId: a.colourTeamId, statusId: a.statusId, graduationYear: a.graduationYear, deleted };
+  return { q: a.q, institutionId: a.institutionId, departmentId: a.departmentId, degreeId: a.degreeId, statusId: a.statusId, graduationYear: a.graduationYear, deleted };
 }
 
 type Props = {
@@ -191,7 +185,7 @@ export function StudentsTable({ options, role, canExport, initialHidden, initial
     void load();
   }
 
-  const anyFilter = !!(query.q || query.institutionId || query.departmentId || query.degreeId || query.batchId || query.colourTeamId || query.statusId || query.graduationYear);
+  const anyFilter = !!(query.q || query.institutionId || query.departmentId || query.degreeId || query.statusId || query.graduationYear);
   const years = useMemo(() => {
     const y = new Date().getFullYear();
     return Array.from({ length: 12 }, (_, i) => y - 5 + i);
@@ -248,8 +242,6 @@ export function StudentsTable({ options, role, canExport, initialHidden, initial
           <FilterSelect id="f-inst" label="Institution" value={query.institutionId} onChange={(v) => setFilter("institutionId", v)} options={options.institutions} />
           <FilterSelect id="f-dept" label="Department" value={query.departmentId} onChange={(v) => setFilter("departmentId", v)} options={options.departments} />
           <FilterSelect id="f-deg" label="Degree" value={query.degreeId} onChange={(v) => setFilter("degreeId", v)} options={options.degrees} />
-          <FilterSelect id="f-batch" label="Batch" value={query.batchId} onChange={(v) => setFilter("batchId", v)} options={options.batches} />
-          <FilterSelect id="f-team" label="Team" value={query.colourTeamId} onChange={(v) => setFilter("colourTeamId", v)} options={options.colourTeams} />
           <FilterSelect id="f-status" label="Status" value={query.statusId} onChange={(v) => setFilter("statusId", v)} options={options.statuses} />
           <FilterSelect id="f-year" label="Grad. year" value={query.graduationYear} onChange={(v) => setFilter("graduationYear", v)} options={years.map((y) => ({ id: String(y), label: String(y), isActive: true }))} growing={false} />
         </div>
@@ -550,8 +542,6 @@ export function StudentPreview({ s, canEditIt }: { s: StudentDetail; canEditIt: 
     ["Department", s.department],
     ["Year of study", s.yearOfStudy ?? dash],
     ["Graduation year", s.graduationYear],
-    ["DOS Club batch", s.batch],
-    ["Colour team", s.colourTeam ?? dash],
     ["Target role", s.targetRole ?? dash],
     ["City / State", [s.city, s.state].filter(Boolean).join(", ") || dash],
     ["LinkedIn", s.linkedinUrl ? <a key="l" href={s.linkedinUrl} target="_blank" rel="noopener noreferrer">{s.linkedinUrl}</a> : dash],

@@ -23,7 +23,7 @@ describe("Profile and insights", () => {
   beforeEach(async () => {
     await resetData();
     m = await seedMasters();
-    await bulkStudents(m, 6, (i) => ({ batchId: i < 4 ? m.b1.id : m.b2.id }));
+    await bulkStudents(m, 6, (i) => ({ institutionId: i < 4 ? m.inst.id : m.inst2.id }));
     ids = (await db.student.findMany({ orderBy: { studentCode: "asc" }, select: { id: true } })).map((s) => s.id);
   });
   afterAll(resetOntology);
@@ -103,7 +103,7 @@ describe("Profile and insights", () => {
 
   // ── ATT ──
   // ── INS ──
-  it("INS-01 adoption counts match SQL; deleted excluded; batch filter applies", async () => {
+  it("INS-01 adoption counts match SQL; deleted excluded; institution filter applies", async () => {
     const ea = await roleByName("Enterprise Architect");
     await db.student.update({ where: { id: ids[0] }, data: { targetRoleId: ea.id } });
     await db.studentSkill.create({ data: { studentId: ids[1]!, skillCode: "ARCH", selfLevel: 2 } });
@@ -112,7 +112,7 @@ describe("Profile and insights", () => {
     await db.student.update({ where: { id: ids[5] }, data: { deletedAt: new Date(), targetRoleId: ea.id } });
     const all = await insights();
     expect(all.adoption).toMatchObject({ total: 5, activated: 1, withRole: 1, selfRated: 1, verified: 0, withProject: 1 });
-    expect((await insights({ batchId: m.b2.id })).adoption.total).toBe(1);
+    expect((await insights({ institutionId: m.inst2.id })).adoption.total).toBe(1);
   });
 
   it("INS-02 readiness classes and the ready list (ready + nearly only, role filter)", async () => {

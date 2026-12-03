@@ -16,9 +16,9 @@ export function studentTemplate(format: "csv" | "xlsx", year = new Date().getUTC
   XLSX.utils.book_append_sheet(wb, ws, "Students");
   const help = XLSX.utils.aoa_to_sheet([
     ["How to fill this template"],
-    ["1. Keep the header row exactly as it is. Required: full_name, email, phone, institution, degree, department, graduation_year, batch."],
+    ["1. Keep the header row exactly as it is. Required: full_name, email, phone, institution, degree, department, graduation_year."],
     ["2. Row 2 is an example and is ignored on upload. You can delete it."],
-    ["3. institution / degree / department / batch / colour_team / status must match a value in Masters (department aliases like CSE also work)."],
+    ["3. institution / degree / department / status must match a value in Masters (department aliases like CSE also work)."],
     ["4. Phone: Indian mobile, e.g. 98765 43210 or +91 98765 43210. Format the column as Text in Excel."],
     ["5. Dates: YYYY-MM-DD or DD-MM-YYYY. Gender: Male, Female, Other, Prefer not to say."],
     ["6. Maximum 10,000 rows and 4 MB per file. Only the first sheet is read."],

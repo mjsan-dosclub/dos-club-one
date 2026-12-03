@@ -14,27 +14,26 @@ import { bulkStudents, call, resetData, seedMasters, signedIn, studentInput } fr
 describe("Dashboard, performance, logging, dependencies", () => {
   beforeEach(resetData);
 
-  it("DSH-01 dashboard totals by status, batch and institution match SQL counts", async () => {
+  it("DSH-01 dashboard totals by status and institution match SQL counts", async () => {
     const m = await seedMasters();
-    await bulkStudents(m, 40, (i) => ({ batchId: i < 25 ? m.b1.id : m.b2.id, institutionId: i % 4 ? m.inst.id : m.inst2.id, statusId: i % 5 ? m.active.id : m.alumni.id }));
+    await bulkStudents(m, 40, (i) => ({ institutionId: i % 4 ? m.inst.id : m.inst2.id, statusId: i % 5 ? m.active.id : m.alumni.id }));
     await db.student.updateMany({ where: { studentCode: "DOS-2026-00001" }, data: { deletedAt: new Date() } }); // deleted rows don't count
     const s = await dashboardStats();
     expect(s.total).toBe(await db.student.count({ where: { deletedAt: null } }));
     expect(s.active).toBe(await db.student.count({ where: { deletedAt: null, status: { isActiveState: true } } }));
-    expect(s.byBatch.find((b) => b.label === "2026-B1")!.count).toBe(await db.student.count({ where: { deletedAt: null, batchId: m.b1.id } }));
     expect(s.byInstitution.find((b) => b.label === m.inst2.name)!.count).toBe(await db.student.count({ where: { deletedAt: null, institutionId: m.inst2.id } }));
     expect(s.byStatus.find((b) => b.label === "Alumni")!.count).toBe(await db.student.count({ where: { deletedAt: null, statusId: m.alumni.id } }));
   });
 
   it("STU-15 with 10,000 students the list API p95 is under 800 ms", async () => {
     const m = await seedMasters();
-    await bulkStudents(m, 10_000, (i) => ({ batchId: i % 2 ? m.b1.id : m.b2.id, departmentId: i % 3 ? m.cse.id : m.ece.id }));
+    await bulkStudents(m, 10_000, (i) => ({ graduationYear: i % 2 ? 2027 : 2028, departmentId: i % 3 ? m.cse.id : m.ece.id }));
     const { cookie } = await signedIn("VIEWER");
     const bodies = [
       { page: 1, pageSize: 25 },
       { page: 200, pageSize: 50, sort: "fullName", dir: "asc" },
       { q: "Student", pageSize: 100, sort: "institution", dir: "desc" },
-      { batchId: [m.b1.id], departmentId: [m.cse.id], sort: "studentCode" },
+      { graduationYear: [2027], departmentId: [m.cse.id], sort: "studentCode" },
       { q: "10077" },
     ];
     const times: number[] = [];
@@ -52,15 +51,13 @@ describe("Dashboard, performance, logging, dependencies", () => {
 
   it("STU-22 form dropdown options contain only active master values", async () => {
     const m = await seedMasters();
-    await db.batch.update({ where: { id: m.b2.id }, data: { isActive: false } });
     await db.studentStatus.update({ where: { id: m.alumni.id }, data: { isActive: false } });
     const o = await masterOptions();
-    expect(o.batches.map((b) => b.id)).toEqual([m.b1.id]);
     expect(o.statuses.map((s) => s.id)).not.toContain(m.alumni.id);
     const { cookie } = await signedIn("ADMIN");
-    const r = await call(studentsPOST, { body: studentInput(m, 1, { batchId: m.b2.id }), cookie });
+    const r = await call(studentsPOST, { body: studentInput(m, 1, { statusId: m.alumni.id }), cookie });
     expect(r.status).toBe(400);
-    expect((r.json.fields as Record<string, string>).batchId).toBe("This value is inactive");
+    expect((r.json.fields as Record<string, string>).statusId).toBe("This value is inactive");
   });
 
   it("SEC-03 server logs contain no student PII across normal and error paths", async () => {

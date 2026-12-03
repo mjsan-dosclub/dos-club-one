@@ -12,7 +12,7 @@ test.describe("Students datatable (E2E)", () => {
     await expect(rows).toHaveCount(50);
     await page.getByRole("button", { name: "Next" }).click();
     await expect(page.getByTestId("result-count")).toContainText("page 2 of 3");
-    await choose(page, "Batch", { label: "2026-B1" });
+    await choose(page, "Institution", { index: 1 });
     await expect(page.getByTestId("result-count")).toContainText("page 1 of");
     // Restore the saved preference and wait until the server has it, so later tests start from 25 rows.
     const saved = page.waitForResponse((r) => r.url().endsWith("/api/me/table-prefs") && r.request().method() === "PUT" && r.ok());
@@ -133,7 +133,6 @@ test.describe("Students datatable (E2E)", () => {
     await choose(page, "Degree", { label: "B.E." });
     await choose(page, "Department", { index: 1 });
     await page.getByLabel("Graduation year").fill(String(new Date().getFullYear() + 1));
-    await choose(page, "DOS Club batch", { label: "2026-B1" });
     await page.getByRole("button", { name: "Add student" }).click();
     await expect(page.getByTestId("toast")).toContainText(/Added DOS-2026-\d{5}/);
     await page.goto("/students/new");

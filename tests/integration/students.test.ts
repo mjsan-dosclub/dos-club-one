@@ -21,12 +21,12 @@ describe("Students: CRUD, datatable, bulk actions", () => {
     m = await seedMasters();
   });
 
-  it("STU-01 manual add of a valid student saves it and generates DOS-YYYY-NNNNN (YYYY = batch year, D13)", async () => {
+  it("STU-01 manual add of a valid student saves it and generates DOS-YYYY-NNNNN (YYYY = graduation year, DC-121)", async () => {
     const { cookie } = await signedIn("ADMIN");
-    const r = await call(studentsPOST, { body: studentInput(m, 1, { batchId: m.b2.id }), cookie });
+    const r = await call(studentsPOST, { body: studentInput(m, 1, { graduationYear: 2025 }), cookie });
     expect(r.status).toBe(201);
     expect(r.json.studentCode).toBe("DOS-2025-00001");
-    const r2 = await call(studentsPOST, { body: studentInput(m, 2, { batchId: m.b2.id }), cookie });
+    const r2 = await call(studentsPOST, { body: studentInput(m, 2, { graduationYear: 2025 }), cookie });
     expect(r2.json.studentCode).toBe("DOS-2025-00002");
     const s = await db.student.findUniqueOrThrow({ where: { id: r.json.id as string } });
     expect(s.phone).toBe("+919000010001");
@@ -76,13 +76,13 @@ describe("Students: CRUD, datatable, bulk actions", () => {
     expect((r2.json.rows as { phone: string }[])[0]!.phone).toBe("+919000010015");
   });
 
-  it("STU-06 batch + department + status filters combine into a correct server-side count", async () => {
-    await bulkStudents(m, 120, (i) => ({ batchId: i % 2 ? m.b1.id : m.b2.id, departmentId: i % 3 ? m.cse.id : m.ece.id, statusId: i % 5 ? m.active.id : m.alumni.id }));
+  it("STU-06 graduation year + department + status filters combine into a correct server-side count", async () => {
+    await bulkStudents(m, 120, (i) => ({ graduationYear: i % 2 ? 2027 : 2028, departmentId: i % 3 ? m.cse.id : m.ece.id, statusId: i % 5 ? m.active.id : m.alumni.id }));
     const expected = Array.from({ length: 120 }, (_, i) => i).filter((i) => i % 2 === 1 && i % 3 !== 0 && i % 5 !== 0).length;
     const { cookie } = await signedIn("VIEWER");
-    const r = await call(queryPOST, { body: { batchId: [m.b1.id], departmentId: [m.cse.id], statusId: [m.active.id] }, cookie });
+    const r = await call(queryPOST, { body: { graduationYear: [2027], departmentId: [m.cse.id], statusId: [m.active.id] }, cookie });
     expect(r.json.total).toBe(expected);
-    expect(await db.student.count({ where: { batchId: m.b1.id, departmentId: m.cse.id, statusId: m.active.id, deletedAt: null } })).toBe(expected);
+    expect(await db.student.count({ where: { graduationYear: 2027, departmentId: m.cse.id, statusId: m.active.id, deletedAt: null } })).toBe(expected);
   });
 
   it("STU-07 sort by name is global across pages, stable, and orders Tamil names consistently", async () => {
@@ -110,9 +110,9 @@ describe("Students: CRUD, datatable, bulk actions", () => {
   });
 
   it("STU-09 'select all 812 matching' → bulk status updates exactly 812 and stores the reason", async () => {
-    await bulkStudents(m, 1000, (i) => ({ batchId: i < 812 ? m.b1.id : m.b2.id }));
+    await bulkStudents(m, 1000, (i) => ({ graduationYear: i < 812 ? 2027 : 2028 }));
     const { cookie } = await signedIn("ADMIN");
-    const filter = { batchId: [m.b1.id] };
+    const filter = { graduationYear: [2027] };
     const count = await call(queryPOST, { body: { ...filter, pageSize: 25 }, cookie });
     expect(count.json.total).toBe(812);
     const r = await call(statusPOST, { body: { selection: { mode: "filter", filter, expectedCount: 812 }, statusId: m.alumni.id, reason: "Graduated 2025" }, cookie });
@@ -184,7 +184,7 @@ describe("Students: CRUD, datatable, bulk actions", () => {
     const ad = await signedIn("ADMIN");
     const c = await call(studentsPOST, { body: studentInput(m, 1, { notes: "Prefers evening batch", city: "Coimbatore" }), cookie: ad.cookie });
     const r = await call(studentGET, { cookie: ad.cookie, params: { id: c.json.id as string } });
-    expect(r.json).toMatchObject({ studentCode: c.json.studentCode, institution: m.inst.name, department: m.cse.name, batch: "2026-B1", status: "Active", notes: "Prefers evening batch", city: "Coimbatore" });
+    expect(r.json).toMatchObject({ studentCode: c.json.studentCode, institution: m.inst.name, department: m.cse.name, status: "Active", notes: "Prefers evening batch", city: "Coimbatore" });
     const vw = await signedIn("VIEWER");
     expect((await call(studentGET, { cookie: vw.cookie, params: { id: c.json.id as string } })).json.notes).toBeNull();
   });
@@ -200,7 +200,7 @@ describe("Students: CRUD, datatable, bulk actions", () => {
     expect(r.text).not.toMatch(/secret note|Notes|Date of birth/);
     const bytes = new Uint8Array(await r.res.clone().arrayBuffer());
     expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]); // UTF-8 BOM so Excel reads Tamil correctly (P9)
-    expect(r.text.split("\r\n")[0]).toBe("Student code,Full name,Email,Phone,Institution,Degree,Department,DOS Club batch,Graduation year,Status,Colour team");
+    expect(r.text.split("\r\n")[0]).toBe("Student code,Full name,Email,Phone,Institution,Degree,Department,Graduation year,Status");
     const vw = await signedIn("VIEWER");
     expect((await call(exportPOST, { body: { filter: {} }, cookie: vw.cookie })).status).toBe(403);
     const vwx = await signedIn("VIEWER", { canExport: true });

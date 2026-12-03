@@ -61,24 +61,20 @@ async function main() {
     const d = await db.department.upsert({ where: { nameKey: nameKey(name) }, create: { name, nameKey: nameKey(name), shortCode: code }, update: {} });
     for (const a of [code, ...aliases]) await db.departmentAlias.upsert({ where: { aliasKey: nameKey(a) }, create: { alias: a, aliasKey: nameKey(a), departmentId: d.id }, update: {} });
   }
-  for (const [code, year] of [["2025-B1", 2025], ["2025-B2", 2025], ["2026-B1", 2026]] as const) {
-    await db.batch.upsert({ where: { codeKey: nameKey(code) }, create: { batchCode: code, codeKey: nameKey(code), year }, update: {} });
-  }
-  for (const t of ["Red", "Green", "Blue"]) await db.colourTeam.upsert({ where: { nameKey: nameKey(t) }, create: { name: t, nameKey: nameKey(t) }, update: {} });
 
-  const [insts, degs, depts, batches, teams, statuses] = await Promise.all([
-    db.institution.findMany(), db.degree.findMany(), db.department.findMany(), db.batch.findMany(), db.colourTeam.findMany(), db.studentStatus.findMany(),
+  const [insts, degs, depts, statuses] = await Promise.all([
+    db.institution.findMany(), db.degree.findMany(), db.department.findMany(), db.studentStatus.findMany(),
   ]);
   const existing = await db.student.count();
   let made = 0;
   for (let i = existing; i < existing + count; i++) {
-    const batch = batches[i % batches.length]!;
-    const c = await db.codeCounter.upsert({ where: { year: batch.year }, create: { year: batch.year, last: 1 }, update: { last: { increment: 1 } } });
+    const gradYear = 2026 + (i % 4);
+    const c = await db.codeCounter.upsert({ where: { year: gradYear }, create: { year: gradYear, last: 1 }, update: { last: { increment: 1 } } });
     const first = FIRST[i % FIRST.length]!;
     const last = LAST[(i * 7) % LAST.length]!;
     await db.student.create({
       data: {
-        studentCode: `DOS-${batch.year}-${String(c.last).padStart(5, "0")}`,
+        studentCode: `DOS-${gradYear}-${String(c.last).padStart(5, "0")}`,
         fullName: `${first} ${last}`,
         email: `student${i + 1}@example.test`,
         phone: `+9190000${String(10000 + i).slice(-5)}`,
@@ -87,9 +83,7 @@ async function main() {
         degreeId: degs[i % degs.length]!.id,
         departmentId: depts[(i * 3) % depts.length]!.id,
         yearOfStudy: (i % 4) + 1,
-        graduationYear: 2026 + (i % 4),
-        batchId: batch.id,
-        colourTeamId: i % 5 === 0 ? null : teams[i % teams.length]!.id,
+        graduationYear: gradYear,
         statusId: statuses[i % 7 === 0 ? (i % statuses.length) : statuses.findIndex((s) => s.isDefault)]!.id,
         city: "Chennai",
         state: "Tamil Nadu",
@@ -100,7 +94,7 @@ async function main() {
   // Phase 2 demo data (fake): target roles, self-ratings, some verified levels, attendance for the first days.
   const roles = await db.ontRole.findMany({ where: { isActive: true }, take: 12, orderBy: { name: "asc" }, include: { skills: true } });
   // Only fake @example.test records get demo data; never touch anything someone typed in by hand.
-  const all = await db.student.findMany({ where: { deletedAt: null, email: { endsWith: "@example.test" } }, select: { id: true, batchId: true }, orderBy: { studentCode: "asc" } });
+  const all = await db.student.findMany({ where: { deletedAt: null, email: { endsWith: "@example.test" } }, select: { id: true }, orderBy: { studentCode: "asc" } });
   let rated = 0;
   for (const [i, st] of all.entries()) {
     if (i % 3 === 2) continue; // a third have no plan yet

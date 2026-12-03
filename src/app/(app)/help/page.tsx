@@ -89,7 +89,7 @@ export default async function HelpPage() {
         <Steps
           items={[
             <>Open <Link href="/students">Students</Link>. Type part of a <strong>name, email, phone or student code</strong> in the search box. Results update as you type.</>,
-            <>Narrow down with the filters: <Kbd>Institution</Kbd> <Kbd>Department</Kbd> <Kbd>Degree</Kbd> <Kbd>Batch</Kbd> <Kbd>Team</Kbd> <Kbd>Status</Kbd> <Kbd>Grad. year</Kbd>. Click a column title to sort; click again to reverse.</>,
+            <>Narrow down with the filters: <Kbd>Institution</Kbd> <Kbd>Department</Kbd> <Kbd>Degree</Kbd> <Kbd>Status</Kbd> <Kbd>Grad. year</Kbd>. Click a column title to sort; click again to reverse.</>,
             <>Press <Kbd>Preview</Kbd> on a row to see the full record in a side panel without changing anything. Press <Kbd>Esc</Kbd> to close.</>,
             <>Use <Kbd>Columns</Kbd> to hide columns you don&apos;t need. The portal remembers your choice.</>,
           ]}
@@ -103,9 +103,9 @@ export default async function HelpPage() {
             <Steps
               items={[
                 <>Click <Kbd>Add student</Kbd> (top right of Students or Home).</>,
-                <>Fill the required fields marked <strong>*</strong>: full name, email, mobile, institution, degree, department, graduation year, DOS Club batch and status. Mobile numbers are saved as <span className="mono">+91XXXXXXXXXX</span>.</>,
+                <>Fill the required fields marked <strong>*</strong>: full name, email, mobile, institution, degree, department, graduation year and status. Mobile numbers are saved as <span className="mono">+91XXXXXXXXXX</span>.</>,
                 <>If the email or mobile already belongs to someone, a banner links you to that student. Open it instead of creating a duplicate.</>,
-                <>Press <Kbd>Add student</Kbd>. A permanent code like <span className="mono">DOS-2026-00042</span> is created (the year comes from the DOS Club batch).</>,
+                <>Press <Kbd>Add student</Kbd>. A permanent code like <span className="mono">DOS-2026-00042</span> is created (the year is the graduation year).</>,
                 <>To change details later: <Kbd>Edit</Kbd> on the row → change → <Kbd>Save changes</Kbd>. If another admin saved the same student meanwhile, you&apos;ll see both versions side by side and choose.</>,
               ]}
             />
@@ -116,7 +116,7 @@ export default async function HelpPage() {
             <Steps
               items={[
                 <>Go to <Link href="/students/upload">Upload</Link> and download the <Kbd>Excel template (.xlsx)</Kbd> or <Kbd>CSV template</Kbd>. Keep the header row exactly as it is.</>,
-                <>Fill one student per row. Institution, degree, department and batch must match names in Masters. Department short codes and aliases like <em>CSE</em> also work. Format the phone column as <strong>Text</strong> in Excel so numbers don&apos;t turn into 9.18E+11.</>,
+                <>Fill one student per row. Institution, degree, and department must match names in Masters. Department short codes and aliases like <em>CSE</em> also work. Format the phone column as <strong>Text</strong> in Excel so numbers don&apos;t turn into 9.18E+11.</>,
                 <>Drop the file onto the upload box (max 10,000 rows / 4 MB). The portal checks every row and shows <strong>Valid</strong>, <strong>Already exists</strong>, <strong>Duplicate in file</strong> and <strong>Errors</strong>, with the reason next to each cell.</>,
                 <>If a value isn&apos;t recognised (e.g. &ldquo;Comp Sci&rdquo;), use <Kbd>Map unknown values</Kbd> to pick the right master value, or reject it, then <Kbd>Apply mapping &amp; re-check</Kbd>.</>,
                 <>For students who already exist, choose <Kbd>Skip</Kbd> or <Kbd>Update existing</Kbd> (per row, or <Kbd>Update all</Kbd>).</>,
@@ -141,7 +141,7 @@ export default async function HelpPage() {
 
           <GuideSection id="masters" title="Masters: keep lists clean">
             <p>
-              Masters are the fixed lists students are linked to: <strong>Institutions, Degrees, Departments, DOS Club Batches, Colour Teams, Student Statuses</strong>. Because students pick from these lists instead of typing, there&apos;s no &ldquo;CSE&rdquo; vs &ldquo;Computer Sci&rdquo; mess.
+              Masters are the fixed lists students are linked to: <strong>Institutions, Degrees, Departments, Student Statuses</strong>. Because students pick from these lists instead of typing, there&apos;s no &ldquo;CSE&rdquo; vs &ldquo;Computer Sci&rdquo; mess.
             </p>
             <Steps
               items={[
@@ -215,10 +215,10 @@ export default async function HelpPage() {
       <GuideSection id="insights" title="Insights: gaps and readiness">
         <Steps
           items={[
-            <>Open <Link href="/insights">Insights</Link>. Filter by batch or institution and press <Kbd>Apply</Kbd>.</>,
+            <>Open <Link href="/insights">Insights</Link>. Filter by institution and press <Kbd>Apply</Kbd>.</>,
             <><strong>Biggest skill gaps</strong> = what to train next: how many students&apos; target roles need a skill they don&apos;t have yet.</>,
             <><strong>Profile completeness by section</strong> shows which sections students skip (often certifications or resume), so you can nudge them.</>,
-            <>The <strong>heatmap</strong> shows, per skill area and batch, how much of the required skill level is already met (darker = more ready).</>,
+            <>The <strong>heatmap</strong> shows, per skill area and institution, how much of the required skill level is already met (darker = more ready).</>,
             <><strong>Ready &amp; nearly ready</strong> lists students who meet all (or at least 80%) of their role&apos;s skills: your placement shortlist. Export it with <Kbd>Export CSV</Kbd> if you have export permission.</>,
           ]}
         />
@@ -228,7 +228,7 @@ export default async function HelpPage() {
       {canExport(me) && (
         <GuideSection id="export" title="Export to CSV">
           <p>
-            On Students use <Kbd>Export all</Kbd> / <Kbd>Export filtered</Kbd>, or select rows and press <Kbd>Export selected</Kbd>. Exports contain code, name, email, phone, institution, degree, department, batch, graduation year, status and team. Notes and date of birth are never exported. Every export is logged. Cells that start with + = - @ get a leading apostrophe so spreadsheet formulas can&apos;t run.
+            On Students use <Kbd>Export all</Kbd> / <Kbd>Export filtered</Kbd>, or select rows and press <Kbd>Export selected</Kbd>. Exports contain code, name, email, phone, institution, degree, department, graduation year and status. Notes and date of birth are never exported. Every export is logged. Cells that start with + = - @ get a leading apostrophe so spreadsheet formulas can&apos;t run.
           </p>
           <Tip tone="warn">Exported files contain personal data. Store them only where your DOS Club role needs them, and delete them when done.</Tip>
         </GuideSection>
