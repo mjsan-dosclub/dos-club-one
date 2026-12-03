@@ -73,7 +73,7 @@ describe("Guardrails", () => {
       // ROUTE-2 (DECISIONS): ontology maintenance + guides
       "/ontology/manage", "/help", "/how-it-works",
       // PH2-1/PH2-5 (DECISIONS): student portal access
-      "/student", "/notifications",
+      "/student", "/notifications", "/community",
       // PRF-1 / ATT-1 / INS-1
       "/student/profile", "/students/[id]/profile", "/attendance", "/insights",
       // DC-010: M1 student sign-in

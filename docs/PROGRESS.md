@@ -106,3 +106,4 @@
 - DC-081: Career plan two-column per canvas 46; dev-sample-student script for testing a student end to end
 - DC-082: Super Admin shell per canvas 51-55 (module order, Ctrl K search, bell, Hackathons soon); Internships table; Insights without 27-day blocks (MENU3)
 - DC-083: 27-Day Program removed from seed, code, schema and tests; migration 20261205100000 drops its tables (owner approved; owner runs prod:migrate)
+- DC-084: student Tips and hall of fame page at /community (COM01-03)

@@ -532,3 +532,10 @@ textarea.one-input { min-height: 0; padding: 10px 14px; line-height: 1.4; }
 .ops-row.ops-prog { grid-template-columns: 2fr 0.8fr 1.1fr 0.7fr 1fr 0.7fr; }
 .ops-main > header { padding: 0 !important; margin-bottom: 18px; }
 .ops-main > header .page-title { font-size: 28px; letter-spacing: -0.02em; font-weight: 600; margin: 0; }
+.m-tips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.m-tip { padding: 20px; }
+.m-tip-text { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; }
+.m-fame-h { margin-top: 28px; }
+.m-fame { padding: 18px; display: flex; gap: 12px; align-items: center; }
+.m-fame-k { font-size: 11px; letter-spacing: 0.08em; }
+@media (max-width: 800px) { .m-tips { grid-template-columns: 1fr; } }

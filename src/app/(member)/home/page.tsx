@@ -78,6 +78,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 ))}
               </ul>
             )}
+            <p className="m-gap"><Link className="one-link" href="/community">Tips and hall of fame</Link></p>
           </section>
         </div>
       </div>
