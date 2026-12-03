@@ -1,3 +1,10 @@
 export default function Loading() {
-  return <div className="one-card" role="status" aria-label="Loading your passport"><div className="one-eyebrow">Loading</div><div className="rep-skel" style={{ width: "50%", marginTop: 12 }} /><div className="rep-skel" style={{ width: "30%", marginTop: 10 }} /></div>;
+  return (
+    <div className="one-card pp-state" role="status" aria-label="Loading your passport">
+      <div className="one-eyebrow">Loading</div>
+      <div className="pp-skel" style={{ width: "70%" }} />
+      <div className="pp-skel" style={{ width: "45%" }} />
+      <div className="pp-skel" style={{ width: "80%" }} />
+    </div>
+  );
 }

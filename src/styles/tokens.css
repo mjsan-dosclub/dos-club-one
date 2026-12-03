@@ -89,5 +89,7 @@
   --one-disabled-text: #6B7B84;
   --one-amber-line: rgb(183 121 31 / 0.2);
   --one-header-bg: rgb(255 255 255 / 0.95);
+  --one-switch-off: #C9D6DD;
+  --one-check-off: #B8C7CF;
   --one-shadow-card: 0 8px 24px rgb(16 34 43 / 0.05);
 }
