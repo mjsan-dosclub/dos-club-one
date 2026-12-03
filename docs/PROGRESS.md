@@ -128,3 +128,4 @@
 - DC-103: Super Admin bell dropdown (board 78) and Notifications page (board 77), proposal; open OQ-63..65; design only
 - DC-104: DC-103 approved (Super Admin bell dropdown and Notifications page); OQ-63..65 open; design only
 - DC-105: OQ-63..65 answered (7 types final, push plus in-app, delete and retention setting default 90 days); board 77 updated; design only
+- DC-106: DC-105 suggestions approved; board 77 confirmed; design only
