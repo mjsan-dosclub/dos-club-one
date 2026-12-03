@@ -697,3 +697,5 @@ a.rep-row:hover { background: var(--bg); }
 .rep-skel { height: 12px; border-radius: 8px; background: var(--one-chip); margin-top: 10px; animation: rep-pulse 1.4s infinite; }
 @keyframes rep-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 @media (max-width: 860px) { .rep-two, .rep-filters { grid-template-columns: 1fr; } }
+/* Instruction box: dotted outline only, like a drop zone (no white card, no shadow). */
+.rep-hint { border: 2px dashed var(--one-border); border-radius: 14px; padding: 48px 20px; text-align: center; color: var(--text-muted); font-size: 14px; background: transparent; }

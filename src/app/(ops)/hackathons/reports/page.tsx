@@ -72,7 +72,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                 <div className="rep-decision" role="status"><div className="one-eyebrow">Decision</div><b>{DECISIONS[open.decision ?? ""] ?? open.decision}</b><br />{open.note}</div>
               ) : <DecisionForm id={open.id} />}
             </section>
-          ) : <section className="one-card rep-state"><p>Select a report to see its detail.</p></section>}
+          ) : <div className="rep-hint">Select a report to see its detail.</div>}
         </div>
       </div>
     </>
