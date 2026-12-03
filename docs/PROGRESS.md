@@ -107,3 +107,4 @@
 - DC-082: Super Admin shell per canvas 51-55 (module order, Ctrl K search, bell, Hackathons soon); Internships table; Insights without 27-day blocks (MENU3)
 - DC-083: 27-Day Program removed from seed, code, schema and tests; migration 20261205100000 drops its tables (owner approved; owner runs prod:migrate)
 - DC-084: student Tips and hall of fame page at /community (COM01-03)
+- DC-085: sign-in page floating starred speakers with photos (SPF-01..02); canvas 05 checked

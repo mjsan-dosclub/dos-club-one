@@ -6,10 +6,11 @@ import { formatClock } from "@/lib/format-time";
 import { SIGN_IN_PATHS } from "@/server/identity/callback";
 import { decodeFlash, FLASH_COOKIE } from "@/server/identity/flash";
 import { profileComplete } from "@/lib/validation/member";
-import { signInStats } from "@/server/public-stats";
+import { signInSpeakers, signInStats } from "@/server/public-stats";
 import { getInvitePreview } from "@/server/identity/invite";
 import { chapterBlockForToken, MEMBER_SESSION_COOKIE, resolveMemberSession, sessionEndReason } from "@/server/identity/session";
 import { ChapterBlockCard } from "../chapter-block-card";
+import { SpeakerFloat } from "../speaker-float";
 import { Notice, OSF_URL, OneShell, ProviderButtons } from "../ui";
 import { signInAgain } from "./actions";
 
@@ -86,8 +87,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
     );
   }
 
-  // Main sign-in (canvas Main). The counts are real OSF numbers (DC-065); the placeholder speaker cards are still not shown.
-  const stats = await signInStats().catch(() => null);
+  // Main sign-in (canvas Main). The counts are real OSF numbers (DC-065); the floating speakers are the starred ones from the speaker library (DC-085).
+  const [stats, speakers] = await Promise.all([signInStats().catch(() => null), signInSpeakers().catch(() => [])]);
   return (
     <div className="one-shell">
       <div className="one-split">
@@ -109,6 +110,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
               </div>
             )}
           </div>
+          <SpeakerFloat speakers={speakers} />
           <div className="one-features">
             <div className="one-feature"><b>Certificates</b><span>Every session you attend, verifiable.</span></div>
             <div className="one-feature"><b>Skills DNA</b><span>Map your skills to roles. New roles added often.</span></div>
