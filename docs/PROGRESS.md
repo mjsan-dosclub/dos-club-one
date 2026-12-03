@@ -144,3 +144,4 @@
 - DC-111: Masters import keeps the existing dialog workflow, One theme only (board 84 redrawn); supersedes the Masters part of DC-110; design only
 - DC-117: owner test of DC-116 found 3 faults, fixed: speaker photo edit showed the old picture (browser cached the old ?v= address; stored pictures now use the fresh update time), hackathon banner upload was refused (only https allowed; now accepts the uploaded picture) and approved banners reach students through /api/hackathons/[id]/banner, and Save corrections in the review queue now stays in the queue; tests HK-15 + speaker-photo
 - DC-118: banner downloaded, shrunk and kept on approval (safe fetch, frugal size, never blocks approval); tests BNR01-03
+- DC-119: Masters UI to boards 82-83 (overview cards, table, edit panel, states; degree links two-pane); test MST-11; no data or route change.

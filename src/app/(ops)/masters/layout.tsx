@@ -1,17 +1,17 @@
-import { MASTER_LABELS, MASTER_TYPES } from "@/lib/validation/masters";
+import { MASTER_LABELS } from "@/lib/validation/masters";
 import { requirePageAdmin } from "@/server/page-auth";
-import { PageHeader } from "@/app/(app)/page-header";
-import { MasterTabs } from "./tabs";
+import { masterOverview } from "@/server/masters";
+import { MasterNav } from "./tabs";
 
-// Masters look and feel as the Skills ontology (the .m-skills scope gives the One buttons, tables and tabs).
+// Masters (board 82): overview cards that double as the way between masters, then the table. Degree links (board 83) keeps a plain row of tabs.
 export default async function MastersLayout({ children }: LayoutProps<"/masters">) {
   await requirePageAdmin();
-  const tabs: [string, string][] = [...MASTER_TYPES.map((m): [string, string] => [`/masters/${m}`, MASTER_LABELS[m].plural]), ["/masters/degree-links", "Degree and department links"]];
+  const overview = (await masterOverview()).map((o) => ({ ...o, label: MASTER_LABELS[o.type].plural }));
   return (
-    <div className="m-skills">
-      <PageHeader title="Masters" subtitle="Lookup values used by student records. In-use values can't be deleted, only deactivated." />
-      <div style={{ marginTop: 18 }}><MasterTabs tabs={tabs} /></div>
-      <div className="m-skills-body">{children}</div>
+    <div className="m-skills ms">
+      <div className="ms-head"><h1>Masters</h1><p>Lookup values used by student records. A value that is in use cannot be deleted, only deactivated.</p></div>
+      <MasterNav overview={overview} />
+      <div className="ms-body">{children}</div>
     </div>
   );
 }

@@ -22,7 +22,7 @@ export function Modal({ open, onOpenChange, title, description, children, wide }
 }
 
 /** Side drawer (preview, STU-13). */
-export function Drawer({ open, onOpenChange, title, children, returnFocusTo }: { open: boolean; onOpenChange: (o: boolean) => void; title: string; children: ReactNode; returnFocusTo?: { current: HTMLElement | null } }) {
+export function Drawer({ open, onOpenChange, title, children, returnFocusTo, description }: { description?: string; open: boolean; onOpenChange: (o: boolean) => void; title: string; children: ReactNode; returnFocusTo?: { current: HTMLElement | null } }) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -45,7 +45,7 @@ export function Drawer({ open, onOpenChange, title, children, returnFocusTo }: {
               ✕
             </Dialog.Close>
           </div>
-          <Dialog.Description className="sr-only">Student details, read-only</Dialog.Description>
+          <Dialog.Description className="sr-only">{description ?? "Student details, read-only"}</Dialog.Description>
           {children}
         </Dialog.Content>
       </Dialog.Portal>

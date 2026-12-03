@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { POST as mastersPOST } from "@/app/api/masters/[type]/route";
 import { DELETE as masterDELETE, PATCH as masterPATCH } from "@/app/api/masters/[type]/[id]/route";
 import { POST as importPOST } from "@/app/api/masters/[type]/import/route";
-import { masterOptions } from "@/server/masters";
+import { masterOptions, masterOverview } from "@/server/masters";
 import { evaluateRows } from "@/server/upload/students-upload";
 import { bulkStudents, call, resetData, seedMasters, signedIn } from "../helpers";
 
@@ -37,6 +37,16 @@ describe("Master tables", () => {
     expect((await call(masterDELETE, { method: "DELETE", cookie, params: { type: "departments", id: m.ece.id } })).status).toBe(200);
   });
 
+  it("MST-11 the overview gives each master its total and how many are in use (board 82 cards)", async () => {
+    const m = await seedMasters();
+    await bulkStudents(m, 2);
+    const o = await masterOverview();
+    const dept = o.find((x) => x.type === "departments")!;
+    expect(dept.total).toBe(await db.department.count());
+    expect(dept.inUse).toBeGreaterThanOrEqual(1);
+    expect(dept.inUse).toBeLessThanOrEqual(dept.total);
+    expect(o.map((x) => x.type)).toEqual(["institutions", "degrees", "departments", "batches", "colour-teams", "statuses"]);
+  });
   it("MST-03 a deactivated value is hidden from new-student options but kept for existing records", async () => {
     const m = await seedMasters();
     const { cookie } = await signedIn("ADMIN");
