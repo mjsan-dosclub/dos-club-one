@@ -1695,7 +1695,7 @@ model MemberPushSubscription {
   @@schema("one")
 }
 
-/// Student Hackathons (canvas 69 to 76, DC-098 to DC-108). The master list of interests students pick, follow and are matched on.
+/// Student Hackathons (canvas 69 to 76, DC-098 to DC-110). The master list of interests students pick, follow and are matched on.
 model Interest {
   id          String           @id @default(uuid())
   group       String // THEME | TECH | FORMAT | LEVEL
@@ -1830,5 +1830,47 @@ model MemberReport {
 
   @@index([state])
   @@map("member_reports")
+  @@schema("one")
+}
+
+/// Super Admin notifications (canvas 77, 78; DC-103..107 as logged by the owner). One row per Super Admin, so read and delete are personal.
+model AdminNotification {
+  id          String    @id @default(uuid())
+  adminId     String
+  type        String // MEMBER_REPORT | SCRAPED_WAITING | NEW_TAGS | SPEAKER_PITCH | SECOND_ACCOUNT | ATTENDANCE_REVIEW | SEAT_PAYMENT_FAILED
+  title       String
+  body        String
+  href        String // an in-app path the action button opens
+  needsAction Boolean   @default(false)
+  taskKey     String? // identifies the task, so finishing it clears Needs action
+  readAt      DateTime?
+  doneAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@unique([adminId, taskKey])
+  @@index([adminId, createdAt(sort: Desc), id(sort: Desc)])
+  @@map("admin_notifications")
+  @@schema("one")
+}
+
+model AdminNotificationSetting {
+  adminId       String  @id
+  retentionDays Int     @default(90) // 0 = keep until I delete
+  pushEnabled   Boolean @default(true)
+
+  @@map("admin_notification_settings")
+  @@schema("one")
+}
+
+model AdminPushSubscription {
+  id        String   @id @default(uuid())
+  adminId   String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  @@index([adminId])
+  @@map("admin_push_subscriptions")
   @@schema("one")
 }

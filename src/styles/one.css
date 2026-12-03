@@ -610,7 +610,7 @@ textarea.one-input { min-height: 0; padding: 10px 14px; line-height: 1.4; }
 .hk-errs { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--text-muted); }
 @media (max-width: 900px) { .hk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hk-two, .hk-review, .hk-reward { grid-template-columns: 1fr; } }
 
-/* Student Hackathons (canvas 69 to 74, DC-098 to DC-108) */
+/* Student Hackathons (canvas 69 to 74, DC-098 to DC-110) */
 .zing-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--one-border); margin: 0 0 22px; flex-wrap: wrap; }
 .zing-tabs a { padding: 10px 18px; font-size: 13.5px; font-weight: 500; color: var(--text-muted); text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -1px; }
 .zing-tabs a[aria-current="page"] { font-weight: 600; color: var(--dos-primary-dark); border-bottom-color: var(--dos-primary-dark); }
@@ -639,3 +639,26 @@ textarea.one-input { min-height: 0; padding: 10px 14px; line-height: 1.4; }
 .zing-report { border: 1px solid var(--one-border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 @media (max-width: 860px) { .zing-two { grid-template-columns: 1fr; } .zing-facts { grid-template-columns: 1fr 1fr; } }
 .one-callout { background: var(--accent-wash); border: 1px solid var(--one-border); border-radius: 14px; padding: 12px 14px; font-size: 13px; line-height: 1.45; margin: 12px 0; }
+
+/* Super Admin notifications (canvas 77, 78) */
+.ops-bell-wrap { position: relative; }
+button.ops-bell { cursor: pointer; padding: 0; }
+.ops-bell-pop { position: absolute; right: -72px; top: 46px; width: min(430px, 92vw); background: var(--surface); border: 1px solid var(--one-border); border-radius: 18px; box-shadow: var(--shadow-pop); z-index: 20; overflow: hidden; }
+.ops-bell-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px 10px; }
+.ops-bell-tabs { display: flex; gap: 6px; padding: 0 18px 12px; flex-wrap: wrap; }
+.ops-bell-tabs button { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--one-border); background: var(--surface); font-size: 13px; cursor: pointer; }
+.ops-bell-tabs button.on, .ops-bell-tabs button[aria-selected="true"] { background: var(--one-green-tint); color: var(--dos-primary-dark); font-weight: 600; }
+.ops-bell-list { border-top: 1px solid var(--one-border); max-height: 420px; overflow-y: auto; }
+.ops-bell-item { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; padding: 14px 18px; border: 0; border-bottom: 1px solid var(--one-border); background: var(--surface); cursor: pointer; font: inherit; }
+.ops-bell-item.unread, .inbox-row.unread { background: var(--accent-wash); }
+.ops-bell-item > span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ops-bell-meta { font-size: 12px; color: var(--text-muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ops-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--dos-accent); flex: none; margin-top: 6px; }
+.ops-bell-empty { padding: 24px 18px; color: var(--text-muted); font-size: 13px; }
+.ops-bell-foot { padding: 12px 18px; text-align: center; background: var(--bg); }
+.inbox-filters { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; padding: 16px 20px; margin: 14px 0; }
+.inbox-filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; }
+.inbox-group { font-size: 15px; margin: 18px 0 8px; }
+.inbox-row { display: flex; gap: 16px; align-items: center; padding: 16px 20px; margin-bottom: 8px; }
+.inbox-dialog { border: 1px solid var(--one-border); border-radius: 18px; padding: 24px; max-width: 420px; }
+.inbox-dialog::backdrop { background: var(--scrim); }

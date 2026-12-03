@@ -16,7 +16,7 @@ const ALERTS: [string, string, string, boolean][] = [
   ["dailyCap", "Daily limit", "At most 2 pushes a day, the rest wait for the digest", true],
 ];
 
-// Saved and alerts (canvas 74). The switches are saved; sending the pushes themselves is not built yet (DC-108).
+// Saved and alerts (canvas 74). The switches are saved; sending the pushes themselves is not built yet (DC-110).
 export default async function SavedPage() {
   const me = await requireMember();
   const [saved, interests, { zing, interestIds }] = await Promise.all([savedHackathons(me.memberId), activeInterests(), getZing(me.memberId)]);

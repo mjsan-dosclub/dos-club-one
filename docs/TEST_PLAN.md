@@ -347,3 +347,9 @@
 | HK3-09 | Block | Mutual invisibility | I |
 | HK3-10 | Reports | Report blocks, Super Admin decides with note and audit | I |
 | HK3-11 | Interest master | Add, rename, hide keeps followers, merge, scraper tags | I |
+| NTF-01 | Notifications access | Only a Super Admin; nobody sees another admin's rows | I |
+| NTF-02 | Notifications paging | 20 per page by cursor; tabs and filters over the whole set | I |
+| NTF-03 | Notifications read | Open marks read; Needs action stays until the task is done | I |
+| NTF-04 | Notifications delete | Single and Delete all read audited; unread and Needs action kept | I |
+| NTF-05 | Notifications retention | Daily job removes only old read items per setting, audited | I |
+| NTF-06 | Notifications push | Pushed unless switched off; no details in text; no repeat for a task | I |

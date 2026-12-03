@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { LIMITS, REPORT_REASONS, reportSchema } from "@/lib/validation/zing";
 import { blindId } from "./auth/crypto";
+import { notifyAdmins } from "./admin-notifications";
 import { HttpError } from "./http";
 import { matchingReady } from "./zing";
 import { parseOrThrow } from "./validate";
@@ -143,11 +144,14 @@ export async function reportRequest(memberId: string, raw: unknown) {
   const r = await db.teamRequest.findFirst({ where: { id: v.requestId, OR: [{ fromId: memberId }, { toId: memberId }] } });
   if (!r) throw new HttpError(404, "Request not found.");
   const otherId = r.fromId === memberId ? r.toId : r.fromId;
-  await db.$transaction(async (tx) => {
-    await tx.memberReport.create({ data: { reporterId: memberId, reportedId: otherId, requestId: r.id, reason: v.reason } });
+  const report = await db.$transaction(async (tx) => {
+    const created = await tx.memberReport.create({ data: { reporterId: memberId, reportedId: otherId, requestId: r.id, reason: v.reason } });
     await tx.memberBlock.upsert({ where: { blockerId_blockedId: { blockerId: memberId, blockedId: otherId } }, create: { blockerId: memberId, blockedId: otherId }, update: {} });
     if (r.state === "PENDING" || r.state === "ACCEPTED") await tx.teamRequest.update({ where: { id: r.id }, data: { state: "CANCELLED", decidedAt: new Date() } });
+    return created;
   });
+  // Tell the Super Admins (bell and push). Words only name the report, never the people involved.
+  await notifyAdmins({ type: "MEMBER_REPORT", title: REPORT_REASONS[v.reason], body: `Report R-${String(report.seq).padStart(4, "0")} needs review`, href: `/hackathons/reports?id=${report.id}`, taskKey: `report:${report.id}`, needsAction: true }).catch(() => undefined);
 }
 
 export const reasonLabel = (k: string) => REPORT_REASONS[k as keyof typeof REPORT_REASONS] ?? k;

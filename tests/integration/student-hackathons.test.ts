@@ -26,10 +26,11 @@ beforeEach(async () => {
   await db.member.deleteMany();
   await db.scraperTag.deleteMany();
   await db.memberReport.deleteMany();
+  await db.adminNotification.deleteMany();
   a = sess((await makeAdmin("SUPER_ADMIN")).admin);
 });
 
-describe("Student Hackathons (canvas 69 to 76, DC-098 to DC-108)", () => {
+describe("Student Hackathons (canvas 69 to 76, DC-098 to DC-110)", () => {
   it("HK3-01 the confirmed interest lists are seeded", async () => {
     const g = await db.interest.groupBy({ by: ["group"], _count: { _all: true } });
     expect(Object.fromEntries(g.map((x) => [x.group, x._count._all]))).toEqual({ THEME: 8, TECH: 9, FORMAT: 3, LEVEL: 1 });
@@ -137,6 +138,7 @@ describe("Student Hackathons (canvas 69 to 76, DC-098 to DC-108)", () => {
     const other = await member({ rolesHave: "UI/UX" });
     await sendRequest(me.id, h.id, (await teamMatches(me.id, h.id)).picks[0]!.token);
     await reportRequest(other.id, { requestId: (await db.teamRequest.findFirstOrThrow()).id, reason: "SPAM" });
+    expect(await db.adminNotification.findMany({ where: { adminId: a.id } })).toEqual([expect.objectContaining({ type: "MEMBER_REPORT", needsAction: true, doneAt: null })]);
     expect((await listReports(a))[0]).toMatchObject({ state: "NEW", reasonLabel: "Spam or off-topic message" });
     const rep = await db.memberReport.findFirstOrThrow();
     expect((await getReport(a, rep.id)).state).toBe("IN_REVIEW");
@@ -145,6 +147,7 @@ describe("Student Hackathons (canvas 69 to 76, DC-098 to DC-108)", () => {
     await decideReport(a, rep.id, { decision: "REMOVE", note: "Checked the message; repeated." });
     expect((await db.memberZing.findUniqueOrThrow({ where: { memberId: me.id } })).removedAt).not.toBeNull();
     expect((await teamMatches(me.id, h.id)).off).toBe(true);
+    expect((await db.adminNotification.findFirstOrThrow({ where: { adminId: a.id } })).doneAt).not.toBeNull(); // reviewed: no longer needs action
     expect(await db.auditLog.count({ where: { entityId: rep.id, action: { in: ["report.open", "report.remove"] } } })).toBe(2);
     await expect(decideReport(a, rep.id, { decision: "DISMISS", note: "again" })).rejects.toMatchObject({ status: 409 });
   });

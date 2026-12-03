@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// Student Hackathons (canvas 69 to 74, DC-098 to DC-108). One shared schema for the zing profile.
+// Student Hackathons (canvas 69 to 74, DC-098 to DC-110). One shared schema for the zing profile.
 export const TRAVEL = { REMOTE: "Remote only", NEAR: "Near my city", ANYWHERE: "Anywhere in India" } as const;
 export const REPORT_REASONS = { PHONE_OR_PHOTO: "Asked for a phone number or photo", HARASSMENT: "Pressure or harassment", SPAM: "Spam or off-topic message", UNSAFE: "Rude or unsafe behaviour", OTHER: "Something else" } as const;
 /** Fair-use limits (OQ-51, approved in DC-099). */

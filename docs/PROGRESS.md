@@ -130,5 +130,6 @@
 - DC-105: OQ-63..65 answered (7 types final, push plus in-app, delete and retention setting default 90 days); board 77 updated; design only
 - DC-106: DC-105 suggestions approved; board 77 confirmed; design only
 - DC-107: Notifications page loads 20 at a time with Load 20 more (board 77); design only
-- DC-108: Student Hackathons (/zing: picks, plan, team match, connect safely, saved and alerts, zing profile), Interest master, Member reports; HK3-01..11
+- DC-110: Student Hackathons (/zing: picks, plan, team match, connect safely, saved and alerts, zing profile), Interest master, Member reports; HK3-01..11
 - DC-108: top bars on 19 canvas boards now use the real logo instead of text; design only
+- DC-109: Super Admin notifications (bell dropdown, /inbox page with 20-at-a-time paging, settings, push, retention job, audit); NTF-01..06

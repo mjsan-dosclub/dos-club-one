@@ -48,6 +48,7 @@ export async function decideReport(actor: SessionAdmin, id: string, raw: unknown
     await tx.memberReport.update({ where: { id }, data: { state: "RESOLVED", decision: v.decision, note: v.note, decidedBy: actor.id, decidedAt: new Date() } });
     if (v.decision === "REMOVE") await tx.memberZing.updateMany({ where: { memberId: r.reportedId }, data: { removedAt: new Date(), showCard: false } });
     // The reporter stays blocked from the reported member whatever the decision (board 75): the block was made when they reported.
+    await tx.adminNotification.updateMany({ where: { taskKey: `report:${id}`, doneAt: null }, data: { doneAt: new Date() } });
     await audit(tx, { actorId: actor.id, action: `report.${v.decision.toLowerCase()}`, entity: "member_report", entityId: id, after: { reportedId: r.reportedId, note: v.note }, ...meta });
   });
 }

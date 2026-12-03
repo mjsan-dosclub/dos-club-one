@@ -125,7 +125,7 @@ describe("nudge job route", () => {
     expect((await nudgeCron(req("Bearer wrong"))).status).toBe(401);
     const ok = await nudgeCron(req("Bearer cron-ok-5678"));
     expect(ok.status).toBe(200);
-    expect(await ok.json()).toEqual({ ok: true, students: 0, sent: 0, removed: 0, chapterReminders: 0, announcements: 0 });
+    expect(await ok.json()).toEqual({ ok: true, students: 0, sent: 0, removed: 0, chapterReminders: 0, announcements: 0, pitchNotices: 0, purged: 0 });
     if (saved === undefined) delete process.env.CRON_SECRET; else process.env.CRON_SECRET = saved;
   });
 });

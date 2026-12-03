@@ -6,7 +6,7 @@ import { zingSchema, type ZingInput } from "@/lib/validation/zing";
 import { HttpError } from "./http";
 import { parseOrThrow } from "./validate";
 
-// Student Hackathons: zing profile, Aha picks, saved hackathons and alert switches (canvas 69, 70, 71, 74; DC-098 to DC-108).
+// Student Hackathons: zing profile, Aha picks, saved hackathons and alert switches (canvas 69, 70, 71, 74; DC-098 to DC-110).
 export { GROUPS, type InterestRow } from "./zing-lists";
 import type { InterestRow } from "./zing-lists";
 
