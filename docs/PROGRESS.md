@@ -110,3 +110,4 @@
 - DC-085: sign-in page floating starred speakers with photos (SPF-01..02); canvas 05 checked
 - DC-086: sign-in page shows stored speaker photos (published, starred first, photos before initials); SPF-01/02 updated
 - DC-087: canvas 06 Grace period card + Remind me by email (table chapter_start_reminders, daily cron); CHR-01..03, GRC-01..02
+- DC-088: Announcements page (/announcements), table announcements, delivery via nudges + daily cron; ANN-01..05

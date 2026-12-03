@@ -20,9 +20,9 @@ export const MODULES: Module[] = [
     id: "skills",
     label: "Skills",
     home: "/ontology",
-    prefixes: ["/ontology", "/internships", "/insights"],
+    prefixes: ["/ontology", "/announcements", "/internships", "/insights"],
     groups: [
-      { title: "Framework", items: [{ label: "Skills ontology", href: "/ontology" }] },
+      { title: "Framework", items: [{ label: "Skills ontology", href: "/ontology" }, { label: "Announcements", href: "/announcements" }] },
       { title: "Programs", items: [{ label: "Internships", href: "/internships" }, { label: "Insights", href: "/insights" }] },
     ],
   },

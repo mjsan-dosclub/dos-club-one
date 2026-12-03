@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { logError } from "@/lib/log";
+import { sendDueAnnouncements } from "@/server/announcements";
 import { sendStartReminders } from "@/server/chapter-reminder";
 import { pushNudges } from "@/server/member-push";
 
@@ -19,9 +20,10 @@ export async function GET(request: NextRequest) {
   if (!secret) return NextResponse.json({ ok: false, error: "CRON_SECRET is not set" }, { status: 503 });
   if (!same(request.headers.get("authorization") ?? "", `Bearer ${secret}`)) return NextResponse.json({ ok: false }, { status: 401 });
   try {
+    const announced = await sendDueAnnouncements();
     const pushed = await pushNudges();
     const reminders = await sendStartReminders();
-    return NextResponse.json({ ok: true, ...pushed, chapterReminders: reminders.sent });
+    return NextResponse.json({ ok: true, ...pushed, chapterReminders: reminders.sent, announcements: announced.sent });
   } catch (e) {
     logError("cron.nudges", e);
     return NextResponse.json({ ok: false }, { status: 500 });

@@ -309,3 +309,8 @@
 | CHR-03 | Deactivated student | No reminder saved | I |
 | GRC-01 | Grace period card | Days left and last day come from the chapter end | I |
 | GRC-02 | No grace card | Not while active, after the grace, suspended or common chapter | I |
+| ANN-01 | Announcement audience | Only registered, active students who target the role; nudge title, message and link | I |
+| ANN-02 | Delivery | Twice never sends twice; push off marks pushed, push on leaves it for the push | I |
+| ANN-03 | Schedule | Waits for its date; the daily run sends it once | I |
+| ANN-04 | Rules | Super Admin only; message length, type, past date, unknown role refused | I |
+| ANN-05 | My record banner | Shows only when ticked; gone once dismissed | I |

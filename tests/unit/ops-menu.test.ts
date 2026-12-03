@@ -12,11 +12,12 @@ describe("Super Admin menu", () => {
   });
   it("MENU2 the Skills module lists Ontology, Internships and Insights; Masters sits under Platform; each path selects its module", () => {
     const skills = MODULES.find((m) => m.id === "skills")!;
-    expect(skills.groups.flatMap((g) => g.items.map((i) => i.label))).toEqual(["Skills ontology", "Internships", "Insights"]);
+    expect(skills.groups.flatMap((g) => g.items.map((i) => i.label))).toEqual(["Skills ontology", "Announcements", "Internships", "Insights"]);
     expect(MODULES.find((m) => m.id === "platform")!.groups.flatMap((g) => g.items.map((i) => i.href))).toContain("/masters");
     expect(moduleFor("/ontology/roles").id).toBe("skills");
     expect(moduleFor("/internships/abc").id).toBe("skills");
     expect(moduleFor("/insights").id).toBe("skills");
+    expect(moduleFor("/announcements").id).toBe("skills");
     expect(moduleFor("/masters/degrees").id).toBe("platform");
     expect(MODULES.map((m) => m.id)).toEqual(["events", "skills", "hackathons", "platform"]);
   });

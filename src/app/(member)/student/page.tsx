@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Meter, ReadinessChip } from "@/components/skills/level-bar";
+import { bannerFor } from "@/server/announcements";
 import { listNudges } from "@/server/nudges";
 import { getProfile } from "@/server/profile";
 import { requireStudentPage } from "@/server/student/session";
@@ -9,7 +10,7 @@ export const metadata = { title: "Skills" };
 // My record (canvas 44): what is new, readiness for the target role, suggestions, profile completeness and the student's own skills.
 export default async function StudentHome() {
   const me = await requireStudentPage();
-  const [profile, nudges] = await Promise.all([getProfile(me.studentId), listNudges(me.userId)]);
+  const [profile, nudges, banner] = await Promise.all([getProfile(me.studentId), listNudges(me.userId), bannerFor(me.userId)]);
   const newRoles = nudges.filter((n) => n.kind === "NEW_ROLE").length;
   const suggested = nudges.filter((n) => n.kind !== "NEW_ROLE");
   const mine = [
@@ -18,6 +19,15 @@ export default async function StudentHome() {
   ];
   return (
     <div style={{ display: "grid", gap: 20, marginTop: 20 }}>
+      {banner && (
+        <section className="m-banner" data-testid="announcement-banner">
+          <div>
+            <div className="m-banner-tag">{banner.title.toUpperCase()}</div>
+            <div className="m-banner-text">{banner.body}</div>
+          </div>
+          <Link className="one-btn m-banner-btn" href="/student/career-plan">Check your skills</Link>
+        </section>
+      )}
       {newRoles > 0 && (
         <section className="m-banner" data-testid="new-roles">
           <div>

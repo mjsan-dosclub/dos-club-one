@@ -75,7 +75,7 @@ describe("Guardrails", () => {
       // PH2-1/PH2-5 (DECISIONS): student portal access
       "/student", "/notifications", "/community",
       // PRF-1 / ATT-1 / INS-1
-      "/student/profile", "/students/[id]/profile", "/attendance", "/insights",
+      "/student/profile", "/students/[id]/profile", "/attendance", "/insights", "/announcements",
       // DC-010: M1 student sign-in
       "/sign-in", "/sign-in/pending", "/sign-in/blocked", "/sign-in/first-time", "/sign-in/other-device",
       // DC-015: M2 Super Admin chapters

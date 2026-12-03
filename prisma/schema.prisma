@@ -1535,6 +1535,26 @@ model DegreeDepartment {
 }
 
 /// A student's browser, subscribed to push on One's own site (DC-076). Separate from the anonymous OSF website subscriptions, which cannot be tied to a person.
+/// An admin announcement about a new role or skill (canvas 53, DC-088). Delivery writes one nudge per student; deliveredCount is how many were reached.
+model Announcement {
+  id             String    @id @default(uuid())
+  type           String // NEW_ROLE | NEW_SKILL
+  subjectId      String // OntRole.id or OntSkill.code
+  subjectName    String
+  message        String
+  showBanner     Boolean   @default(false)
+  sendPush       Boolean   @default(false)
+  scheduledFor   DateTime?
+  sentAt         DateTime?
+  deliveredCount Int       @default(0)
+  createdBy      String?
+  createdAt      DateTime  @default(now())
+
+  @@index([sentAt, scheduledFor])
+  @@map("announcements")
+  @@schema("one")
+}
+
 /// "Remind me by email" on the Chapter-not-active card (canvas 06, DC-087). One row per student; sentAt is set when the start-day email goes out.
 model ChapterStartReminder {
   id        String    @id @default(uuid())
