@@ -584,3 +584,6 @@ textarea.one-input { min-height: 0; padding: 10px 14px; line-height: 1.4; }
 .ops-favs-item { display: block; padding: 4px 12px; color: var(--text-muted); text-decoration: none; border-radius: 8px; }
 .ops-favs-item:hover { background: var(--bg); color: var(--text); }
 .ops-favs-empty { padding: 4px 12px; font-size: 12px; }
+
+/* Degree and department links (DC-091): a wrapping grid of ticks per degree. */
+.dl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px 16px; margin: 8px 0 12px; }

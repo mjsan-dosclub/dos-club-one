@@ -319,3 +319,5 @@
 | FAV-01 | Sidebar favourites | Pin and unpin per admin, in pin order | I |
 | FAV-02 | Favourites rules | Only real menu entries; Super Admin only | I |
 | FAV-03 | Removed entry | An entry no longer in the menu is not listed | I |
+| DGL-01 | Degree and department links | Save replaces the links, none ticked clears them, audited | I |
+| DGL-02 | Links rules | Super Admin only; unknown degree or department refused | I |

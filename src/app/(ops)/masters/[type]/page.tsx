@@ -26,6 +26,7 @@ export default async function MasterPage({ params }: PageProps<"/masters/[type]"
             {MASTER_LABELS[m].plural}
           </Link>
         ))}
+        <Link href="/masters/degree-links" className="tab">Degree and department links</Link>
       </nav>
       <MasterManager type={t} rows={rows} editable={canEdit(admin)} />
     </>

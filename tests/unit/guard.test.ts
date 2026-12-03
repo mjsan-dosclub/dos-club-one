@@ -68,7 +68,7 @@ describe("Guardrails", () => {
     ).map((r) => (r === "/." || r === "/" ? "/" : r.replace(/\/$/, "")));
     const approved = new Set([
       "/login", "/login/totp", "/login/recovery", "/enrol-2fa", "/", "/students", "/students/new", "/students/[id]/edit", "/students/upload",
-      "/recycle-bin", "/masters", "/masters/[type]", "/ontology", "/ontology/categories", "/ontology/roles", "/ontology/levels",
+      "/recycle-bin", "/masters", "/masters/[type]", "/masters/degree-links", "/ontology", "/ontology/categories", "/ontology/roles", "/ontology/levels",
       "/audit", "/admin/users", "/account",
       // ROUTE-2 (DECISIONS): ontology maintenance + guides
       "/ontology/manage", "/help", "/how-it-works",
