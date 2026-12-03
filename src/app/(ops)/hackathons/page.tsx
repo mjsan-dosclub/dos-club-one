@@ -33,9 +33,9 @@ export default async function HackathonsOverview() {
       <div className="hk-stats">
         {stats.map(([k, n]) => <div key={k} className="one-card"><div className="dash-k">{k}</div><b className="ev-num">{n}</b></div>)}
       </div>
-      <div className="hk-two" style={{ marginTop: 16 }}>
-        <section className="one-card" aria-labelledby="hk-fmt"><h3 id="hk-fmt" style={{ marginTop: 0 }}>Hackathons by format</h3><Bars rows={o.byFormat} empty="No published events yet." /></section>
-        <section className="one-card" aria-labelledby="hk-loc"><h3 id="hk-loc" style={{ marginTop: 0 }}>Hackathons by location</h3><Bars rows={o.byLocation} empty="No published events yet." /></section>
+      <div className="hk-two">
+        <section className="one-card" aria-labelledby="hk-fmt"><h3 id="hk-fmt">Hackathons by format</h3><Bars rows={o.byFormat} empty="No published events yet." /></section>
+        <section className="one-card" aria-labelledby="hk-loc"><h3 id="hk-loc">Hackathons by location</h3><Bars rows={o.byLocation} empty="No published events yet." /></section>
       </div>
     </>
   );

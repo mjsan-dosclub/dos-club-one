@@ -192,9 +192,9 @@
 
 /* Shared admin list pieces (DC-047) */
 .dt { background: var(--surface); border: 1px solid var(--one-border); border-radius: 16px; overflow-x: auto; }
-.dt-row { display: grid; gap: 14px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--one-border); font-size: 13px; min-width: 760px; }
+.dt-row { display: grid; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--one-border); font-size: 13.5px; min-width: 760px; }
 .dt-row:last-child { border-bottom: 0; }
-.dt-head { font-family: var(--font-code); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); background: var(--bg); }
+.dt-head { font-family: var(--font-code); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); background: var(--bg); }
 .dt-sort { color: inherit; text-decoration: none; }
 .dt-sort:hover { color: var(--text); }
 .dt-empty { padding: 20px 16px; color: var(--text-muted); font-size: 13.5px; }
@@ -209,6 +209,8 @@
 .fl .one-input { background: var(--bg-soft); border-color: transparent; padding: 7px 12px; font-size: 13px; }
 .fl .one-input:focus-visible { background: var(--surface); outline-color: var(--dos-accent); }
 .fl .one-input::placeholder { color: var(--text-muted); }
+.fl-search .one-input { background: var(--surface); border-color: var(--one-border); border-radius: 999px; padding: 10px 16px; font-size: 13.5px; min-height: var(--ctl-h); }
+.fl-search .one-input::placeholder { color: var(--one-placeholder); }
 /* Buttons keep the OSF colours: green for Apply, white with a border for the rest. */
 .fl .one-btn { padding: 0 14px; }
 .fl .one-btn-ghost { background: var(--surface); color: var(--text); border-color: var(--one-border); }
@@ -299,7 +301,7 @@
 .rv-note { margin: 0; }
 .rv-dups { margin-top: 12px; border-top: 1px solid var(--one-border); padding-top: 12px; }
 .one-btn:disabled { background: var(--one-disabled-bg); color: var(--one-disabled-text); border-color: var(--one-border); cursor: not-allowed; filter: none; }
-.ops-main .one-btn, .crop-card .one-btn { text-transform: uppercase; letter-spacing: 0.08em; font-size: 10.5px; }
+.crop-card .one-btn { text-transform: uppercase; letter-spacing: 0.08em; font-size: 10.5px; }
 
 /* One control height everywhere (DC-047): a button is as tall as the input beside it. Compact areas use the smaller size for both. */
 :root { --ctl-h: 40px; --ctl-h-sm: 32px; }
@@ -592,9 +594,15 @@ textarea.one-input { min-height: 0; padding: 10px 14px; line-height: 1.4; }
 .dl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px 16px; margin: 8px 0 12px; }
 
 /* Hackathons admin (canvas 60 to 62, DC-095). */
-.hk-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.hk-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+.hk-stats .one-card { padding: 18px; }
+.hk-stats .dash-k { font-size: 11px; letter-spacing: 0.1em; }
+.hk-stats .ev-num { font-size: 30px; font-weight: 600; margin-top: 2px; letter-spacing: -0.02em; }
 .hk-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
-.hk-bar { margin-bottom: 12px; font-size: 13px; }
+.hk-two h3 { font-size: 16px; font-weight: 600; margin: 0 0 10px; }
+.hk-bar { margin-bottom: 10px; font-size: 13px; }
+.hk-bar .one-bar { height: 6px; border-radius: 99px; margin-top: 4px; }
+.hk-bar .one-bar > span { border-radius: 99px; }
 .hk-bar > div:first-child { display: flex; justify-content: space-between; }
 .hk-tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--one-border); margin-bottom: 16px; flex-wrap: wrap; }
 .hk-tabs a { padding: 10px 2px; font-size: 13.5px; font-weight: 500; color: var(--text-muted); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }

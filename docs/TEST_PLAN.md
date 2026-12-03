@@ -392,3 +392,4 @@
 | DSN-07 | Header | 12px 40px, logo 30px, nav pills 8px 14px | U |
 | DSN-08 | Eyebrow label | Mono 11px, .1em, uppercase | U |
 | DSP-01 | Passport design check | Computed styles of the built Passport at 1280px equal board 86 and DESIGN-SPEC; screenshot docs/shots/86-built.png | E |
+| DSH-01 | Hackathons admin design | Computed styles of the built Super Admin Hackathons overview and list equal boards 60 and 61 at 1280px | E |
