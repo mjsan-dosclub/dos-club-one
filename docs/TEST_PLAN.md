@@ -360,4 +360,5 @@
 | BNR01 | Banner download | Fetched once on approval, shrunk to a 1000x563 WebP under 200 KB | I |
 | BNR02 | Banner download safety | http, private/local addresses, redirects into them, non-pictures, oversize and errors are all refused | I |
 | BNR03 | Banner failure | A bad banner link never blocks approval; the link stays | I |
+| MST-12 | Statuses bulk import | Student statuses have no import or template (404); institutions, degrees and departments do | I |
 | MST-11 | Masters overview | Each of the four master cards shows its total and how many are in use | I |

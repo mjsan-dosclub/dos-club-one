@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { api, downloadGet } from "@/components/api";
 import { Field } from "@/components/field";
 import { Drawer, Modal } from "@/components/modal";
@@ -110,8 +110,7 @@ export function MasterManager({ type, rows, editable }: { type: MasterType; rows
         <label className="ms-check"><input type="checkbox" checked={showInactive} onChange={(e) => { setShowInactive(e.target.checked); setPage(1); }} /> Show inactive</label>
         {editable && (
           <>
-            <button type="button" className="one-btn one-btn-ghost" onClick={() => downloadGet(`/api/masters/${type}/template`, `${type}-template.csv`)}>Download template</button>
-            <button type="button" className="one-btn one-btn-ghost" onClick={() => setImportOpen(true)}>Import CSV</button>
+            {type !== "statuses" && <button type="button" className="one-btn one-btn-ghost" onClick={() => setImportOpen(true)}>Import CSV</button>}
             <button type="button" className="one-btn" onClick={() => open()}>Add {label.singular.toLowerCase()}</button>
           </>
         )}
@@ -227,76 +226,90 @@ export function MasterManager({ type, rows, editable }: { type: MasterType; rows
         </div>
       </Modal>
 
-      <ImportDialog type={type} open={importOpen} onOpenChange={setImportOpen} onDone={() => router.refresh()} />
+      {type !== "statuses" && <ImportDialog type={type} open={importOpen} onOpenChange={setImportOpen} onDone={() => router.refresh()} />}
     </section>
   );
 }
 
 type Preview = { dryRun: boolean; summary: { total: number; valid: number; duplicates: number; errors: number; imported?: number }; rows: { rowNo: number; values: Record<string, string>; status: string; message?: string }[] };
 
+const IMPORT_MAX_ROWS = 1000;
+type ImportProblem = { title: string; hint: string } | null;
+
+/** Board 84: the same steps as before (Download template, Choose file, Preview, then Import or Cancel), in the One theme. */
 function ImportDialog({ type, open, onOpenChange, onDone }: { type: MasterType; open: boolean; onOpenChange: (o: boolean) => void; onDone: () => void }) {
   const toast = useToast();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [problem, setProblem] = useState<ImportProblem>(null);
   const [busy, setBusy] = useState(false);
+  const label = MASTER_LABELS[type];
+  const fileInput = useRef<HTMLInputElement>(null);
+  const reset = () => { setPreview(null); setFile(null); setProblem(null); };
+
+  async function choose(f: File | null) {
+    setPreview(null);
+    setProblem(null);
+    setFile(f);
+    if (!f) return;
+    if (!/\.csv$/i.test(f.name)) { setProblem({ title: "Please choose a .csv file", hint: "Preview stays disabled." }); setFile(null); return; }
+    const rows = (await f.text()).split(/\r?\n/).filter((l) => l.trim() !== "").length - 1;
+    if (rows > IMPORT_MAX_ROWS) { setProblem({ title: `This file has ${rows.toLocaleString("en-IN")} rows`, hint: `The limit is ${IMPORT_MAX_ROWS.toLocaleString("en-IN")} rows. Split the file.` }); setFile(null); }
+  }
   async function send(dryRun: boolean) {
     if (!file) return;
     setBusy(true);
-    setError(null);
+    setProblem(null);
     const form = new FormData();
     form.set("file", file);
     form.set("dryRun", String(dryRun));
     const r = await api<Preview>(`/api/masters/${type}/import`, { form });
     setBusy(false);
-    if (!r.ok) return setError(r.error);
-    if (dryRun) setPreview(r.data);
-    else {
-      toast({ message: `Imported ${r.data.summary.imported ?? 0} value(s)` });
-      onOpenChange(false);
-      setPreview(null);
-      setFile(null);
-      onDone();
-    }
+    if (!r.ok) return setProblem({ title: "We could not read this file", hint: "Nothing was imported. Choose the file again." });
+    if (dryRun) return setPreview(r.data);
+    const { imported = 0 } = r.data.summary;
+    const dup = preview?.summary.duplicates ?? 0;
+    const err = preview?.summary.errors ?? 0;
+    const skipped = [dup ? `${dup} ${dup === 1 ? "duplicate" : "duplicates"}` : "", err ? `${err} ${err === 1 ? "error" : "errors"}` : ""].filter(Boolean).join(" and ");
+    toast({ message: `${imported} ${(imported === 1 ? label.singular : label.plural).toLowerCase()} imported${skipped ? `, ${skipped} skipped` : ""}.` });
+    onOpenChange(false);
+    reset();
+    onDone();
   }
   return (
-    <Modal open={open} onOpenChange={(o) => { onOpenChange(o); if (!o) { setPreview(null); setFile(null); setError(null); } }} title={`Import ${MASTER_LABELS[type].plural.toLowerCase()}`} description="Upload a CSV, review the preview, then confirm. Duplicates are flagged, never merged. Max 1,000 rows." wide>
-      <div style={{ display: "grid", gap: "1rem" }}>
-        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={() => downloadGet(`/api/masters/${type}/template`, `${type}-template.csv`)}>Download template</button>
-          <label className="btn btn-secondary btn-sm" htmlFor="master-file">Choose file</label>
-          <input id="master-file" type="file" accept=".csv,.xlsx" className="sr-only" onChange={(e) => { setFile(e.target.files?.[0] ?? null); setPreview(null); }} />
-          <span className="hint">{file?.name ?? "No file chosen"}</span>
+    <Modal open={open} onOpenChange={(o) => { onOpenChange(o); if (!o) reset(); }} title={`Import ${label.plural.toLowerCase()}`} description={`Upload a CSV, review the preview, then confirm. Duplicates are flagged, never merged. Max ${IMPORT_MAX_ROWS.toLocaleString("en-IN")} rows.`} wide>
+      <div className="imp">
+        <div className="imp-bar">
+          <button type="button" className="one-btn one-btn-ghost" onClick={() => downloadGet(`/api/masters/${type}/template`, `${type}-template.csv`)}>Download template</button>
+          <button type="button" className="one-btn one-btn-ghost" onClick={() => fileInput.current?.click()}>Choose file</button>
+          <input ref={fileInput} id="master-file" type="file" aria-label="CSV file" accept=".csv" className="sr-only" onChange={(e) => { void choose(e.target.files?.[0] ?? null); e.target.value = ""; }} />
+          <span className="one-help">{file?.name ?? "No file chosen"}</span>
         </div>
-        {error && <div className="banner" role="alert" style={{ background: "var(--danger-wash)" }}>⚠ {error}</div>}
+        {problem && <div role="alert" className="ms-panel-note" style={{ background: "var(--one-red-tint)" }}><b style={{ color: "var(--one-red)" }}>{problem.title}</b><br />{problem.hint}</div>}
         {preview && (
           <>
-            <div className="banner" data-testid="master-import-summary">
-              {preview.summary.valid} valid · {preview.summary.duplicates} duplicates · {preview.summary.errors} errors (of {preview.summary.total})
+            <div className="imp-sum" data-testid="master-import-summary">
+              {preview.summary.valid} valid · {preview.summary.duplicates} {preview.summary.duplicates === 1 ? "duplicate" : "duplicates"} · {preview.summary.errors} {preview.summary.errors === 1 ? "error" : "errors"} (of {preview.summary.total})
             </div>
-            <div className="table-wrap" style={{ maxHeight: "40vh" }}>
-              <table className="dtable">
-                <thead><tr><th>Row</th><th>Result</th><th>Values</th><th>Message</th></tr></thead>
-                <tbody>
-                  {preview.rows.map((r) => (
-                    <tr key={r.rowNo}>
-                      <td className="mono">{r.rowNo}</td>
-                      <td><span className={`chip ${r.status === "VALID" ? "tone-primary" : r.status === "ERROR" ? "tone-deep" : "tone-accent"}`}>{r.status.toLowerCase()}</span></td>
-                      <td style={{ fontSize: "0.82rem" }}>{Object.values(r.values).filter(Boolean).join(" · ")}</td>
-                      <td style={{ fontSize: "0.82rem" }}>{r.message}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="imp-table">
+              <div className="imp-row imp-th"><span>Row</span><span>Result</span><span>Values</span><span>Message</span></div>
+              {preview.rows.map((r) => (
+                <div key={r.rowNo} className="imp-row">
+                  <span className="mono">{r.rowNo}</span>
+                  <span><span className={`one-badge ${r.status === "VALID" ? "one-badge-ok" : r.status === "ERROR" ? "one-badge-danger" : "one-badge-warn"}`}>{r.status.toLowerCase()}</span></span>
+                  <span>{Object.values(r.values).filter(Boolean).join(" · ") || "—"}</span>
+                  <span>{r.message}</span>
+                </div>
+              ))}
             </div>
           </>
         )}
-        <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem" }}>
-          <button type="button" className="btn btn-ghost" onClick={() => onOpenChange(false)}>Cancel</button>
+        <div className="one-actions" style={{ justifyContent: "flex-end" }}>
+          <button type="button" className="one-btn one-btn-ghost" onClick={() => onOpenChange(false)}>Cancel</button>
           {!preview ? (
-            <button type="button" className="btn btn-primary" disabled={!file || busy} onClick={() => send(true)}>{busy ? "Checking…" : "Preview"}</button>
+            <button type="button" className="one-btn" disabled={!file || busy} onClick={() => send(true)}>{busy ? "Checking…" : "Preview"}</button>
           ) : (
-            <button type="button" className="btn btn-primary" disabled={busy || preview.summary.valid === 0} onClick={() => send(false)}>{busy ? "Importing…" : `Import ${preview.summary.valid}`}</button>
+            <button type="button" className="one-btn" disabled={busy || preview.summary.valid === 0} onClick={() => send(false)}>{busy ? "Importing…" : `Import ${preview.summary.valid}`}</button>
           )}
         </div>
       </div>

@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { POST as mastersPOST } from "@/app/api/masters/[type]/route";
 import { DELETE as masterDELETE, PATCH as masterPATCH } from "@/app/api/masters/[type]/[id]/route";
 import { POST as importPOST } from "@/app/api/masters/[type]/import/route";
+import { GET as templateGET } from "@/app/api/masters/[type]/template/route";
 import { masterOptions, masterOverview } from "@/server/masters";
 import { evaluateRows } from "@/server/upload/students-upload";
 import { bulkStudents, call, resetData, seedMasters, signedIn } from "../helpers";
@@ -94,6 +95,14 @@ describe("Master tables", () => {
     const done = await call(importPOST, { form: csvForm("inst.csv", csv, false), cookie, params: { type: "institutions" } });
     expect((done.json.summary as { imported: number }).imported).toBe(20);
     expect(await db.institution.count()).toBe(21);
+  });
+
+  it("MST-12 student statuses have no bulk import or template; the other masters do", async () => {
+    const { cookie } = await signedIn("ADMIN");
+    const csv = "name\nOn Hold";
+    expect((await call(importPOST, { form: csvForm("s.csv", csv, true), cookie, params: { type: "statuses" } })).status).toBe(404);
+    expect((await call(templateGET, { cookie, params: { type: "statuses" } })).status).toBe(404);
+    for (const type of ["institutions", "degrees", "departments"]) expect((await call(templateGET, { cookie, params: { type } })).status).toBe(200);
   });
 
   it("MST-08 master CSV with 1,001 rows is rejected", async () => {

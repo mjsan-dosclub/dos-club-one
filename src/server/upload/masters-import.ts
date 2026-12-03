@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { nameKey, toCsv } from "@/lib/normalize";
-import { masterSchemas, type MasterType } from "@/lib/validation/masters";
+import { masterSchemas } from "@/lib/validation/masters";
 import type { SessionAdmin } from "@/server/auth/session";
 import { HttpError } from "@/server/http";
 import { createMaster, listMaster } from "@/server/masters";
@@ -9,14 +9,18 @@ import { checkHeaders, parseFile } from "./parse";
 
 export const MASTER_MAX_ROWS = 1000; // FR-MASTER-IMP
 
-export const MASTER_HEADERS: Record<MasterType, { required: string[]; optional: string[]; toField: Record<string, string>; example: string[] }> = {
+/** Masters that can be bulk imported. Student statuses cannot (DC-122). */
+export const IMPORTABLE_MASTERS = ["institutions", "degrees", "departments"] as const;
+export type ImportableMaster = (typeof IMPORTABLE_MASTERS)[number];
+export const isImportable = (t: string): t is ImportableMaster => (IMPORTABLE_MASTERS as readonly string[]).includes(t);
+
+export const MASTER_HEADERS: Record<ImportableMaster, { required: string[]; optional: string[]; toField: Record<string, string>; example: string[] }> = {
   institutions: { required: ["name"], optional: ["short_code", "city", "state", "is_partner"], toField: { name: "name", short_code: "shortCode", city: "city", state: "state", is_partner: "isPartner" }, example: ["Example Institute of Technology", "EIT", "Chennai", "Tamil Nadu", "yes"] },
   degrees: { required: ["name", "level"], optional: [], toField: { name: "name", level: "level" }, example: ["B.E.", "UG"] },
   departments: { required: ["name"], optional: ["short_code", "aliases"], toField: { name: "name", short_code: "shortCode", aliases: "aliases" }, example: ["Computer Science and Engineering", "CSE", "Computer Science;Comp Sci;CS"] },
-  statuses: { required: ["name"], optional: ["color", "is_active_state"], toField: { name: "name", color: "color", is_active_state: "isActiveState" }, example: ["On Hold", "muted", "no"] },
 };
 
-export function masterTemplateCsv(type: MasterType) {
+export function masterTemplateCsv(type: ImportableMaster) {
   const h = MASTER_HEADERS[type];
   return toCsv([...h.required, ...h.optional], [h.example]);
 }
@@ -24,7 +28,7 @@ export function masterTemplateCsv(type: MasterType) {
 export type MasterPreviewRow = { rowNo: number; values: Record<string, string>; status: "VALID" | "DUPLICATE" | "ERROR"; message?: string };
 
 /** Validate → preview (dryRun) → confirm (same file, dryRun=false). Duplicates are flagged, never merged (MST-07). */
-export async function importMasters(type: MasterType, file: { name: string; type: string; buffer: Buffer }, dryRun: boolean, actor: SessionAdmin, meta: { ip?: string; userAgent?: string | null }) {
+export async function importMasters(type: ImportableMaster, file: { name: string; type: string; buffer: Buffer }, dryRun: boolean, actor: SessionAdmin, meta: { ip?: string; userAgent?: string | null }) {
   const h = MASTER_HEADERS[type];
   const sheet = parseFile(file.name, file.type, file.buffer, MASTER_MAX_ROWS);
   checkHeaders(sheet.headers, h.required, h.optional);
