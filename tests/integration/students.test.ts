@@ -21,7 +21,7 @@ describe("Students: CRUD, datatable, bulk actions", () => {
     m = await seedMasters();
   });
 
-  it("STU-01 manual add of a valid student saves it and generates DOS-YYYY-NNNNN (YYYY = graduation year, DC-121)", async () => {
+  it("STU-01 manual add of a valid student saves it and generates DOS-YYYY-NNNNN (YYYY = graduation year, DC-123)", async () => {
     const { cookie } = await signedIn("ADMIN");
     const r = await call(studentsPOST, { body: studentInput(m, 1, { graduationYear: 2025 }), cookie });
     expect(r.status).toBe(201);

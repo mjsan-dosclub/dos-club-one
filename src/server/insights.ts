@@ -79,7 +79,7 @@ export async function insights(f: InsightFilter = {}) {
     }
   const skillGaps = [...demand.values()].map((d) => ({ ...d, notMet: d.needed - d.met })).sort((a, b) => b.notMet - a.notMet || b.gapLevels - a.gapLevels || a.code.localeCompare(b.code));
 
-  // Heatmap: category × institution (DC-121) → share of (student, required skill) pairs met.
+  // Heatmap: category × institution (DC-123) → share of (student, required skill) pairs met.
   const insts = new Map<string, string>();
   const cats = new Map<number, string>();
   const cells = new Map<string, { met: number; n: number }>();
