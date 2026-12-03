@@ -1,0 +1,16 @@
+/** The OSF server keeps speaker pictures that were uploaded there; their stored address is a path such as /api/speakers/11/photo?v=123 (DC-089). */
+export const OSF_API_ORIGIN = "https://open-source-friday.onrender.com";
+
+/**
+ * A speaker's picture address that a browser can load, or null when there is none.
+ * Accepts a full https address (our own uploads), an OSF path (/api/speakers/…) and a Supabase storage path (joined to `storageBase`).
+ */
+export function speakerPhotoSrc(stored: string | null | undefined, storageBase?: string | null): string | null {
+  const v = stored?.trim();
+  if (!v) return null;
+  if (/^https:\/\//i.test(v)) return v;
+  if (/^\/api\/speakers\/\d+\/photo(\?[\w=&.-]*)?$/.test(v)) return `${OSF_API_ORIGIN}${v}`;
+  const base = storageBase?.replace(/\/+$/, "");
+  if (base && /^\/?storage\/v1\/object\/public\//.test(v)) return `${base}/${v.replace(/^\//, "")}`;
+  return null;
+}

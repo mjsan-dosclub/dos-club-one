@@ -564,3 +564,10 @@ textarea.one-input { min-height: 0; padding: 10px 14px; line-height: 1.4; }
 .ann-push { display: grid; gap: 4px; margin-top: 10px; padding: 14px 16px; border-radius: 16px; background: var(--surface); box-shadow: var(--one-shadow-card); font-size: 13px; }
 .ann-push-app { font-family: var(--font-code); font-size: 11px; letter-spacing: .08em; color: var(--text-muted); }
 @media (max-width: 900px) { .ann-grid { grid-template-columns: 1fr; } .ann-prev { position: static; } }
+
+/* Speakers admin list (DC-089): round photo and a plain star, as on the OSF Speakers admin. */
+.spk-photo { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; display: block; }
+.spk-star { border: 0; background: none; padding: 2px; cursor: pointer; line-height: 0; color: var(--text-muted); opacity: .6; border-radius: 6px; }
+.spk-star-on { color: var(--one-amber); opacity: 1; }
+.spk-star:hover { opacity: 1; }
+.spk-star:focus-visible { outline: 2px solid var(--dos-primary-dark); outline-offset: 2px; }

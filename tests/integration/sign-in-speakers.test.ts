@@ -9,7 +9,7 @@ beforeEach(async () => {
 });
 
 describe("Sign-in page speakers (canvas 01)", () => {
-  it("SPF-01 published speakers appear, ones with a stored photo first (starred before others), https photos only, public fields only", async () => {
+  it("SPF-01 only starred, shown speakers; ones with a picture first; OSF, storage and https pictures resolve; public fields only", async () => {
     const mk = (name: string, over: Record<string, unknown> = {}) =>
       db.osfSpeakers.create({ data: { name, honorific: null, designation: "Engineer", company: "Acme", is_published: true, is_featured: true, photo_url: "https://cdn.example.test/p.jpg", bio: "private bio", ...over } });
     await mk("No photo", { photo_url: null });
@@ -18,20 +18,26 @@ describe("Sign-in page speakers (canvas 01)", () => {
     await mk("Hidden", { is_published: false });
     await mk("Not starred", { is_featured: false });
     await mk("Storage path", { photo_url: "/storage/v1/object/public/event-media/speaker.webp" });
+    await mk("OSF path", { photo_url: "/api/speakers/11/photo?v=1793710452547" });
     await mk("Dr photo", { honorific: "Dr." });
     vi.stubEnv("SUPABASE_URL", "https://proj.supabase.example.test");
-    const list = await signInSpeakers();
+    const list = await signInSpeakers(20);
     vi.unstubAllEnvs();
-    expect(list.map((s) => s.name).sort()).toEqual(["Dr. Dr photo", "No photo", "Not starred", "Plain http photo", "Storage path", "With photo"].sort());
-    expect(list.slice(0, 4).every((s) => s.photo !== null)).toBe(true);
-    expect(list.slice(0, 3).map((s) => s.name).sort()).toEqual(["Dr. Dr photo", "Storage path", "With photo"]); // starred with photo first
-    expect(list[3].name).toBe("Not starred");
+    expect(list.map((s) => s.name).sort()).toEqual(["Dr. Dr photo", "No photo", "OSF path", "Plain http photo", "Storage path", "With photo"].sort());
+    expect(list.slice(0, 4).map((s) => s.name).sort()).toEqual(["Dr. Dr photo", "OSF path", "Storage path", "With photo"]); // pictures first
     expect(list.find((s) => s.name === "Storage path")!.photo).toBe("https://proj.supabase.example.test/storage/v1/object/public/event-media/speaker.webp");
+    expect(list.find((s) => s.name === "OSF path")!.photo).toBe("https://open-source-friday.onrender.com/api/speakers/11/photo?v=1793710452547");
     expect(list.find((s) => s.name === "Plain http photo")!.photo).toBeNull();
     expect(list[0]).toEqual({ id: expect.any(Number), name: expect.any(String), role: "Engineer · Acme", photo: expect.anything() });
     expect(JSON.stringify(list)).not.toContain("private bio");
   });
-  it("SPF-02 no published speakers gives an empty list, so the page shows no floating cards", async () => {
+  it("SPF-03 the order changes between visits and the limit is kept", async () => {
+    for (let i = 0; i < 12; i++) await db.osfSpeakers.create({ data: { name: `Star ${i}`, is_published: true, is_featured: true, photo_url: "https://cdn.example.test/p.jpg" } });
+    const seen = new Set<string>();
+    for (let i = 0; i < 12; i++) { const l = await signInSpeakers(3); expect(l).toHaveLength(3); seen.add(l.map((s) => s.id).join(",")); }
+    expect(seen.size).toBeGreaterThan(1);
+  });
+  it("SPF-02 no starred speakers gives an empty list, so the page shows no floating cards", async () => {
     expect(await signInSpeakers()).toEqual([]);
   });
 });

@@ -302,8 +302,10 @@
 | COM01 | Student tips list | Only published tips, tip of the week first, then newest; drafts and future dates hidden | I |
 | COM02 | Student hall of fame | Latest session's awards that are published and have consent, in award order | I |
 | COM03 | Nothing published | Empty lists, no error | I |
-| SPF-01 | Sign-in speakers | Published speakers, stored photos first (starred before others), https or storage-path photos only, no private fields | I |
-| SPF-02 | No published speakers | Empty list; the page shows no floating cards | I |
+| SPF-01 | Sign-in speakers | Only starred, shown speakers; pictures first; OSF, storage and https pictures resolve; no private fields | I |
+| SPF-03 | Sign-in speakers | Random order on each visit, limit kept | I |
+| SPP-01 | Speaker picture address | https as is, OSF and storage paths joined to their host, anything else none | U |
+| SPF-02 | No starred speakers | Empty list; the page shows no floating cards | I |
 | CHR-01 | Remind me by email | Saved only before the chapter starts, once per student, nothing for unknown emails | I |
 | CHR-02 | Start-day email | Sent once, only after the chapter has started | I |
 | CHR-03 | Deactivated student | No reminder saved | I |

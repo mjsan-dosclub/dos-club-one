@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { FlashNotice } from "@/components/admin/chrome";
-import { DataTable, PersonCell } from "@/components/admin/data-table";
+import { DataTable } from "@/components/admin/data-table";
 import { HttpError } from "@/server/http";
 import { requirePageAdmin } from "@/server/page-auth";
 import { listSpeakers, speakerDomainChoices } from "@/server/speakers";
 import { FilterBar, PageHead, Pager, parseQuery, type FilterField } from "../events/ui";
+import { speakerPhotoSrc } from "@/lib/speaker-photo";
 import { FeatureStar } from "./feature-star";
+import { SpeakerPhoto } from "./speaker-photo";
 
 export const metadata = { title: { absolute: "Speakers · DOS Club One" } };
 
@@ -27,7 +29,7 @@ export default async function SpeakersPage({ searchParams }: { searchParams: Pro
   const exportQs = new URLSearchParams(Object.entries(query).filter((e): e is [string, string] => !!e[1] && e[0] !== "page")).toString();
   return (
     <>
-      <PageHead title="Speakers" sub="One record per speaker. A change here, including the photo, updates every event that lists them. Starred speakers come first on the home page.">
+      <PageHead title="Speakers" sub="One record per speaker. A change here, including the photo, updates every event that lists them. Star a speaker to show them first (in random order) on the home page.">
         <Link className="one-btn" href="/speakers/new">New speaker</Link>
       </PageHead>
       <FlashNotice text={saved ? (SAVED[saved] ?? null) : null} dismissHref="/speakers" />
@@ -37,10 +39,14 @@ export default async function SpeakersPage({ searchParams }: { searchParams: Pro
         <DataTable
           caption="Speakers" base="/speakers" q={query} sort={query.sort ?? "name"} rows={list?.data ?? []} getKey={(r) => `${r.id}:${r.updated_at}:${r.is_featured}`} empty="No speakers yet." startIndex={list ? (list.page - 1) * list.page_size : 0}
           columns={[
+            { header: "Photo", width: "0.8fr", render: (r) => <SpeakerPhoto src={speakerPhotoSrc(r.photo_url, process.env.SUPABASE_URL)} name={r.name} /> },
             { header: "Name", width: "2.4fr", sort: { asc: "name", desc: "name_desc" }, render: (r) => (
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <PersonCell name={[r.honorific, r.name].filter(Boolean).join(" ")} href={`/speakers/${r.id}/edit`} sub={r.episodes ? `${r.episodes} episode${r.episodes === 1 ? "" : "s"}` : undefined} />
                 <FeatureStar id={r.id} name={r.name} featured={r.is_featured} />
+                <div>
+                  <Link href={`/speakers/${r.id}/edit`} className="dt-name">{[r.honorific, r.name].filter(Boolean).join(" ")}</Link>
+                  {r.episodes > 0 && <div className="one-muted dt-sub">{r.episodes} episode{r.episodes === 1 ? "" : "s"}</div>}
+                </div>
               </div>
             ) },
             { header: "Role", width: "2fr", render: (r) => [r.designation, r.company].filter(Boolean).join(", ") || "—" },
