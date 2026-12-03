@@ -127,3 +127,4 @@
 - DC-102: student Hackathons tab row (Aha picks, Find your team, Saved and alerts, Zing profile) on boards 69-74; design only
 - DC-103: Super Admin bell dropdown (board 78) and Notifications page (board 77), proposal; open OQ-63..65; design only
 - DC-104: DC-103 approved (Super Admin bell dropdown and Notifications page); OQ-63..65 open; design only
+- DC-105: OQ-63..65 answered (7 types final, push plus in-app, delete and retention setting default 90 days); board 77 updated; design only
