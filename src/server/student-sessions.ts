@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
+import { addDays, GRACE_DAYS, studentAccess, todayInIndia } from "@/lib/chapter";
 import { chapterWeek, certificateColumn, joinState, joinOpensAt, type CertificateColumn } from "@/lib/student-sessions";
 import { attendanceStatus, combinedSeconds, DEFAULT_THRESHOLD_MINUTES, type AttendanceStatus } from "@/lib/event-attendance";
 import { eventEnd, eventStart, programWeek, registrationIsOpen } from "@/lib/events/time";
@@ -136,6 +137,13 @@ export async function getSession(memberId: string, episodeId: number, now = Date
   };
 }
 
+/** The chapter ended but the 7-day grace still lets the student in (canvas 06 "Grace period"): when it ended, how many days are left, and the last day. */
+export function graceOf(c: { kind: "COLLEGE" | "COMMON"; startsOn: Date; endsOn: Date; seats: number | null; suspendedAt: Date | null; adminEmail?: string | null; name?: string }, now = Date.now()) {
+  const ymd = (d: Date) => d.toISOString().slice(0, 10);
+  const a = studentAccess({ kind: c.kind, startsOn: ymd(c.startsOn), endsOn: ymd(c.endsOn), seats: c.seats, suspended: !!c.suspendedAt }, todayInIndia(new Date(now)));
+  return a.ok && a.grace ? { endedOn: ymd(c.endsOn), daysLeft: a.grace.daysLeft, until: addDays(ymd(c.endsOn), GRACE_DAYS), adminEmail: c.adminEmail ?? null } : null;
+}
+
 export async function homeData(memberId: string, now = Date.now()) {
   const m = await db.member.findUnique({ where: { id: memberId }, include: { chapter: true } });
   if (!m || m.status === "DEACTIVATED") throw new HttpError(403, "Not allowed");
@@ -146,6 +154,7 @@ export async function homeData(memberId: string, now = Date.now()) {
   return {
     name: m.name,
     chapter: m.chapter ? { name: m.chapter.name, validUntil: day(m.chapter.endsOn), week: chapterWeek(day(m.chapter.startsOn), now) } : { name: "DOS Club", validUntil: null, week: programWeek(now) },
+    grace: m.chapter ? graceOf(m.chapter, now) : null,
     next: next && detail ? { row: next, detail } : null,
     recent: rows.filter((r) => !r.upcoming).slice(0, 3),
   };

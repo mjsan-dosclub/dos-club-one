@@ -1,4 +1,5 @@
 import { formatDay } from "@/lib/format-time";
+import { RemindButton } from "./remind-button";
 import { OSF_URL, supportMail } from "./ui";
 
 const fmt = (iso?: string) => (iso ? `${formatDay(new Date(`${iso}T00:00:00Z`))} ${new Date(`${iso}T00:00:00Z`).getUTCFullYear()}` : "");
@@ -11,8 +12,8 @@ export function ChapterBlockCard({ reason, chapter, on }: { reason: "not_started
         <>
           <span className="one-badge one-badge-warn">Chapter not active</span>
           <h3>{chapter ? `${chapter} chapter starts on ${fmt(on)}` : `Your chapter starts on ${fmt(on)}`}</h3>
-          <p>Your seat is reserved. Sessions open to you on that date.</p>
-          <div className="one-actions"><a className="one-btn one-btn-ghost" href="/sign-in">Back to sign in</a></div>
+          <p>Your seat is reserved. Sessions open to you on that date. We will email you when it starts.</p>
+          <div className="one-actions"><RemindButton /><a className="one-btn one-btn-ghost" href="/sign-in">Back to sign in</a></div>
         </>
       )}
       {reason === "expired" && (
@@ -32,5 +33,20 @@ export function ChapterBlockCard({ reason, chapter, on }: { reason: "not_started
         </>
       )}
     </div>
+  );
+}
+
+/** Canvas 06 "Grace period": the chapter ended, the student can keep attending for a few more days. Shown on Home. */
+export function GraceCard({ chapter, endedOn, daysLeft, until, adminEmail }: { chapter: string; endedOn: string; daysLeft: number; until: string; adminEmail?: string | null }) {
+  return (
+    <section className="one-card" aria-labelledby="grace-h">
+      <span className="one-badge one-badge-warn">Grace period</span>
+      <h3 id="grace-h">{chapter} chapter ended on {fmt(endedOn)}. {daysLeft} day{daysLeft === 1 ? "" : "s"} of access left</h3>
+      <p>Your college has not renewed. You can keep attending until {fmt(until)}. Ask your admin to renew, or continue as an individual.</p>
+      <div className="one-actions">
+        <a className="one-btn" href={OSF_URL}>Join on OSF</a>
+        <a className="one-btn one-btn-ghost" href={adminEmail ? `mailto:${adminEmail}` : supportMail}>Check with admin</a>
+      </div>
+    </section>
   );
 }

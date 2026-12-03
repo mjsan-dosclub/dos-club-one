@@ -144,6 +144,14 @@ export function renewalReminder(p: { adminName: string; chapterName: string; end
   });
 }
 
+export function chapterStarted(p: { firstName: string; chapterName: string; signInUrl: string }): Email {
+  return make(`${p.chapterName} has started on DOS Club ONE`, "Your seat is open. Sign in to join your first session.", {
+    eyebrow: "Your chapter has started", title: `Hello ${p.firstName}`,
+    lead: `${p.chapterName} starts today. Your seat is ready, so you can sign in and register for sessions.`,
+    cta: { label: "Sign in", url: p.signInUrl }, notes: ["You asked us to email you when your chapter starts. This is the only email we will send about it."],
+  });
+}
+
 export function approvalRequest(p: { adminName: string; chapterName: string; signedInEmail: string; provider: string; enrolledName: string; enrolledEmail: string; approveUrl: string }): Email {
   return make("A student is waiting for your approval", `Check the details before you approve: ${p.signedInEmail}`, {
     eyebrow: "Approval needed", title: `Hello ${p.adminName}`,

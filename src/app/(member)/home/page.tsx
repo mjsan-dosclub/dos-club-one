@@ -4,6 +4,7 @@ import { listMemberCertificates } from "@/server/certificates";
 import { homeData } from "@/server/student-sessions";
 import { noticeText } from "@/lib/notices";
 import { FlashNotice } from "@/components/admin/chrome";
+import { GraceCard } from "../../(sign-in)/chapter-block-card";
 import { dayLabel, epLabel, JoinBlock, startLabel, statusLabel } from "../session-parts";
 
 export const metadata = { title: { absolute: "Home · DOS Club One" } };
@@ -23,6 +24,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <FlashNotice text={noticeText(notice, undefined)} dismissHref="/home" />
       <h1>Hello, {h.name.split(" ")[0]}</h1>
       <p className="one-muted" style={{ marginTop: 4 }}>Here is your week.</p>
+      {h.grace && <div className="m-gap"><GraceCard chapter={h.chapter.name} endedOn={h.grace.endedOn} daysLeft={h.grace.daysLeft} until={h.grace.until} adminEmail={h.grace.adminEmail} /></div>}
       <div className="m-home">
         <div className="m-home-col">
           <section className="one-card" aria-labelledby="next-h">

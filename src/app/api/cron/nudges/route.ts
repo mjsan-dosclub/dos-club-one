@@ -1,9 +1,10 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { logError } from "@/lib/log";
+import { sendStartReminders } from "@/server/chapter-reminder";
 import { pushNudges } from "@/server/member-push";
 
-// Daily job (DC-076): refresh each subscribed student's nudges and send one browser push for the new ones.
+// Daily job (DC-076): refresh each subscribed student's nudges and send one browser push for the new ones; also emails students who asked to be told when their chapter starts (DC-087).
 // Called by Vercel's daily cron with "Authorization: Bearer $CRON_SECRET". Refuses to run when CRON_SECRET is not set.
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -18,7 +19,9 @@ export async function GET(request: NextRequest) {
   if (!secret) return NextResponse.json({ ok: false, error: "CRON_SECRET is not set" }, { status: 503 });
   if (!same(request.headers.get("authorization") ?? "", `Bearer ${secret}`)) return NextResponse.json({ ok: false }, { status: 401 });
   try {
-    return NextResponse.json({ ok: true, ...(await pushNudges()) });
+    const pushed = await pushNudges();
+    const reminders = await sendStartReminders();
+    return NextResponse.json({ ok: true, ...pushed, chapterReminders: reminders.sent });
   } catch (e) {
     logError("cron.nudges", e);
     return NextResponse.json({ ok: false }, { status: 500 });

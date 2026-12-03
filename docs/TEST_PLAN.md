@@ -304,3 +304,8 @@
 | COM03 | Nothing published | Empty lists, no error | I |
 | SPF-01 | Sign-in speakers | Published speakers, stored photos first (starred before others), https or storage-path photos only, no private fields | I |
 | SPF-02 | No published speakers | Empty list; the page shows no floating cards | I |
+| CHR-01 | Remind me by email | Saved only before the chapter starts, once per student, nothing for unknown emails | I |
+| CHR-02 | Start-day email | Sent once, only after the chapter has started | I |
+| CHR-03 | Deactivated student | No reminder saved | I |
+| GRC-01 | Grace period card | Days left and last day come from the chapter end | I |
+| GRC-02 | No grace card | Not while active, after the grace, suspended or common chapter | I |

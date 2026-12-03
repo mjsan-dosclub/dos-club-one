@@ -5,6 +5,8 @@ import { db } from "@/lib/db";
 import { profileComplete } from "@/lib/validation/member";
 import { INVITE_COOKIE, memberCookieOptions, signIn } from "@/server/identity/auth";
 import { SIGN_IN_PATHS } from "@/server/identity/callback";
+import { decodeFlash, FLASH_COOKIE } from "@/server/identity/flash";
+import { requestStartReminder } from "@/server/chapter-reminder";
 import { completeProfileYears, registerMember } from "@/server/identity/register";
 import { completeTakeover, endMemberSession, MEMBER_SESSION_COOKIE, MEMBER_SESSION_MS, readTakeoverTicket, resolveMemberSession, TAKEOVER_COOKIE } from "@/server/identity/session";
 
@@ -85,4 +87,14 @@ export async function submitRegistration(_prev: RegisterState, formData: FormDat
   const r = await registerMember(me.memberId, { ...values, courseStartYear: yearNumber(values.courseStartYear), passOutYear: yearNumber(values.passOutYear) });
   if (!r.ok) return { errors: r.errors, values };
   redirect(SIGN_IN_PATHS.home);
+}
+
+export type ReminderState = { done?: boolean; error?: string };
+
+/** "Remind me by email" on the Chapter-not-active card (DC-087). The email comes from the short-lived encrypted note, never from the form. */
+export async function remindMe(): Promise<ReminderState> {
+  const flash = decodeFlash((await cookies()).get(FLASH_COOKIE)?.value);
+  if (flash?.kind !== "chapter_not_started" || !flash.email) return { error: "This page has timed out. Sign in again, then ask for the reminder." };
+  await requestStartReminder(flash.email);
+  return { done: true };
 }

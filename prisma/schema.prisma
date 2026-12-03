@@ -778,6 +778,7 @@ enum IdentityProvider {
 }
 
 model Member {
+  startReminder              ChapterStartReminder?
   id                         String         @id @default(uuid())
   name                       String
   email                      String
@@ -1534,6 +1535,18 @@ model DegreeDepartment {
 }
 
 /// A student's browser, subscribed to push on One's own site (DC-076). Separate from the anonymous OSF website subscriptions, which cannot be tied to a person.
+/// "Remind me by email" on the Chapter-not-active card (canvas 06, DC-087). One row per student; sentAt is set when the start-day email goes out.
+model ChapterStartReminder {
+  id        String    @id @default(uuid())
+  memberId  String    @unique
+  member    Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  sentAt    DateTime?
+
+  @@map("chapter_start_reminders")
+  @@schema("one")
+}
+
 model MemberPushSubscription {
   id        String   @id @default(uuid())
   memberId  String

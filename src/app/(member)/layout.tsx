@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { AppHeader, initials } from "../(sign-in)/ui";
 import { db } from "@/lib/db";
 import { countOpenNudges, listNudges } from "@/server/nudges";
+import { graceOf } from "@/server/student-sessions";
 import { requireMember } from "@/server/member-auth";
 import { BellMenu } from "./bell-menu";
 import { MemberNav } from "./member-nav";
@@ -26,6 +27,7 @@ export default async function MemberLayout({ children }: { children: ReactNode }
     listNudges(me.memberId).catch(() => []),
     countOpenNudges(me.memberId).catch(() => 0),
   ]);
+  const grace = m?.chapter ? graceOf(m.chapter) : null;
   return (
     <div className="one-shell">
       <AppHeader
@@ -35,8 +37,8 @@ export default async function MemberLayout({ children }: { children: ReactNode }
         user={<UserMenu name={me.name} initials={initials(me.name)} />}
       />
       <div className="m-chapter">
-        <span className="one-badge one-badge-ok">Active</span>
-        <span>{m?.chapter ? `${m.chapter.name} · Chapter valid until ${longDay(m.chapter.endsOn)}` : "DOS Club"}</span>
+        {grace ? <span className="one-badge one-badge-warn">Grace: {grace.daysLeft} day{grace.daysLeft === 1 ? "" : "s"}</span> : <span className="one-badge one-badge-ok">Active</span>}
+        <span>{m?.chapter ? `${m.chapter.name} · ${grace ? "Chapter ended" : "Chapter valid until"} ${longDay(m.chapter.endsOn)}` : "DOS Club"}</span>
         <span className="one-mono m-chapter-note">Signed in on this device only</span>
       </div>
       <main className="one-app-main m-main">{children}</main>
