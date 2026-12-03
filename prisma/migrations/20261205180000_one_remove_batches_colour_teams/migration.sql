@@ -1,4 +1,4 @@
--- DC-123: DOS Club batches and colour teams are not used in DOS Club One. Students no longer carry them.
+-- DC-124: DOS Club batches and colour teams are not used in DOS Club One. Students no longer carry them.
 ALTER TABLE "public"."students" DROP CONSTRAINT IF EXISTS "students_batchId_fkey";
 ALTER TABLE "public"."students" DROP CONSTRAINT IF EXISTS "students_colourTeamId_fkey";
 DROP INDEX IF EXISTS "public"."students_batchId_idx";

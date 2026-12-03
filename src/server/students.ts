@@ -192,7 +192,7 @@ function duplicateError(dups: Awaited<ReturnType<typeof findDuplicates>>): never
   });
 }
 
-/** DOS-{YYYY}-{00001}; YYYY = the student's graduation year (DC-123, replaces batch year D13). Counter row is locked by the UPDATE inside the transaction. */
+/** DOS-{YYYY}-{00001}; YYYY = the student's graduation year (DC-124, replaces batch year D13). Counter row is locked by the UPDATE inside the transaction. */
 export async function nextStudentCode(tx: Tx, year: number): Promise<string> {
   const c = await tx.codeCounter.upsert({ where: { year }, create: { year, last: 1 }, update: { last: { increment: 1 } } });
   return `DOS-${year}-${String(c.last).padStart(5, "0")}`;

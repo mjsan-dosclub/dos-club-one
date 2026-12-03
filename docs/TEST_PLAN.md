@@ -83,7 +83,7 @@
 
 | ID | Scenario | Expected | Lvl |
 |---|---|---|---|
-| STU-01 | Manual add valid student | Saved; code `DOS-YYYY-NNNNN` generated (YYYY = graduation year, DC-123) | I |
+| STU-01 | Manual add valid student | Saved; code `DOS-YYYY-NNNNN` generated (YYYY = graduation year, DC-124) | I |
 | STU-02 | Manual add with duplicate email or phone | Blocked, with link to the existing record | E |
 | STU-03 | Edit and save | Updated; audit shows before/after | I |
 | STU-04 | Two admins edit the same student; second saves | Second save blocked with a conflict message and a diff | I |

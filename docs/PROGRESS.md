@@ -150,7 +150,5 @@
 - DC-121: Passport boards 86-88 revised to owner answers (DOSCLUB ID, LinkedIn+GitHub required, optional contact toggles, 40-min sessions only, PDF unlock gate); open OQ-77..80; design only
 - DC-122: owner answers OQ-77..80 (ID DOSCLUB-PASS-XXXX-XXXX, check page on osf host, mobile option, LinkedIn+GitHub required); open OQ-81,82
 - DC-123: owner answers OQ-81 (One serves OSF check page data), OQ-82 (ask existing students; non-blocking); boards 86-88 redrawn (DOSCLUB-PASS ID, osf address)
-- DC-121: batches and colour teams removed everywhere (schema + migration, student form/table/export/upload, Masters, Insights, dashboard); code year = graduation year; tests updated (MST-09 removed).
-- DC-122: Masters import dialog to board 84 (One theme, csv only, row limit and could-not-read states, toast); statuses have no bulk import; MST-12.
-- DC-123: batches and colour teams removed everywhere (schema + migration, student form/table/export/upload, Masters, Insights, dashboard); code year = graduation year; tests updated (MST-09 removed).
-- DC-124: Masters import dialog to board 84 (One theme, csv only, row limit and could-not-read states, toast); statuses have no bulk import; MST-12.
+- DC-124: batches and colour teams removed everywhere (schema + migration, student form/table/export/upload, Masters, Insights, dashboard); code year = graduation year; tests updated (MST-09 removed).
+- DC-125: Masters import dialog to board 84 (One theme, csv only, row limit and could-not-read states, toast); statuses have no bulk import; MST-12.

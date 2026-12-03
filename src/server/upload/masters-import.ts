@@ -9,7 +9,7 @@ import { checkHeaders, parseFile } from "./parse";
 
 export const MASTER_MAX_ROWS = 1000; // FR-MASTER-IMP
 
-/** Masters that can be bulk imported. Student statuses cannot (DC-124). */
+/** Masters that can be bulk imported. Student statuses cannot (DC-125). */
 export const IMPORTABLE_MASTERS = ["institutions", "degrees", "departments"] as const;
 export type ImportableMaster = (typeof IMPORTABLE_MASTERS)[number];
 export const isImportable = (t: string): t is ImportableMaster => (IMPORTABLE_MASTERS as readonly string[]).includes(t);
