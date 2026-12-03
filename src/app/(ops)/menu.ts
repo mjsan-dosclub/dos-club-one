@@ -31,7 +31,7 @@ export const MODULES: Module[] = [
     label: "Hackathons",
     home: "/hackathons",
     prefixes: ["/hackathons"],
-    groups: [{ title: "HackOS", items: [{ label: "Overview", href: "/hackathons" }, { label: "Hackathons", href: "/hackathons/events" }] }],
+    groups: [{ title: "HackOS", items: [{ label: "Overview", href: "/hackathons" }, { label: "Hackathons", href: "/hackathons/events" }, { label: "Member library", href: "/hackathons/library" }] }],
   },
   {
     id: "platform",

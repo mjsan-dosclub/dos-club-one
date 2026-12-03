@@ -330,3 +330,9 @@
 | HK-03 | Hackathon form rules | https URL, dates, prize only when announced, one event per URL, Super Admin only | I |
 | HK-04 | Bulk upload | Good rows to review, repeats skipped, bad rows listed, bad file saves nothing | I |
 | HK-05 | Hackathons overview | Counts approved events only | I |
+| LIB-01 | Library upload | CSV stored with rows, matched members, consent, audit; original downloads intact | I |
+| LIB-02 | Library consent | No tick means stored and not used | I |
+| LIB-03 | Library file checks | Extension, MIME, magic bytes, size and empty file refused | I |
+| LIB-04 | Library access | Super Admin only; bad type or chapter refused | I |
+| LIB-05 | Library uses | Launch defaults, switch sticks, unknown use refused | I |
+| LIB-06 | Library remove | File and its bytes deleted | I |

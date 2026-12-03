@@ -155,16 +155,16 @@ model DepartmentAlias {
 }
 
 model Batch {
-  id               String            @id @default(uuid())
-  batchCode        String
-  codeKey          String            @unique
-  year             Int
-  startDate        DateTime?         @db.Date
-  endDate          DateTime?         @db.Date
-  isActive         Boolean           @default(true)
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
-  students         Student[]
+  id        String    @id @default(uuid())
+  batchCode String
+  codeKey   String    @unique
+  year      Int
+  startDate DateTime? @db.Date
+  endDate   DateTime? @db.Date
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  students  Student[]
 
   @@map("batches")
   @@schema("public")
@@ -779,11 +779,11 @@ enum IdentityProvider {
 
 model Member {
   startReminder              ChapterStartReminder?
-  id                         String         @id @default(uuid())
+  id                         String                   @id @default(uuid())
   name                       String
   email                      String
-  emailKey                   String         @unique // normaliseEmail(email) (I04); the stored email stays as typed
-  status                     MemberStatus   @default(INVITED)
+  emailKey                   String                   @unique // normaliseEmail(email) (I04); the stored email stays as typed
+  status                     MemberStatus             @default(INVITED)
   activatedAt                DateTime?
   deactivatedAt              DateTime?
   // First-time registration (canvas 02-FirstTime). `registeredAt` null = still has to register. Chapter/college link comes in M2.
@@ -795,16 +795,16 @@ model Member {
   // Degree and department chosen from the masters (DC-072); studentId links the Skills record (old Student table), created on first need.
   degreeId                   String?
   departmentId               String?
-  studentId                  String?        @unique
+  studentId                  String?                  @unique
   college                    String?
-  whatsappOptIn              Boolean        @default(false)
+  whatsappOptIn              Boolean                  @default(false)
   consentedAt                DateTime?
   registeredAt               DateTime?
   // null = the common DOS Club chapter (every student belongs to exactly one chapter, canvas 39). Seats used = members of a chapter who are not deactivated.
   chapterId                  String?
-  chapter                    Chapter?       @relation(fields: [chapterId], references: [id])
-  createdAt                  DateTime       @default(now())
-  updatedAt                  DateTime       @updatedAt
+  chapter                    Chapter?                 @relation(fields: [chapterId], references: [id])
+  createdAt                  DateTime                 @default(now())
+  updatedAt                  DateTime                 @updatedAt
   identities                 IdentityLink[]
   invites                    Invite[]
   emailMessages              EmailMessage[]
@@ -882,23 +882,24 @@ enum ChapterKind {
 /// A college chapter (seats bought offline, 52-week term) or the one common DOS Club chapter (id "common", always on).
 /// Status (not started, active, grace, expired) is computed from the dates in src/lib/chapter.ts, never stored.
 model Chapter {
-  id          String         @id @default(uuid())
-  kind        ChapterKind    @default(COLLEGE)
-  name        String
-  website     String?
-  seats       Int? // null for the common chapter
-  startsOn    DateTime       @db.Date
-  endsOn      DateTime       @db.Date // start + 52 weeks, stored so a term never shifts later
-  paymentRef  String? // offline payment reference
-  adminName   String?
-  adminEmail  String?
-  extraEmail  String? // receives chapter notices only, cannot sign in
-  createdBy   String? // AdminUser id of the Super Admin
-  createdAt   DateTime       @default(now())
-  suspendedAt DateTime? // set while a Super Admin has suspended the chapter (DC-025); students and the college admin are blocked
-  deletedAt   DateTime? // soft delete into the Recycle bin (DC-025); only an empty chapter can be deleted
-  members     Member[]
-  admins      ChapterAdmin[]
+  id           String         @id @default(uuid())
+  kind         ChapterKind    @default(COLLEGE)
+  name         String
+  website      String?
+  seats        Int? // null for the common chapter
+  startsOn     DateTime       @db.Date
+  endsOn       DateTime       @db.Date // start + 52 weeks, stored so a term never shifts later
+  paymentRef   String? // offline payment reference
+  adminName    String?
+  adminEmail   String?
+  extraEmail   String? // receives chapter notices only, cannot sign in
+  createdBy    String? // AdminUser id of the Super Admin
+  createdAt    DateTime       @default(now())
+  suspendedAt  DateTime? // set while a Super Admin has suspended the chapter (DC-025); students and the college admin are blocked
+  deletedAt    DateTime? // soft delete into the Recycle bin (DC-025); only an empty chapter can be deleted
+  members      Member[]
+  admins       ChapterAdmin[]
+  libraryFiles LibraryFile[]
 
   @@map("chapters")
   @@schema("one")
@@ -1579,6 +1580,49 @@ model HackathonReward {
 
   @@index([eventId])
   @@map("hackathon_rewards")
+  @@schema("one")
+}
+
+/// A file in the member knowledge library (canvas 63, DC-096). The original is kept in library_file_data (private: only read by the admin download); extractedText is what searches and suggestions may read, and only when consent is true.
+model LibraryFile {
+  id            String           @id @default(uuid())
+  type          String // SKILLS | PROJECTS | HACKATHON_RESULTS | MENTOR_NOTES | INTERNSHIP_REPORTS | SESSION_NOTES | CAREER_PATHS | CLUB_KNOWLEDGE
+  label         String?
+  chapterId     String?
+  chapter       Chapter?         @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  consent       Boolean          @default(false) // members agreed to their information being used by AI suggestions
+  fileName      String
+  mime          String
+  sizeBytes     Int
+  extractedText String?
+  rows          Int? // rows read from a spreadsheet or CSV
+  linked        Int? // distinct member emails in those rows that match a member
+  createdBy     String?
+  createdAt     DateTime         @default(now())
+  data          LibraryFileData?
+
+  @@index([createdAt])
+  @@map("library_files")
+  @@schema("one")
+}
+
+model LibraryFileData {
+  fileId String      @id
+  file   LibraryFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  bytes  Bytes
+
+  @@map("library_file_data")
+  @@schema("one")
+}
+
+/// On/off switch for what the library powers (canvas 63, N09). A missing row means the launch default.
+model LibraryUse {
+  key       String   @id // MATCH_FINDER | SKILL_SUGGESTIONS | HACKATHON_RECOMMENDATIONS | CAREER_ROADMAP | MENTOR_MATCHING | ASK_LIBRARY
+  enabled   Boolean
+  updatedBy String?
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@map("library_uses")
   @@schema("one")
 }
 

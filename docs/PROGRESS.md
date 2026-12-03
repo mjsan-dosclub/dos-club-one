@@ -118,3 +118,4 @@
 - DC-093: Masters pages restyled to match Skills ontology (m-skills scope, pill tabs in a Masters layout); no behaviour change
 - DC-094: sign-in summary row removed; chapters/students totals appear from 500 students; SGN-01..02
 - DC-095: Hackathons module part 1 (overview, approved/review/hidden list, add, bulk CSV, approve/hide; tables hackathon_events/rewards); HK-01..05
+- DC-096: Member knowledge library (upload, consent, templates, uses switches, private download); LIB-01..06
