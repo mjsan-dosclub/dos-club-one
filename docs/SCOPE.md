@@ -31,7 +31,8 @@ Every student belongs to exactly one chapter. A student who registers or upgrade
 Super Admin: top bar of modules (Events, Skills, Hackathons, Platform), sidebar shows only the active module's menu, Ctrl K search, favourites; menus come from one registry.
 - Events: Run events (Dashboard, Events, Past events, Trash); People (Speakers, Attendee contacts, Student activity, Speaker pitches); Community (Tips, Hall of fame, Campaigns, Push notifications); Website (Site settings, Domains).
 - Skills: Framework (Skills ontology, Announcements); Programs (Internships, Insights). Students, Upload students, Masters, offline workshop attendance are removed.
-- Hackathons: Overview, Hackathons (Approved/Scraped + manual review, Add event, Bulk upload), Member library. HackOS Students page removed. Scraper and member library stay as they are.
+- Hackathons: Overview, Hackathons (Approved/Scraped + manual review, Add event, Bulk upload), Member library. Interests (master list of themes, tech, format, level), Reports (review of Report and Block). HackOS Students page removed. Scraper and member library stay as they are.
+- Student Hackathons (ready at launch, not January; canvas boards 69 to 74): interest-first picks ("Aha picks"), bookmarks, push alerts for new matches, AI team match with masked members, request to join, and after accept the other member sees name, college, LinkedIn, GitHub and Discord; never phone or email. LinkedIn, GitHub and Discord are mandatory to join matching. No mentors. Details in DECISIONS DC-098, DC-099, DC-100.
 - Platform: Chapters, Sharing reviews, Issue certificates, Admin users, Audit log, Recycle bin, Account.
 - Admin tables: filters behind one Filters button with active chips (N10). Speaker photos from the shared speaker library, starred first (N11).
 
