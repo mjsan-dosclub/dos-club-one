@@ -121,3 +121,4 @@
 - DC-096: Member knowledge library (upload, consent, templates, uses switches, private download); LIB-01..06
 - DC-097: student Hackathons screens on the canvas (boards 69-71), open questions OQ-50; design only, no code
 - DC-098: student Hackathons redesigned (boards 69-74): interest-first, masked AI team match, request-accept-LinkedIn, saved and push alerts; supersedes DC-097; open questions OQ-51..57; design only
+- DC-099: owner answers on student Hackathons (OQ-51..57 closed): limits approved, mandatory LinkedIn/GitHub/Discord, Member reports board 75, Aha picks, no mentors, taxonomy proposed; open OQ-58..60; design only
