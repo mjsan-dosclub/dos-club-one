@@ -15,15 +15,25 @@ export type SignInSpeaker = { id: number; name: string; role: string; photo: str
 
 /** Starred speakers from the shared speaker library for the sign-in page (canvas 01, N11): shown on the website, starred, ones with a photo first. Public-safe fields only. */
 export async function signInSpeakers(limit = 6): Promise<SignInSpeaker[]> {
+  // Published speakers; starred first, then newest. Ones with a stored photo come before ones without (initials).
   const rows = await db.osfSpeakers.findMany({
-    where: { is_published: true, is_featured: true },
-    orderBy: [{ updated_at: "desc" }, { id: "desc" }],
-    take: 40,
-    select: { id: true, name: true, honorific: true, designation: true, company: true, photo_url: true },
+    where: { is_published: true },
+    orderBy: [{ is_featured: "desc" }, { updated_at: "desc" }, { id: "desc" }],
+    take: 60,
+    select: { id: true, name: true, honorific: true, designation: true, company: true, photo_url: true, is_featured: true },
   });
-  const photo = (u: string | null) => (u && /^https:\/\//i.test(u) ? u : null);
+  const base = process.env.SUPABASE_URL?.replace(/\/+$/, "");
+  // Stored as a full https address (what the Events upload returns); a bare storage path is joined to our storage host.
+  const photo = (u: string | null) => {
+    const v = u?.trim();
+    if (!v) return null;
+    if (/^https:\/\//i.test(v)) return v;
+    if (base && /^\/?storage\/v1\/object\/public\//.test(v)) return `${base}/${v.replace(/^\//, "")}`;
+    return null;
+  };
   return rows
-    .map((s) => ({ id: s.id, name: [s.honorific, s.name].filter(Boolean).join(" "), role: [s.designation, s.company].filter(Boolean).join(" · "), photo: photo(s.photo_url) }))
-    .sort((a, b) => Number(!!b.photo) - Number(!!a.photo))
-    .slice(0, limit);
+    .map((s) => ({ id: s.id, star: s.is_featured, name: [s.honorific, s.name].filter(Boolean).join(" "), role: [s.designation, s.company].filter(Boolean).join(" · "), photo: photo(s.photo_url) }))
+    .sort((a, b) => Number(!!b.photo) - Number(!!a.photo) || Number(b.star) - Number(a.star))
+    .slice(0, limit)
+    .map((s) => ({ id: s.id, name: s.name, role: s.role, photo: s.photo }));
 }

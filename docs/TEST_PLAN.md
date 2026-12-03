@@ -302,5 +302,5 @@
 | COM01 | Student tips list | Only published tips, tip of the week first, then newest; drafts and future dates hidden | I |
 | COM02 | Student hall of fame | Latest session's awards that are published and have consent, in award order | I |
 | COM03 | Nothing published | Empty lists, no error | I |
-| SPF-01 | Sign-in speakers | Only shown and starred speakers, photos first, https photos only, no private fields | I |
-| SPF-02 | No starred speakers | Empty list; the page shows no floating cards | I |
+| SPF-01 | Sign-in speakers | Published speakers, stored photos first (starred before others), https or storage-path photos only, no private fields | I |
+| SPF-02 | No published speakers | Empty list; the page shows no floating cards | I |
