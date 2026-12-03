@@ -15,8 +15,8 @@ export default async function InterestsPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <PageHead title="Interest master" sub="The lists students pick from and follow. They drive Aha picks, team match and push alerts." />
-      <nav className="m-pills" aria-label="Interest groups">{GROUPS.map(([k, l]) => <Link key={k} href={`/hackathons/interests?group=${k}`} aria-current={k === group ? "page" : undefined} className={k === group ? "m-pill-on" : undefined}>{l} · {rows.filter((r) => r.group === k).length}</Link>)}</nav>
-      <div className="zing-two">
+      <nav className="m-pills hk-pills" aria-label="Interest groups">{GROUPS.map(([k, l]) => <Link key={k} href={`/hackathons/interests?group=${k}`} aria-current={k === group ? "page" : undefined} className={k === group ? "m-pill-on" : undefined}>{l} · {rows.filter((r) => r.group === k).length}</Link>)}</nav>
+      <div className="zing-two hk-int">
         <MasterTable rows={rows} group={group} />
         <div><AddForm group={group} />
           <section className="one-card"><h3 style={{ marginTop: 0 }}>How changes work</h3><ul className="zing-why"><li>✓ Rename changes the name everywhere, for members and hackathons.</li><li>✓ Hide removes it from the pickers. People who already follow it keep it.</li><li>✓ Merge moves followers into another interest in the same group.</li><li>✓ Every change is written to the Audit log.</li></ul></section></div>

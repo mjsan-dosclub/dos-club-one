@@ -901,3 +901,9 @@ a.rep-row:hover { background: var(--bg); }
 .lb-h { font-size: 16px; font-weight: 600; margin: 0 0 10px; }
 .dt-row .one-mono { font-size: 12px; }
 .dt-row .one-btn { padding: 0 20px; }
+
+/* Interest master (board 76): separate pills, not the segmented bar */
+.m-pills.hk-pills { gap: 8px; width: auto; background: transparent; border: 0; border-radius: 0; padding: 0; margin-bottom: 16px; }
+.m-pills.hk-pills a { padding: 9px 16px; background: var(--surface); color: var(--text); border: 1px solid var(--one-border); }
+.m-pills.hk-pills a.m-pill-on { background: var(--one-green-tint); color: var(--dos-primary-dark); border-color: color-mix(in srgb, var(--dos-primary-dark) 40%, transparent); }
+.zing-two.hk-int { grid-template-columns: 1.6fr 1fr; gap: 20px; }

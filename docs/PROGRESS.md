@@ -161,3 +161,4 @@
 - DC-129 PR 3 (part 1) Hackathons Super Admin overview and list (boards 60, 61): test DSH-01 (e2e/ui-hackathons-admin.spec.ts) passes, screenshots docs/shots/60-built.png and 61-built.png; shared admin button, table and search box aligned to the boards; differences in DECISIONS OQ-90. Not yet done in PR 3: boards 61b, 62, 63, 63b, 69 to 76.
 - DC-130: approve in the review queue stays in the queue (afterSavePath, HKR-01); scripts/delete-bulk-hackathons.ts for the owner to run (HKD-01).
 - DC-131: boards 62, 61b, 63, 63b built to board values (DSH-02 passes; shots 62, 61b, 63, 63b in docs/shots). Differences: banner picker, copy and button placement, info banner on 63b (see DC-131).
+- DC-133: boards 75 and 76 checked (DSH-03 passes; shots 75, 76). Differences: none measured on 75; 76 pills and columns fixed. Boards 69 to 74 have no built page yet.
