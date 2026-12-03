@@ -358,3 +358,6 @@
 | SEC-13 | Bare domain | `/` with no admin session opens the student sign-in (or /home when signed in as a member); admin sign-ins are only reached by their own URLs | I |
 | HK-14 | Bulk check and result | Check reads every row as Ready, Needs fix or Skipped and saves nothing; import reports every row; College admin gets 403; 501 rows gives the row count | I |
 | HK-15 | Uploaded hackathon banner | A base64 banner is accepted, SVG refused, kept on re-save, served by the banner route only when approved | I |
+| BNR01 | Banner download | Fetched once on approval, shrunk to a 1000x563 WebP under 200 KB | I |
+| BNR02 | Banner download safety | http, private/local addresses, redirects into them, non-pictures, oversize and errors are all refused | I |
+| BNR03 | Banner failure | A bad banner link never blocks approval; the link stays | I |

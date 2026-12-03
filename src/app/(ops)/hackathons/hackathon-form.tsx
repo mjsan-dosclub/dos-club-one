@@ -46,7 +46,7 @@ export function HackathonForm({ initial, mode, back }: { initial?: HackathonRow;
       <Text id="hk-url" label="Official URL" name="officialUrl" value={e.officialUrl} required placeholder="https://" max={1000} />
       {back === "queue" && <input type="hidden" name="back" value="queue" />}
       <input type="hidden" name="bannerUrl" value={e.bannerUrl ?? ""} />
-      <ImageField name="bannerUrl" label="Banner image" hint="Banner image (16:9)" kind="cover" current={e.bannerUrl ?? ""} />
+      <ImageField name="bannerUrl" label="Banner image" hint="Banner image (16:9)" kind="hackathon" current={e.bannerUrl ?? ""} />
       <div className="one-help" style={{ marginTop: -6 }}>No custom image? A DeScience branded banner is generated from the title and organizer. PNG, JPG or WebP, up to 10 MB.</div>
       <div className="one-field">
         <label htmlFor="hk-desc">Description <span className="one-muted">optional</span></label>

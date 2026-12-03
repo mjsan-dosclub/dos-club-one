@@ -112,5 +112,5 @@ export async function savedHackathons(memberId: string): Promise<HackCard[]> {
 
 /** A banner uploaded in One is a base64 picture in the row; lists point at the banner route instead of carrying it (DC-116). */
 function bannerSrc(id: string, v: string | null): string | null {
-  return v && /^data:image\//i.test(v) ? `/api/hackathons/${id}/banner` : v;
+  return v && /^data:image\//i.test(v) ? `/api/hackathons/${id}/banner` : null; // a link to another site is never shown to students (their server, their rules)
 }

@@ -4,6 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { todayInIndia } from "@/lib/chapter";
 import { MAX_CSV_ROWS, checkCsvUpload } from "@/lib/csv";
+import { downloadBanner } from "./banner-fetch";
 import { byText, like, paginate, type Page } from "@/lib/list";
 import { hackathonListSchema, hackathonSchema, type HackathonInput } from "@/lib/validation/hackathon";
 import type { SessionAdmin } from "./auth/session";
@@ -95,6 +96,8 @@ export async function changeHackathon(actor: SessionAdmin, id: string, act: Act,
   if (!cur) throw new HttpError(404, "That event does not exist.");
   const withForm = act === "save" || act === "approve";
   const v = withForm ? parseOrThrow(hackathonSchema, input) : null;
+  // Approval keeps the banner on our side (DC-118); a failed download never blocks approval, the link stays.
+  if (v && act === "approve" && v.bannerUrl && /^https:\/\//i.test(v.bannerUrl)) v.bannerUrl = (await downloadBanner(v.bannerUrl)) ?? v.bannerUrl;
   if (v && (await duplicate(v.officialUrl, id))) throw new HttpError(409, "Another event already uses this official URL.");
   const state = act === "approve" ? "APPROVED" : act === "hide" ? "HIDDEN" : act === "review" ? "NEEDS_REVIEW" : cur.state;
   await db.$transaction(async (tx) => {

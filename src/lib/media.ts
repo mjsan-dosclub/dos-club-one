@@ -3,6 +3,8 @@ export const IMAGE_KINDS = {
   profile: { width: 800, height: 800 },
   cover: { width: 1600, height: 900 },
   past_cover: { width: 1600, height: 900 },
+  // Hackathon banners downloaded on approval (DC-118): smaller than event covers, they are only card pictures.
+  hackathon: { width: 1000, height: 563 },
 } as const;
 export type ImageKind = keyof typeof IMAGE_KINDS;
 export const isImageKind = (v: unknown): v is ImageKind => typeof v === "string" && Object.hasOwn(IMAGE_KINDS, v);
