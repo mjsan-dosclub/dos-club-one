@@ -34,7 +34,11 @@ beforeEach(async () => {
   await resetData();
   vi.stubEnv("OSF_CHECK_KEY", KEY);
 });
-afterEach(() => vi.unstubAllEnvs());
+afterEach(async () => {
+  vi.unstubAllEnvs();
+  await db.certificate.deleteMany({}); // a certificate row points at a member, which other test files delete
+  await resetData();
+});
 
 describe("OSF check endpoints (DC-127)", () => {
   it("OSC-01 passport: exact JSON, no-store, and a stranger's malformed or unknown ID gets the same Not found", async () => {
