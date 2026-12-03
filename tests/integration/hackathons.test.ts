@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
-import { bulkImportHackathons, changeHackathon, createHackathon, hackathonOverview, listHackathons } from "@/server/hackathons";
+import { bulkImportHackathons, checkBulkHackathons, changeHackathon, createHackathon, hackathonOverview, listHackathons } from "@/server/hackathons";
 import type { SessionAdmin } from "@/server/auth/session";
 import { makeAdmin, resetData } from "../helpers";
 
@@ -60,6 +60,28 @@ describe("Hackathons admin (canvas 60 to 62, DC-095)", () => {
     expect((await bulkImportHackathons(a, { name: "e.exe", type: "text/csv", bytes: new TextEncoder().encode("x") })).fileError).toBeTruthy();
     expect((await bulkImportHackathons(a, { name: "e.csv", type: "text/csv", bytes: new TextEncoder().encode("title,organizer\nA,B") })).fileError).toMatch(/needs these columns/);
     expect(await db.hackathonEvent.count()).toBe(2);
+  });
+  it("HK-14 bulk check (canvas 80) reads every row and saves nothing; the import then reports every row (canvas 81)", async () => {
+    const file = csv([
+      "Alpha,Org,https://a.example.test,Online,Open,2027-03-01,2027-03-02,,,,,",
+      "Virtual one,Org,https://v.example.test,Virtual,Open,2027-03-01,2027-03-02,,,,,",
+      "Beta,Org,https://b.example.test,Hybrid,Upcoming,2027-04-01,2027-04-02,Pune,India,,,",
+    ]);
+    await createHackathon(a, form({ officialUrl: "https://b.example.test" }));
+    const before = await db.hackathonEvent.count();
+    const c = await checkBulkHackathons(a, file);
+    expect(c.counts).toEqual({ read: 3, ready: 1, fix: 1, skip: 1 });
+    expect(c.rows.map((r) => r.status)).toEqual(["ready", "fix", "skip"]);
+    expect(c.rows[1]!.raw?.title).toBe("Virtual one"); // kept only so the row can be downloaded, fixed and uploaded again
+    expect(c.rows[0]!.raw).toBeUndefined();
+    expect(await db.hackathonEvent.count()).toBe(before); // nothing saved by the check
+    const r = await bulkImportHackathons(a, file);
+    expect(r).toMatchObject({ created: 1, skipped: 1 });
+    expect(r.rows!.map((x) => x.status)).toEqual(["ready", "fix", "skip"]);
+    expect(await db.hackathonEvent.count()).toBe(before + 1);
+    await expect(checkBulkHackathons(sess((await makeAdmin("COLLEGE_ADMIN")).admin, "COLLEGE_ADMIN"), file)).rejects.toMatchObject({ status: 403 });
+    const big = csv(Array.from({ length: 501 }, (_, i) => `H${i},Org,https://h${i}.example.test,Online,Open,2027-03-01,2027-03-02,,,,,`));
+    expect((await checkBulkHackathons(a, big)).fileError).toMatch(/This file has 501 rows/);
   });
   it("HK-05 overview counts approved events only", async () => {
     const mk = async (over: Record<string, unknown>, state: "APPROVED" | "NEEDS_REVIEW" = "APPROVED") => { const { id } = await createHackathon(a, form({ officialUrl: `https://o${Math.random()}.example.test`, ...over })); if (state === "APPROVED") await changeHackathon(a, id, "approve", form({ officialUrl: (await db.hackathonEvent.findUniqueOrThrow({ where: { id } })).officialUrl, ...over })); };

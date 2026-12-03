@@ -699,3 +699,54 @@ a.rep-row:hover { background: var(--bg); }
 @media (max-width: 860px) { .rep-two, .rep-filters { grid-template-columns: 1fr; } }
 /* Instruction box: dotted outline only, like a drop zone (no white card, no shadow). */
 .rep-hint { border: 2px dashed var(--one-border); border-radius: 14px; padding: 48px 20px; text-align: center; color: var(--text-muted); font-size: 14px; background: transparent; }
+
+/* Bulk upload (canvas 79 to 81): three steps, one page for every module. */
+.bk-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 16px; gap: 12px; }
+.bk-head h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; font-weight: 600; }
+.bk-head p { margin: 0; color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+.bk-module { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; color: var(--text-muted); font-size: 12.5px; flex-wrap: wrap; }
+.bk-pill { display: inline-block; font-family: var(--font-code); font-size: 11px; letter-spacing: 0.03em; padding: 4px 10px; border-radius: var(--r-pill); white-space: nowrap; }
+.bk-pill-mod, .bk-pill-skip { color: var(--text-muted); background: var(--one-chip); }
+.bk-pill-ready, .bk-pill-added { color: var(--dos-primary-dark); background: var(--one-green-tint); }
+.bk-pill-fix { color: var(--one-red); background: var(--one-red-tint); }
+.bk-pill-skip { color: var(--one-amber); background: var(--one-amber-tint); }
+.bk-steps { list-style: none; display: flex; align-items: center; margin: 0 0 16px; padding: 16px; background: var(--surface); border: 1px solid var(--one-border); border-radius: 18px; box-shadow: var(--one-shadow-card); }
+.bk-steps li { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; color: var(--text-muted); }
+.bk-steps li + li::before { content: ""; width: 80px; flex: 1; height: 1px; background: var(--one-border); margin: 0 14px; display: block; }
+.bk-steps li { flex: 0 1 auto; } .bk-steps li + li { flex: 1; }
+.bk-dot { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--one-border); background: var(--surface); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+.bk-on, .bk-done { color: var(--text); } .bk-on { font-weight: 600; }
+.bk-on .bk-dot, .bk-done .bk-dot { background: var(--dos-primary-dark); border-color: var(--dos-primary-dark); color: var(--surface); }
+.bk-two { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: start; }
+.bk-two-wide { grid-template-columns: 2.4fr 1fr; }
+.bk-col { display: flex; flex-direction: column; gap: 16px; }
+.bk-drop { border: 2px dashed var(--dos-primary); border-radius: 18px; background: var(--one-green-tint); padding: 34px; text-align: center; }
+.bk-drop-on { border-style: solid; }
+.bk-drop b { font-size: 16px; font-weight: 600; } .bk-drop p { color: var(--text-muted); font-size: 13px; line-height: 1.5; margin: 4px 0 0; }
+.bk-btns { margin-top: 14px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.bk-card { padding: 22px; } .bk-card h3 { font-size: 15px; font-weight: 600; margin: 8px 0 0; } .bk-card p { margin: 4px 0 0; }
+.bk-card .bk-btns { justify-content: flex-start; }
+.bk-bad { color: var(--one-red); } .bk-ok { color: var(--dos-primary-dark); } .bk-warn { color: var(--one-amber); }
+.bk-guide { margin-top: 10px !important; line-height: 1.6; color: var(--text) !important; }
+.bk-li { display: flex; gap: 8px; font-size: 13px; padding: 8px 0; border-top: 1px solid var(--one-border); line-height: 1.4; margin-top: 8px; } .bk-li span:first-child { color: var(--dos-primary-dark); font-weight: 700; }
+.bk-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+.bk-stats3 { grid-template-columns: repeat(3, 1fr); }
+.bk-stats .one-card { padding: 20px; display: flex; flex-direction: column; gap: 4px; } .bk-stats b { font-size: 30px; font-weight: 600; } .bk-stats span { color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+.bk-tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.bk-tabs button { border: 1px solid var(--one-border); background: var(--surface); border-radius: var(--r-pill); padding: 6px 14px; font: inherit; font-size: 12.5px; color: var(--text-muted); cursor: pointer; }
+.bk-tabs .bk-tab-on { background: var(--one-green-tint); color: var(--dos-primary-dark); font-weight: 600; border-color: transparent; }
+.bk-table { padding: 0; overflow: hidden; }
+.bk-row { display: grid; gap: 12px; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--one-border); font-size: 13px; } .bk-row > div { min-width: 0; overflow-wrap: anywhere; }
+.bk-row:last-child { border-bottom: 0; }
+.bk-rh { font-family: var(--font-code); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); background: var(--bg); }
+.bk-row-fix { background: var(--one-red-tint); } .bk-row-skip { background: var(--one-amber-tint); }
+.bk-more { color: var(--text-muted); font-size: 13px; margin: 10px 0; }
+.bk-linkbtn { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.bk-stack { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; } .bk-stack .one-btn { width: 100%; }
+.bk-fail { margin-top: 14px; }
+.bk-note { color: var(--text-muted); font-size: 13px; line-height: 1.5; margin-top: 14px !important; }
+.bk-banner { display: flex; gap: 12px; align-items: flex-start; background: var(--one-green-tint); border: 1px solid var(--dos-primary-soft); border-radius: 18px; padding: 18px 20px; margin-bottom: 16px; }
+.bk-banner b { font-size: 16px; font-weight: 600; } .bk-banner p { margin: 0; color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+.bk-tick { width: 30px; height: 30px; border-radius: 50%; background: var(--dos-primary-dark); color: var(--surface); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; flex: none; }
+.bk-skel { height: 10px; border-radius: 8px; background: var(--one-chip); margin-top: 10px; animation: rep-pulse 1.4s infinite; }
+@media (max-width: 860px) { .bk-two, .bk-stats, .bk-stats3 { grid-template-columns: 1fr; } }

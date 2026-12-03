@@ -108,42 +108,67 @@ export async function changeHackathon(actor: SessionAdmin, id: string, act: Act,
   return { state };
 }
 
-export type BulkResult = { created: number; skipped: number; errors: { row: number; message: string }[]; fileError?: string };
+export type BulkRowStatus = "ready" | "fix" | "skip";
+/** One CSV row as the check step sees it (canvas 80). `raw` is kept only for rows that need a fix, so they can be downloaded, corrected and uploaded again. */
+export type BulkRow = { row: number; status: BulkRowStatus; title: string; organizer: string; format: string; startsOn: string; message: string; raw?: Record<string, string> };
+export type BulkCheck = { fileError?: string; rows: BulkRow[]; counts: { read: number; ready: number; fix: number; skip: number } };
+export type BulkResult = { created: number; skipped: number; errors: { row: number; message: string }[]; fileError?: string; rows?: BulkRow[] };
 export const BULK_COLUMNS = ["title", "organizer", "officialUrl", "format", "regStatus", "startsOn", "endsOn", "city", "country", "regDeadline", "description", "bannerUrl", "prizeKind", "currency", "prizeValue", "goodies"] as const;
 
-/** Bulk upload (canvas 61 "Bulk upload"): a CSV with one event per row. Valid rows join the review queue; rows that repeat an official URL are skipped; bad rows are listed. Nothing is saved when the file itself is bad. */
-export async function bulkImportHackathons(actor: SessionAdmin, file: { name: string; type: string; bytes: Uint8Array }, meta: Meta = {}): Promise<BulkResult> {
-  requireSuper(actor);
+type BulkFile = { name: string; type: string; bytes: Uint8Array };
+type Checked = BulkCheck & { good: { row: number; data: HackathonInput }[] };
+
+/** Bulk upload check (canvas 80): reads every row and says ready, needs a fix or skipped. Saves nothing. */
+async function checkRows(file: BulkFile): Promise<Checked> {
+  const none = (fileError: string): Checked => ({ fileError, rows: [], counts: { read: 0, ready: 0, fix: 0, skip: 0 }, good: [] });
   const check = checkCsvUpload(file);
-  if (!check.ok) return { created: 0, skipped: 0, errors: [], fileError: check.error };
-  const parsed = Papa.parse<Record<string, string>>(new TextDecoder().decode(file.bytes).replace(/^﻿/, ""), { header: true, skipEmptyLines: "greedy", transformHeader: (h) => h.trim() });
+  if (!check.ok) return none(check.error);
+  const parsed = Papa.parse<Record<string, string>>(new TextDecoder().decode(file.bytes).replace(/^\uFEFF/, ""), { header: true, skipEmptyLines: "greedy", transformHeader: (h) => h.trim() });
   const need = ["title", "organizer", "officialUrl", "format", "regStatus", "startsOn", "endsOn"];
   const missing = need.filter((c) => !parsed.meta.fields?.includes(c));
-  if (missing.length) return { created: 0, skipped: 0, errors: [], fileError: `The file needs these columns: ${missing.join(", ")}.` };
-  if (parsed.data.length === 0) return { created: 0, skipped: 0, errors: [], fileError: "The file has no rows." };
-  if (parsed.data.length > MAX_CSV_ROWS) return { created: 0, skipped: 0, errors: [], fileError: `At most ${MAX_CSV_ROWS} rows in one file.` };
-  const errors: BulkResult["errors"] = [];
-  const good: HackathonInput[] = [];
+  if (missing.length) return none(`The file needs these columns: ${missing.join(", ")}.`);
+  if (parsed.data.length === 0) return none("The file has no rows.");
+  if (parsed.data.length > MAX_CSV_ROWS) return none(`This file has ${parsed.data.length} rows. The limit is ${MAX_CSV_ROWS} rows. Split the file and upload it in parts.`);
+  const rows: BulkRow[] = [];
+  const good: Checked["good"] = [];
   const seen = new Set<string>();
-  let skipped = 0;
   const existing = new Set((await db.hackathonEvent.findMany({ select: { officialUrl: true } })).map((e) => e.officialUrl));
   parsed.data.forEach((raw, i) => {
     const row = i + 2; // the header is line 1
     const clean = Object.fromEntries(BULK_COLUMNS.map((c) => [c, (raw[c] ?? "").trim()]));
     if (/^(true|yes|1)$/i.test(clean.goodies!)) clean.goodies = "true"; else clean.goodies = "";
+    const show = { row, title: clean.title!, organizer: clean.organizer!, format: clean.format!, startsOn: clean.startsOn! };
     const r = hackathonSchema.safeParse({ ...clean, format: clean.format!.toUpperCase().replace(/[ -]/g, "_"), regStatus: clean.regStatus!.toUpperCase(), prizeKind: clean.prizeKind ? clean.prizeKind.toUpperCase().replace(/[ -]/g, "_") : undefined });
-    if (!r.success) { errors.push({ row, message: r.error.issues[0]?.message ?? "This row is not valid." }); return; }
-    if (existing.has(r.data.officialUrl) || seen.has(r.data.officialUrl)) { skipped++; return; }
+    if (!r.success) { rows.push({ ...show, status: "fix", message: r.error.issues[0]?.message ?? "This row is not valid.", raw: clean as Record<string, string> }); return; }
+    if (existing.has(r.data.officialUrl) || seen.has(r.data.officialUrl)) { rows.push({ ...show, status: "skip", message: "Official URL is already listed" }); return; }
     seen.add(r.data.officialUrl);
-    good.push(r.data);
+    good.push({ row, data: r.data });
+    rows.push({ ...show, status: "ready", message: "Will go to the review queue" });
   });
-  if (good.length) {
+  const count = (s: BulkRowStatus) => rows.filter((x) => x.status === s).length;
+  return { rows, good, counts: { read: rows.length, ready: count("ready"), fix: count("fix"), skip: count("skip") } };
+}
+
+export async function checkBulkHackathons(actor: SessionAdmin, file: BulkFile): Promise<BulkCheck> {
+  requireSuper(actor);
+  const { good: _good, ...out } = await checkRows(file);
+  void _good;
+  return out;
+}
+
+/** Bulk upload (canvas 61, 79 to 81): valid rows join the review queue; rows that repeat an official URL are skipped; bad rows are listed. Nothing is saved when the file itself is bad. */
+export async function bulkImportHackathons(actor: SessionAdmin, file: BulkFile, meta: Meta = {}): Promise<BulkResult> {
+  requireSuper(actor);
+  const c = await checkRows(file);
+  if (c.fileError) return { created: 0, skipped: 0, errors: [], fileError: c.fileError };
+  if (c.good.length) {
     await db.$transaction(async (tx) => {
-      for (const v of good) await tx.hackathonEvent.create({ data: { ...dataOf(v), source: "BULK", state: "NEEDS_REVIEW", createdBy: actor.id } });
-      await audit(tx, { actorId: actor.id, action: "hackathon.bulk_upload", entity: "hackathon", after: { created: good.length, skipped, errors: errors.length }, ...meta });
+      for (const v of c.good) await tx.hackathonEvent.create({ data: { ...dataOf(v.data), source: "BULK", state: "NEEDS_REVIEW", createdBy: actor.id } });
+      await audit(tx, { actorId: actor.id, action: "hackathon.bulk_upload", entity: "hackathon", after: { file: file.name, created: c.good.length, skipped: c.counts.skip, errors: c.counts.fix }, ...meta });
     });
   }
-  return { created: good.length, skipped, errors };
+  const rows = c.rows.map((r) => (r.status === "ready" ? { ...r, message: "Waiting in the review queue" } : r));
+  return { created: c.good.length, skipped: c.counts.skip, errors: c.rows.filter((r) => r.status === "fix").map((r) => ({ row: r.row, message: r.message })), rows };
 }
 
 /** Overview numbers (canvas 60) from approved events only. */

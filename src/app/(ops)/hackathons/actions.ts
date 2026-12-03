@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { HttpError } from "@/server/http";
 import { requirePageAdmin } from "@/server/page-auth";
-import { bulkImportHackathons, changeHackathon, createHackathon, type BulkResult } from "@/server/hackathons";
+import { bulkImportHackathons, changeHackathon, checkBulkHackathons, createHackathon, type BulkCheck, type BulkResult } from "@/server/hackathons";
 
 export type HackState = { error?: string };
 
@@ -40,12 +40,30 @@ export async function hackathonAction(_p: HackState, fd: FormData): Promise<Hack
   redirect(intent === "create" ? "/hackathons/events?tab=review&saved=created" : intent === "approve" ? "/hackathons/events?saved=approved" : intent === "hide" ? "/hackathons/events?tab=hidden&saved=hidden" : intent === "review" ? "/hackathons/events?tab=review&saved=review" : `/hackathons/events/${id}?saved=saved`);
 }
 
-export type BulkState = { result?: BulkResult; error?: string };
-export async function bulkUploadAction(_p: BulkState, fd: FormData): Promise<BulkState> {
-  const me = await requirePageAdmin(["SUPER_ADMIN"]);
+export type BulkCheckState = { check?: BulkCheck; error?: string };
+export type BulkImportState = { result?: BulkResult; error?: string };
+const bulkFile = async (fd: FormData) => {
   const f = fd.get("file");
-  if (!(f instanceof File) || f.size === 0) return { error: "Choose a CSV file." };
-  const result = await bulkImportHackathons(me, { name: f.name, type: f.type, bytes: new Uint8Array(await f.arrayBuffer()) }, await meta());
-  if (result.created) revalidatePath("/hackathons", "layout");
-  return { result };
+  if (!(f instanceof File) || f.size === 0) return null;
+  return { name: f.name, type: f.type, bytes: new Uint8Array(await f.arrayBuffer()) };
+};
+/** Step 2 (canvas 80): reads and checks every row. Saves nothing. */
+export async function checkBulkAction(fd: FormData): Promise<BulkCheckState> {
+  const me = await requirePageAdmin(["SUPER_ADMIN"]);
+  const file = await bulkFile(fd);
+  if (!file) return { error: "Choose a CSV file." };
+  return { check: await checkBulkHackathons(me, file) };
+}
+/** Step 3 (canvas 81): imports the Ready rows again from the same file (checked once more on the server) and reports every row. */
+export async function importBulkAction(fd: FormData): Promise<BulkImportState> {
+  const me = await requirePageAdmin(["SUPER_ADMIN"]);
+  const file = await bulkFile(fd);
+  if (!file) return { error: "Choose a CSV file." };
+  try {
+    const result = await bulkImportHackathons(me, file, await meta());
+    if (result.created) revalidatePath("/hackathons", "layout");
+    return { result };
+  } catch {
+    return { error: "The import did not complete" };
+  }
 }
