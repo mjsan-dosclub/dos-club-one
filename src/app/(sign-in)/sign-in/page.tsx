@@ -6,7 +6,7 @@ import { formatClock } from "@/lib/format-time";
 import { SIGN_IN_PATHS } from "@/server/identity/callback";
 import { decodeFlash, FLASH_COOKIE } from "@/server/identity/flash";
 import { profileComplete } from "@/lib/validation/member";
-import { signInSpeakers, signInStats } from "@/server/public-stats";
+import { signInSpeakers, signInTotals } from "@/server/public-stats";
 import { getInvitePreview } from "@/server/identity/invite";
 import { chapterBlockForToken, MEMBER_SESSION_COOKIE, resolveMemberSession, sessionEndReason } from "@/server/identity/session";
 import { ChapterBlockCard } from "../chapter-block-card";
@@ -87,8 +87,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
     );
   }
 
-  // Main sign-in (canvas Main). The counts are real OSF numbers (DC-065); the floating speakers are the starred ones from the speaker library (DC-085).
-  const [stats, speakers] = await Promise.all([signInStats().catch(() => null), signInSpeakers().catch(() => [])]);
+  // Main sign-in (canvas Main). The chapter and student totals show from 500 students (DC-094); the floating speakers are the starred ones from the speaker library (DC-085).
+  const [totals, speakers] = await Promise.all([signInTotals().catch(() => null), signInSpeakers().catch(() => [])]);
   return (
     <div className="one-shell">
       <div className="one-split">
@@ -102,11 +102,10 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
               Your Friday night just got a <span className="one-grad-text">commit history.</span>
             </h1>
             <p>Live every Friday at 7 PM IST. Learn from people who ship real software, then map your skills to real roles.</p>
-            {stats && stats.episodes > 0 && (
-              <div className="one-stats" aria-label="Open Source Friday so far">
-                <div><b>{stats.episodes.toLocaleString("en-IN")}</b><span>episodes</span></div>
-                <div><b>{stats.registrations.toLocaleString("en-IN")}</b><span>registrations</span></div>
-                <div><b>52</b><span>weeks of access</span></div>
+            {totals?.show && (
+              <div className="one-stats" aria-label="DOS Club One so far">
+                <div><b>{totals.chapters.toLocaleString("en-IN")}</b><span>{totals.chapters === 1 ? "chapter" : "chapters"}</span></div>
+                <div><b>{totals.students.toLocaleString("en-IN")}</b><span>students</span></div>
               </div>
             )}
           </div>

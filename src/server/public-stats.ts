@@ -3,14 +3,14 @@ import { osfPhotoById, speakerPhotoSrc } from "@/lib/speaker-photo";
 import { osfSpeakerPhotos } from "./osf-photos";
 import { db } from "@/lib/db";
 
-/** Real numbers for the sign-in page (DC-065): sessions already held and registrations for them. Test and inactive sessions never count. */
-export async function signInStats(now = Date.now()): Promise<{ episodes: number; registrations: number }> {
-  const held = { is_test: false, OR: [{ is_active: true }, { is_active: null }], event_date: { lte: new Date(now) } };
-  const [episodes, registrations] = await Promise.all([
-    db.osfEpisodes.count({ where: held }),
-    db.osfEpisodeRegistrations.count({ where: { episodes: held } }),
+/** The sign-in page totals (DC-094): college chapters and registered students in all of them. Shown only from this many students, while the numbers are small they stay hidden. */
+export const SIGN_IN_TOTALS_MIN_STUDENTS = 500;
+export async function signInTotals(): Promise<{ chapters: number; students: number; show: boolean }> {
+  const [chapters, students] = await Promise.all([
+    db.chapter.count({ where: { kind: "COLLEGE", deletedAt: null } }),
+    db.member.count({ where: { status: { not: "DEACTIVATED" }, registeredAt: { not: null }, chapterId: { not: null } } }),
   ]);
-  return { episodes, registrations };
+  return { chapters, students, show: students >= SIGN_IN_TOTALS_MIN_STUDENTS };
 }
 
 export type SignInSpeaker = { id: number; name: string; role: string; photo: string | null };
