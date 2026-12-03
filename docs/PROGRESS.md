@@ -126,3 +126,4 @@
 - DC-101: OQ-62 answered (scraper-tag queue wanted, Super Admin only). PINNED-1: app-wide Super Admin control screen, later; controls to be suggested then
 - DC-102: student Hackathons tab row (Aha picks, Find your team, Saved and alerts, Zing profile) on boards 69-74; design only
 - DC-103: Super Admin bell dropdown (board 78) and Notifications page (board 77), proposal; open OQ-63..65; design only
+- DC-104: DC-103 approved (Super Admin bell dropdown and Notifications page); OQ-63..65 open; design only
