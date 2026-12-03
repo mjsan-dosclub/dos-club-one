@@ -115,3 +115,4 @@
 - DC-090: sidebar Favourites (table admin_favourites, star per entry, list at foot of sidebar); FAV-01..03
 - DC-091: Degree and department links screen (/masters/degree-links); DGL-01..02
 - DC-092: sign-in speaker pictures from the OSF speaker list (live site showed initials); SPF-04
+- DC-093: Masters pages restyled to match Skills ontology (m-skills scope, pill tabs in a Masters layout); no behaviour change
