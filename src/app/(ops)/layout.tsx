@@ -3,6 +3,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { AuthWatcher } from "@/components/auth-watcher";
 import { ToastProvider } from "@/components/toast";
+import { listFavourites } from "@/server/admin-favourites";
 import { newPitchCount } from "@/server/pitches";
 import { requirePageAdmin } from "@/server/page-auth";
 import Link from "next/link";
@@ -14,7 +15,7 @@ const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2)
 export default async function OpsLayout({ children }: { children: ReactNode }) {
   const me = await requirePageAdmin(["SUPER_ADMIN"]);
   // New speaker pitches show as a count beside the menu entry; a failed count must never break the page.
-  const pitches = await newPitchCount(me).catch(() => 0);
+  const [pitches, favourites] = await Promise.all([newPitchCount(me).catch(() => 0), listFavourites(me.id).catch(() => [])]);
   return (
     <ToastProvider>
       <AuthWatcher />
@@ -41,7 +42,7 @@ export default async function OpsLayout({ children }: { children: ReactNode }) {
         </div>
       </header>
       <div className="ops-body">
-        <OpsSidebar badges={{ "/pitches": pitches }} />
+        <OpsSidebar badges={{ "/pitches": pitches }} favourites={favourites} />
         <main className="ops-main">{children}</main>
       </div>
       </div>

@@ -112,3 +112,4 @@
 - DC-087: canvas 06 Grace period card + Remind me by email (table chapter_start_reminders, daily cron); CHR-01..03, GRC-01..02
 - DC-088: Announcements page (/announcements), table announcements, delivery via nudges + daily cron; ANN-01..05
 - DC-089: speaker pictures from OSF host, sign-in random starred speakers, admin Speakers photo + gold star; SPF-01/03, SPP-01
+- DC-090: sidebar Favourites (table admin_favourites, star per entry, list at foot of sidebar); FAV-01..03

@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { moduleFor, MODULES } from "./menu";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { toggleFavouriteAction } from "./favourite-actions";
+import { menuEntries, moduleFor, MODULES } from "./menu";
 
 /** Top bar of modules; the active one follows the address. Modules that are not built yet show as "soon". */
 export function OpsModules() {
@@ -70,13 +71,26 @@ export function OpsSearch() {
   );
 }
 
-/** Sidebar with the active module's menu only. */
-export function OpsSidebar({ badges = {} }: { badges?: Record<string, number> }) {
+/** Sidebar with the active module's menu only, a star beside each entry, and the admin's pinned entries under "Favourites" (any module). */
+export function OpsSidebar({ badges = {}, favourites = [] }: { badges?: Record<string, number>; favourites?: string[] }) {
   const path = usePathname();
+  const [pinned, setPinned] = useState<string[]>(favourites);
+  const [error, setError] = useState("");
+  const [, start] = useTransition();
   const groups = moduleFor(path).groups;
   const all = groups.flatMap((g) => g.items.map((i) => i.href));
   // The longest matching item is the active one, so "Upcoming" (/events) is not lit on /events/past.
   const best = all.filter((h) => path === h || path.startsWith(`${h}/`)).sort((a, b) => b.length - a.length)[0];
+  const label = new Map(menuEntries().map((e) => [e.href, e.label]));
+  function toggle(href: string) {
+    const was = pinned.includes(href);
+    setError("");
+    setPinned((p) => (was ? p.filter((h) => h !== href) : [...p, href]));
+    start(async () => {
+      const r = await toggleFavouriteAction(href);
+      if (r.error) { setPinned((p) => (was ? [...p, href] : p.filter((h) => h !== href))); setError(r.error); }
+    });
+  }
   return (
     <aside className="ops-aside" aria-label="Menu">
       {groups.map((g) => (
@@ -84,15 +98,25 @@ export function OpsSidebar({ badges = {} }: { badges?: Record<string, number> })
           <div className="ops-group">{g.title}</div>
           {g.items.map((i) => {
             const active = i.href === best;
+            const on = pinned.includes(i.href);
             return (
-              <Link key={i.href} href={i.href} className={`ops-item${active ? " ops-item-active" : ""}`} aria-current={active ? "page" : undefined}>
-                {i.label}
-                {(badges[i.href] ?? 0) > 0 && <span className="one-badge" style={{ marginLeft: 8 }} aria-label={`${badges[i.href]} new`}>{badges[i.href]}</span>}
-              </Link>
+              <div key={i.href} className="ops-nrow">
+                <Link href={i.href} className={`ops-item${active ? " ops-item-active" : ""}`} aria-current={active ? "page" : undefined}>
+                  {i.label}
+                  {(badges[i.href] ?? 0) > 0 && <span className="one-badge" style={{ marginLeft: 8 }} aria-label={`${badges[i.href]} new`}>{badges[i.href]}</span>}
+                </Link>
+                <button type="button" className={`ops-fav${on ? " ops-fav-on" : ""}`} aria-pressed={on} aria-label={`${on ? "Remove" : "Add"} ${i.label} ${on ? "from" : "to"} favourites`} title={on ? "Remove from favourites" : "Add to favourites"} onClick={() => toggle(i.href)}>{on ? "★" : "☆"}</button>
+              </div>
             );
           })}
         </div>
       ))}
+      <div className="ops-favs">
+        <div className="ops-favs-h">★ Favourites</div>
+        {pinned.length === 0 && <div className="ops-favs-empty">Star a menu entry to pin it here.</div>}
+        {pinned.filter((h) => label.has(h)).map((h) => <Link key={h} href={h} className="ops-favs-item">{label.get(h)}</Link>)}
+        {error && <div role="alert" className="one-error">{error}</div>}
+      </div>
     </aside>
   );
 }

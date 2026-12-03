@@ -316,3 +316,6 @@
 | ANN-03 | Schedule | Waits for its date; the daily run sends it once | I |
 | ANN-04 | Rules | Super Admin only; message length, type, past date, unknown role refused | I |
 | ANN-05 | My record banner | Shows only when ticked; gone once dismissed | I |
+| FAV-01 | Sidebar favourites | Pin and unpin per admin, in pin order | I |
+| FAV-02 | Favourites rules | Only real menu entries; Super Admin only | I |
+| FAV-03 | Removed entry | An entry no longer in the menu is not listed | I |

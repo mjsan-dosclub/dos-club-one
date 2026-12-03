@@ -571,3 +571,16 @@ textarea.one-input { min-height: 0; padding: 10px 14px; line-height: 1.4; }
 .spk-star-on { color: var(--one-amber); opacity: 1; }
 .spk-star:hover { opacity: 1; }
 .spk-star:focus-visible { outline: 2px solid var(--dos-primary-dark); outline-offset: 2px; }
+
+/* Sidebar favourites (DC-090): a star beside each entry, pinned entries at the foot of the menu. */
+.ops-nrow { display: flex; align-items: center; gap: 2px; }
+.ops-nrow .ops-item { flex: 1; min-width: 0; }
+.ops-fav { border: 0; background: none; cursor: pointer; font-size: 15px; line-height: 1; padding: 4px 6px; border-radius: 8px; color: var(--text-muted); opacity: 0; }
+.ops-nrow:hover .ops-fav, .ops-fav:focus-visible, .ops-fav-on { opacity: 1; }
+.ops-fav-on { color: var(--one-amber); }
+.ops-fav:focus-visible { outline: 2px solid var(--dos-primary-dark); }
+.ops-favs { margin-top: 22px; border-top: 1px solid var(--one-border); padding-top: 12px; font-size: 12.5px; color: var(--text-muted); }
+.ops-favs-h { padding: 6px 12px; }
+.ops-favs-item { display: block; padding: 4px 12px; color: var(--text-muted); text-decoration: none; border-radius: 8px; }
+.ops-favs-item:hover { background: var(--bg); color: var(--text); }
+.ops-favs-empty { padding: 4px 12px; font-size: 12px; }

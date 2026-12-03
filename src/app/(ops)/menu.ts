@@ -50,3 +50,6 @@ export const MODULES: Module[] = [
 
 /** The module a path belongs to (the first when none match). */
 export const moduleFor = (path: string): Module => MODULES.find((m) => m.prefixes.some((p) => path === p || path.startsWith(`${p}/`))) ?? MODULES[0]!;
+
+/** Every built menu entry (not the "soon" modules), for favourites and search. */
+export const menuEntries = (): MenuItem[] => MODULES.filter((m) => !m.soon).flatMap((m) => m.groups.flatMap((g) => g.items));
