@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { speakerPhotoSrc } from "@/lib/speaker-photo";
+import { osfSpeakerPhotos } from "@/server/osf-photos";
 import { requirePageAdmin } from "@/server/page-auth";
 import { getSpeaker, speakerDomainChoices } from "@/server/speakers";
 import { PageHead } from "../../../events/ui";
@@ -16,7 +17,7 @@ export default async function EditSpeakerPage({ params }: { params: Promise<{ id
   return (
     <>
       <PageHead title={`Edit ${s.name}`} />
-      <SpeakerForm id={s.id} domains={domains} initial={{ name: s.name, honorific: s.honorific ?? "", designation: s.designation ?? "", company: s.company ?? "", bio: s.bio ?? "", linkedin_url: s.linkedin_url ?? "", domains: s.domains, is_published: s.is_published, photo_url: speakerPhotoSrc(s.photo_url, process.env.SUPABASE_URL) ?? "" }} />
+      <SpeakerForm id={s.id} domains={domains} initial={{ name: s.name, honorific: s.honorific ?? "", designation: s.designation ?? "", company: s.company ?? "", bio: s.bio ?? "", linkedin_url: s.linkedin_url ?? "", domains: s.domains, is_published: s.is_published, photo_url: speakerPhotoSrc(s.photo_url, process.env.SUPABASE_URL) ?? speakerPhotoSrc((await osfSpeakerPhotos())?.get(s.id)) ?? "" }} />
     </>
   );
 }

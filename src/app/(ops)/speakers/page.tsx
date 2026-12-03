@@ -5,7 +5,8 @@ import { HttpError } from "@/server/http";
 import { requirePageAdmin } from "@/server/page-auth";
 import { listSpeakers, speakerDomainChoices } from "@/server/speakers";
 import { FilterBar, PageHead, Pager, parseQuery, type FilterField } from "../events/ui";
-import { speakerPhotoSrc } from "@/lib/speaker-photo";
+import { osfPhotoById, speakerPhotoSrc } from "@/lib/speaker-photo";
+import { osfSpeakerPhotos } from "@/server/osf-photos";
 import { FeatureStar } from "./feature-star";
 import { SpeakerPhoto } from "./speaker-photo";
 
@@ -24,6 +25,8 @@ export default async function SpeakersPage({ searchParams }: { searchParams: Pro
     { key: "status", label: "Website", options: [["", "All"], ["shown", "Shown"], ["hidden", "Hidden"]] },
     { key: "featured", label: "Featured", options: [["", "Any"], ["yes", "Featured only"]] },
   ];
+  const osf = await osfSpeakerPhotos();
+  const photoOf = (r: { id: number; photo_url: string | null; updated_at: string }) => speakerPhotoSrc(r.photo_url, process.env.SUPABASE_URL) ?? speakerPhotoSrc(osf?.get(r.id)) ?? (osf ? null : osfPhotoById(r.id, new Date(r.updated_at)));
   let list, error: string | null = null;
   try { list = await listSpeakers(me, query); } catch (e) { error = e instanceof HttpError ? e.publicMessage : "Check the filters and try again."; }
   const exportQs = new URLSearchParams(Object.entries(query).filter((e): e is [string, string] => !!e[1] && e[0] !== "page")).toString();
@@ -39,7 +42,7 @@ export default async function SpeakersPage({ searchParams }: { searchParams: Pro
         <DataTable
           caption="Speakers" base="/speakers" q={query} sort={query.sort ?? "name"} rows={list?.data ?? []} getKey={(r) => `${r.id}:${r.updated_at}:${r.is_featured}`} empty="No speakers yet." startIndex={list ? (list.page - 1) * list.page_size : 0}
           columns={[
-            { header: "Photo", width: "0.8fr", render: (r) => <SpeakerPhoto src={speakerPhotoSrc(r.photo_url, process.env.SUPABASE_URL)} name={r.name} /> },
+            { header: "Photo", width: "0.8fr", render: (r) => <SpeakerPhoto src={photoOf(r)} name={r.name} /> },
             { header: "Name", width: "2.4fr", sort: { asc: "name", desc: "name_desc" }, render: (r) => (
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <FeatureStar id={r.id} name={r.name} featured={r.is_featured} />

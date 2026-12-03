@@ -303,6 +303,7 @@
 | COM02 | Student hall of fame | Latest session's awards that are published and have consent, in award order | I |
 | COM03 | Nothing published | Empty lists, no error | I |
 | SPF-01 | Sign-in speakers | Only starred, shown speakers; pictures first; OSF, storage and https pictures resolve; no private fields | I |
+| SPF-04 | Sign-in speakers | Picture from the OSF list when no usable stored address; unreadable list still tries the OSF picture; none on OSF = initials | I |
 | SPF-03 | Sign-in speakers | Random order on each visit, limit kept | I |
 | SPP-01 | Speaker picture address | https as is, OSF and storage paths joined to their host, anything else none | U |
 | SPF-02 | No starred speakers | Empty list; the page shows no floating cards | I |

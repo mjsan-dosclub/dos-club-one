@@ -14,3 +14,6 @@ export function speakerPhotoSrc(stored: string | null | undefined, storageBase?:
   if (base && /^\/?storage\/v1\/object\/public\//.test(v)) return `${base}/${v.replace(/^\//, "")}`;
   return null;
 }
+
+/** Where the OSF server serves speaker `id`'s picture (404 when there is none). Used when the stored address is empty or not one we can load. */
+export const osfPhotoById = (id: number, version?: Date | number | null) => `${OSF_API_ORIGIN}/api/speakers/${id}/photo${version ? `?v=${new Date(version).getTime()}` : ""}`;

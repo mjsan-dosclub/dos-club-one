@@ -14,7 +14,7 @@ export function SpeakerFace({ s, size }: { s: SignInSpeaker; size: number }) {
   const px = { width: size, height: size };
   return s.photo && !broken ? (
     // A plain tag, not next/image: the photos come from the speaker library host and a failed load must fall back to initials.
-    <img ref={img} className="one-face" style={px} src={s.photo} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
+    <img ref={img} className="one-face" style={px} src={s.photo} alt="" loading="eager" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
   ) : (
     <span className="one-face one-face-ini" style={{ ...px, fontSize: size * 0.33 }} aria-hidden="true">{initialsOf(s.name)}</span>
   );

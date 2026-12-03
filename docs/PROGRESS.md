@@ -114,3 +114,4 @@
 - DC-089: speaker pictures from OSF host, sign-in random starred speakers, admin Speakers photo + gold star; SPF-01/03, SPP-01
 - DC-090: sidebar Favourites (table admin_favourites, star per entry, list at foot of sidebar); FAV-01..03
 - DC-091: Degree and department links screen (/masters/degree-links); DGL-01..02
+- DC-092: sign-in speaker pictures from the OSF speaker list (live site showed initials); SPF-04
