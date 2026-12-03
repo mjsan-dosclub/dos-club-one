@@ -139,3 +139,4 @@
 - DC-114: owner answers recorded (OQ-66 yes; 18 HackOS events prepared as one CSV for Bulk upload, all rows pass the hackathon schema)
 - DC-109: general bulk upload and preview pattern (boards 79-81), proposal; open OQ-66..69; design only
 - DC-115: Bulk upload rebuilt to boards 79-81 (Choose file, Check rows, Result; downloads in browser); test HK-14
+- DC-110: Masters rethought (boards 82-84) and college student import (board 85), proposal; open OQ-70..71; design only
