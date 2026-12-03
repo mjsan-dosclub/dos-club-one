@@ -120,3 +120,4 @@
 - DC-095: Hackathons module part 1 (overview, approved/review/hidden list, add, bulk CSV, approve/hide; tables hackathon_events/rewards); HK-01..05
 - DC-096: Member knowledge library (upload, consent, templates, uses switches, private download); LIB-01..06
 - DC-097: student Hackathons screens on the canvas (boards 69-71), open questions OQ-50; design only, no code
+- DC-098: student Hackathons redesigned (boards 69-74): interest-first, masked AI team match, request-accept-LinkedIn, saved and push alerts; supersedes DC-097; open questions OQ-51..57; design only
