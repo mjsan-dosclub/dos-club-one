@@ -148,3 +148,4 @@
 - DC-120: Masters shows four masters; batches and colour teams hidden (UI only); MST-11 updated.
 - DC-112: Passport boards 86-88 (page, PDF, public check) with D14 field list, proposal; open OQ-72..76; design only
 - DC-121: Passport boards 86-88 revised to owner answers (DOSCLUB ID, LinkedIn+GitHub required, optional contact toggles, 40-min sessions only, PDF unlock gate); open OQ-77..80; design only
+- DC-122: owner answers OQ-77..80 (ID DOSCLUB-PASS-XXXX-XXXX, check page on osf host, mobile option, LinkedIn+GitHub required); open OQ-81,82
