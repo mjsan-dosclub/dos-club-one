@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { afterSavePath, type HackIntent } from "@/lib/hackathon-redirect";
 import { HttpError } from "@/server/http";
 import { requirePageAdmin } from "@/server/page-auth";
 import { bulkImportHackathons, changeHackathon, checkBulkHackathons, createHackathon, type BulkCheck, type BulkResult } from "@/server/hackathons";
@@ -37,7 +38,7 @@ export async function hackathonAction(_p: HackState, fd: FormData): Promise<Hack
     return problems(e);
   }
   revalidatePath("/hackathons", "layout");
-  redirect(intent === "create" ? "/hackathons/events?tab=review&saved=created" : intent === "approve" ? "/hackathons/events?saved=approved" : intent === "hide" ? "/hackathons/events?tab=hidden&saved=hidden" : intent === "review" ? "/hackathons/events?tab=review&saved=review" : fd.get("back") === "queue" ? `/hackathons/events?tab=review&id=${id}&saved=corrections` : `/hackathons/events/${id}?saved=saved`);
+  redirect(afterSavePath(intent as HackIntent, id, String(fd.get("back") ?? "")));
 }
 
 export type BulkCheckState = { check?: BulkCheck; error?: string };

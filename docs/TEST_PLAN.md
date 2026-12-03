@@ -393,3 +393,5 @@
 | DSN-08 | Eyebrow label | Mono 11px, .1em, uppercase | U |
 | DSP-01 | Passport design check | Computed styles of the built Passport at 1280px equal board 86 and DESIGN-SPEC; screenshot docs/shots/86-built.png | E |
 | DSH-01 | Hackathons admin design | Computed styles of the built Super Admin Hackathons overview and list equal boards 60 and 61 at 1280px | E |
+| HKR-01 | Hackathons save destination | Approve and Save corrections in the review queue stay in Scraped and manual review; hide, send back and add go where they did | U |
+| HKD-01 | Bulk hackathon cleanup script | Without --yes it counts only; with --yes it deletes every Bulk event with rewards and keeps manual ones; safe to repeat | I |
