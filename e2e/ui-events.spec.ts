@@ -246,3 +246,29 @@ test("DSC-14 Attendance, Adjust, tabs, Sync and Import match boards 27 to 27d at
   expect.soft(await style(page, ".at-audit", ["font-size", "line-height"])).toEqual({ "font-size": "13.5px", "line-height": "25.65px" });
   await page.screenshot({ path: "docs/shots/27c-audit-built.png", fullPage: true });
 });
+
+test.describe("signed out", () => {
+  test("DSC-15 Super Admin sign-in and its Unknown account state match board 22 at 1280px", async ({ page, context }) => {
+    await context.clearCookies();
+    await page.goto("/ops/sign-in");
+    await expect(page.getByText("Super Admin sign-in")).toBeVisible();
+    expect.soft(await style(page, "form.one-card", ["padding-top", "padding-left", "border-radius", "border-top-color", "width"])).toEqual({ "padding-top": "32px", "padding-left": "32px", "border-radius": "18px", "border-top-color": BORDER, width: "470px" });
+    expect.soft(await style(page, "form .one-badge", ["font-size", "padding-top", "padding-left", "border-radius", "color", "background-color"])).toEqual({ "font-size": "11px", "padding-top": "4px", "padding-left": "10px", "border-radius": "999px", color: MUTED, "background-color": CHIP });
+    expect.soft(await style(page, "form .one-title", ["font-size", "font-weight"])).toEqual({ "font-size": "24px", "font-weight": "600" });
+    expect.soft(await style(page, "form .one-sub", ["font-size", "color", "margin-top"])).toEqual({ "font-size": "13px", color: MUTED, "margin-top": "4px" });
+    expect.soft(await style(page, "form .one-stack", ["row-gap", "margin-top"])).toEqual({ "row-gap": "16px", "margin-top": "18px" });
+    expect.soft(await style(page, "form label", ["font-size", "font-weight", "margin-bottom"])).toEqual({ "font-size": "13px", "font-weight": "600", "margin-bottom": "6px" });
+    expect.soft(await style(page, "form .one-input", ["border-radius", "padding-top", "padding-left", "font-size", "border-top-color"])).toEqual({ "border-radius": "12px", "padding-top": "12px", "padding-left": "14px", "font-size": "14px", "border-top-color": BORDER });
+    await page.getByLabel(/Username/).fill("nobody@example.test");
+    await page.getByLabel(/Password/).fill("not-a-real-password");
+    expect.soft(await style(page, "form .one-btn", [...BTN_KEYS, "background-color", "color", "width"])).toEqual({ ...BTN, "background-color": GREEN, color: WHITE, width: "404px" });
+    await page.screenshot({ path: "docs/shots/22-built.png", fullPage: true });
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page.getByText("Unknown account")).toBeVisible();
+    expect.soft(await style(page, ".one-notice-danger", ["border-radius", "padding-top", "padding-left", "background-color", "column-gap"])).toEqual({ "border-radius": "14px", "padding-top": "12px", "padding-left": "14px", "background-color": "rgb(251, 231, 228)", "column-gap": "12px" });
+    expect.soft(await style(page, ".one-notice-danger .one-notice-icon", ["width", "height", "border-radius", "background-color", "font-size"])).toEqual({ width: "22px", height: "22px", "border-radius": "50%", "background-color": "rgb(192, 57, 43)", "font-size": "13px" });
+    expect.soft(await style(page, ".one-notice-danger b", ["font-size", "font-weight"])).toEqual({ "font-size": "14px", "font-weight": "600" });
+    expect.soft(await style(page, ".one-notice-danger span:not(.one-notice-icon)", ["font-size", "color", "margin-top", "line-height"])).toEqual({ "font-size": "13px", color: MUTED, "margin-top": "2px", "line-height": "18.85px" });
+    await page.screenshot({ path: "docs/shots/22-error-built.png", fullPage: true });
+  });
+});

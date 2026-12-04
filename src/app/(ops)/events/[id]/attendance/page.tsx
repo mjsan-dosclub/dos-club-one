@@ -65,7 +65,7 @@ export default async function AttendancePage({ params, searchParams }: { params:
       {r && (
         <>
           <div className="at-tiles">
-            {([["Registered", registered], ["Present", c.present ?? 0], ["Partial", c.partial ?? 0], ["Absent", c.absent ?? 0]] as const).map(([k, v]) => (
+            {([["Registered", registered], ["Present", c.present ?? 0], ["Partial", c.partial ?? 0], ["Absent", c.absent ?? 0], ["Not synced", c.not_synced ?? 0]] as const).map(([k, v]) => (
               <div className="one-card at-tile" key={k}><div className="one-eyebrow">{k}</div><div className="at-num">{v.toLocaleString("en-IN")}</div></div>
             ))}
           </div>

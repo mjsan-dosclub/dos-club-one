@@ -1473,3 +1473,8 @@ textarea.cf-input { line-height: normal; resize: vertical; }
 .dc-card.at-dlg .dc-sub { margin: 4px 0 14px; }
 .dc-card.at-dlg-import .dc-sub { margin: 2px 0 12px; }
 .pe-actions .one-btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+/* Super Admin sign-in (board 22): the board draws inputs and the button with box padding, not a fixed control height */
+.as-form .one-input { min-height: 0; padding: 12px 14px; }
+.as-form .one-btn { min-height: 0; padding: 11px 20px; line-height: normal; }
+.as-form .one-notice-danger { background: var(--one-red-soft); }

@@ -24,7 +24,7 @@ export function AdminSignInForm({ portal, title, subtitle }: { portal: "ops" | "
   }
 
   return (
-    <form onSubmit={submit} noValidate className="one-card one-card-sm">
+    <form onSubmit={submit} noValidate className="one-card one-card-sm as-form">
       <span className="one-badge one-badge-muted" style={{ marginBottom: 14 }}>Private page</span>
       <div className="one-title" style={{ marginTop: 0 }}>{title}</div>
       <div className="one-sub" style={{ marginTop: 4 }}>{subtitle}</div>
