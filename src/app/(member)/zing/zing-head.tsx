@@ -16,7 +16,7 @@ export function ZingHead({ title, sub, children }: { title: string; sub: ReactNo
   const on = (t: (typeof TABS)[number]) => (t.href === "/zing" ? path === "/zing" || path.startsWith("/zing/plan") : path === t.href || t.also.some((a) => path.startsWith(a)) || path.startsWith(`${t.href}/`));
   return (
     <>
-      <div style={{ marginBottom: 14 }}><h1>{title}</h1><p className="one-muted" style={{ marginTop: 6 }}>{sub}</p></div>
+      <div className="zing-head"><h1>{title}</h1><p className="one-muted">{sub}</p></div>
       <nav aria-label="Hackathons sections" className="zing-tabs">
         {TABS.map((t) => <Link key={t.href} href={t.href} aria-current={on(t) ? "page" : undefined}>{t.label}</Link>)}
       </nav>

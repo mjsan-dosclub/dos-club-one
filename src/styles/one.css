@@ -71,6 +71,8 @@
 .one-app-main { flex: 1; padding: 28px 40px; }
 .one-app-main h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; font-weight: 600; }
 .one-student h1 { font-size: 32px; letter-spacing: -0.025em; }
+/* Board subtitle under a page title: 13px, line-height 1.5, 6px below (boards 09, 11, 12, 13, 69 to 74) */
+.one-app-main h1 + p.one-muted { font-size: 13px; line-height: 1.5; margin: 6px 0 0; }
 /* sign-in split screen (canvas Main) */
 .one-split { flex: 1; display: flex; font-family: var(--font-display); }
 .one-hero { flex: 1.25; position: relative; border-right: 1px solid var(--one-border); padding: 40px 48px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
@@ -622,14 +624,48 @@ textarea.one-input { min-height: 0; padding: 10px 14px; line-height: 1.4; }
 @media (max-width: 900px) { .hk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hk-two, .hk-review, .hk-reward { grid-template-columns: 1fr; } }
 
 /* Student Hackathons (canvas 69 to 74, DC-098 to DC-110) */
-.zing-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--one-border); margin: 0 0 22px; flex-wrap: wrap; }
+.zing-head { margin-bottom: 20px; }
+.one-app-main .zing-head h1 + p.one-muted { margin: 0; }
+.zing-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--one-border); margin: -4px 0 22px; flex-wrap: wrap; }
 .zing-tabs a { padding: 10px 18px; font-size: 13.5px; font-weight: 500; color: var(--text-muted); text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -1px; }
 .zing-tabs a[aria-current="page"] { font-weight: 600; color: var(--dos-primary-dark); border-bottom-color: var(--dos-primary-dark); }
-.zing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; align-items: start; margin-bottom: 18px; }
-.zing-tile { display: flex; flex-direction: column; gap: 8px; padding: 20px; }
-.zing-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
-.zing-why { list-style: none; padding: 0; margin: 4px 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.4; }
-.zing-steps { padding-left: 18px; line-height: 1.6; }
+.zing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; margin-bottom: 0; }
+.zing-tile { display: flex; flex-direction: column; padding: 18px; }
+.zing-banner { height: 84px; border-radius: 12px; background: var(--one-gradient); overflow: hidden; }
+.zing-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.zing-banner-2 { background: var(--one-grad-blue); }
+.zing-banner-3 { background: var(--one-grad-green); }
+.zing-tile-head { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.zing-tile-title { font-size: 16px; font-weight: 600; }
+.zing-tile-org { color: var(--text-muted); font-size: 12.5px; line-height: 1.5; }
+.zing-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.zing-why { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.zing-why > div { display: flex; gap: 8px; font-size: 13px; line-height: 1.4; }
+.zing-why > div > span:first-child { color: var(--dos-primary-dark); font-weight: 700; }
+.zing-spacer-4 { height: 4px; }
+.zing-tile-foot { display: flex; gap: 10px; margin-top: 14px; align-items: center; }
+.zing-interests { display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap; }
+.zing-interests-main { flex: 1; min-width: 420px; }
+.zing-interest-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.zing-interest-chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--one-green-tint); color: var(--dos-primary-dark); border: 1px solid var(--one-chip-line); font-size: 13px; font-weight: 600; }
+.zing-head2 { margin: 26px 0 12px; }
+.zing-head2-title { font-size: 17px; font-weight: 600; }
+.zing-gap-22 { height: 22px; }
+.zing-gap-16 { height: 16px; }
+.zing-card-20 { padding: 20px; }
+.zing-state-t { font-size: 15px; font-weight: 600; margin-top: 8px; }
+.zing-gap-14 { height: 14px; }
+.zing-first { display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+.zing-steps3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; }
+.zing-step { border: 1px solid var(--one-border); background: var(--surface); border-radius: 14px; padding: 14px; }
+.zing-step-on { border-color: var(--one-drop-border); background: var(--one-green-tint); }
+.zing-step-n { font-family: var(--font-code); font-size: 11px; color: var(--text-muted); }
+.zing-step-t { font-size: 14px; font-weight: 600; margin-top: 4px; }
+.zing-step-d { color: var(--text-muted); font-size: 12.5px; line-height: 1.5; }
+.zing-cta { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.zing-links-row { display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+.zing-links-row .zing-want { align-self: center; color: var(--text-muted); font-size: 13px; margin-left: 8px; }
+.zing-links-row .zing-want a { color: var(--dos-accent); font-weight: 600; text-decoration: none; }
 .zing-two { display: grid; grid-template-columns: 1.7fr 1fr; gap: 22px; align-items: start; }
 .zing-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 16px 0 0; }
 .zing-facts dt { font-family: var(--font-code); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
@@ -639,7 +675,9 @@ textarea.one-input { min-height: 0; padding: 10px 14px; line-height: 1.4; }
 .zing-set { border: 0; padding: 0; margin: 0 0 14px; }
 .zing-set legend { font-weight: 600; font-size: 13px; margin-bottom: 6px; }
 .zing-pick { display: inline-flex; gap: 6px; align-items: center; margin: 0 14px 6px 0; font-size: 13.5px; }
-.zing-save { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--one-border); background: var(--surface); cursor: pointer; font-size: 16px; color: var(--dos-primary-dark); }
+.zing-save svg { fill: none; stroke: var(--text); }
+.zing-save[aria-pressed="true"] svg { fill: var(--dos-primary-dark); stroke: var(--dos-primary-dark); }
+.zing-save { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--one-border); background: var(--surface); cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; }
 .zing-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--one-border); font-size: 13.5px; }
 .zing-req { padding: 10px 0; border-top: 1px solid var(--one-border); font-size: 13.5px; }
 .zing-links { display: flex; gap: 14px; flex-wrap: wrap; padding: 8px 0; }
@@ -966,3 +1004,23 @@ a.rep-row:hover { background: var(--bg); }
 .m-skills.ms .ms-tabs a:not(.ms-tab-on):not(.m-pills a) { padding: 9px 16px; background: var(--surface); color: var(--text); border: 1px solid var(--one-border); }
 .ms-tabs a { padding: 9px 16px; }
 .ms-tabs a.ms-tab-on { background: var(--one-green-tint); color: var(--dos-primary-dark); font-weight: 600; border-color: color-mix(in srgb, var(--dos-primary-dark) 40%, transparent); }
+
+/* Find your team (canvas 72) */
+.zing-gap-top { margin-top: 26px; }
+.zing-person { display: flex; gap: 12px; align-items: center; }
+.zing-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--one-chip); display: flex; align-items: center; justify-content: center; }
+.zing-avatar svg { stroke: var(--one-muted); }
+.zing-person-n { font-size: 15px; font-weight: 600; }
+.zing-person-s { color: var(--text-muted); font-size: 12px; line-height: 1.5; }
+.zing-mt12 { margin-top: 12px; }
+.zing-mt10 { margin-top: 10px; }
+.zing-mt14 { margin-top: 14px; }
+.zing-gap-12 { height: 12px; }
+.zing-can { margin-top: 12px; font-size: 12.5px; color: var(--text-muted); }
+.zing-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.zing-found { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.zing-found > div { display: flex; gap: 8px; font-size: 12.5px; line-height: 1.4; }
+.zing-found > div > span:first-child { flex: none; font-family: var(--font-code); font-size: 10.5px; letter-spacing: 0.06em; color: var(--text-muted); min-width: 74px; }
+.zing-line { display: flex; gap: 8px; font-size: 13px; padding: 8px 0; border-top: 1px solid var(--one-border); line-height: 1.4; }
+.zing-line-blue { color: var(--dos-accent); font-weight: 700; }
+.zing-line-green { color: var(--dos-primary-dark); font-weight: 700; }

@@ -15,27 +15,47 @@ export default async function ZingHome() {
   return (
     <>
       <ZingHead title="Find your zing" sub="Hackathons picked for what you care about, and people who complement you." />
-      <section className="one-card" aria-labelledby="zi">
-        <h2 id="zi" style={{ marginTop: 0 }}>Your interests</h2>
-        {mine.length ? <div className="zing-chips">{mine.map((i) => <span key={i.id} className="one-badge">✓ {i.name}</span>)}</div> : null}
-        <p><Link className="one-link" href="/zing/profile">{mine.length ? "Edit interests" : "Choose interests"}</Link></p>
+      <section className="one-card zing-card-20" aria-labelledby="zi">
+        <div className="zing-interests">
+          <div className="zing-interests-main">
+            <div className="one-eyebrow" id="zi">Your interests</div>
+            {mine.length ? <div className="zing-interest-chips">{mine.map((i) => <span key={i.id} className="zing-interest-chip">✓ {i.name}</span>)}</div> : null}
+          </div>
+          <div className="zing-actions"><Link className="one-btn one-btn-ghost" href="/zing/profile">{mine.length ? "Edit interests" : "Choose interests"}</Link></div>
+        </div>
       </section>
-      <h2>Aha picks</h2>
-      <p className="one-muted">The ones that make you say: this is what I was looking for. Ranked by your interests and travel, and every card says why.</p>
+      <div className="zing-head2"><div className="zing-head2-title">Aha picks</div><div className="one-sub">The ones that make you say: this is what I was looking for. Ranked by your interests and travel, and every card says why.</div></div>
       {mine.length === 0 ? (
-        <section className="one-card"><h3>Tell us what lights you up</h3><p>Pick a few interests and we will find hackathons made for you.</p><Link className="one-btn" href="/zing/profile">Choose interests</Link></section>
+        <section className="one-card"><div className="one-eyebrow">No interests yet</div><div className="zing-state-t">Tell us what lights you up</div><div className="one-sub">Pick a few interests and we will find hackathons made for you.</div><div style={{ marginTop: 12 }}><Link className="one-btn" href="/zing/profile">Choose interests</Link></div></section>
       ) : picks.length === 0 ? (
-        <section className="one-card"><h3>Nothing fits this week</h3><p>Add more interests to see more.</p><Link className="one-btn" href="/zing/profile">Edit interests</Link></section>
+        <section className="one-card"><div className="one-eyebrow">No match right now</div><div className="zing-state-t">Nothing fits this week</div><div className="one-sub">We will push you the moment a new hackathon matches. Add more interests to see more.</div><div style={{ marginTop: 12 }}><Link className="one-btn one-btn-ghost" href="/zing/profile">Edit interests</Link></div></section>
       ) : (
-        <div className="zing-grid">{picks.map((c) => <HackTile key={c.id} c={c} />)}</div>
+        <div className="zing-grid">{picks.map((c, i) => <HackTile key={c.id} c={c} index={i} />)}</div>
       )}
+      <div className="zing-gap-22" />
       <section className="one-card" aria-labelledby="fh">
-        <h2 id="fh" style={{ marginTop: 0 }}>Your first hackathon, in three small steps</h2>
-        <p className="one-muted">No pressure. Most people join with a team they met here.</p>
-        <ol className="zing-steps"><li><b>Save one that excites you.</b> Tap the star on any card.</li><li><b>Meet your team.</b> Send a request to up to three matches.</li><li><b>Practise your pitch.</b> Rehearse with the Co-Pilot, then register.</li></ol>
-        <p><Link className="one-btn one-btn-ghost" href="/zing/team">Open team match</Link> <Link className="one-btn one-btn-ghost" href="/zing/saved">Saved and alerts</Link></p>
+        <div className="zing-first">
+          <div><div className="zing-head2-title" id="fh">Your first hackathon, in three small steps</div><div className="one-sub">No pressure. Most people join with a team they met here.</div></div>
+          <span className="one-badge one-badge-muted">Step 1 of 3</span>
+        </div>
+        <div className="zing-steps3">
+          <div className="zing-step zing-step-on"><div className="zing-step-n">STEP 1</div><div className="zing-step-t">Save one that excites you</div><div className="zing-step-d">Tap the bookmark on any card.</div></div>
+          <div className="zing-step"><div className="zing-step-n">STEP 2</div><div className="zing-step-t">Meet your team</div><div className="zing-step-d">Send a request to up to three matches.</div></div>
+          <div className="zing-step"><div className="zing-step-n">STEP 3</div><div className="zing-step-t">Practise your pitch</div><div className="zing-step-d">Rehearse with the Co-Pilot, then register.</div></div>
+        </div>
+      </section>
+      <div className="zing-gap-16" />
+      <section className="one-card" aria-labelledby="pc">
+        <div className="zing-cta">
+          <div><div className="zing-head2-title" id="pc">People who complement you</div><div className="one-sub">See how many members match this event. Names stay hidden until they accept.</div></div>
+          <Link className="one-btn" href="/zing/team">Open team match</Link>
+        </div>
         {zing?.removedAt && <p className="one-muted">Team match is switched off for your account.</p>}
       </section>
+      <div className="zing-gap-14" />
+      <div className="zing-links-row">
+        <Link className="one-btn one-btn-ghost" href="/zing/saved">Saved and alerts</Link>
+      </div>
     </>
   );
 }
