@@ -907,3 +907,15 @@ a.rep-row:hover { background: var(--bg); }
 .m-pills.hk-pills a { padding: 9px 16px; background: var(--surface); color: var(--text); border: 1px solid var(--one-border); }
 .m-pills.hk-pills a.m-pill-on { background: var(--one-green-tint); color: var(--dos-primary-dark); border-color: color-mix(in srgb, var(--dos-primary-dark) 40%, transparent); }
 .zing-two.hk-int { grid-template-columns: 1.6fr 1fr; gap: 20px; }
+
+/* Student Notifications (board 13) */
+.m-notes-grid h1 + p { font-size: 13px; line-height: 1.5; }
+.m-notes { border-radius: 16px; box-shadow: none; overflow: hidden; }
+.m-notes li { align-items: flex-start; }
+.m-notes li strong { font-weight: 600; }
+.m-notes li .one-mono { font-size: 11px; }
+.m-notes .m-dot { margin-top: 6px; background: var(--dos-primary-dark); }
+.m-notes .m-dot-blue { background: var(--dos-accent); }
+.m-notes .m-dot-amber { background: var(--one-amber); }
+.m-notes .m-dot-off { background: var(--one-border); }
+.m-notes-side .m-rows li { border-top: 0; border-bottom: 1px solid var(--one-border); font-size: 13.5px; }
