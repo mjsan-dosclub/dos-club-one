@@ -186,3 +186,4 @@
 - DC-150: College admin fully in launch scope; boards 89-92 (Students, Student panel, Sessions, Session detail) drawn as proposal; open OQ-94..98; design only
 - DC-151: owner answers OQ-94..98; College boards 89-93 approved for build (Students, Student panel, Sessions, Session detail, chapter end banner); UI instruction issued for Overview, Reports, Students, Sessions
 - DC-152: board 85 College import unchanged and approved for build; OQ-71 closed as drawn
+- Student UI only, boards 73, 74, 10, 11, 12 restyled to board values (Connect, Saved and alerts rebuilt, event detail, certificates 3-col, community spacing); no logic change; verify green, ui specs 12/12. Computer-style specs and shots for these boards still to add (DC-149).

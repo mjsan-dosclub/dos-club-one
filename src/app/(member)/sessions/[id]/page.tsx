@@ -54,7 +54,7 @@ export default async function SessionPage({ params, searchParams }: { params: Pr
           {d.attendance && (
             <section className="one-card">
               <span className="one-eyebrow">Your attendance</span>
-              <h2 className="m-big">{Math.round(d.attendance.minutes)} minutes</h2>
+              <h2 className="m-att-min">{Math.round(d.attendance.minutes)} minutes</h2>
               <p className="m-gap"><span className={`one-badge ${d.attendance.status === "present" ? "one-badge-ok" : d.attendance.status === "partial" ? "one-badge-warn" : "one-badge-muted"}`}>{statusLabel({ status: d.attendance.status, minutes: d.attendance.minutes }).split(" · ")[0]}</span></p>
               {d.attendance.certificate === "download" && <p className="m-gap"><Link className="one-btn one-btn-block" href="/certificates">Download certificate</Link></p>}
             </section>

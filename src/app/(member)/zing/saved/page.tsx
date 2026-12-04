@@ -3,7 +3,8 @@ import { requireMember } from "@/server/member-auth";
 import { activeInterests, getZing, savedHackathons } from "@/server/zing";
 import { GROUPS } from "@/server/zing-lists";
 import { ZingHead } from "../zing-head";
-import { HackTile } from "../ui";
+import { dayText } from "../ui";
+import { SaveButton } from "../save-button";
 import { AlertSwitch, FollowChip } from "./controls";
 
 export const metadata = { title: { absolute: "Saved and alerts · DOS Club One" } };
@@ -21,16 +22,38 @@ export default async function SavedPage() {
   const me = await requireMember();
   const [saved, interests, { zing, interestIds }] = await Promise.all([savedHackathons(me.memberId), activeInterests(), getZing(me.memberId)]);
   const z = zing as unknown as Record<string, boolean> | null;
+  const left = (c: (typeof saved)[number]) => `${c.formatLabel} · ${c.endsOn < new Date().toISOString().slice(0, 10) ? "ended" : dayText(c.startsOn)}`;
   return (
     <>
       <ZingHead title="Saved and alerts" sub="Keep what you love. Hear about new ones that fit, never too often." />
-      <h2>Saved hackathons</h2>
-      <p className="one-muted">Your shortlist. We remind you before each deadline.</p>
-      {saved.length === 0 ? <section className="one-card"><h3>No bookmarks yet</h3><p>Tap the star on any hackathon to keep it here.</p><Link className="one-btn" href="/zing">Find your zing</Link></section> : <div className="zing-grid">{saved.map((c) => <HackTile key={c.id} c={c} showReasons={false} />)}</div>}
-      <section className="one-card"><h2 style={{ marginTop: 0 }}>Interests you follow</h2><p className="one-help">Follow a theme or tech and every new matching hackathon is pushed to you.</p>
-        {GROUPS.filter(([g]) => g !== "LEVEL").map(([g, label]) => <div key={g}><div className="one-eyebrow">{label}</div><div className="zing-chips">{interests.filter((i) => i.group === g).map((i) => <FollowChip key={i.id} id={i.id} name={i.name} on={interestIds.includes(i.id)} />)}</div></div>)}</section>
-      <section className="one-card"><h2 style={{ marginTop: 0 }}>Push alerts</h2><p className="one-help">You are in charge. Turn any of these off at any time.</p>
-        {ALERTS.map(([k, t, d, def]) => <AlertSwitch key={k} k={k} title={t} hint={d} on={z ? z[k]! : def} />)}</section>
+      <div className="zing-saved">
+        <div>
+          <section className="one-card zing-card-24">
+            <div className="zing-head2-title">Saved hackathons</div>
+            <div className="one-sub">Your shortlist. We remind you before each deadline.</div>
+            <div className="zing-gap-6" />
+            {saved.length === 0 ? <div className="zing-saved-row"><div><div className="zing-state-t">No bookmarks yet</div><div className="one-sub">Tap the bookmark on any hackathon to keep it here.</div></div><Link className="one-btn" href="/zing">Find your zing</Link></div> : saved.map((c) => (
+              <div key={c.id} className="zing-saved-row">
+                <div><div className="zing-saved-t">{c.title}</div><div className="zing-saved-d">{left(c)}</div></div>
+                <div className="zing-saved-act"><span className={c.regStatus === "OPEN" ? "one-badge one-badge-ok" : c.regStatus === "UPCOMING" ? "one-badge one-badge-info" : "one-badge one-badge-muted"}>{c.regLabel}</span><SaveButton id={c.id} saved={c.saved} /></div>
+              </div>))}
+          </section>
+          <div className="zing-gap-16" />
+          <section className="one-card zing-card-24">
+            <div className="zing-head2-title">Interests you follow</div>
+            <div className="one-sub">Follow a theme or tech and every new matching hackathon is pushed to you.</div>
+            {GROUPS.filter(([g]) => g !== "LEVEL").map(([g, label]) => <div key={g}><div className="zing-gap-12" /><div className="one-eyebrow">{label}</div><div className="zing-interest-chips">{interests.filter((i) => i.group === g).map((i) => <FollowChip key={i.id} id={i.id} name={i.name} on={interestIds.includes(i.id)} />)}</div></div>)}
+          </section>
+        </div>
+        <div>
+          <section className="one-card zing-card-24">
+            <div className="zing-head2-title">Push alerts</div>
+            <div className="one-sub">You are in charge. Turn any of these off at any time.</div>
+            <div className="zing-gap-6" />
+            {ALERTS.map(([k, t, d, def]) => <AlertSwitch key={k} k={k} title={t} hint={d} on={z ? z[k]! : def} />)}
+          </section>
+        </div>
+      </div>
     </>
   );
 }
