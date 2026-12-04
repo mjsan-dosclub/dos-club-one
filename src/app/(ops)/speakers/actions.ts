@@ -27,7 +27,7 @@ export async function saveSpeakerAction(id: number | null, _p: SpeakerState, fd:
     throw e;
   }
   revalidatePath("/speakers");
-  redirect(`/speakers?saved=${id === null ? "created" : "updated"}`);
+  redirect(id === null ? "/speakers?saved=created" : `/speakers/${id}/edit?saved=updated`); // board 29b: after a save the edit page stays open with the green notice
 }
 
 export async function featureSpeakerAction(id: number, featured: boolean): Promise<SpeakerState> {

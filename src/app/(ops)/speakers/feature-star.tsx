@@ -14,7 +14,7 @@ export function FeatureStar({ id, name, featured }: { id: number; name: string; 
         aria-label={`${on ? "Remove" : "Mark"} ${name} as featured`} title={on ? "Featured on the home page" : "Mark as featured"}
         onClick={() => start(async () => { const next = !on; setOn(next); const r = await featureSpeakerAction(id, next); if (r.error) { setOn(!next); setError(r.error); } else setError(""); })}
       >
-        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" /></svg>
+        <svg width={on ? 16 : 18} height={on ? 16 : 18} viewBox="0 0 24 24" aria-hidden="true" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" /></svg>
       </button>
       {error && <span role="alert" className="one-error">{error}</span>}
     </>

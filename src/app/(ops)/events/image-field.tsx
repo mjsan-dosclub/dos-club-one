@@ -8,7 +8,7 @@ import { CropDialog } from "./crop-dialog";
 // The browser sends the cropped picture, the server checks the real file type and crops again to the exact shape. The form only sends this field when it changed.
 const MAX_MB = 10;
 
-export function ImageField({ name, label, hint, kind, current, error, mark, placeholder }: { name: string; label: string; hint: string; kind: ImageKind; current: string; error?: string; mark?: React.ReactNode; placeholder?: string }) {
+export function ImageField({ name, label, hint, kind, current, error, mark, placeholder, row }: { name: string; label: string; hint: string; kind: ImageKind; current: string; error?: string; mark?: React.ReactNode; placeholder?: string; row?: { initials: string; note: string } }) {
   const [value, setValue] = useState<string | null>(null); // null = unchanged
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
@@ -51,6 +51,23 @@ export function ImageField({ name, label, hint, kind, current, error, mark, plac
   }
 
   const fileInput = <input id={`${name}-file`} ref={input} type="file" accept="image/jpeg,image/png,image/webp" className={shown ? "sr-only" : "ef-drop-input"} disabled={busy} onChange={(e) => choose(e.target.files?.[0])} />;
+  if (row) {
+    // Board 29b: a round picture (or the initials), Choose photo, Remove photo and one line of help, all on one row.
+    return (
+      <div className="sp-photo-block">
+        <div className="sp-photo-row">
+          {value !== null && <input type="hidden" name={name} value={value} />}
+          {shown ? <Image src={shown} alt={label} unoptimized width={80} height={80} className="sp-photo-lg" /> : <span className="sp-photo-lg" aria-hidden="true">{row.initials}</span>}
+          {fileInput}
+          <button type="button" className="one-btn one-btn-ghost" disabled={busy} onClick={() => input.current?.click()}>Choose photo</button>
+          <button type="button" className="one-btn one-btn-link" disabled={busy} onClick={() => setValue("")}>Remove photo</button>
+          <span className="sp-photo-note">{row.note}</span>
+        </div>
+        {(busy || error || msg) && <div className={error || msg ? "one-error" : "one-help"} role={msg ? "alert" : undefined}>{busy ? "Uploading…" : error ?? msg}</div>}
+        {pending && <CropDialog file={pending.file} src={pending.src} aspect={1} round title={`Crop ${label.toLowerCase()}`} onDone={upload} onCancel={close} />}
+      </div>
+    );
+  }
   return (
     <div className="one-field">
       <label htmlFor={`${name}-file`}>{placeholder ? <>{hint}{mark}</> : label}</label>

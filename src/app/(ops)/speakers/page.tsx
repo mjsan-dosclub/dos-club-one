@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { FlashNotice } from "@/components/admin/chrome";
-import { DataTable } from "@/components/admin/data-table";
 import { HttpError } from "@/server/http";
 import { requirePageAdmin } from "@/server/page-auth";
 import { listSpeakers, speakerDomainChoices } from "@/server/speakers";
@@ -32,33 +31,34 @@ export default async function SpeakersPage({ searchParams }: { searchParams: Pro
   const exportQs = new URLSearchParams(Object.entries(query).filter((e): e is [string, string] => !!e[1] && e[0] !== "page")).toString();
   return (
     <>
-      <PageHead title="Speakers" sub="One record per speaker. A change here, including the photo, updates every event that lists them. Star a speaker to show them first (in random order) on the home page.">
-        <Link className="one-btn" href="/speakers/new">New speaker</Link>
+      <PageHead title="Speakers" sub="One record per speaker. A change here, including the photo, updates the home page, episodes, speakers page and registration panel. Speakers are never deleted; hide them from the website instead. Star a speaker to show them first (in random order) on the home page.">
+        <Link className="one-btn sp-new" href="/speakers/new">New speaker</Link>
       </PageHead>
       <FlashNotice text={saved ? (SAVED[saved] ?? null) : null} dismissHref="/speakers" />
       <FilterBar fields={fields} q={query} action="/speakers" exportHref={`/speakers/export?${exportQs}`} />
       {error && <div role="alert" className="one-error" style={{ margin: "12px 0" }}>{error}</div>}
-      <div style={{ marginTop: 16 }}>
-        <DataTable
-          caption="Speakers" base="/speakers" q={query} sort={query.sort ?? "name"} rows={list?.data ?? []} getKey={(r) => `${r.id}:${r.updated_at}:${r.is_featured}`} empty="No speakers yet." startIndex={list ? (list.page - 1) * list.page_size : 0}
-          columns={[
-            { header: "Photo", width: "0.8fr", render: (r) => <SpeakerPhoto src={photoOf(r)} name={r.name} /> },
-            { header: "Name", width: "2.4fr", sort: { asc: "name", desc: "name_desc" }, render: (r) => (
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <FeatureStar id={r.id} name={r.name} featured={r.is_featured} />
-                <div>
-                  <Link href={`/speakers/${r.id}/edit`} className="dt-name">{[r.honorific, r.name].filter(Boolean).join(" ")}</Link>
-                  {r.episodes > 0 && <div className="one-muted dt-sub">{r.episodes} episode{r.episodes === 1 ? "" : "s"}</div>}
-                </div>
-              </div>
-            ) },
-            { header: "Role", width: "2fr", render: (r) => [r.designation, r.company].filter(Boolean).join(", ") || "—" },
-            { header: "Domains", width: "2fr", render: (r) => r.domain_labels.join(", ") || "—" },
-            { header: "Website", width: "1fr", render: (r) => (r.is_published ? "Shown" : "Hidden") },
-            { header: "Updated", width: "1.2fr", sort: { asc: "updated_asc", desc: "updated_desc" }, render: (r) => r.updated_at.slice(0, 10) },
-            { header: "Actions", width: "1fr", render: (r) => <Link className="dt-name" href={`/speakers/${r.id}/edit`}>Edit</Link> },
-          ]}
-        />
+      <div className="sp-wrap">
+        <div className="sp-table" role="table" aria-label="Speakers">
+          <div className="sp-th" role="row">
+            <div role="columnheader">Photo</div>
+            <div role="columnheader">{query.sort === "name" || !query.sort ? <Link href={`/speakers?${new URLSearchParams({ ...query, sort: "name_desc" }).toString()}`}>Name</Link> : <Link href={`/speakers?${new URLSearchParams({ ...query, sort: "name" }).toString()}`}>Name</Link>}</div>
+            <div role="columnheader">Role</div>
+            <div role="columnheader">Domains</div>
+            <div role="columnheader">Website</div>
+            <div role="columnheader" />
+          </div>
+          {(list?.data ?? []).length === 0 && <div className="sp-empty">No speakers yet.</div>}
+          {(list?.data ?? []).map((r) => (
+            <div key={`${r.id}:${r.updated_at}:${r.is_featured}`} className="sp-row" role="row">
+              <div><SpeakerPhoto src={photoOf(r)} name={r.name} /></div>
+              <div className="sp-name"><FeatureStar id={r.id} name={r.name} featured={r.is_featured} /><b>{[r.honorific, r.name].filter(Boolean).join(" ")}</b></div>
+              <div>{[r.designation, r.company].filter(Boolean).join(", ") || "—"}</div>
+              <div>{r.domain_labels.join(", ") || "—"}</div>
+              <div><span className={`sp-pill ${r.is_published ? "sp-pill-on" : "sp-pill-off"}`}>{r.is_published ? "Shown" : "Hidden"}</span></div>
+              <div><Link className="one-btn one-btn-ghost" href={`/speakers/${r.id}/edit`}>Edit</Link></div>
+            </div>
+          ))}
+        </div>
         {list && <Pager page={list} base="/speakers" q={query} />}
       </div>
     </>
