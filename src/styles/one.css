@@ -515,9 +515,8 @@ textarea.one-input { min-height: 0; padding: 10px 14px; line-height: 1.4; }
 .m-profile .profile-aside { position: sticky; top: 16px; padding: 22px; }
 .m-big { font-size: 30px; font-weight: 600; margin: 6px 0 8px; }
 .m-linkrow { all: unset; display: flex; justify-content: space-between; gap: 8px; width: 100%; box-sizing: border-box; font-size: 13.5px; padding: 3px 0; cursor: pointer; color: var(--text); }
-.fold-list { padding: 8px 24px; }
+.fold-list { padding: 24px; }
 .fold { border-bottom: 1px solid var(--one-border); }
-.fold:last-child { border-bottom: 0; }
 .fold-row { display: flex; align-items: center; gap: 14px; padding: 14px 0; }
 .fold-t { font-weight: 600; font-size: 14.5px; }
 .fold-body { padding: 4px 0 20px; }
