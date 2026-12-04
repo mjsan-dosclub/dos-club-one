@@ -56,3 +56,13 @@ export async function renewalStatus(memberId: string, id: string) {
   if (!row) throw new HttpError(404, "Unknown renewal.");
   return { status: row.status, renewedUntil: row.status === "PAID" ? row.termEnd.toISOString().slice(0, 10) : null };
 }
+
+/** The Open Source Friday payment page for a renewal: RENEWAL_PAY_URL with the reference added (DC-194). The page opens in a new tab. */
+export function renewalPayUrl(id: string, base = process.env.RENEWAL_PAY_URL): string {
+  if (!base) throw new HttpError(503, "Renewal payment is not set up yet.");
+  let u: URL;
+  try { u = new URL(base); } catch { throw new HttpError(503, "Renewal payment is not set up yet."); }
+  if (u.protocol !== "https:" && u.hostname !== "localhost") throw new HttpError(503, "Renewal payment is not set up yet.");
+  u.searchParams.set("ref", id);
+  return u.toString();
+}

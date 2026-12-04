@@ -11,4 +11,4 @@ Cut order if late: Skills depth, Hackathons depth, PNG download, LinkedIn button
 | M6 | Hackathons, member library | tests | cut order applies |
 | M7 | Bug fixes only; production checklist | UAT | 12-15 Dec; live 1 Jan 2027 |
 Routes and tables: each milestone lists them in its first PR description; anything extra needs a DECISIONS row.
-Env vars the owner sets: DATABASE_URL, DIRECT_URL, APP_ENCRYPTION_KEY, RECOVERY_PEPPER, APP_ORIGIN, COOKIE_SECURE, CRON_SECRET, Google/Microsoft/GitHub sign-in IDs and secrets, Razorpay, Zoom Server-to-Server, email sender.
+Env vars the owner sets: DATABASE_URL, DIRECT_URL, APP_ENCRYPTION_KEY, RECOVERY_PEPPER, APP_ORIGIN, COOKIE_SECURE, CRON_SECRET, Google/Microsoft/GitHub sign-in IDs and secrets, Razorpay, RENEWAL_PAY_URL and RENEWAL_WEBHOOK_SECRET (DC-194), Zoom Server-to-Server, email sender.

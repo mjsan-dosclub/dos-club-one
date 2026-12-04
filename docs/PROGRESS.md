@@ -260,3 +260,5 @@
 - Renewal models added (DC-192, BIL-01, BIL-02): billing_settings, masters_claims, masters_claim_data, membership_renewals and migration 20261206130000_one_renewal. Tests pass on the local test database; owner must run prod:migrate.
 
 - Renewal server side (DC-193, REN-11 to REN-14): start, report, status in src/server/renewal.ts, 4 integration tests passing. Webhook route and pay URL wait on OQ-176; pages 94 and 95 next.
+
+- Renewal webhook and pay address (DC-194, REN-15, REN-16): POST /api/webhooks/renewal, renewalPayUrl. Owner sets RENEWAL_PAY_URL and RENEWAL_WEBHOOK_SECRET; the OSF site must sign its reports. Pages 94 and 95 next.

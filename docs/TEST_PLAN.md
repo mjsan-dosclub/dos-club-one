@@ -511,3 +511,5 @@
 | REN-12 | Master's gate on start | Start is refused while the claim is under review or not approved; approved prices Rs 1000. | I |
 | REN-13 | Payment report | Paid once, extends the term, later reports do not undo it; unknown reference 404. | I |
 | REN-14 | Not paid, cancelled, scope | Both are kept and a new click makes a fresh renewal; status shows only the member's own. | I |
+| REN-15 | Payment report endpoint | Needs the secret set (503), a valid HMAC signature of the raw body (401), a valid body (400) and a known reference (404); a good report marks it paid with the payment reference. | I |
+| REN-16 | Payment address | RENEWAL_PAY_URL plus the reference, https only; missing or bad means not set up. | I |

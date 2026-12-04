@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { db } from "@/lib/db";
 import { resetData } from "../helpers";
-import { memberLastDay, renewalStatus, reportRenewal, startRenewal } from "@/server/renewal";
+import { handleRenewalHook, sign } from "@/server/renewal-webhook";
+import { memberLastDay, renewalPayUrl, renewalStatus, reportRenewal, startRenewal } from "@/server/renewal";
 
 const NOW = new Date("2027-12-01T06:00:00Z"); // 1 Dec 2027 IST
 let a: string, b: string;
@@ -54,5 +55,27 @@ describe("renewal start, report and status (DC-193)", () => {
     const second = (await startRenewal(a, NOW)).id;
     expect(second).not.toBe(first);
     await expect(renewalStatus(b, second)).rejects.toMatchObject({ status: 404 });
+  });
+  it("REN-15 the payment site's report needs the right signature and a valid body; a good one marks the renewal paid", async () => {
+    const { id } = await startRenewal(a, NOW);
+    const secret = "test-secret";
+    const body = JSON.stringify({ ref: id, result: "PAID", paymentRef: "pay_9" });
+    expect((await handleRenewalHook({ rawBody: body, signature: sign(secret, body), secret: undefined })).status).toBe(503);
+    expect((await handleRenewalHook({ rawBody: body, signature: null, secret })).status).toBe(401);
+    expect((await handleRenewalHook({ rawBody: body, signature: sign("other", body), secret })).status).toBe(401);
+    expect((await handleRenewalHook({ rawBody: body + " ", signature: sign(secret, body), secret })).status).toBe(401); // body changed after signing
+    const bad = JSON.stringify({ ref: "nope", result: "PAID" });
+    expect((await handleRenewalHook({ rawBody: bad, signature: sign(secret, bad), secret })).status).toBe(400);
+    const unknown = JSON.stringify({ ref: "00000000-0000-4000-8000-000000000000", result: "PAID" });
+    expect((await handleRenewalHook({ rawBody: unknown, signature: sign(secret, unknown), secret })).status).toBe(404);
+    expect(await handleRenewalHook({ rawBody: body, signature: sign(secret, body), secret })).toEqual({ status: 200, body: { ok: true } });
+    expect(await renewalStatus(a, id)).toMatchObject({ status: "PAID" });
+    expect((await db.membershipRenewal.findUniqueOrThrow({ where: { id } })).reference).toBe("pay_9");
+  });
+  it("REN-16 the payment address is RENEWAL_PAY_URL plus the reference, https only; missing or bad means not set up", () => {
+    expect(renewalPayUrl("abc", "https://osf.example.test/pay?plan=renew")).toBe("https://osf.example.test/pay?plan=renew&ref=abc");
+    expect(() => renewalPayUrl("abc", undefined)).toThrow(/not set up/);
+    expect(() => renewalPayUrl("abc", "not a url")).toThrow(/not set up/);
+    expect(() => renewalPayUrl("abc", "http://osf.example.test/pay")).toThrow(/not set up/);
   });
 });
