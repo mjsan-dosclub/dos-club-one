@@ -49,10 +49,11 @@ export function InboxList({ initial, total, next: n0, query }: { initial: NotifR
   return (
     <div>
       {msg && <div role="alert" className="one-error">{msg}</div>}
+      <div className="one-card inbox-card">
       {groups.map(([label, rows]) => rows.length > 0 && (
         <section key={label} aria-label={label}><h2 className="inbox-group">{label}</h2>
           {rows.map((i) => (
-            <article key={i.id} className={`one-card inbox-row${i.read ? "" : " unread"}`}>
+            <article key={i.id} className={`inbox-row${i.read ? "" : " unread"}`}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div className="ops-bell-meta">{!i.read && <span className="ops-dot" aria-label="Unread" />}<span className="one-badge one-badge-muted">{i.moduleLabel}</span> {i.typeLabel} · {clock(i.createdAt)}{i.needsAction && <span className="one-badge"> Needs action</span>}</div>
                 <b>{i.title}</b><div className="one-muted">{i.body}</div>
@@ -60,7 +61,8 @@ export function InboxList({ initial, total, next: n0, query }: { initial: NotifR
               <div className="zing-actions"><button type="button" className="one-btn" onClick={() => open(i)}>{i.action}</button><button type="button" className="one-btn one-btn-ghost" aria-label={`Delete: ${i.title}`} onClick={() => ask(i)}>Delete</button></div>
             </article>))}
         </section>))}
-      <p className="one-muted" role="status">Showing {items.length} of {count} notifications</p>
+      </div>
+      <p className="one-muted" role="status" style={{ marginTop: 12 }}>Showing {items.length} of {count} notifications</p>
       {next && !failed && <button type="button" className="one-btn one-btn-ghost" disabled={loading} onClick={more}>{loading ? "Loading..." : "Load 20 more"}</button>}
       {failed && <div role="alert" className="one-error">We could not load more. <button type="button" className="one-btn" onClick={more}>Try again</button></div>}
       <dialog ref={dlg} className="inbox-dialog" aria-labelledby="del-h" onClose={() => setAsking(null)}>
@@ -78,9 +80,9 @@ export function ReadButtons() {
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();
   return (
-    <div className="zing-actions" style={{ justifyContent: "flex-end", marginBottom: 12 }}>
+    <div className="zing-actions">
       <button type="button" className="one-btn one-btn-ghost" onClick={() => dlg.current?.showModal()}>Delete all read</button>
-      <button type="button" className="one-btn" disabled={pending} onClick={() => start(async () => { await markAllReadAction(); router.refresh(); })}>Mark all as read</button>
+      <button type="button" className="one-btn one-btn-ghost" disabled={pending} onClick={() => start(async () => { await markAllReadAction(); router.refresh(); })}>Mark all as read</button>
       {msg && <span role="status" className="one-help">{msg}</span>}
       <dialog ref={dlg} className="inbox-dialog" aria-labelledby="dar-h">
         <h3 id="dar-h" style={{ marginTop: 0 }}>Delete all read notifications?</h3><p>Unread items and items that still need action are kept. The delete is written to the Audit log.</p>

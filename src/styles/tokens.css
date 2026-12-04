@@ -91,5 +91,7 @@
   --one-header-bg: rgb(255 255 255 / 0.95);
   --one-switch-off: #C9D6DD;
   --one-check-off: #B8C7CF;
+  --one-unread-bg: #F2F9FD;
+  --one-shadow-bell: 0 18px 48px rgb(16 34 43 / 0.18);
   --one-shadow-card: 0 8px 24px rgb(16 34 43 / 0.05);
 }

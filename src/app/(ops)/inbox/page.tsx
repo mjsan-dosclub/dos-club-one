@@ -19,9 +19,8 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const href = (o: Record<string, string | undefined>) => `/inbox?${new URLSearchParams(Object.entries<string | undefined>({ tab: q.tab === "all" ? undefined : q.tab, module: q.module, type: q.type, date: q.date, ...o }).filter((e): e is [string, string] => !!e[1])).toString()}`;
   return (
     <>
-      <PageHead title="Notifications" sub="Everything that needs a Super Admin, across Events, Hackathons and Platform." />
-      <ReadButtons />
-      <nav className="m-pills" aria-label="Notification tabs">
+      <PageHead title="Notifications" sub="Everything that needs a Super Admin, across Events, Hackathons and Platform."><ReadButtons /></PageHead>
+      <nav className="m-pills hk-pills" style={{ marginBottom: 14 }} aria-label="Notification tabs">
         <Link href={href({ tab: undefined })} className={q.tab === "all" ? "m-pill-on" : undefined}>All</Link>
         <Link href={href({ tab: "unread" })} className={q.tab === "unread" ? "m-pill-on" : undefined}>Unread · {n.unread}</Link>
         <Link href={href({ tab: "action" })} className={q.tab === "action" ? "m-pill-on" : undefined}>Needs action · {n.action}</Link>
@@ -34,7 +33,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
         <button className="one-btn" type="submit">Apply</button>
         {filtered && <Link className="one-btn one-btn-ghost" href={href({ module: undefined, type: undefined, date: undefined })}>Clear filters</Link>}
       </form>
-      <div className="zing-two">
+      <div className="zing-two inbox-two">
         <div>
           {first.total === 0 ? (
             <section className="one-card">{filtered || q.tab !== "all" || hasAny.total > 0 ? (<><h3>No notifications match</h3><p>Try removing a filter.</p><Link className="one-btn" href="/inbox">Clear filters</Link></>) : (<><h3>Nothing needs you</h3><p>All caught up. New notifications appear here and on the bell at once.</p></>)}</section>

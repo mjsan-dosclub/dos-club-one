@@ -654,15 +654,15 @@ textarea.one-input { min-height: 0; padding: 10px 14px; line-height: 1.4; }
 /* Super Admin notifications (canvas 77, 78) */
 .ops-bell-wrap { position: relative; }
 button.ops-bell { cursor: pointer; padding: 0; }
-.ops-bell-pop { position: absolute; right: -72px; top: 46px; width: min(430px, 92vw); background: var(--surface); border: 1px solid var(--one-border); border-radius: 18px; box-shadow: var(--shadow-pop); z-index: 20; overflow: hidden; }
+.ops-bell-pop { position: absolute; right: -72px; top: 46px; width: min(430px, 92vw); background: var(--surface); border: 1px solid var(--one-border); border-radius: 18px; box-shadow: var(--one-shadow-bell); z-index: 20; overflow: hidden; }
 .ops-bell-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px 10px; }
 .ops-bell-tabs { display: flex; gap: 6px; padding: 0 18px 12px; flex-wrap: wrap; }
 .ops-bell-tabs button { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--one-border); background: var(--surface); font-size: 13px; cursor: pointer; }
 .ops-bell-tabs button.on, .ops-bell-tabs button[aria-selected="true"] { background: var(--one-green-tint); color: var(--dos-primary-dark); font-weight: 600; }
 .ops-bell-list { border-top: 1px solid var(--one-border); max-height: 420px; overflow-y: auto; }
 .ops-bell-item { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; padding: 14px 18px; border: 0; border-bottom: 1px solid var(--one-border); background: var(--surface); cursor: pointer; font: inherit; }
-.ops-bell-item.unread, .inbox-row.unread { background: var(--accent-wash); }
-.ops-bell-item > span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ops-bell-item.unread, .inbox-row.unread { background: var(--one-unread-bg); }
+.ops-bell-item > span { display: flex; flex-direction: column; gap: 0; min-width: 0; }
 .ops-bell-meta { font-size: 12px; color: var(--text-muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .ops-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--dos-accent); flex: none; margin-top: 6px; }
 .ops-bell-empty { padding: 24px 18px; color: var(--text-muted); font-size: 13px; }
@@ -670,7 +670,6 @@ button.ops-bell { cursor: pointer; padding: 0; }
 .inbox-filters { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; padding: 16px 20px; margin: 14px 0; }
 .inbox-filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; }
 .inbox-group { font-size: 15px; margin: 18px 0 8px; }
-.inbox-row { display: flex; gap: 16px; align-items: center; padding: 16px 20px; margin-bottom: 8px; }
 .inbox-dialog { border: 1px solid var(--one-border); border-radius: 18px; padding: 24px; max-width: 420px; }
 .inbox-dialog::backdrop { background: var(--scrim); }
 
@@ -919,3 +918,18 @@ a.rep-row:hover { background: var(--bg); }
 .m-notes .m-dot-amber { background: var(--one-amber); }
 .m-notes .m-dot-off { background: var(--one-border); }
 .m-notes-side .m-rows li { border-top: 0; border-bottom: 1px solid var(--one-border); font-size: 13.5px; }
+
+/* Super Admin bell and Notifications (boards 77, 78) */
+.ops-bell-head b { font-size: 17px; font-weight: 600; }
+.ops-bell-head .one-link { font-size: 13px; font-weight: 600; color: var(--dos-accent); }
+.ops-bell-item b, .inbox-row b { display: block; font-size: 14px; font-weight: 600; margin-top: 6px; }
+.ops-bell-item .one-muted, .inbox-row .one-muted { display: block; font-size: 13px; line-height: 1.45; margin-top: 2px; }
+.ops-bell-foot { background: var(--bg); }
+.inbox-filters { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 12px; align-items: end; padding: 18px; margin: 0 0 16px; }
+.inbox-filters label { display: block; font-size: 13px; font-weight: 600; }
+.inbox-filters .one-input { display: block; margin-top: 6px; min-height: 0; padding: 12px 14px; color: var(--text-muted); font-weight: 400; }
+.inbox-two { display: grid; grid-template-columns: 1.9fr 1fr; gap: 20px; align-items: start; }
+.inbox-card { padding: 0; overflow: hidden; }
+.inbox-card .inbox-group { margin: 0; padding: 10px 18px; font-family: var(--font-code); font-size: 11px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); background: var(--bg); border-bottom: 1px solid var(--one-border); }
+.inbox-row { display: flex; gap: 12px; align-items: flex-start; padding: 14px 18px; margin: 0; border-bottom: 1px solid var(--one-border); background: var(--surface); }
+.inbox-row .ops-bell-meta { margin: 0; }

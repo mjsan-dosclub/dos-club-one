@@ -96,6 +96,7 @@ Paste this block into FACTS.md after F3.13 (the source is the canvas, owner-appr
 | F3.26 | Muted text on DOS Club One screens (DESIGN-SPEC; one digit from F3.8) | `#5B6F7A` |
 | F3.27 | Switch off track (DESIGN-SPEC section 4, owner approval 3 Dec 2026) | `#C9D6DD` |
 | F3.28 | Unchecked checklist circle border (canvas board 86, owner approval 3 Dec 2026) | `#B8C7CF` |
+| F3.29 | Unread notification row wash (canvas boards 77 and 78, owner approval 4 Dec 2026) | `#F2F9FD` |
 
 Notes: the canvas muted text is `#5B6F7A`; FACTS F3.8 has `#5B6F79` (one digit apart), so the build uses F3.8. The canvas uses `#2F8A36` (F3.4) as the button fill with white text; F3.4 is "large/bold text only" (4.37:1), so the 12.5px button labels are below 4.5:1. The owner chose this look in the canvas.
 These also settle the open D3 item (danger and warning hues) in tokens.css.

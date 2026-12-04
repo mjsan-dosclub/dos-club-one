@@ -398,3 +398,4 @@
 | DSH-02 | Hackathons forms design | Computed styles of the built add, review, library and templates pages equal boards 62, 61b, 63 and 63b at 1280px | E |
 | DSH-03 | Hackathons reports and interests design | Computed styles of the built Member reports and Interest master pages equal boards 75 and 76 at 1280px | E |
 | DSNO-01 | Student Notifications design | Computed styles of the built student Notifications page equal board 13 at 1280px | E |
+| DSNA-01 | Super Admin notifications design | Computed styles of the built bell panel and the Notifications page equal boards 78 and 77 at 1280px | E |

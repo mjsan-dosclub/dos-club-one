@@ -12,6 +12,9 @@ async function main() {
   for (const [i, [title, state, source]] of ([["Hackonomics 2027", "APPROVED", "MANUAL"], ["Hacksprint 3.0", "APPROVED", "BULK"], ["Hack Nexus 2027", "APPROVED", "BULK"], ["Synapase 3.0", "NEEDS_REVIEW", "BULK"], ["ELUCode 7", "NEEDS_REVIEW", "MANUAL"]] as const).entries()) {
     await db.hackathonEvent.create({ data: { ...base, title, state, source, officialUrl: `https://example.test/ui-${i}`, prizeKind: i === 0 ? "AMOUNT" : "NOT_ANNOUNCED", currency: i === 0 ? "USD" : null, prizeValue: i === 0 ? 20000 : null } });
   }
+  await db.adminNotification.deleteMany({ where: { adminId: admin.id, taskKey: { startsWith: "ui-" } } });
+  const notes: [string, string, string, boolean, boolean][] = [["MEMBER_REPORT", "Asked for a phone number or photo", "Report R-0412 on Sample Hackathon One needs review", true, false], ["SCRAPED_WAITING", "4 scraped hackathons are waiting", "From Devfolio and Unstop, not yet published", true, false], ["SPEAKER_PITCH", "New speaker pitch received", "A pitch arrived for a future Friday session", false, true]];
+  for (const [i, [type, title, body, needsAction, read]] of notes.entries()) await db.adminNotification.create({ data: { adminId: admin.id, type, title, body, href: "/hackathons", needsAction, taskKey: `ui-${i}`, readAt: read ? new Date() : null, createdAt: new Date(Date.now() - (i + 1) * 600_000) } });
   const token = randomBytes(32).toString("base64url");
   const now = new Date();
   await db.session.create({ data: { id: createHash("sha256").update(token).digest("hex"), adminId: admin.id, mfaPassed: true, createdAt: now, lastSeenAt: now, expiresAt: new Date(now.getTime() + 3600_000) } });
