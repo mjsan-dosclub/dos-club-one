@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 // DSC-01 to DSC-02: the built College pages against their canvas boards (computed styles at 1280px) and the screenshots for docs/shots.
 const TEST_DB = process.env.TEST_DATABASE_URL ?? "postgresql://dos:dos-local-only@127.0.0.1:54329/dos_test";
-const token = () => execSync("npx tsx e2e/ui-college-fixture.ts", { env: { ...process.env, DATABASE_URL: TEST_DB }, encoding: "utf8" }).match(/TOKEN:(\S+)/)![1]!;
+const token = (bannerDays?: number) => execSync("npx tsx e2e/ui-college-fixture.ts", { env: { ...process.env, DATABASE_URL: TEST_DB, ...(bannerDays === undefined ? {} : { BANNER_DAYS: String(bannerDays) }) }, encoding: "utf8" }).match(/TOKEN:(\S+)/)![1]!;
 type Px = Record<string, string>;
 const style = (page: Page, selector: string, props: string[], nth = 0): Promise<Px> =>
   page.evaluate(([sel, ps, i]) => {
@@ -183,4 +183,40 @@ test("DSC-06 Reports matches board 21 at 1280px", async ({ page }) => {
   expect.soft(await style(page, ".cs-table .cs-row:not(.cs-th)", ["padding-top", "padding-left", "font-size", "border-bottom-color"])).toEqual({ "padding-top": "12px", "padding-left": "16px", "font-size": "13.5px", "border-bottom-color": BORDER });
   await expect(page.getByText("Time is counted to the second.")).toBeVisible();
   await page.screenshot({ path: "docs/shots/21-built.png", fullPage: true });
+});
+
+const TINT = { info: "rgb(227, 243, 250)", warn: "rgb(251, 241, 221)", danger: "rgb(251, 233, 231)" };
+const ICON = { info: "rgb(21, 147, 195)", warn: "rgb(183, 121, 31)", danger: "rgb(192, 57, 43)" };
+
+test("DSC-07 Chapter end banner matches board 93 at 1280px; Dismiss for today hides it; the last day and ended cannot be dismissed", async ({ page, context }) => {
+  const cases: [number, "info" | "warn" | "danger", string, boolean][] = [[30, "info", "Your chapter ends in 30 days", true], [7, "warn", "Your chapter ends in 7 days", true], [1, "warn", "Your chapter ends tomorrow", false], [-1, "danger", "Your chapter has ended", false]];
+  for (const [days, tone, title, dismissible] of cases) {
+    await context.clearCookies();
+    await context.addCookies([{ name: "dos_session", value: token(days), url: "http://localhost:3100" }]);
+    await page.goto("/college/students");
+    await expect(page.getByText(title, { exact: true })).toBeVisible();
+    expect.soft(await style(page, ".cb .one-notice", ["border-radius", "padding-top", "padding-left", "column-gap", "background-color"])).toEqual({ "border-radius": "14px", "padding-top": "12px", "padding-left": "14px", "column-gap": "12px", "background-color": TINT[tone] });
+    expect.soft(await style(page, ".cb .one-notice-icon", ["width", "height", "border-radius", "background-color", "font-size", "font-weight"])).toEqual({ width: "22px", height: "22px", "border-radius": "50%", "background-color": ICON[tone], "font-size": "13px", "font-weight": "700" });
+    expect.soft(await style(page, ".cb .one-notice b", ["font-size", "font-weight"])).toEqual({ "font-size": "14px", "font-weight": "600" });
+    expect.soft(await style(page, ".cb .one-notice span", ["font-size", "line-height", "color", "margin-top"])).toEqual({ "font-size": "13px", "line-height": "18.85px", color: MUTED, "margin-top": "2px" });
+    // above the page title
+    const bannerBox = (await page.locator(".cb").boundingBox())!, titleBox = (await page.getByRole("heading", { level: 1 }).first().boundingBox())!;
+    expect(bannerBox.y, `banner at ${bannerBox.y}, title at ${titleBox.y}`).toBeLessThan(titleBox.y);
+    if (days === 30) await page.screenshot({ path: "docs/shots/93-built.png", fullPage: true });
+    if (!dismissible) { await expect(page.getByRole("button", { name: "Dismiss for today" })).toHaveCount(0); continue; }
+    expect.soft(await style(page, ".cb-act", ["margin-top", "column-gap"])).toEqual({ "margin-top": "12px", "column-gap": "10px" });
+    expect.soft(await style(page, ".cb-act .one-btn", BTN_KEYS)).toEqual(BTN);
+    await page.getByRole("button", { name: "Dismiss for today" }).click();
+    await expect(page.getByText(title, { exact: true })).toHaveCount(0);
+    await page.goto("/college/seats"); // every College page, same day
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByText(title, { exact: true })).toHaveCount(0);
+  }
+  // it shows on the other College pages too (not dismissed here)
+  await context.clearCookies();
+  await context.addCookies([{ name: "dos_session", value: token(7), url: "http://localhost:3100" }]);
+  for (const path of ["/college", "/college/students", "/college/seats", "/college/sessions", "/college/reports"]) {
+    await page.goto(path);
+    await expect(page.getByText("Your chapter ends in 7 days", { exact: true })).toBeVisible();
+  }
 });

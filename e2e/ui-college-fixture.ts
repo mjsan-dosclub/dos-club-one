@@ -11,7 +11,12 @@ async function main() {
   await db.adminUser.deleteMany({ where: { email } });
   await db.member.deleteMany({ where: { email: { endsWith: "@ui-college.example.test" } } });
   await db.chapter.deleteMany({ where: { name: "UI Sample College of Engineering" } });
-  const chapter = await db.chapter.create({ data: { name: "UI Sample College of Engineering", seats: 75, startsOn: new Date("2026-11-01"), endsOn: new Date("2027-10-30"), adminName: "Dr. Sample", adminEmail: email } });
+  // BANNER_DAYS (e2e): the chapter ends that many days from today (negative: ended), for the chapter end banner.
+  const days = process.env.BANNER_DAYS;
+  const today = new Date(`${new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" })}T00:00:00Z`);
+  const endsOn = days == null ? new Date("2027-10-30") : new Date(today.getTime() + Number(days) * 86_400_000);
+  const startsOn = days == null ? new Date("2026-11-01") : new Date(endsOn.getTime() - 364 * 86_400_000);
+  const chapter = await db.chapter.create({ data: { name: "UI Sample College of Engineering", seats: 75, startsOn, endsOn, adminName: "Dr. Sample", adminEmail: email } });
   const admin = await db.adminUser.create({ data: { email, name: "Dr. Sample", role: "COLLEGE_ADMIN", passwordHash: "x", totpEnabled: true } });
   await db.chapterAdmin.create({ data: { adminUserId: admin.id, chapterId: chapter.id } });
   const people: [string, string, "ACTIVE" | "INVITED" | "DEACTIVATED", string][] = [["Meena Ramesh", "meena.r", "ACTIVE", "3rd year"], ["Arun K.", "arun.k", "ACTIVE", "2nd year"], ["Divya S.", "divya.s", "ACTIVE", "3rd year"], ["Karthik P.", "karthik.p", "INVITED", "4th year"], ["Sana M.", "sana.m", "ACTIVE", "1st year"], ["Rohit V.", "rohit.v", "ACTIVE", "2nd year"], ["Priya N.", "priya.n", "DEACTIVATED", "3rd year"]];

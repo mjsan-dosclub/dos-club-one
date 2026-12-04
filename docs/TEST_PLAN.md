@@ -439,3 +439,7 @@
 | CSO-04 | Reports CSV | Past sessions only, own students only, logged and watermarked | I |
 | DSC-05 | Overview design | Computed styles of the built Overview equal board 19 at 1280px; screenshot docs/shots/19-built.png | E |
 | DSC-06 | Reports design | Computed styles of the built Reports page equal board 21 at 1280px; screenshot docs/shots/21-built.png | E |
+| CBN-01 | Banner at 30 days | No banner before 30 days; blue info from 30 to 8 days with the board's copy; dismissible | U |
+| CBN-02 | Banner at 7 days and the last days | Amber from 7 days, dismissible; at 1 day and on the end date it cannot be dismissed | U |
+| CBN-03 | Banner after the end | Red, cannot be dismissed, shows the student line | U |
+| DSC-07 | Chapter end banner design and dismiss | Computed styles equal board 93 at 1280px for the four banners; Dismiss for today hides it for the rest of the day; the last day and ended banners have no Dismiss; screenshot docs/shots/93-built.png | E |

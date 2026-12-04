@@ -1213,3 +1213,8 @@ button.one-badge[role="switch"] { border: 0; cursor: pointer; }
 .co-empty { margin-top: 10px; color: var(--text-muted); font-size: 13px; line-height: 1.5; }
 .cs-table-flat { box-shadow: none; }
 .cs-table-flat .cs-row { padding: 12px 16px; grid-template-columns: 2.4fr 1fr 1fr 1fr 1fr; }
+
+/* Chapter end banner (board 93) */
+.cb { margin-bottom: 18px; }
+.cb-act { margin-top: 12px; display: flex; gap: 10px; }
+.cb-act .one-btn { padding: 11px 20px; min-height: 0; line-height: normal; }
