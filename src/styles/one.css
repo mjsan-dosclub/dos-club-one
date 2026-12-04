@@ -1186,3 +1186,15 @@ button.one-badge[role="switch"] { border: 0; cursor: pointer; }
 .cs-page .one-btn { padding: 11px 20px; min-height: 0; line-height: normal; } /* DESIGN-SPEC section 4: padding 11px 20px, height follows the text */
 .college-header .one-app-user .one-btn { min-height: var(--ctl-h-sm); padding: 0 14px; }
 .cs-scrim { z-index: 7; } /* above the student panel */
+
+/* College Sessions (boards 91 and 92) */
+.cs-row-sessions { grid-template-columns: 2.2fr 1fr 1.3fr 0.7fr 0.7fr 0.7fr 0.8fr 0.9fr; }
+.cs-row-detail { grid-template-columns: 2.2fr 1fr 1fr 1.2fr; }
+.cs-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 18px; }
+.cs-tiles .one-card { padding: 18px; }
+.cs-tile-n { font-size: 26px; font-weight: 600; }
+.cs-wait { max-width: 560px; padding: 20px; }
+.cs-wait .one-eyebrow + div { font-size: 15px; font-weight: 600; margin-top: 8px; }
+.cs-wait p { margin: 0; }
+.cs-foot a.one-btn, .cs-foot .one-btn { text-decoration: none; }
+.cs-head .seat-actions { gap: 10px; } /* buttons in a row: gap 10px (DESIGN-SPEC section 4) */

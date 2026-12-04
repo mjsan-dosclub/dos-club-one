@@ -6,7 +6,7 @@ import { api } from "@/components/api";
 
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
 // Canvas 20 also lists Overview, Students, Sessions and Reports; they are added here when those pages exist (no dead links).
-const NAV = [{ label: "Students", href: "/college/students" }, { label: "Seats", href: "/college/seats" }];
+const NAV = [{ label: "Students", href: "/college/students" }, { label: "Seats", href: "/college/seats" }, { label: "Sessions", href: "/college/sessions" }];
 
 export function CollegeHeader({ name }: { name: string }) {
   const path = usePathname();

@@ -426,3 +426,10 @@
 | CST-08 | Privacy | No phone in the panel; only the chapter's own admin reads it; Super Admin is refused | I |
 | DSC-01 | Students list design | Computed styles of the built Students page equal board 89 at 1280px, plus the bulk bar of board 90; screenshot docs/shots/89-built.png | E |
 | DSC-02 | Student panel and confirmations design | Computed styles of the panel, the one-student confirm and the typed confirmation equal board 90 at 1280px; the button stays off until the words match; screenshot docs/shots/90-built.png | E |
+| CSN-01 | Sessions list | Present, Partial, Absent, Pending per session for the admin's own students only; Upcoming has no counts; report not in means all Pending | I |
+| CSN-02 | Report pending | Every student shows Pending, nobody Absent, even with partial data | I |
+| CSN-03 | Session detail rows | Status, time in session, certificate, search and status filter; other-chapter students never appear | I |
+| CSN-04 | Refusals | Upcoming session, a session before the chapter start, an unknown id and Super Admin are refused | I |
+| CSN-05 | Session CSVs | Own students only, emails included, formula cells escaped, logged and watermarked | I |
+| DSC-03 | Sessions list design | Computed styles of the built Sessions page equal board 91 at 1280px; Upcoming and Report pending rows; screenshot docs/shots/91-built.png | E |
+| DSC-04 | Session detail design | Computed styles equal board 92 at 1280px; the Waiting for the Zoom report card; an upcoming session is not found; screenshot docs/shots/92-built.png | E |

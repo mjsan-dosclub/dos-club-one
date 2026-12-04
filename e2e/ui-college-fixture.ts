@@ -15,7 +15,7 @@ async function main() {
   const admin = await db.adminUser.create({ data: { email, name: "Dr. Sample", role: "COLLEGE_ADMIN", passwordHash: "x", totpEnabled: true } });
   await db.chapterAdmin.create({ data: { adminUserId: admin.id, chapterId: chapter.id } });
   const people: [string, string, "ACTIVE" | "INVITED" | "DEACTIVATED", string][] = [["Meena Ramesh", "meena.r", "ACTIVE", "3rd year"], ["Arun K.", "arun.k", "ACTIVE", "2nd year"], ["Divya S.", "divya.s", "ACTIVE", "3rd year"], ["Karthik P.", "karthik.p", "INVITED", "4th year"], ["Sana M.", "sana.m", "ACTIVE", "1st year"], ["Rohit V.", "rohit.v", "ACTIVE", "2nd year"], ["Priya N.", "priya.n", "DEACTIVATED", "3rd year"]];
-  const old = await db.osfEpisodes.findMany({ where: { title: { in: ["Git workflows", "Testing basics", "Reading real code"] } }, select: { id: true } });
+  const old = await db.osfEpisodes.findMany({ where: { title: { in: ["Git workflows", "Testing basics", "Reading real code", "Pull request reviews"] } }, select: { id: true } });
   const oldIds = old.map((e) => e.id);
   await db.osfAttendanceParticipants.deleteMany({ where: { episode_id: { in: oldIds } } });
   await db.osfEpisodeRegistrations.deleteMany({ where: { episode_id: { in: oldIds } } });
@@ -27,6 +27,7 @@ async function main() {
     if (i > 0) await db.osfAttendanceSyncs.upsert({ where: { episode_id: e.id }, update: {}, create: { episode_id: e.id, meeting_uuid: `ui-${i}`, source: "test", report_complete: true } });
     eps.push(e.id);
   }
+  await db.osfEpisodes.create({ data: { episode_number: 9921, title: "Pull request reviews", event_date: new Date("2099-12-04T00:00:00Z"), event_time: "7:00 PM - 8:00 PM" } });
   for (const [i, [name, local, status, year]] of people.entries()) {
     const mail = `${local}@ui-college.example.test`;
     const m = await db.member.create({ data: { name, email: mail, emailKey: mail, status, yearOfStudy: year, chapterId: chapter.id, activatedAt: status === "INVITED" ? null : new Date("2026-11-04"), registeredAt: new Date(), deactivatedAt: status === "DEACTIVATED" ? new Date("2026-12-01") : null } });

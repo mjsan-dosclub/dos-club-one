@@ -92,7 +92,9 @@ test("DSC-02 more than 5 students needs the typed words; the button stays off un
   await page.goto("/college/students?status=active");
   // only 5 active in the fixture: select them all plus nothing more, so use the confirm text rule on the page with 6 selected by also choosing the invited one
   await page.goto("/college/students");
+  await page.waitForLoadState("networkidle"); // the page must be interactive before the clicks
   for (const box of await page.getByRole("checkbox").all()) await box.click(); // all seven
+  await expect(page.getByText("7 students selected")).toBeVisible();
   await page.getByRole("button", { name: "Deactivate selected" }).click();
   const dlg = page.getByRole("alertdialog");
   await expect(dlg.getByRole("heading", { name: "Deactivate 7 students?" })).toBeVisible();
@@ -105,4 +107,48 @@ test("DSC-02 more than 5 students needs the typed words; the button stays off un
   await expect(go).toBeDisabled();
   await dlg.getByLabel(/Type DEACTIVATE 7/).fill("DEACTIVATE 7");
   await expect(go).toBeEnabled();
+});
+
+const epId = (n: number) => execSync(`psql "${TEST_DB}" -Atc "select id from osf.episodes where episode_number=${n}"`, { encoding: "utf8" }).trim();
+
+test("DSC-03 Sessions list matches board 91 at 1280px", async ({ page }) => {
+  await page.goto("/college/sessions");
+  await expect(page.getByRole("heading", { level: 1, name: "Sessions" })).toBeVisible();
+  expect.soft(await style(page, ".cs-page h1", ["font-size", "font-weight", "letter-spacing", "color"])).toEqual({ "font-size": "28px", "font-weight": "600", "letter-spacing": "-0.56px", color: INK });
+  expect.soft(await style(page, ".cs-head .one-sub", ["font-size", "line-height", "color", "margin-top"])).toEqual({ "font-size": "13px", "line-height": "19.5px", color: MUTED, "margin-top": "4px" });
+  expect.soft(await style(page, ".cs-head .one-btn", [...BTN_KEYS, "background-color", "color"])).toEqual({ ...BTN, "background-color": WHITE, color: INK });
+  expect.soft(await style(page, ".cs-table", ["border-radius", "border-top-color", "box-shadow"])).toEqual({ "border-radius": "16px", "border-top-color": BORDER, "box-shadow": "rgba(16, 34, 43, 0.05) 0px 8px 24px 0px" });
+  expect.soft(await style(page, ".cs-th", ["padding-top", "padding-left", "column-gap", "background-color", "font-size", "letter-spacing", "text-transform", "color"])).toEqual({ "padding-top": "12px", "padding-left": "18px", "column-gap": "12px", "background-color": BG, "font-size": "11px", "letter-spacing": "0.88px", "text-transform": "uppercase", color: MUTED });
+  expect.soft(await style(page, ".cs-row-sessions:not(.cs-th)", ["padding-top", "padding-left", "font-size", "border-bottom-color", "column-gap", "grid-template-columns"])).toEqual({ "padding-top": "12px", "padding-left": "18px", "font-size": "13.5px", "border-bottom-color": BORDER, "column-gap": "12px", "grid-template-columns": "285.734px 129.875px 168.844px 90.9062px 90.9219px 90.9219px 103.891px 116.906px" });
+  expect.soft(await style(page, ".cs-row .one-btn", BTN_KEYS)).toEqual(BTN);
+  expect.soft(await style(page, ".cs-foot", ["padding-top", "padding-left", "font-size", "color"])).toEqual({ "padding-top": "12px", "padding-left": "18px", "font-size": "13px", color: MUTED });
+  expect.soft(await style(page, ".cs-note .one-notice", ["border-radius", "padding-top", "padding-left", "background-color"])).toEqual({ "border-radius": "14px", "padding-top": "12px", "padding-left": "14px", "background-color": "rgb(227, 243, 250)" });
+  await expect(page.getByText("Upcoming", { exact: true })).toBeVisible();
+  await expect(page.getByText("Report pending", { exact: true })).toBeVisible();
+  await page.screenshot({ path: "docs/shots/91-built.png", fullPage: true });
+});
+
+test("DSC-04 Session detail matches board 92 at 1280px", async ({ page }) => {
+  await page.goto(`/college/sessions/${epId(9920)}`);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Reading real code");
+  expect.soft(await style(page, ".cs-page h1", ["font-size", "font-weight", "letter-spacing"])).toEqual({ "font-size": "28px", "font-weight": "600", "letter-spacing": "-0.56px" });
+  expect.soft(await style(page, ".cs-head .seat-actions", ["column-gap"])).toEqual({ "column-gap": "10px" });
+  expect.soft(await style(page, ".cs-tiles", ["grid-template-columns", "column-gap", "margin-bottom"])).toEqual({ "grid-template-columns": "286.5px 286.5px 286.5px 286.5px", "column-gap": "18px", "margin-bottom": "18px" });
+  expect.soft(await style(page, ".cs-tiles .one-card", ["padding-top", "padding-left", "border-radius", "border-top-color", "box-shadow"])).toEqual({ "padding-top": "18px", "padding-left": "18px", "border-radius": "18px", "border-top-color": BORDER, "box-shadow": "rgba(16, 34, 43, 0.05) 0px 8px 24px 0px" });
+  expect.soft(await style(page, ".cs-tile-n", ["font-size", "font-weight"])).toEqual({ "font-size": "26px", "font-weight": "600" });
+  expect.soft(await style(page, ".cs-tiles .one-sub", ["font-size", "line-height", "color"])).toEqual({ "font-size": "13px", "line-height": "19.5px", color: MUTED });
+  expect.soft(await style(page, ".cs-filters", ["column-gap", "margin-bottom"])).toEqual({ "column-gap": "10px", "margin-bottom": "14px" });
+  expect.soft(await style(page, ".cs-chip-on", ["font-weight", "color", "background-color", "border-top-color"])).toEqual({ "font-weight": "600", color: GREEN, "background-color": GREEN_TINT, "border-top-color": GREEN });
+  expect.soft(await style(page, ".cs-row-detail:not(.cs-th)", ["padding-top", "padding-left", "font-size", "column-gap", "grid-template-columns"])).toEqual({ "padding-top": "12px", "padding-left": "18px", "font-size": "13.5px", "column-gap": "12px", "grid-template-columns": "458.734px 208.516px 208.516px 250.234px" });
+  expect.soft(await style(page, ".cs-row-detail .one-badge-ok", ["font-size", "padding-top", "padding-left", "color", "background-color"])).toEqual({ "font-size": "11px", "padding-top": "4px", "padding-left": "10px", color: GREEN, "background-color": GREEN_TINT });
+  await page.screenshot({ path: "docs/shots/92-built.png", fullPage: true });
+  // the report is not in: the waiting card, everyone Pending
+  await page.goto(`/college/sessions/${epId(9918)}`);
+  await expect(page.getByText("Waiting for the Zoom report")).toBeVisible();
+  await expect(page.getByText(/Nobody is marked Absent until the report arrives/)).toBeVisible();
+  expect.soft(await style(page, ".cs-wait", ["padding-top", "max-width", "border-radius"])).toEqual({ "padding-top": "20px", "max-width": "560px", "border-radius": "18px" });
+  // an upcoming session has no detail page
+  await page.goto(`/college/sessions/${epId(9921)}`);
+  await expect(page.getByText(/could not be found|404/i).first()).toBeVisible();
+  await expect(page.locator(".cs-tiles")).toHaveCount(0);
 });
