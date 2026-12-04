@@ -495,3 +495,13 @@
 | DSC-27 | Event trash design | Computed styles of the built /events/trash (table, Restore, Delete permanently, info banner, typed confirmation card) equal board 38 at 1280px; wrong words are refused, the right words delete. | E |
 | DSC-28 | Chapters list design | Computed styles of the built /chapters (heading, table, status pills, Open, notice) equal board 39 at 1280px. | E |
 | DSC-29 | College Subscription tab | The College header has Overview, Students, Seats, Sessions, Reports, Subscription; the Subscription page shows board 96's heading and Waiting state; the 30-day banner has an Open Subscription button (board 93). | E |
+| REN-01 | Renewal tier | Passing year after this calendar year is studying; this year or last is under 1 year; earlier is over 1 year (DC-165 examples). | U |
+| REN-02 | Renewal tier, calendar | The cut-off moves on 1 January (IST), never on an academic or financial year. | U |
+| REN-03 | Master's claim price | Under review or approved prices Rs 1000; refused or none does not lower the price. | U |
+| REN-04 | Renewal quote | Price from the rate card, gateway charge as its own line, total; a changed card applies to the next quote. | U |
+| REN-05 | Proof gate | Continue to payment is off for a master's claim until approved. | U |
+| REN-06 | Renewal dates | Due the day after the 52 weeks; new term 52 weeks from then. | U |
+| REN-07 | Reminder days | 30, 14, 7, 1 days and the day. | U |
+| REN-08 | Home banner | Starts 30 days out; blue to 2 days, amber at 1 day and on the last day; none after the end. | U |
+| REN-09 | Grace | 7 days of grace after the last day, then ended. | U |
+| REN-10 | Year options | Years after the year at joining up to the 4th, plus Passed out. | U |
