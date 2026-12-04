@@ -1855,3 +1855,49 @@ textarea.cf-input { line-height: normal; resize: vertical; }
 .rv-skel { max-width: 420px; }
 .rv-bar { height: 10px; border-radius: 8px; background: var(--one-chip); margin-top: 8px; animation: rv-pulse 1.4s infinite; }
 @keyframes rv-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+/* Billing settings, board 101 (DC-197). Values copied from the board. */
+.bs-btn.one-btn { padding: 11px 20px; min-height: 0; line-height: normal; text-decoration: none; display: inline-block; }
+.bs-gap { height: 18px; }
+.bs-table { background: var(--surface); border: 1px solid var(--one-border); border-radius: 16px; overflow: hidden; }
+.bs-title { font-size: 17px; font-weight: 600; }
+.bs-pad { padding: 18px 18px 4px; }
+.bs-pad2 { padding: 0 18px 12px; }
+.bs-sub { color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+.bs-th, .bs-row { display: grid; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--one-border); align-items: center; font-size: 13.5px; }
+.bs-th { background: var(--bg); font-family: var(--font-code); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); align-items: stretch; }
+.bs-rate { grid-template-columns: 2.2fr 2.6fr 1fr; }
+.bs-hist { grid-template-columns: 1fr 1.7fr 1.1fr 0.8fr 0.8fr 0.9fr 0.8fr; }
+.bs-row > div, .bs-th > div { min-width: 0; }
+.bs-strong { font-weight: 700; }
+.bs-muted { color: var(--text-muted); }
+.bs-price { display: flex; justify-content: flex-end; }
+.bs-foot { padding: 12px 18px; font-size: 13px; color: var(--text-muted); background: var(--surface); }
+.bs-input { display: block; width: 100%; box-sizing: border-box; border: 1px solid var(--one-border); background: var(--surface); border-radius: 12px; padding: 12px 14px; font: inherit; font-size: 14px; color: var(--text); }
+.bs-input::placeholder { color: var(--one-placeholder); }
+.bs-input:focus-visible { outline: 2px solid var(--dos-accent); outline-offset: 2px; }
+.bs-pin.bs-input { padding: 10px 14px; width: 110px; text-align: right; font-weight: 600; }
+.bs-card { background: var(--surface); border: 1px solid var(--one-border); border-radius: 18px; padding: 24px; box-shadow: var(--one-shadow-card); }
+.bs-two { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+.bs-sw { margin-top: 14px; display: flex; align-items: center; gap: 10px; font-size: 13.5px; }
+.bs-pct { margin-top: 14px; max-width: 280px; }
+.bs-field { width: 100%; }
+.bs-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.bs-req { color: var(--one-red); }
+.bs-hint { color: var(--text-muted); font-size: 12px; margin-top: 5px; }
+.bs-note { margin-top: 10px; color: var(--text-muted); font-size: 12.5px; line-height: 1.5; }
+.bs-gsthead { display: flex; justify-content: space-between; align-items: flex-start; }
+.bs-gstf { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.bs-dim { opacity: .55; }
+.bs-info { margin-top: 12px; display: flex; gap: 12px; background: var(--one-blue-tint); border: 1px solid var(--one-blue-line); border-radius: 14px; padding: 12px 14px; }
+.bs-i { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--dos-accent); color: var(--surface); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.bs-info-t { font-weight: 600; font-size: 14px; }
+.bs-info-d { color: var(--text-muted); font-size: 13px; line-height: 1.45; margin-top: 2px; }
+.bs-stack { margin-top: 14px; display: flex; flex-direction: column; gap: 14px; }
+.bs-state { max-width: 420px; padding: 18px; margin-bottom: 18px; }
+.bs-eyebrow { font-family: var(--font-code); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+.bs-state-title { font-size: 15px; font-weight: 600; margin-top: 8px; color: var(--text); }
+.bs-bad { color: var(--one-red); }
+.bs-state-btn { margin-top: 12px; }
+.bs-skel { max-width: 420px; }
+.bs-bar { height: 10px; border-radius: 8px; background: var(--one-chip); margin-top: 8px; animation: rv-pulse 1.4s infinite; }

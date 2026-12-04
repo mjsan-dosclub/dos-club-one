@@ -9,7 +9,7 @@ import { HttpError } from "./http";
 
 export async function getRateCard(): Promise<RateCard> {
   const r = await db.billingSettings.findUniqueOrThrow({ where: { id: 1 } });
-  return { studying: r.studyingPrice, passedUnderOne: r.passedUnderOnePrice, passedOverOne: r.passedOverOnePrice, gatewayPercent: Number(r.gatewayPercent) };
+  return { studying: r.studyingPrice, passedUnderOne: r.passedUnderOnePrice, passedOverOne: r.passedOverOnePrice, gatewayPercent: r.gatewayEnabled ? Number(r.gatewayPercent) : 0 }; // switch off = no charge line (board 101)
 }
 
 /** The last active day of the member's current term: 52 weeks from joining, or the end of the latest paid renewal. */

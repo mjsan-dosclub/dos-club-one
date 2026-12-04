@@ -1888,6 +1888,9 @@ model BillingSettings {
   gstRate             Decimal? @db.Decimal(5, 2)
   legalName           String?
   address             String?
+  gatewayEnabled      Boolean  @default(true) // the "Add the gateway charge to the price" switch (board 101)
+  contactEmail        String?
+  receiptGstin        String? // printed on receipts; the GST card's gstin is the one used when GST is on
   updatedBy           String?
   updatedAt           DateTime @default(now()) @updatedAt
 

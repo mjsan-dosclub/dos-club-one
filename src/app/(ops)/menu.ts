@@ -9,12 +9,12 @@ export const MODULES: Module[] = [
     id: "events",
     label: "Events",
     home: "/events",
-    prefixes: ["/events", "/tips", "/speakers", "/pitches", "/push", "/site-settings"],
+    prefixes: ["/events", "/tips", "/speakers", "/pitches", "/push", "/site-settings", "/billing-settings"],
     groups: [
       { title: "Run events", items: [{ label: "Dashboard", href: "/events" }, { label: "Past events", href: "/events/past" }, { label: "Trash", href: "/events/trash" }] },
       { title: "People", items: [{ label: "Speakers", href: "/speakers" }, { label: "Speaker pitches", href: "/pitches" }] },
       { title: "Community", items: [{ label: "Tips", href: "/tips" }, { label: "Push notifications", href: "/push" }] },
-      { title: "Website", items: [{ label: "Site settings", href: "/site-settings" }, { label: "Domains", href: "/site-settings/domains" }] },
+      { title: "Website", items: [{ label: "Site settings", href: "/site-settings" }, { label: "Billing settings", href: "/billing-settings" }, { label: "Domains", href: "/site-settings/domains" }] },
     ],
   },
   {

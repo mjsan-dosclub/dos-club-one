@@ -498,6 +498,7 @@
 | DSC-30 | Renew your membership (board 94) | Computed styles at 1280px; year options and locked passing year; master's claim needs the ID card (JPG only) before Continue to payment is on; review states Under review, Approved, Not approved; locked prices; Home reminder with Renew now from 30 days. | E |
 | DSC-31 | Payment return and ended states (board 95) | Continue opens the OSF page in a new tab and this page waits; paid report refreshes it into Renewed by itself; Not paid and Cancelled cards; Grace, Seat not kept and Membership ended cards. | E |
 | DSC-32 | Renewal reviews (board 100) | Computed styles at 1280px; filters and counts; review panel with ID card; Not approved needs a reason; decisions move the row and counts; View shows a decided claim; the card route refuses anyone not signed in. | E |
+| DSC-33 | Billing settings (board 101) | Computed styles at 1280px; rate card, gateway and GST cards, receipt details, payment history; a missing field is refused; a good save shows Saved; GST fields wake when GST is on. | E |
 | REN-01 | Renewal tier | Passing year after this calendar year is studying; this year or last is under 1 year; earlier is over 1 year (DC-165 examples). | U |
 | REN-02 | Renewal tier, calendar | The cut-off moves on 1 January (IST), never on an academic or financial year. | U |
 | REN-03 | Master's claim price | Under review or approved prices Rs 1000; refused or none does not lower the price. | U |
@@ -510,6 +511,9 @@
 | REN-10 | Year options | Years after the year at joining up to the 4th, plus Passed out. | U |
 | BIL-01 | Rate card row | The migration seeds one rate card row (Rs 1000, 2500, 5000, 25000; 3%; GST off); a second row is refused. | I |
 | BIL-02 | Claims and renewals tables | A master's claim starts under review with its card apart; deleting the member removes claim, card and renewals. | I |
+| BIL-03 | Billing settings access | Only Super Admin reads, saves or sees payment history. | I |
+| BIL-04 | Billing settings save | Prices accept commas; only changed fields go in the audit log; missing or bad values (price, percent, name, email, GSTIN, GST on without GSTIN or rate) are refused and change nothing. | I |
+| BIL-05 | Gateway switch and history | Switch off gives a 0 percent charge; past payments keep their own prices; history lists paid renewals only. | I |
 | REN-11 | Start renewal | A renewal for the next term is made at the rate card price; a second click reuses it. | I |
 | REN-12 | Master's gate on start | Start is refused while the claim is under review or not approved; approved prices Rs 1000. | I |
 | REN-13 | Payment report | Paid once, extends the term, later reports do not undo it; unknown reference 404. | I |
