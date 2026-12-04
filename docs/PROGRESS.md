@@ -170,3 +170,4 @@
 - DC-139: proposed answers to the institutions removal questions added to the plan; awaiting owner.
 - DC-140: owner answers recorded; removal plan revised (Student.chapterId, drop institutions). Not started.
 - DC-140 step A (expand): `students.chapterId` (optional, FK to one.chapters, index) added and `institutionId` made optional; reads made null-safe, no behaviour change. Test STC-01. Migration 20261205200000_one_student_chapter not yet run on prod (owner runs prod:migrate).
+- DC-140 step B: scripts/backfill-student-chapter.ts (counts only unless --yes), test STB-01. Not run against any live database; the owner runs it after prod:migrate.
