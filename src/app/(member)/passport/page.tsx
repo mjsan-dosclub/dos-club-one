@@ -27,7 +27,7 @@ export default async function PassportPage() {
     <>
       <div className="pp-top">
         <div>
-          <h1>Passport</h1>
+          <h1 className="m-h1-lg">Passport</h1>
           <div className="pp-sub">Your record at DOS Club. Download it as a PDF to share.</div>
         </div>
         <div className="pp-btns">

@@ -26,7 +26,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <FlashNotice text={noticeText(notice, undefined)} dismissHref="/sessions" />
-      <h1>Events</h1>
+      <h1 className="m-h1-lg">Events</h1>
       <p className="one-muted">Sessions you are invited to.</p>
       <div className="one-card m-table m-gap" role="table" aria-label="Your sessions">
         <div className="m-tr m-th" role="row">

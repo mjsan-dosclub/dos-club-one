@@ -7,7 +7,7 @@ If a value here disagrees with `src/styles/tokens.css`, this file wins for how a
 - Page background #F4F7F9 with a 36px grid (lines rgba(16,34,43,.04)). Text colour #10222B.
 - Fonts: Space Grotesk (body, headings), JetBrains Mono (labels, buttons, pills, table headers, IDs). Weights loaded: Space Grotesk 400/500/600/700, JetBrains Mono 400/500.
 - Main area padding: 28px 40px. Student and Super Admin pages both.
-- Page title (h1): student 32px, Super Admin and College 28px; weight 600; letter-spacing -.02em to -.025em; margin 0; sub-line muted 13px, 6px below; 20px gap before content.
+- Page title (h1): student 28px, and 32px on Events, Certificates, Notifications and Passport as the boards draw them (DC-148); Super Admin and College 28px; weight 600; letter-spacing -.02em to -.025em; margin 0; sub-line muted 13px, 6px below; 20px gap before content.
 - Section heading: 17px weight 600, margin 26px 0 12px; optional muted line 13px.
 - Card grids: gap 18px (tile and board rows), 22px between a main column and a side column.
 

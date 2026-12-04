@@ -59,7 +59,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <section className="one-card m-small">
               <h3>Hackathons</h3>
               <p>Find teams and events</p>
-              <p className="m-gap"><Link className="one-link" href="/zing">Aha picks</Link></p>
+              <p className="m-gap"><Link className="one-badge one-badge-ok" href="/zing" style={{ textDecoration: "none" }}>Aha picks</Link></p>
             </section>
           </div>
         </div>

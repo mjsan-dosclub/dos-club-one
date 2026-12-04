@@ -18,7 +18,7 @@ export default async function CertificatesPage({ searchParams }: { searchParams:
   return (
     <>
       <FlashNotice text={noticeText(notice, undefined)} dismissHref="/certificates" />
-      <h1>Certificates</h1>
+      <h1 className="m-h1-lg">Certificates</h1>
       <p className="one-muted" style={{ marginTop: 4 }}>Every session you attended for 40 minutes or more.</p>
       {!m?.certificateNameConfirmedAt && <div className="m-gap"><NameForm suggested={m?.name ?? ""} /></div>}
       {certs.length === 0 && <p className="one-card m-gap">Your certificates appear here after each session you attend for 40 minutes or more.</p>}

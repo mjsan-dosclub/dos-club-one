@@ -74,10 +74,10 @@ describe("Design spec: shared components", () => {
     expect(rule(".one-notice-warn")).toMatch(/border-color: var\(--one-amber-line\)/);
   });
 
-  it("DSN-06 Page: main padding 28px 40px, student h1 32px, admin h1 28px, button rows gap 10px, stacked blocks 18px apart", () => {
+  it("DSN-06 Page: main padding 28px 40px, student h1 28px (32px on Events, Certificates, Notifications, Passport), admin h1 28px, button rows gap 10px, stacked blocks 18px apart", () => {
     expect(rule(".one-app-main")).toMatch(/padding: 28px 40px/);
     expect(rule(".one-app-main h1")).toMatch(/font-size: 28px/);
-    expect(rule(".one-student h1")).toMatch(/font-size: 32px/);
+    expect(rule(".one-student h1.m-h1-lg")).toMatch(/font-size: 32px/); // DC-148: 28px by default, 32px only where the board draws it
     expect(rule(".one-actions")).toMatch(/gap: 10px/);
     expect(rule(".m-gap")).toMatch(/margin-top: 18px/);
     expect(rule(".one-shell")).toMatch(/background-size: 36px 36px/);

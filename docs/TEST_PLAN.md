@@ -389,7 +389,7 @@
 | DSN-03 | Card | Radius 18px, padding 22px, board shadow | U |
 | DSN-04 | Pill | Mono 11px, .03em, 4px 10px | U |
 | DSN-05 | Banner | Radius 14px, 12px 14px, 22px icon, 20% line | U |
-| DSN-06 | Page | Main 28px 40px, h1 32 (student) and 28 (admin), gaps 10 and 18 | U |
+| DSN-06 | Page | Main 28px 40px, h1 28 (32 on Events, Certificates, Notifications, Passport) and 28 (admin), gaps 10 and 18 | U |
 | DSN-07 | Header | 12px 40px, logo 30px, nav pills 8px 14px | U |
 | DSN-08 | Eyebrow label | Mono 11px, .1em, uppercase | U |
 | DSP-01 | Passport design check | Computed styles of the built Passport at 1280px equal board 86 and DESIGN-SPEC; screenshot docs/shots/86-built.png | E |

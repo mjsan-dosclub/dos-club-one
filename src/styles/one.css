@@ -70,7 +70,8 @@
 .one-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--one-gradient); color: var(--surface); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
 .one-app-main { flex: 1; padding: 28px 40px; }
 .one-app-main h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; font-weight: 600; }
-.one-student h1 { font-size: 32px; letter-spacing: -0.025em; }
+/* Student page titles are 28px (boards 08, 10, 12, 44 to 47, 69 to 74); Events, Certificates, Notifications and Passport are drawn at 32px (boards 09, 11, 13, 86) */
+.one-student h1.m-h1-lg { font-size: 32px; letter-spacing: -0.025em; }
 /* Board subtitle under a page title: 13px, line-height 1.5, 6px below (boards 09, 11, 12, 13, 69 to 74) */
 .one-app-main h1 + p.one-muted { font-size: 13px; line-height: 1.5; margin: 6px 0 0; }
 /* sign-in split screen (canvas Main) */
@@ -484,10 +485,10 @@ textarea.one-input { min-height: 0; padding: 10px 14px; line-height: 1.4; }
 .m-dot-amber { background: var(--one-amber); }
 @media (max-width: 900px) { .m-notes-grid { grid-template-columns: 1fr; } .m-notes-side { padding-top: 0; } }
 .one-app-header .one-brand img { height: 30px; width: auto; }
-.m-table { padding: 0; overflow: hidden; border-radius: 18px; }
-.m-tr { display: grid; grid-template-columns: 2.4fr 1fr 1.3fr 1.4fr; gap: 12px; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--one-border); font-size: 14px; }
+.m-table { padding: 0; overflow: hidden; border-radius: 16px; box-shadow: none; }
+.m-tr { display: grid; grid-template-columns: 2.4fr 1fr 1fr 1.2fr; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--one-border); font-size: 13.5px; }
 .m-tr:last-child { border-bottom: 0; }
-.m-th { padding: 16px 18px; background: var(--bg); font-family: var(--font-code); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+.m-th { padding: 12px 16px; background: var(--bg); font-family: var(--font-code); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
 .m-ep-link { color: var(--text); font-weight: 600; text-decoration: none; }
 .m-ep-link:hover { color: var(--dos-primary-dark); }
 .one-notice-icon { display: flex; align-items: center; justify-content: center; color: var(--surface); font-size: 13px; font-weight: 700; }

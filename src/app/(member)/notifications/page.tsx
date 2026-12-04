@@ -31,7 +31,7 @@ export default async function NotificationsPage() {
       <div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 16, flexWrap: "wrap" }}>
         <div>
-          <h1>Notifications</h1>
+          <h1 className="m-h1-lg">Notifications</h1>
           <p className="one-muted" style={{ marginTop: 6 }}>Everything that needs your attention.</p>
         </div>
         {open.length > 0 && (
