@@ -507,3 +507,7 @@
 | REN-10 | Year options | Years after the year at joining up to the 4th, plus Passed out. | U |
 | BIL-01 | Rate card row | The migration seeds one rate card row (Rs 1000, 2500, 5000, 25000; 3%; GST off); a second row is refused. | I |
 | BIL-02 | Claims and renewals tables | A master's claim starts under review with its card apart; deleting the member removes claim, card and renewals. | I |
+| REN-11 | Start renewal | A renewal for the next term is made at the rate card price; a second click reuses it. | I |
+| REN-12 | Master's gate on start | Start is refused while the claim is under review or not approved; approved prices Rs 1000. | I |
+| REN-13 | Payment report | Paid once, extends the term, later reports do not undo it; unknown reference 404. | I |
+| REN-14 | Not paid, cancelled, scope | Both are kept and a new click makes a fresh renewal; status shows only the member's own. | I |

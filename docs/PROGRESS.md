@@ -258,3 +258,5 @@
 - Renewal step 2 part 1 (DC-191, REN-01 to REN-10): pure rules in src/lib/renewal.ts with 10 unit tests passing. No UI yet (boards 94, 95 wait on OQ-174, OQ-175).
 
 - Renewal models added (DC-192, BIL-01, BIL-02): billing_settings, masters_claims, masters_claim_data, membership_renewals and migration 20261206130000_one_renewal. Tests pass on the local test database; owner must run prod:migrate.
+
+- Renewal server side (DC-193, REN-11 to REN-14): start, report, status in src/server/renewal.ts, 4 integration tests passing. Webhook route and pay URL wait on OQ-176; pages 94 and 95 next.

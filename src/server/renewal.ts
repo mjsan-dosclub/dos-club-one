@@ -1,0 +1,58 @@
+import "server-only";
+import { db } from "@/lib/db";
+import { addDays, termEnd, todayInIndia } from "@/lib/chapter";
+import { canContinueToPayment, renewalQuote, type MastersStatus, type RateCard } from "@/lib/renewal";
+import { HttpError } from "./http";
+
+// A student renews on the Open Source Friday payment page in a new tab; this page waits and learns the result (DC-193, owner answer to OQ-174).
+// The renewal row is the reference: One makes it before the student leaves, the payment site reports the result for that reference.
+
+export async function getRateCard(): Promise<RateCard> {
+  const r = await db.billingSettings.findUniqueOrThrow({ where: { id: 1 } });
+  return { studying: r.studyingPrice, passedUnderOne: r.passedUnderOnePrice, passedOverOne: r.passedOverOnePrice, gatewayPercent: Number(r.gatewayPercent) };
+}
+
+/** The last active day of the member's current term: 52 weeks from joining, or the end of the latest paid renewal. */
+export async function memberLastDay(memberId: string): Promise<string | null> {
+  const m = await db.member.findUnique({ where: { id: memberId }, select: { activatedAt: true } });
+  if (!m?.activatedAt) return null;
+  const own = termEnd(todayInIndia(m.activatedAt));
+  const paid = await db.membershipRenewal.findFirst({ where: { memberId, status: "PAID" }, orderBy: { termEnd: "desc" }, select: { termEnd: true } });
+  const paidEnd = paid ? paid.termEnd.toISOString().slice(0, 10) : null;
+  return paidEnd && paidEnd > own ? paidEnd : own;
+}
+
+const latestClaim = (memberId: string) => db.mastersClaim.findFirst({ where: { memberId }, orderBy: { submittedAt: "desc" } });
+
+/** Makes (or reuses) the waiting renewal for the next term and returns its reference. The price comes from the rate card at this moment (DC-163). */
+export async function startRenewal(memberId: string, now = new Date()): Promise<{ id: string; total: number }> {
+  const m = await db.member.findUnique({ where: { id: memberId }, select: { passOutYear: true } });
+  const last = await memberLastDay(memberId);
+  if (!m || m.passOutYear == null || !last) throw new HttpError(409, "Your profile needs a passing-out year before you can renew.");
+  const claim = await latestClaim(memberId);
+  const masters: MastersStatus = claim ? claim.status : "NONE";
+  if (!canContinueToPayment({ masters, claimed: !!claim })) throw new HttpError(409, "Your ID card has to be approved before you can pay.");
+  const today = todayInIndia(now);
+  const quote = renewalQuote({ passOutYear: m.passOutYear, today, masters, card: await getRateCard() });
+  const start = addDays(last, 1);
+  const mine = { memberId, termStart: new Date(start), status: "CONFIRMING" as const };
+  const waiting = await db.membershipRenewal.findFirst({ where: mine });
+  const data = { tier: quote.tier, price: quote.price, gatewayCharge: quote.gatewayCharge, total: quote.total, termEnd: new Date(termEnd(start)) };
+  const row = waiting ? await db.membershipRenewal.update({ where: { id: waiting.id }, data }) : await db.membershipRenewal.create({ data: { ...mine, ...data } });
+  return { id: row.id, total: Number(row.total) };
+}
+
+/** The payment site reports the result for a reference. Safe to repeat: a paid renewal stays paid. */
+export async function reportRenewal(id: string, result: "PAID" | "NOT_PAID" | "CANCELLED", paymentRef?: string, now = new Date()) {
+  const row = await db.membershipRenewal.findUnique({ where: { id } });
+  if (!row) throw new HttpError(404, "Unknown renewal.");
+  if (row.status === "PAID") return row;
+  return db.membershipRenewal.update({ where: { id }, data: { status: result, reference: paymentRef ?? row.reference, paidAt: result === "PAID" ? now : null } });
+}
+
+/** What the waiting page polls: only the member's own renewal. */
+export async function renewalStatus(memberId: string, id: string) {
+  const row = await db.membershipRenewal.findFirst({ where: { id, memberId }, select: { status: true, termEnd: true } });
+  if (!row) throw new HttpError(404, "Unknown renewal.");
+  return { status: row.status, renewedUntil: row.status === "PAID" ? row.termEnd.toISOString().slice(0, 10) : null };
+}
