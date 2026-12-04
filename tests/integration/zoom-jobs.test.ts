@@ -14,6 +14,10 @@ let su: SessionAdmin;
 let ep: number;
 let regIds: number[] = [];
 
+// The queue stamps next_attempt_at with the real clock; these tests run at a fixed Friday night, so make every waiting job due then (the tests must not depend on today's date).
+const taskDueThen = () => db.osfAttendanceTasks.create({ data: { episode_id: ep, next_attempt_at: new Date(Date.parse("2026-12-01T00:00:00Z")) } });
+const dueThen = () => db.osfZoomRegistrationJobs.updateMany({ data: { next_attempt_at: new Date(Date.parse("2026-12-01T00:00:00Z")) } });
+
 function fake(over: Partial<ZoomClient> & { calls?: string[] } = {}): ZoomClient {
   const calls = over.calls ?? [];
   return {
@@ -60,6 +64,7 @@ describe("registrant queue (OSF zoom-jobs)", () => {
   });
   it("ZJ03 a failure keeps the job pending with a later retry; a rate limit stops the batch; nothing runs when Zoom is not set up", async () => {
     await db.$transaction((tx) => enqueueZoomRegistrations(tx, ep));
+    await dueThen();
     let n = 0;
     await processZoomJobs({ zoom: fake({ addRegistrant: async () => { n++; throw new ZoomError("Zoom is temporarily rate-limiting requests.", 429, 300); } }), now: () => FRI_NIGHT });
     expect(n).toBe(1); // the batch stopped at the rate limit
@@ -123,6 +128,8 @@ describe("attendance from Zoom and the Friday job", () => {
   it("ATD21 the job does nothing off Friday night or without Zoom; on Friday night it syncs the finished session and registers waiting students; a second run adds nothing", async () => {
     const calls: string[] = [];
     await db.$transaction((tx) => enqueueZoomRegistrations(tx, ep));
+    await dueThen();
+    await taskDueThen();
     expect(await runAttendanceJob({ now: Date.parse("2026-12-04T19:00:00+05:30"), zoom: fake({ calls }) })).toMatchObject({ skipped: expect.stringContaining("Friday") });
     expect(await runAttendanceJob({ now: FRI_NIGHT, zoom: fake({ configured: () => false }) })).toMatchObject({ skipped: expect.stringContaining("Zoom") });
     expect(calls).toEqual([]);
@@ -136,6 +143,7 @@ describe("attendance from Zoom and the Friday job", () => {
   });
   it("ATD22 a session that ended less than 30 minutes ago waits; a failed sync records a safe reason and is tried again next Friday", async () => {
     expect(await runAttendanceJob({ now: Date.parse("2026-12-04T20:45:00+05:30") - 16 * 60_000, zoom: fake(), force: true })).toMatchObject({ synced: 0 }); // 8:29 PM: session ended 29 min ago
+    await taskDueThen(); // the 30-minute wait above has passed by FRI_NIGHT; make the task due at that time, not at today's real clock
     const bad = fake({ attendance: async () => { throw new ZoomError("Zoom attendance is still processing or empty. Retry later; absence has not been recorded.", 202); } });
     expect(await runAttendanceJob({ now: FRI_NIGHT, zoom: bad })).toMatchObject({ synced: 0, failed: 1 });
     const t = await db.osfAttendanceTasks.findUniqueOrThrow({ where: { episode_id: ep } });
