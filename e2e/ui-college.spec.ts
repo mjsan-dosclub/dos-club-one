@@ -152,3 +152,35 @@ test("DSC-04 Session detail matches board 92 at 1280px", async ({ page }) => {
   await expect(page.getByText(/could not be found|404/i).first()).toBeVisible();
   await expect(page.locator(".cs-tiles")).toHaveCount(0);
 });
+
+test("DSC-05 Overview matches board 19 at 1280px", async ({ page }) => {
+  await page.goto("/college");
+  await expect(page.getByRole("heading", { level: 1, name: "UI Sample College of Engineering" })).toBeVisible();
+  expect.soft(await style(page, ".cs-page h1", ["font-size", "font-weight", "letter-spacing", "color"])).toEqual({ "font-size": "32px", "font-weight": "600", "letter-spacing": "-0.8px", color: INK });
+  expect.soft(await style(page, ".co-sub", ["font-size", "line-height", "color", "margin-top"])).toEqual({ "font-size": "13px", "line-height": "19.5px", color: MUTED, "margin-top": "6px" });
+  expect.soft(await style(page, ".co-gap", ["height"], 0)).toEqual({ height: "20px" });
+  expect.soft(await style(page, ".co-stats", ["grid-template-columns", "column-gap"])).toEqual({ "grid-template-columns": "288px 288px 288px 288px", "column-gap": "16px" });
+  expect.soft(await style(page, ".co-stats .one-card", ["padding-top", "padding-left", "border-radius", "border-top-color", "box-shadow"])).toEqual({ "padding-top": "20px", "padding-left": "20px", "border-radius": "18px", "border-top-color": BORDER, "box-shadow": "rgba(16, 34, 43, 0.05) 0px 8px 24px 0px" });
+  expect.soft(await style(page, ".co-stats .one-eyebrow", ["font-size", "letter-spacing", "text-transform", "color"])).toEqual({ "font-size": "11px", "letter-spacing": "1.1px", "text-transform": "uppercase", color: MUTED });
+  expect.soft(await style(page, ".co-n", ["font-size", "font-weight", "margin-top"])).toEqual({ "font-size": "30px", "font-weight": "600", "margin-top": "6px" });
+  expect.soft(await style(page, ".co-stats .one-sub", ["font-size", "line-height", "color", "margin-top"])).toEqual({ "font-size": "13px", "line-height": "19.5px", color: MUTED, "margin-top": "2px" });
+  expect.soft(await style(page, ".co-cols", ["grid-template-columns", "column-gap"])).toEqual({ "grid-template-columns": "688.328px 491.656px", "column-gap": "20px" });
+  expect.soft(await style(page, ".co-cols .one-card", ["padding-top", "padding-left", "border-radius"])).toEqual({ "padding-top": "22px", "padding-left": "22px", "border-radius": "18px" });
+  expect.soft(await style(page, ".co-line", ["padding-top", "padding-bottom", "font-size", "border-bottom-color", "justify-content"])).toEqual({ "padding-top": "12px", "padding-bottom": "12px", "font-size": "13.5px", "border-bottom-color": BORDER, "justify-content": "space-between" });
+  expect.soft(await style(page, ".co-line > span:last-child", ["color"])).toEqual({ color: MUTED });
+  expect.soft(await style(page, ".co-att", ["margin-top", "row-gap"])).toEqual({ "margin-top": "10px", "row-gap": "10px" });
+  await expect(page.getByText("Sent, not yet claimed")).toBeVisible();
+  await page.screenshot({ path: "docs/shots/19-built.png", fullPage: true });
+});
+
+test("DSC-06 Reports matches board 21 at 1280px", async ({ page }) => {
+  await page.goto("/college/reports");
+  await expect(page.getByRole("heading", { level: 1, name: "Attendance reports" })).toBeVisible();
+  expect.soft(await style(page, ".cs-page h1", ["font-size", "font-weight", "letter-spacing"])).toEqual({ "font-size": "28px", "font-weight": "600", "letter-spacing": "-0.56px" });
+  expect.soft(await style(page, ".cs-head .one-btn", [...BTN_KEYS, "background-color", "color"])).toEqual({ ...BTN, "background-color": WHITE, color: INK });
+  expect.soft(await style(page, ".cs-table", ["border-radius", "border-top-color", "box-shadow", "overflow"])).toEqual({ "border-radius": "16px", "border-top-color": BORDER, "box-shadow": "none", overflow: "hidden" });
+  expect.soft(await style(page, ".cs-th", ["padding-top", "padding-left", "column-gap", "background-color", "font-size", "letter-spacing", "text-transform", "color", "grid-template-columns"])).toEqual({ "padding-top": "12px", "padding-left": "16px", "column-gap": "12px", "background-color": BG, "font-size": "11px", "letter-spacing": "0.88px", "text-transform": "uppercase", color: MUTED, "grid-template-columns": "419.25px 174.688px 174.688px 174.688px 174.688px" });
+  expect.soft(await style(page, ".cs-table .cs-row:not(.cs-th)", ["padding-top", "padding-left", "font-size", "border-bottom-color"])).toEqual({ "padding-top": "12px", "padding-left": "16px", "font-size": "13.5px", "border-bottom-color": BORDER });
+  await expect(page.getByText("Time is counted to the second.")).toBeVisible();
+  await page.screenshot({ path: "docs/shots/21-built.png", fullPage: true });
+});

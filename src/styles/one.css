@@ -1198,3 +1198,18 @@ button.one-badge[role="switch"] { border: 0; cursor: pointer; }
 .cs-wait p { margin: 0; }
 .cs-foot a.one-btn, .cs-foot .one-btn { text-decoration: none; }
 .cs-head .seat-actions { gap: 10px; } /* buttons in a row: gap 10px (DESIGN-SPEC section 4) */
+
+/* College Overview (board 19) and Reports (board 21) */
+.co-sub { margin-top: 6px; }
+.co-gap { height: 20px; }
+.co-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.co-stats .one-card { padding: 20px; }
+.co-n { font-size: 30px; font-weight: 600; margin-top: 6px; }
+.co-stats .one-sub { margin-top: 2px; }
+.co-cols { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
+.co-line { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--one-border); font-size: 13.5px; }
+.co-line > span:last-child { color: var(--text-muted); }
+.co-att { margin-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+.co-empty { margin-top: 10px; color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+.cs-table-flat { box-shadow: none; }
+.cs-table-flat .cs-row { padding: 12px 16px; grid-template-columns: 2.4fr 1fr 1fr 1fr 1fr; }

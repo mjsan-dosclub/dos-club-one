@@ -27,7 +27,7 @@ export type SessionsView = { chapterName: string; rows: SessionLine[]; total: nu
 
 export const sessionsQuery = z.object({ n: z.number().int().min(PAGE_STEP).max(500).default(PAGE_STEP) });
 
-async function lines(actor: SessionAdmin, now: number) {
+export async function lines(actor: SessionAdmin, now: number) {
   const ch = await scope(actor, { readOnly: true });
   const sessions = await termSessions({ startsOn: ch.startsOn }, now);
   const students = await ownStudents(ch.id);
@@ -49,9 +49,11 @@ export async function listCollegeSessions(actor: SessionAdmin, raw: { n?: number
   return { chapterName: ch.name, rows: rows.slice(0, q.n), total: rows.length, students: students.length };
 }
 
-export async function collegeSessionsCsv(actor: SessionAdmin, meta: Meta, now = new Date()): Promise<string> {
-  const { ch, rows } = await lines(actor, now.getTime());
-  await audit(db, { actorId: actor.id, action: "college.export", entity: "chapter", entityId: ch.id, after: { what: "sessions", rows: rows.length }, ip: meta.ip, userAgent: meta.userAgent });
+/** pastOnly is the Reports page (board 21): sessions that have happened, no Upcoming rows. */
+export async function collegeSessionsCsv(actor: SessionAdmin, meta: Meta, now = new Date(), opts: { pastOnly?: boolean } = {}): Promise<string> {
+  const { ch, rows: every } = await lines(actor, now.getTime());
+  const rows = opts.pastOnly ? every.filter((r) => r.kind !== "upcoming") : every;
+  await audit(db, { actorId: actor.id, action: "college.export", entity: "chapter", entityId: ch.id, after: { what: opts.pastOnly ? "reports" : "sessions", rows: rows.length }, ip: meta.ip, userAgent: meta.userAgent });
   const status = { upcoming: "Upcoming", held: "Held", pending: "Report pending" } as const;
   return toCsv(["Session", "Date", "Status", "Present", "Partial", "Absent", "Pending"], rows.map((r) => [r.title, r.date, status[r.kind], r.counts?.present ?? "", r.counts?.partial ?? "", r.counts?.absent ?? "", r.counts?.pending ?? ""]))
     + toCsv([watermark(`${actor.name} (${actor.email})`, ch.name, now)], []);

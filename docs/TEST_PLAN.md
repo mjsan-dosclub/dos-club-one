@@ -433,3 +433,9 @@
 | CSN-05 | Session CSVs | Own students only, emails included, formula cells escaped, logged and watermarked | I |
 | DSC-03 | Sessions list design | Computed styles of the built Sessions page equal board 91 at 1280px; Upcoming and Report pending rows; screenshot docs/shots/91-built.png | E |
 | DSC-04 | Session detail design | Computed styles equal board 92 at 1280px; the Waiting for the Zoom report card; an upcoming session is not found; screenshot docs/shots/92-built.png | E |
+| CSO-01 | Overview numbers | Seats used and free, pending invites, flags, chapter week and last three sessions, from the admin's own chapter only | I |
+| CSO-02 | Average attendance | Mean Present share of the last 4 held sessions; sessions without a report are not counted | I |
+| CSO-03 | Average edge cases | No held sessions or no students gives no percentage | I |
+| CSO-04 | Reports CSV | Past sessions only, own students only, logged and watermarked | I |
+| DSC-05 | Overview design | Computed styles of the built Overview equal board 19 at 1280px; screenshot docs/shots/19-built.png | E |
+| DSC-06 | Reports design | Computed styles of the built Reports page equal board 21 at 1280px; screenshot docs/shots/21-built.png | E |
