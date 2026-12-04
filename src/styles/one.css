@@ -1055,3 +1055,77 @@ a.rep-row:hover { background: var(--bg); }
 button.one-badge[role="switch"] { border: 0; cursor: pointer; }
 .zing-follow-chip { display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 999px; background: var(--surface); color: var(--text); border: 1px solid var(--one-border); font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
 .zing-follow-chip-on { gap: 6px; background: var(--one-green-tint); color: var(--dos-primary-dark); border-color: var(--one-chip-line); font-weight: 600; }
+
+/* Board 70 Zing profile */
+.zing-pf { display: grid; grid-template-columns: 1.6fr 1fr; gap: 22px; align-items: start; }
+.zing-pf-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.zing-pf-t { font-size: 17px; font-weight: 600; }
+.zing-pf-sub { color: var(--text-muted); font-size: 13px; line-height: 1.5; margin: 0; }
+.zing-pf-body { margin-top: 14px; }
+.zing-pf .zing-set { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
+.zing-pf .zing-set:last-child { margin-bottom: 0; }
+.zing-pf .zing-set legend { padding: 0; margin: 0; font-size: 11px; font-weight: 400; letter-spacing: 0.1em; }
+.zing-pf-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.zing-pick-chip { display: inline-flex; margin: 0; cursor: pointer; }
+.zing-pick-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.zing-pick-chip span { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--surface); color: var(--text); border: 1px solid var(--one-border); font-size: 13px; font-weight: 500; }
+.zing-pick-chip input:checked + span { background: var(--one-green-tint); color: var(--dos-primary-dark); border-color: var(--one-chip-line); font-weight: 600; }
+.zing-pick-chip input:checked + span::before { content: "\2713"; }
+.zing-pick-chip input:focus-visible + span { outline: 2px solid var(--dos-accent); outline-offset: 2px; }
+.zing-pf-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.zing-pf-grid12 { display: grid; grid-template-columns: 1fr 2fr; gap: 14px; }
+.zing-pf-grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.zing-pf-mt { margin-top: 14px; }
+.zing-pf-lab { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.zing-pf-grid12 .zing-pf-chips { margin-top: 0; flex-wrap: nowrap; }
+.zing-pf .zing-input { min-height: 0; padding: 12px 14px; }
+.zing-pf textarea.zing-input { font-family: var(--font-display); }
+.zing-consent { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--one-border); border-radius: 14px; padding: 14px; margin-top: 10px; cursor: pointer; position: relative; }
+.zing-consent input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.zing-consent-box { flex: none; width: 18px; height: 18px; box-sizing: border-box; border: 1.5px solid var(--text-muted); border-radius: 5px; margin-top: 2px; background: var(--surface); }
+.zing-consent input:checked + .zing-consent-box { background: var(--dos-primary-dark); border-color: var(--text-muted); }
+.zing-consent input:focus-visible + .zing-consent-box { outline: 2px solid var(--dos-accent); outline-offset: 2px; }
+.zing-consent-t { display: block; font-size: 14px; font-weight: 600; }
+.zing-consent-d { display: block; color: var(--text-muted); font-size: 12.5px; line-height: 1.5; }
+.zing-pf-actions { margin-top: 16px; display: flex; gap: 10px; }
+.zing-pf-aside { min-width: 0; }
+.zing-pf-hidden { display: flex; gap: 12px; align-items: center; margin-top: 12px; }
+.zing-pf-hav { width: 44px; height: 44px; border-radius: 50%; background: var(--one-chip); color: var(--text-muted); display: flex; align-items: center; justify-content: center; }
+.zing-pf-hn { font-size: 15px; font-weight: 600; }
+.zing-pf-hs { color: var(--text-muted); font-size: 12.5px; line-height: 1.5; }
+.zing-pf-gap12 { height: 12px; }
+.zing-pf-gap6 { height: 6px; }
+.zing-pf-gap16 { height: 16px; }
+.zing-pf-x { display: flex; gap: 8px; font-size: 13px; padding: 6px 0; border-top: 1px solid var(--one-border); }
+.zing-pf-x span:first-child { color: var(--one-red); font-weight: 700; }
+.zing-pf-info b { display: block; font-size: 14px; font-weight: 600; }
+.zing-pf-info span { display: block; color: var(--text-muted); font-size: 13px; line-height: 1.45; margin-top: 2px; }
+@media (max-width: 900px) { .zing-pf, .zing-pf-grid2, .zing-pf-grid12, .zing-pf-grid3 { grid-template-columns: 1fr; } }
+.zing-star { color: var(--one-red); font-weight: 400; }
+
+/* Board 71 Hackathon plan */
+.zing-back { margin-bottom: 14px; }
+.zing-back a { color: var(--dos-accent); text-decoration: none; font-weight: 600; font-size: 13px; }
+.zing-pl-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.zing-pl-hero { padding: 26px; }
+.zing-banner-hero { height: 150px; }
+.zing-pl-head { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 16px; }
+.zing-pl-title { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
+.zing-pl-org { color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+.zing-chips-12 { margin-top: 12px; }
+.zing-facts-18 { gap: 18px; margin-top: 20px; }
+.zing-facts-18 dd { font-size: 14px; }
+.zing-pl-text h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.zing-pl-text p, .zing-pl-text ul { font-size: 14px; line-height: 1.6; margin: 8px 0 0; color: var(--text); }
+.zing-pl-text + .zing-pl-text { margin-top: -4px; }
+.zing-modes { grid-template-columns: repeat(4, 1fr); margin-top: 14px; }
+.zing-mode { opacity: 1; }
+.zing-mode b { display: block; font-size: 13.5px; font-weight: 600; }
+.zing-mode div { color: var(--text-muted); font-size: 12px; line-height: 1.5; }
+.zing-pl-team { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.zing-why-10 { margin-top: 10px; }
+.zing-mt-10 { margin-top: 10px; }
+.zing-mt-12 { margin-top: 12px; }
+.zing-pl-next { font-size: 15px; font-weight: 600; margin-top: 6px; }
+.zing-pl-btns { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+.zing-card-18 { padding: 18px; }
