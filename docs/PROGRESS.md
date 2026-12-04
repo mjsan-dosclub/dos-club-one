@@ -165,3 +165,4 @@
 - DC-134: student Notifications to board 13 (DSNO-01 passes, shot docs/shots/13-built.png). Differences: Clear all, Dismiss and Open link are not on the board (behaviour kept).
 - DC-135: boards 77 and 78 (DSNA-01 passes, shots 77 and 78). Differences: Needs action tag, text Delete button and the Notification settings card are not on the board (kept).
 - DC-136: Masters boards 82 and 83 (DSM-01 passes, shots 82 and 83). Differences: card count and Download template button, help card below the table, no highlighted first row. Board 84 pending.
+- DC-137: Institutions page removed from Masters (cards, redirect, 404, nav, Help, tests); table and API kept. OQ-91 asks about removing them.

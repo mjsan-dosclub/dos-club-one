@@ -24,7 +24,7 @@ test("DSM-01 Masters list and Degree links match boards 82 and 83 at 1280px", as
   await page.setViewportSize({ width: 1280, height: 1000 });
 
   // ---- board 82: list ----
-  await page.goto("/masters/institutions");
+  await page.goto("/masters/degrees");
   await expect(page.getByRole("heading", { level: 1, name: "Masters" })).toBeVisible();
   await expect(page.locator(".ms-row[data-testid=master-row]").first()).toBeVisible();
   expect.soft(await style(page, ".ms-head h1", ["font-size", "font-weight", "letter-spacing"])).toEqual({ "font-size": "28px", "font-weight": "600", "letter-spacing": "-0.56px" });

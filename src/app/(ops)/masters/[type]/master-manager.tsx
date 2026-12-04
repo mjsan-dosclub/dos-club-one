@@ -170,7 +170,6 @@ export function MasterManager({ type, rows, editable }: { type: MasterType; rows
         </div>
       <section className="one-card ms-help" aria-labelledby="ms-fields"><div className="one-eyebrow" id="ms-fields">Fields by master</div><p className="one-help">What each master holds (the existing fields, unchanged)</p>
         <dl>
-          <dt>Institutions</dt><dd>Name*, Short code, City, State, Academic partner (yes or no)</dd>
           <dt>Degrees</dt><dd>Name* (for example B.E., B.Tech, MCA), Level* (UG, PG or Diploma)</dd>
           <dt>Departments</dt><dd>Name*, Short code (also used to match uploads), Aliases (separate with ;)</dd>
                               <dt>Student Statuses</dt><dd>Name*, Chip colour (from the fixed colour list), Counts as active (yes or no)</dd>

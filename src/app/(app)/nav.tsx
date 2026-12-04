@@ -16,7 +16,7 @@ export function Nav({ role, name }: { role: "SUPER_ADMIN" | "ADMIN" | "VIEWER"; 
     { href: "/", label: "Home", icon: "home", match: (p) => p === "/" },
     { href: "/students", label: "Students", icon: "students", match: (p) => p === "/students" || (p.startsWith("/students/") && !p.startsWith("/students/upload")) },
     ...(editor ? [{ href: "/students/upload", label: "Upload", icon: "upload" as const, match: (p: string) => p.startsWith("/students/upload") }] : []),
-    { href: "/masters/institutions", label: "Masters", icon: "masters", match: (p) => p.startsWith("/masters") },
+    { href: "/masters/degrees", label: "Masters", icon: "masters", match: (p) => p.startsWith("/masters") },
     { href: "/ontology", label: "Skills Ontology", icon: "ontology", match: (p) => p.startsWith("/ontology") },
     { href: "/internships", label: "Internships", icon: "internships", match: (p) => p.startsWith("/internships") },
     { href: "/insights", label: "Insights", icon: "insights", match: (p) => p.startsWith("/insights") },

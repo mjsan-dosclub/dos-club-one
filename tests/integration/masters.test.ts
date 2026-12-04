@@ -46,7 +46,12 @@ describe("Master tables", () => {
     expect(dept.total).toBe(await db.department.count());
     expect(dept.inUse).toBeGreaterThanOrEqual(1);
     expect(dept.inUse).toBeLessThanOrEqual(dept.total);
-    expect(o.map((x) => x.type)).toEqual(["institutions", "degrees", "departments", "statuses"]);
+    expect(o.map((x) => x.type)).toEqual(["degrees", "departments", "statuses"]);
+  });
+  it("MST-13 the overview has no Institutions card, but the institutions table still works for student records", async () => {
+    await seedMasters();
+    expect((await masterOverview()).some((x) => (x.type as string) === "institutions")).toBe(false);
+    expect(await db.institution.count()).toBeGreaterThanOrEqual(1);
   });
   it("MST-03 a deactivated value is hidden from new-student options but kept for existing records", async () => {
     const m = await seedMasters();

@@ -361,7 +361,7 @@
 | BNR02 | Banner download safety | http, private/local addresses, redirects into them, non-pictures, oversize and errors are all refused | I |
 | BNR03 | Banner failure | A bad banner link never blocks approval; the link stays | I |
 | MST-12 | Statuses bulk import | Student statuses have no import or template (404); institutions, degrees and departments do | I |
-| MST-11 | Masters overview | Each of the four master cards shows its total and how many are in use | I |
+| MST-11 | Masters overview | Each of the three master cards shows its total and how many are in use | I |
 | PSP-01 | Passport ID | DOSCLUB-PASS-XXXX-XXXX, no 0/O/1/I/L, 5,000 made with no clash | U |
 | PSP-02 | Passport file name and check address | DOS-Club-Passport-<ID>.pdf; osf.descienceosclub.com/verify/passport/<ID> | U |
 | PSP-03 | Passport contact choices | Two yes/no switches only; sections cannot be hidden | U |
@@ -400,3 +400,4 @@
 | DSNO-01 | Student Notifications design | Computed styles of the built student Notifications page equal board 13 at 1280px | E |
 | DSNA-01 | Super Admin notifications design | Computed styles of the built bell panel and the Notifications page equal boards 78 and 77 at 1280px | E |
 | DSM-01 | Masters design | Computed styles of the built Masters list and Degree links pages equal boards 82 and 83 at 1280px | E |
+| MST-13 | No Institutions master card | The Masters overview never lists Institutions, while the institutions API and table still work for student records | I |

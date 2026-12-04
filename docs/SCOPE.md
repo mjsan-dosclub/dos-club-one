@@ -34,6 +34,7 @@ Super Admin: top bar of modules (Events, Skills, Hackathons, Platform), sidebar 
 - Hackathons: Overview, Hackathons (Approved/Scraped + manual review, Add event, Bulk upload), Member library. Interests (master list of themes, tech, format, level), Reports (review of Report and Block). HackOS Students page removed. Scraper and member library stay as they are.
 - Student Hackathons (ready at launch, not January; canvas boards 69 to 74): interest-first picks ("Aha picks"), bookmarks, push alerts for new matches, AI team match with masked members, request to join, and after accept the other member sees name, college, LinkedIn, GitHub and Discord; never phone or email. LinkedIn, GitHub and Discord are mandatory to join matching. No mentors. Details in DECISIONS DC-098, DC-099, DC-100.
 - Platform: Chapters, Sharing reviews, Issue certificates, Admin users, Audit log, Recycle bin, Account.
+- Masters (Platform): Degrees, Departments, Student Statuses and Degree and department links. There is no Institutions master: colleges are created as Chapters (DC-137). The institutions table stays in the database because student records point at it, but it has no admin page.
 - Admin tables: filters behind one Filters button with active chips (N10). Speaker photos from the shared speaker library, starred first (N11).
 
 ## Skills student nudges (N06)

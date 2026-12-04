@@ -68,7 +68,7 @@ export default async function HelpPage() {
                 ["View students, dashboard, ontology", "✓", "✓", "✓"],
                 ["Add, edit, upload students", "✓", "✓", "—"],
                 ["Bulk status change, delete (with undo)", "✓", "✓", "—"],
-                ["Manage masters (institutions, departments…)", "✓", "✓", "—"],
+                ["Manage masters (degrees, departments…)", "✓", "✓", "—"],
                 ["Add / retire skills and roles in the ontology", "✓", "✓", "—"],
                 ["Export to CSV", "✓", "✓", "If allowed"],
                 ["Recycle Bin restore / purge", "✓", "—", "—"],
@@ -109,7 +109,7 @@ export default async function HelpPage() {
                 <>To change details later: <Kbd>Edit</Kbd> on the row → change → <Kbd>Save changes</Kbd>. If another admin saved the same student meanwhile, you&apos;ll see both versions side by side and choose.</>,
               ]}
             />
-            <Tip>Dropdowns only show <strong>active</strong> master values. If an institution or department is missing, add it in <Link href="/masters/institutions">Masters</Link> first.</Tip>
+            <Tip>Dropdowns only show <strong>active</strong> master values. If a degree or department is missing, add it in <Link href="/masters/degrees">Masters</Link> first.</Tip>
           </GuideSection>
 
           <GuideSection id="upload" title="Upload many students from Excel or CSV">
@@ -145,7 +145,7 @@ export default async function HelpPage() {
             </p>
             <Steps
               items={[
-                <>Open <Link href="/masters/institutions">Masters</Link>, choose a tab, and press <Kbd>Add …</Kbd> or <Kbd>Edit</Kbd>. Names are unique regardless of capitals or extra spaces.</>,
+                <>Open <Link href="/masters/degrees">Masters</Link>, choose a tab, and press <Kbd>Add …</Kbd> or <Kbd>Edit</Kbd>. Names are unique regardless of capitals or extra spaces.</>,
                 <>For departments, add <strong>aliases</strong> separated by <span className="mono">;</span> (e.g. <em>CSE; Computer Science; Comp Sci</em>). Uploads then recognise those spellings automatically.</>,
                 <>A value used by students can&apos;t be deleted. Use <Kbd>Deactivate</Kbd>: it disappears from new-student dropdowns but stays on existing records.</>,
                 <>To add many at once, use <Kbd>Import CSV</Kbd>. Download the template, upload, check the preview, then import.</>,
