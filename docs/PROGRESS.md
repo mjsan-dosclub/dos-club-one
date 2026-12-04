@@ -201,3 +201,4 @@
 
 - Blocked email addresses + delivery test (DC-159): /platform/email-suppressions (Super Admin): list, search, filter, Remove with inline confirm (audit email.unblock); delivery test sends the fixed message to a receiver and shows Sent / Delivered / Bounced / Spam complaint / Not sent from the SES notices (Delivery notices now handled; new table one.email_tests, migration 20261206110000). Tests SUP-01..06 (integration), DSC-09 (renders, screenshot docs/shots/email-suppressions-built.png). No board exists, so no board comparison: differences cannot be listed; wording and the 10 an hour limit are mine (OQ-108). Not tried against real SES.
 - DC-160: renewal design started (both flows); boards 94-98 drawn as proposal; open OQ-112..116; design only
+- DC-161: owner answers OQ-113..116; renewal boards 94-100 updated (ID card review, Billing, Subscription nav, calculated amount); open OQ-117..120
