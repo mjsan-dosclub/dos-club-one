@@ -242,3 +242,5 @@
 - Boards 29 and 29b built (DC-183, DSC-19, DSC-20, shots 29-board, 29-built, 29b-board, 29b-built). Differences: the filter toolbar and pager sit between the heading and the table (kept, DC-183); unselected domain chip border uses the standard border, not #CBD5DA (OQ-155); no Updated column or episode count (OQ-153); the header and sidebar differ only by menu items not built yet.
 
 - Boards 30 and 30b built (DC-184, DSC-21, DSC-22, shots 30-board, 30-built, 30b-board, 30b-built). Differences: filter toolbar and pager sit between heading and table (kept, DC-183), so rows sit about 85px lower; shell menu lists differ from the board's (unbuilt screens); Enquiry trash title and `Confirmation` label (OQ-156, OQ-157); status form and thank-you status line kept below details (DC-184).
+
+- Board 35 built (DC-185, DSC-23, shots 35-board, 35-built). Differences: filter toolbar and pager sit above/under the table (kept, DC-183) so content sits about 77px lower; Published tick-box and Draft label extra (OQ-159); Delete tip and Cancel buttons in the confirmation (OQ-160); shell menu lists differ (unbuilt screens).

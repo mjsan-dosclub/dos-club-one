@@ -28,9 +28,8 @@ export async function saveTipAction(id: number | null, _p: TipState, fd: FormDat
   redirect(`/tips?saved=${id === null ? "created" : "updated"}`);
 }
 
-export async function deleteTipAction(id: number, _p: TipState, fd: FormData): Promise<TipState> {
+export async function deleteTipAction(id: number, _p: TipState, _fd: FormData): Promise<TipState> {
   const me = await requirePageAdmin(["SUPER_ADMIN"]);
-  if (String(fd.get("confirmation") ?? "").trim() !== "DELETE") return { error: "Type DELETE to confirm." };
   try {
     await deleteTip(me, id, await meta());
   } catch (e) {

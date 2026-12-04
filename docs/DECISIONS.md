@@ -353,3 +353,6 @@ Owner asked for canvas 01's floating speakers with their images, keeping the cur
 - TODO(QUESTION) OQ-156 DC-184: the board 30b heading reads `Speaker pitches: Trash and thank-you email`; the built page title is `Enquiry trash`. Which wording?
 - TODO(QUESTION) OQ-157 DC-184: the typed-confirmation field has no label on the board; the built field is labelled `Confirmation`. Keep?
 - TODO(QUESTION) OQ-158 DC-184: board 30 shows no colours for the scheduled and declined statuses. Are the current badge colours fine?
+- DC-185 (5 Dec 2026) Board 35 built (DC-183 policy). Tips is one page: New tip form on the left (Edit tip when `?edit=ID`), table on the right. `/tips/new` and `/tips/[id]/edit` redirect here. Clicking a tip selects it and shows Edit and Delete under the table; Delete shows the board's plain confirmation with Delete tip and Cancel buttons, so the typed `DELETE` word is dropped. Search, filters, export, paging and Tip/Published sorting stay. The `Published` tick-box stays in the form (board does not draw it) so drafts still work.
+- TODO(QUESTION) OQ-159 DC-185: the board form has no Published control and the table shows a date; the built form keeps a `Published` tick-box and shows `Draft` for unpublished tips. Keep?
+- TODO(QUESTION) OQ-160 DC-185: the board draws no buttons inside the delete confirmation; I added Delete tip and Cancel. Right?
