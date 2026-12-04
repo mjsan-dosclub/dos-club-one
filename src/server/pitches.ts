@@ -115,7 +115,7 @@ export async function restorePitch(actor: SessionAdmin, id: number, meta: Meta =
 
 export async function deletePitchPermanently(actor: SessionAdmin, id: number, confirmation: unknown, meta: Meta = {}): Promise<void> {
   requireSuper(actor);
-  if (String(confirmation ?? "").trim() !== "DELETE") throw new HttpError(400, "Please confirm permanent deletion.");
+  if (String(confirmation ?? "").trim() !== "DELETE PERMANENTLY") throw new HttpError(400, "Please confirm permanent deletion.");
   await db.$transaction(async (tx) => {
     const r = await tx.osfSpeakerApplications.deleteMany({ where: { id, deleted_at: { not: null } } });
     if (r.count === 0) throw new HttpError(404, "Trashed enquiry not found.");

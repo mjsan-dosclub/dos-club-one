@@ -486,3 +486,5 @@
 | DSC-18 | Verify page design (public) | Computed styles of the built /verify/:id (public header, card 560px / padding 34, brand row, status pill, mono id, 30px name, 2-column grid, speaker panel) equal board 59 at 1280px, signed out; an unknown id shows the not-found card. | E |
 | DSC-19 | Speakers list design | Computed styles of the built /speakers (header, table, columns, photo, star, pills, Edit button) equal board 29 at 1280px; the button sits on the heading row. | E |
 | DSC-20 | Edit speaker design | Computed styles of the built /speakers/:id/edit (notice, card, photo row, fields, chips, show checkbox, buttons) equal board 29b at 1280px. | E |
+| DSC-21 | Speaker pitches design | Computed styles of the built /pitches list, open details card, actions and thank-you dialog equal boards 30 at 1280px. | E |
+| DSC-22 | Enquiry trash design | Computed styles of the built /pitches/trash (tabs, table, Restore, Delete permanently dialog) equal board 30b at 1280px. | E |

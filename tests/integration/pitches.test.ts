@@ -82,16 +82,16 @@ describe("speaker pitch actions", () => {
     await expect(setPitchStatus(su, a.id, "new")).rejects.toThrow(/not found/);
     expect(await db.auditLog.count({ where: { action: "pitch.status" } })).toBe(1);
   });
-  it("PIT11 trash, restore keeps the status, permanent delete needs DELETE and a trashed pitch", async () => {
+  it("PIT11 trash, restore keeps the status, permanent delete needs DELETE PERMANENTLY and a trashed pitch", async () => {
     const a = await pitch({ status: "contacted" });
-    await expect(deletePitchPermanently(su, a.id, "DELETE")).rejects.toThrow(/not found/);
+    await expect(deletePitchPermanently(su, a.id, "DELETE PERMANENTLY")).rejects.toThrow(/not found/);
     await trashPitch(su, a.id);
     await expect(trashPitch(su, a.id)).rejects.toThrow(/not found/);
     await restorePitch(su, a.id);
     expect(await getPitch(su, a.id)).toMatchObject({ status: "contacted", deleted_at: null });
     await trashPitch(su, a.id);
     await expect(deletePitchPermanently(su, a.id, "delete")).rejects.toThrow(/confirm/);
-    await deletePitchPermanently(su, a.id, "DELETE");
+    await deletePitchPermanently(su, a.id, "DELETE PERMANENTLY");
     expect(await getPitch(su, a.id)).toBeNull();
   });
   it("PIT12 emptying the trash deletes only the reviewed list and needs EMPTY TRASH", async () => {
