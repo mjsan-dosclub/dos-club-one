@@ -495,6 +495,8 @@
 | DSC-27 | Event trash design | Computed styles of the built /events/trash (table, Restore, Delete permanently, info banner, typed confirmation card) equal board 38 at 1280px; wrong words are refused, the right words delete. | E |
 | DSC-28 | Chapters list design | Computed styles of the built /chapters (heading, table, status pills, Open, notice) equal board 39 at 1280px. | E |
 | DSC-29 | College Subscription tab | The College header has Overview, Students, Seats, Sessions, Reports, Subscription; the Subscription page shows board 96's heading and Waiting state; the 30-day banner has an Open Subscription button (board 93). | E |
+| DSC-30 | Renew your membership (board 94) | Computed styles at 1280px; year options and locked passing year; master's claim needs the ID card (JPG only) before Continue to payment is on; review states Under review, Approved, Not approved; locked prices; Home reminder with Renew now from 30 days. | E |
+| DSC-31 | Payment return and ended states (board 95) | Continue opens the OSF page in a new tab and this page waits; paid report refreshes it into Renewed by itself; Not paid and Cancelled cards; Grace, Seat not kept and Membership ended cards. | E |
 | REN-01 | Renewal tier | Passing year after this calendar year is studying; this year or last is under 1 year; earlier is over 1 year (DC-165 examples). | U |
 | REN-02 | Renewal tier, calendar | The cut-off moves on 1 January (IST), never on an academic or financial year. | U |
 | REN-03 | Master's claim price | Under review or approved prices Rs 1000; refused or none does not lower the price. | U |
@@ -513,3 +515,8 @@
 | REN-14 | Not paid, cancelled, scope | Both are kept and a new click makes a fresh renewal; status shows only the member's own. | I |
 | REN-15 | Payment report endpoint | Needs the secret set (503), a valid HMAC signature of the raw body (401), a valid body (400) and a known reference (404); a good report marks it paid with the payment reference. | I |
 | REN-16 | Payment address | RENEWAL_PAY_URL plus the reference, https only; missing or bad means not set up. | I |
+| REN-17 | ID card file checks | JPG by extension, MIME and first bytes, at most 2 MB, not empty; a renamed PNG is refused. | U |
+| REN-18 | Degree level | Required and one of the list. | U |
+| REN-19 | Claim stored | Card apart from the claim, starts under review, a new one replaces an unapproved one, an approved one is kept; bad files refused. | I |
+| REN-20 | Continue to payment | Only an offered year; passing year untouched; year saved; payment address returned. | I |
+| REN-21 | Renew page data | Renew with quote, waiting, renewed, grace, ended, seat not kept, not for a college student with a seat. | I |

@@ -31,6 +31,7 @@ export default defineConfig({
       APP_ENCRYPTION_KEY: randomBytes(32).toString("base64"),
       RECOVERY_PEPPER: randomBytes(32).toString("base64"),
       NODE_ENV: "production",
+      RENEWAL_PAY_URL: "https://osf.example.test/pay", // test value for the renewal specs (DC-194)
     },
   },
 });

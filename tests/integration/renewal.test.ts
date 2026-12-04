@@ -2,6 +2,8 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { db } from "@/lib/db";
 import { resetData } from "../helpers";
 import { handleRenewalHook, sign } from "@/server/renewal-webhook";
+import { beginRenewal, submitMastersClaim, withdrawMastersClaim } from "@/server/renewal-claim";
+import { renewalView } from "@/server/renewal-view";
 import { memberLastDay, renewalPayUrl, renewalStatus, reportRenewal, startRenewal } from "@/server/renewal";
 
 const NOW = new Date("2027-12-01T06:00:00Z"); // 1 Dec 2027 IST
@@ -77,5 +79,53 @@ describe("renewal start, report and status (DC-193)", () => {
     expect(() => renewalPayUrl("abc", undefined)).toThrow(/not set up/);
     expect(() => renewalPayUrl("abc", "not a url")).toThrow(/not set up/);
     expect(() => renewalPayUrl("abc", "http://osf.example.test/pay")).toThrow(/not set up/);
+  });
+  it("REN-19 a master's claim is stored with the card apart, starts under review, and a new one replaces an unapproved one; bad files are refused", async () => {
+    const jpg = { name: "id.jpg", mime: "image/jpeg", bytes: new Uint8Array([0xff, 0xd8, 0xff, 1, 2, 3]) };
+    await expect(submitMastersClaim(a, { degreeLevel: "Master's", file: { ...jpg, mime: "image/png" } })).rejects.toMatchObject({ status: 400 });
+    await expect(submitMastersClaim(a, { degreeLevel: "Master's", file: null })).rejects.toMatchObject({ status: 400 });
+    await expect(submitMastersClaim(a, { degreeLevel: "PhD", file: jpg })).rejects.toBeTruthy();
+    expect(await db.mastersClaim.count()).toBe(0);
+    const first = await submitMastersClaim(a, { degreeLevel: "Master's", file: jpg });
+    expect(first.status).toBe("UNDER_REVIEW");
+    expect((await db.mastersClaimData.findUniqueOrThrow({ where: { claimId: first.id } })).bytes.length).toBe(6);
+    const second = await submitMastersClaim(a, { degreeLevel: "Another degree", file: jpg });
+    expect(await db.mastersClaim.findMany({ where: { memberId: a } })).toHaveLength(1);
+    expect(await db.mastersClaimData.count()).toBe(1);
+    await db.mastersClaim.update({ where: { id: second.id }, data: { status: "APPROVED" } });
+    await withdrawMastersClaim(a); // an approved claim is kept
+    expect(await db.mastersClaim.count()).toBe(1);
+  });
+  it("REN-20 continue to payment checks the year offered, keeps the passing year, saves the year, and returns the payment address", async () => {
+    const saved = process.env.RENEWAL_PAY_URL;
+    process.env.RENEWAL_PAY_URL = "https://osf.example.test/pay";
+    try {
+      await db.member.update({ where: { id: a }, data: { yearOfStudy: "1st year" } });
+      await expect(beginRenewal(a, "1st year", NOW)).rejects.toMatchObject({ status: 400 }); // 1st year is not offered
+      const r = await beginRenewal(a, "2nd year", NOW);
+      expect(r.url).toBe(`https://osf.example.test/pay?ref=${r.id}`);
+      const m = await db.member.findUniqueOrThrow({ where: { id: a } });
+      expect(m).toMatchObject({ yearOfStudy: "2nd year", passOutYear: 2030 });
+    } finally { if (saved === undefined) delete process.env.RENEWAL_PAY_URL; else process.env.RENEWAL_PAY_URL = saved; }
+  });
+  it("REN-21 the page data: renew with the quote, waiting after Continue, renewed after payment, grace and ended after the term, not for a college student who still has a seat", async () => {
+    let v = await renewalView(a, NOW);
+    expect(v).toMatchObject({ state: "renew", due: "2027-12-15", newLastDay: "2028-12-13", canPay: true, quote: { tier: "STUDYING", price: 1000, total: 1030 }, waitingId: null });
+    expect(v.banner).toMatchObject({ tone: "info" } as never);
+    const { id } = await startRenewal(a, NOW);
+    expect((await renewalView(a, NOW)).waitingId).toBe(id);
+    await reportRenewal(id, "PAID", "p1", NOW);
+    v = await renewalView(a, NOW);
+    expect(v).toMatchObject({ state: "renewed", renewedUntil: "2028-12-13", waitingId: null });
+    expect(v.lastDay).toBe("2028-12-13");
+    expect((await renewalView(b, new Date("2027-12-17T06:00:00Z"))).state).toBe("grace");
+    expect((await renewalView(b, new Date("2027-12-30T06:00:00Z"))).state).toBe("ended");
+    const college = await db.chapter.create({ data: { name: "Ren College", seats: 5, startsOn: new Date("2027-01-01"), endsOn: new Date("2027-12-31") } });
+    await db.member.update({ where: { id: b }, data: { chapterId: college.id } });
+    expect((await renewalView(b, NOW)).state).toBe("not_for_you");
+    await db.member.update({ where: { id: b }, data: { status: "DEACTIVATED" } });
+    expect((await renewalView(b, NOW)).state).toBe("seat_not_kept");
+    await db.member.update({ where: { id: b }, data: { chapterId: null } });
+    await db.chapter.delete({ where: { id: college.id } });
   });
 });

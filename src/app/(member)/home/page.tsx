@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireMember } from "@/server/member-auth";
 import { listMemberCertificates } from "@/server/certificates";
 import { homeData } from "@/server/student-sessions";
+import { renewalView } from "@/server/renewal-view";
 import { noticeText } from "@/lib/notices";
 import { FlashNotice } from "@/components/admin/chrome";
 import { GraceCard } from "../../(sign-in)/chapter-block-card";
@@ -15,13 +16,22 @@ const chipFor = (s: string) => (s === "present" ? "one-badge-ok" : s === "partia
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
   const me = await requireMember();
   const { notice } = await searchParams;
-  const [h, certs] = await Promise.all([homeData(me.memberId), listMemberCertificates(me.memberId)]);
+  const [h, certs, renewal] = await Promise.all([homeData(me.memberId), listMemberCertificates(me.memberId), renewalView(me.memberId)]);
   const ready = certs.filter((c) => c.status === "ISSUED").length;
   const n = h.next;
   const week = Math.min(52, Math.max(0, h.chapter.week));
   return (
     <>
       <FlashNotice text={noticeText(notice, undefined)} dismissHref="/home" />
+      {renewal.banner && renewal.state === "renew" && (
+        <div className="rn-banner">
+          <div className={`one-notice${renewal.banner.tone === "warn" ? " one-notice-warn" : ""}`} role={renewal.banner.tone === "warn" ? "alert" : "status"}>
+            <div className="one-notice-icon" aria-hidden="true">{renewal.banner.tone === "warn" ? "!" : "i"}</div>
+            <div><b>{renewal.banner.title}</b><span>{renewal.banner.body}</span></div>
+          </div>
+          <div className="rn-banner-btn"><Link className="one-btn rn-btn" href="/renew">Renew now</Link></div>
+        </div>
+      )}
       <h1>Hello, {h.name.split(" ")[0]}</h1>
       <p className="one-muted" style={{ marginTop: 4 }}>Here is your week.</p>
       {h.grace && <div className="m-gap"><GraceCard chapter={h.chapter.name} endedOn={h.grace.endedOn} daysLeft={h.grace.daysLeft} until={h.grace.until} adminEmail={h.grace.adminEmail} /></div>}
