@@ -16,7 +16,7 @@ export function EventTabs({ id, active, reviewCount = 0 }: { id: number | string
   const tabs = [
     ["attendees", "Attendees", `/events/${id}/roster`],
     ["attendance", "Meeting attendance", `/events/${id}/attendance`],
-    ["review", `Needs review${reviewCount ? ` (${reviewCount})` : ""}`, `/events/${id}/review`],
+    ["review", `Needs review${reviewCount ? ` (${reviewCount})` : ""}`, `/events/${id}/attendance?tab=review`],
     ["hall", "Hall of fame", `/events/${id}/hall-of-fame`],
   ] as const;
   return (

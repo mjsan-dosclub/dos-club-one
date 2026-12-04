@@ -13,6 +13,7 @@ async function main() {
   const admin = await db.adminUser.findFirstOrThrow({ where: { email: "e2e-super-admin@example.test" } });
   const old = await db.osfEpisodes.findMany({ where: { episode_number: { in: NUMBERS } }, select: { id: true } });
   const ids = old.map((e) => e.id);
+  await db.osfAttendanceAudit.deleteMany({ where: { episode_id: { in: ids } } });
   await db.osfAttendanceParticipants.deleteMany({ where: { episode_id: { in: ids } } });
   await db.osfEpisodeRegistrations.deleteMany({ where: { episode_id: { in: ids } } });
   await db.osfAttendanceSyncs.deleteMany({ where: { episode_id: { in: ids } } });
@@ -38,11 +39,22 @@ async function main() {
       }
     }
   }
-  await db.osfAttendanceSyncs.create({ data: { episode_id: p20.id, meeting_uuid: "ui-events-20", source: "test", report_complete: true } });
+  await db.osfAttendanceSyncs.create({ data: { episode_id: p20.id, meeting_uuid: "ui-events-20", threshold_minutes: 40, source: "test", report_complete: true } });
+  // Attendance fixtures (boards 27 to 27d): A present (46 min), B partial (33), C to E no evidence; two Zoom guests need review; one record is excluded as a duplicate of A's.
+  const regOf = async (n: string) => (await db.osfEpisodeRegistrations.findFirstOrThrow({ where: { episode_id: p20.id, students: { email: `student.${n.toLowerCase()}@ui-events.example.test` } } })).id;
+  const pid = (k: string) => createHash("sha256").update(`ui-events-${k}`).digest("hex");
+  const part = (k: string, name: string, minutes: number, extra: Record<string, unknown> = {}) => db.osfAttendanceParticipants.create({ data: { id: pid(k), episode_id: p20.id, name, duration_seconds: minutes * 60, ...extra } });
+  await part("a", "Student A", 46, { registration_id: await regOf("A"), match_method: "email" });
+  await part("b", "Student B", 33, { registration_id: await regOf("B"), match_method: "email" });
+  await part("k", "Kavya R (Zoom)", 24);
+  await part("r", "Rahul (Zoom)", 18);
+  await part("d", "Kavya R", 12, { duplicate_of: pid("a"), review_note: "Same person rejoined", reviewed_at: new Date() });
+  await db.osfAttendanceAudit.deleteMany({ where: { episode_id: p20.id } });
+  await db.osfAttendanceAudit.createMany({ data: [{ episode_id: p20.id, action: "sync", detail: "Zoom sync", created_at: new Date("2026-11-29T15:42:00Z") }, { episode_id: p20.id, action: "adjusted", detail: "Adjusted Student B to Present · reason saved", created_at: new Date("2026-11-29T16:00:00Z") }] });
   const token = randomBytes(32).toString("base64url");
   const now = new Date();
   await db.session.create({ data: { id: createHash("sha256").update(token).digest("hex"), adminId: admin.id, mfaPassed: true, createdAt: now, lastSeenAt: now, expiresAt: new Date(now.getTime() + 3600_000) } });
   await db.$disconnect();
-  process.stdout.write(`TOKEN:${token}\nEP:${up1.id}\n`);
+  process.stdout.write(`TOKEN:${token}\nEP:${up1.id}\nEP20:${p20.id}\n`);
 }
 main();

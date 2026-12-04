@@ -6,7 +6,7 @@ import { DialogCard } from "@/components/admin/dialog-card";
 import type { StudentChoice } from "@/server/participants";
 
 /** Add someone to an event: pick an existing contact, or create one from a name and email. With a Zoom guest, their session is linked in the same step. */
-export function AddParticipant({ episodeId, participant, link }: { episodeId: number; participant?: { id: string; name: string | null; email: string | null }; link?: boolean }) {
+export function AddParticipant({ episodeId, participant, link, ghost }: { episodeId: number; participant?: { id: string; name: string | null; email: string | null }; link?: boolean; ghost?: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"existing" | "new">(participant ? "new" : "existing");
@@ -33,7 +33,7 @@ export function AddParticipant({ episodeId, participant, link }: { episodeId: nu
   });
   const trigger = link
     ? <button type="button" className="rv-link" onClick={() => setOpen(true)}>Add as participant</button>
-    : <button type="button" className="one-btn" onClick={() => setOpen(true)}>{participant ? "Add as participant" : "Add participant"}</button>;
+    : <button type="button" className={ghost ? "one-btn one-btn-ghost" : "one-btn"} onClick={() => setOpen(true)}>{participant ? "Add as participant" : "Add participant"}</button>;
   return (
     <>
       {trigger}

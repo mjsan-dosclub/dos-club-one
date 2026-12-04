@@ -3,8 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 
 // DSC-10 to DSC-15: the built Super Admin Events pages against their canvas boards (computed styles at 1280px) and the screenshots for docs/shots.
 const TEST_DB = process.env.TEST_DATABASE_URL ?? "postgresql://dos:dos-local-only@127.0.0.1:54329/dos_test";
-const fixture = () => { const out = execSync("npx tsx e2e/ui-events-fixture.ts", { env: { ...process.env, DATABASE_URL: TEST_DB }, encoding: "utf8" }); return { token: out.match(/TOKEN:(\S+)/)![1]!, ep: out.match(/EP:(\d+)/)![1]! }; };
-let fx = { token: "", ep: "" };
+const fixture = () => { const out = execSync("npx tsx e2e/ui-events-fixture.ts", { env: { ...process.env, DATABASE_URL: TEST_DB }, encoding: "utf8" }); return { token: out.match(/TOKEN:(\S+)/)![1]!, ep: out.match(/EP:(\d+)/)![1]!, ep20: out.match(/EP20:(\d+)/)![1]! }; };
+let fx = { token: "", ep: "", ep20: "" };
 type Px = Record<string, string>;
 const style = (page: Page, selector: string, props: string[], nth = 0): Promise<Px> =>
   page.evaluate(([sel, ps, i]) => {
@@ -183,4 +183,66 @@ test("DSC-13 Attendees and its dialogs match boards 26 and 26b at 1280px", async
   expect.soft(await style(page, ".dc-btns .one-btn", [...BTN_KEYS, "background-color", "color"])).toEqual({ ...BTN, "background-color": GREEN, color: WHITE });
   expect.soft(await style(page, ".dc-btns .one-btn", [...BTN_KEYS, "background-color", "color"], 1)).toEqual({ ...BTN, "background-color": WHITE, color: INK });
   await page.screenshot({ path: "docs/shots/26b-remove-built.png", fullPage: true });
+});
+
+test("DSC-14 Attendance, Adjust, tabs, Sync and Import match boards 27 to 27d at 1280px", async ({ page }) => {
+  await page.goto(`/events/${fx.ep20}/attendance`);
+  await expect(page.getByRole("heading", { level: 1, name: /Attendance/ })).toBeVisible();
+  expect.soft(await style(page, ".pe-head h1", ["font-size", "font-weight", "letter-spacing"])).toEqual({ "font-size": "28px", "font-weight": "600", "letter-spacing": "-0.56px" });
+  expect.soft(await style(page, ".pe-actions .one-btn", [...BTN_KEYS, "background-color", "color"])).toEqual({ ...BTN, "background-color": GREEN, color: WHITE });
+  expect.soft(await style(page, ".pe-actions .one-btn", [...BTN_KEYS, "background-color", "color"], 1)).toEqual({ ...BTN, "background-color": WHITE, color: INK });
+  expect.soft(await style(page, ".at-tiles", ["column-gap", "margin-bottom"])).toEqual({ "column-gap": "12px", "margin-bottom": "16px" });
+  expect.soft(await style(page, ".at-tile", ["padding-top", "padding-left", "border-radius", "border-top-color"])).toEqual({ "padding-top": "16px", "padding-left": "16px", "border-radius": "18px", "border-top-color": BORDER });
+  expect.soft(await style(page, ".at-tile .one-eyebrow", ["font-size", "letter-spacing", "text-transform", "color"])).toEqual({ "font-size": "11px", "letter-spacing": "1.1px", "text-transform": "uppercase", color: MUTED });
+  expect.soft(await style(page, ".at-num", ["font-size", "font-weight", "margin-top"])).toEqual({ "font-size": "24px", "font-weight": "600", "margin-top": "2px" });
+  expect.soft(await style(page, ".at-tabs", ["column-gap", "border-bottom-color", "margin-bottom"])).toEqual({ "column-gap": "22px", "border-bottom-color": BORDER, "margin-bottom": "16px" });
+  expect.soft(await style(page, ".at-tab", ["padding-top", "padding-left", "font-size", "font-weight", "color", "border-bottom-width"])).toEqual({ "padding-top": "10px", "padding-left": "2px", "font-size": "13.5px", "font-weight": "600", color: GREEN, "border-bottom-width": "2px" });
+  expect.soft(await style(page, ".at-tab", ["font-weight", "color"], 1)).toEqual({ "font-weight": "500", color: MUTED });
+  expect.soft(await style(page, ".at-row.sd-th", ["padding-top", "padding-left", "column-gap", "background-color", "font-size", "letter-spacing", "color"])).toEqual({ "padding-top": "12px", "padding-left": "16px", "column-gap": "12px", "background-color": BG, "font-size": "11px", "letter-spacing": "0.88px", color: MUTED });
+  expect.soft(await style(page, ".at-row:not(.sd-th)", ["padding-top", "padding-left", "font-size", "border-bottom-color", "column-gap"])).toEqual({ "padding-top": "12px", "padding-left": "16px", "font-size": "13.5px", "border-bottom-color": BORDER, "column-gap": "12px" });
+  expect.soft(await style(page, ".at-row .one-badge-ok", ["font-size", "padding-top", "padding-left", "border-radius", "color", "background-color"])).toEqual({ "font-size": "11px", "padding-top": "4px", "padding-left": "10px", "border-radius": "999px", color: GREEN, "background-color": GREEN_TINT });
+  expect.soft(await style(page, ".at-row .one-badge-warn", ["color", "background-color"])).toEqual({ color: "rgb(183, 121, 31)", "background-color": "rgb(251, 241, 221)" });
+  expect.soft(await style(page, ".at-row .one-badge-danger", ["color", "background-color"])).toEqual({ color: "rgb(192, 57, 43)", "background-color": "rgb(251, 231, 228)" });
+  expect.soft(await style(page, ".at-row .one-btn", [...BTN_KEYS, "background-color", "color"])).toEqual({ ...BTN, "background-color": WHITE, color: INK });
+  expect(await page.locator(".at-row:not(.sd-th)").count()).toBe(5);
+  await page.screenshot({ path: "docs/shots/27-built.png", fullPage: true });
+  // Adjust (board 27b)
+  await page.getByRole("button", { name: "Adjust" }).first().click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  expect.soft(await style(page, ".dc-card", ["padding-top", "padding-left", "border-radius"])).toEqual({ "padding-top": "26px", "padding-left": "26px", "border-radius": "18px" });
+  expect.soft(await style(page, ".dc-title", ["font-size", "font-weight"])).toEqual({ "font-size": "18px", "font-weight": "600" });
+  expect.soft(await style(page, ".dc-sub", ["font-size", "color", "margin-top", "margin-bottom"])).toEqual({ "font-size": "13px", color: MUTED, "margin-top": "4px", "margin-bottom": "14px" });
+  expect.soft(await style(page, ".dc-card .cf-input", ["border-radius", "padding-top", "padding-left", "font-size"])).toEqual({ "border-radius": "12px", "padding-top": "12px", "padding-left": "14px", "font-size": "14px" });
+  expect.soft(await style(page, ".dc-btns .one-btn", [...BTN_KEYS, "background-color", "color"])).toEqual({ ...BTN, "background-color": "rgb(238, 242, 244)", color: "rgb(107, 123, 132)" }); // off until a reason is typed
+  await page.getByLabel(/^Reason/).fill("Joined from a second device");
+  expect.soft(await style(page, ".dc-btns .one-btn", [...BTN_KEYS, "background-color", "color"])).toEqual({ ...BTN, "background-color": GREEN, color: WHITE });
+  await page.screenshot({ path: "docs/shots/27b-built.png", fullPage: true });
+  await page.keyboard.press("Escape");
+  // Sync and Import (board 27d)
+  await page.getByRole("button", { name: "Sync from Zoom" }).click();
+  await expect(page.getByRole("dialog", { name: "Sync from Zoom" })).toBeVisible();
+  expect.soft(await style(page, ".dc-card", ["padding-top", "padding-left"])).toEqual({ "padding-top": "24px", "padding-left": "24px" });
+  await page.screenshot({ path: "docs/shots/27d-sync-built.png", fullPage: true });
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Import report" }).click();
+  await expect(page.getByRole("dialog", { name: "Import a past attendance report" })).toBeVisible();
+  expect.soft(await style(page, ".dc-title", ["font-size", "font-weight"])).toEqual({ "font-size": "18px", "font-weight": "600" });
+  await page.screenshot({ path: "docs/shots/27d-import-built.png", fullPage: true });
+  await page.keyboard.press("Escape");
+  // Needs review, Duplicates, Audit history (board 27c)
+  await page.getByRole("link", { name: /^Needs review/ }).click();
+  await expect(page.getByText("Kavya R (Zoom)")).toBeVisible();
+  expect.soft(await style(page, ".at-card", ["padding-top", "padding-left", "border-radius", "margin-bottom"])).toEqual({ "padding-top": "22px", "padding-left": "22px", "border-radius": "18px", "margin-bottom": "12px" });
+  expect.soft(await style(page, ".at-card .one-btn", [...BTN_KEYS, "background-color", "color"])).toEqual({ ...BTN, "background-color": WHITE, color: INK });
+  await page.getByRole("button", { name: "Link / combine time" }).first().click();
+  await expect(page.getByPlaceholder("Search registrations by name or email")).toBeVisible();
+  await page.screenshot({ path: "docs/shots/27c-review-built.png", fullPage: true });
+  await page.getByRole("link", { name: /^Duplicates/ }).click();
+  await expect(page.getByText(/original record: Student A/)).toBeVisible();
+  expect.soft(await style(page, ".at-card", ["padding-top", "padding-left"])).toEqual({ "padding-top": "20px", "padding-left": "20px" });
+  await page.screenshot({ path: "docs/shots/27c-duplicates-built.png", fullPage: true });
+  await page.getByRole("link", { name: /^Audit history/ }).click();
+  await expect(page.getByText(/Zoom sync/)).toBeVisible();
+  expect.soft(await style(page, ".at-audit", ["font-size", "line-height"])).toEqual({ "font-size": "13.5px", "line-height": "25.65px" });
+  await page.screenshot({ path: "docs/shots/27c-audit-built.png", fullPage: true });
 });
