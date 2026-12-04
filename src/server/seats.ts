@@ -22,7 +22,7 @@ export const INVITE_DAYS = 14;
 const MSG_TAKEN = "This email is already registered with DOS Club One.";
 
 /** The college admin's own chapter. A deleted chapter gives no access; a suspended one is read-only (DC-025). */
-async function scope(actor: SessionAdmin, opts: { readOnly?: boolean } = {}) {
+export async function scope(actor: SessionAdmin, opts: { readOnly?: boolean } = {}) {
   if (actor.role !== "COLLEGE_ADMIN") throw new HttpError(403, "Only a college admin can manage seats");
   const link = await db.chapterAdmin.findUnique({ where: { adminUserId: actor.id }, include: { chapter: true } });
   if (!link || link.chapter.deletedAt) throw new HttpError(403, "No chapter is linked to this account");
@@ -31,8 +31,8 @@ async function scope(actor: SessionAdmin, opts: { readOnly?: boolean } = {}) {
 }
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
-const like = (c: { kind: "COLLEGE" | "COMMON"; startsOn: Date; endsOn: Date; seats: number | null; suspendedAt?: Date | null }) => ({ kind: c.kind, startsOn: day(c.startsOn), endsOn: day(c.endsOn), seats: c.seats, suspended: !!c.suspendedAt });
-const used = (tx: Pick<typeof db, "member">, chapterId: string) => tx.member.count({ where: { chapterId, status: { not: "DEACTIVATED" } } });
+export const like = (c: { kind: "COLLEGE" | "COMMON"; startsOn: Date; endsOn: Date; seats: number | null; suspendedAt?: Date | null }) => ({ kind: c.kind, startsOn: day(c.startsOn), endsOn: day(c.endsOn), seats: c.seats, suspended: !!c.suspendedAt });
+export const used = (tx: Pick<typeof db, "member">, chapterId: string) => tx.member.count({ where: { chapterId, status: { not: "DEACTIVATED" } } });
 const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 const originOf = (deps: SeatDeps) => deps.origin ?? process.env.APP_ORIGIN ?? "http://localhost:3000";
 

@@ -6,7 +6,7 @@ import { api } from "@/components/api";
 
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
 // Canvas 20 also lists Overview, Students, Sessions and Reports; they are added here when those pages exist (no dead links).
-const NAV = [{ label: "Seats", href: "/college/seats" }];
+const NAV = [{ label: "Students", href: "/college/students" }, { label: "Seats", href: "/college/seats" }];
 
 export function CollegeHeader({ name }: { name: string }) {
   const path = usePathname();
@@ -17,7 +17,7 @@ export function CollegeHeader({ name }: { name: string }) {
     router.refresh();
   }
   return (
-    <header className="one-app-header">
+    <header className="one-app-header college-header">
       <div className="one-brand">
         <Image src="/brand/dos-club-logo.png" alt="Descience Open Source Club" width={100} height={30} priority />
         <span className="one-tag">ONE</span>

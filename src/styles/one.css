@@ -1133,3 +1133,56 @@ button.one-badge[role="switch"] { border: 0; cursor: pointer; }
 /* College Seats (board 20) */
 .one-app-main h1.cl-h1 { font-size: 32px; letter-spacing: -0.025em; }
 .one-app-header .ops-module { padding: 8px 14px; }
+
+/* College Students (boards 89 and 90). Numbers copied from the boards; colours only via tokens. */
+.cs-head { display: flex; justify-content: space-between; align-items: flex-end; }
+.cs-head .one-sub { margin-top: 4px; }
+.cs-gap { height: 18px; }
+.cs-filters { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+.cs-search { border: 1px solid var(--one-border); background: var(--surface); border-radius: 999px; padding: 10px 16px; font-size: 13.5px; min-width: 260px; font-family: var(--font-display); color: var(--text); box-sizing: border-box; }
+.cs-search::placeholder { color: var(--text-muted); }
+.cs-chip { padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; background: var(--surface); color: var(--text-muted); border: 1px solid var(--one-border); text-decoration: none; }
+.cs-chip-on { font-weight: 600; background: var(--one-green-tint); color: var(--dos-primary-dark); border-color: var(--dos-primary-dark); }
+.cs-table { background: var(--surface); border: 1px solid var(--one-border); border-radius: 16px; box-shadow: var(--one-shadow-card); overflow: hidden; }
+.cs-row { display: grid; grid-template-columns: 28px 2.3fr 0.8fr 0.9fr 1.3fr 1fr 0.8fr 1.9fr 0.8fr; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--one-border); align-items: center; font-size: 13.5px; background: var(--surface); }
+.cs-row > div { min-width: 0; }
+.cs-row-sel { background: var(--one-drop-bg); }
+.cs-th { background: var(--bg); font-family: var(--font-code); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+.cs-name { font-weight: 700; }
+.cs-mail { font-size: 12px; color: var(--text-muted); }
+.cs-dim { color: var(--text-muted); }
+.cs-pct { color: var(--text-muted); font-size: 12px; }
+.cs-box { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--one-check-off); background: var(--surface); color: var(--surface); display: flex; align-items: center; justify-content: center; font-size: 12px; padding: 0; cursor: pointer; box-sizing: border-box; }
+.cs-box-on { border-color: var(--dos-primary-dark); background: var(--dos-primary-dark); }
+.cs-foot { padding: 12px 18px; font-size: 13px; color: var(--text-muted); background: var(--surface); display: flex; justify-content: space-between; align-items: center; }
+.cs-note { margin-top: 14px; }
+.cs-bar { background: var(--surface); border: 1px solid var(--one-border); border-radius: 18px; padding: 16px; box-shadow: var(--one-shadow-card); display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.cs-bar b { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.cs-bar div { display: flex; gap: 10px; white-space: nowrap; }
+.cs-state { padding: 18px; max-width: 360px; }
+.cs-state .one-eyebrow + div { font-size: 15px; font-weight: 600; margin-top: 8px; }
+.cs-state-btn { margin-top: 12px; }
+.cs-skel { height: 10px; border-radius: 8px; background: var(--one-chip); margin-top: 8px; animation: cs-pulse 1.4s infinite; }
+@keyframes cs-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+.cs-panel { position: fixed; z-index: 6; top: 76px; right: 24px; bottom: 24px; width: min(560px, calc(100vw - 48px)); overflow-y: auto; background: var(--surface); border: 1px solid var(--one-border); border-radius: 18px; padding: 24px; box-shadow: var(--one-shadow-bell); }
+.cs-p-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.cs-p-name { font-size: 22px; font-weight: 600; }
+.cs-p-badges { display: flex; gap: 6px; margin-top: 10px; }
+.cs-kv { margin-top: 14px; }
+.cs-kv > div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--one-border); font-size: 13.5px; }
+.cs-kv span:first-child { color: var(--text-muted); }
+.cs-kv span:last-child { font-weight: 500; text-align: right; }
+.cs-p-sec { margin-top: 16px; }
+.cs-p-tbl { margin-top: 8px; border: 1px solid var(--one-border); border-radius: 12px; overflow: hidden; }
+.cs-p-tbl .cs-row { grid-template-columns: 2.2fr 1fr 1fr; }
+.cs-p-tbl .cs-row:last-child { border-bottom: 0; }
+.cs-p-act { margin-top: 16px; display: flex; gap: 10px; }
+.cs-dialog { background: var(--surface); border: 1px solid var(--one-border); border-radius: 18px; padding: 26px; box-shadow: var(--one-shadow-card); width: min(520px, calc(100vw - 32px)); }
+.cs-dialog h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.cs-dialog p { margin: 8px 0 0; color: var(--text-muted); font-size: 13.5px; line-height: 1.5; }
+.cs-dialog .one-field { margin-top: 14px; }
+.cs-dialog-act { margin-top: 16px; display: flex; gap: 10px; justify-content: flex-end; }
+.cs-th { align-items: start; }
+.cs-page .one-btn { padding: 11px 20px; min-height: 0; line-height: normal; } /* DESIGN-SPEC section 4: padding 11px 20px, height follows the text */
+.college-header .one-app-user .one-btn { min-height: var(--ctl-h-sm); padding: 0 14px; }
+.cs-scrim { z-index: 7; } /* above the student panel */

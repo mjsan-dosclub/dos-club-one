@@ -411,3 +411,18 @@
 | DSBK-02 | Bulk upload design, steps 2 and 3 | Computed styles of the built Bulk upload Check rows and Result pages equal boards 80 and 81 at 1280px | E |
 | MST-13 | No Institutions master | Masters lists only Degrees, Departments and Statuses; an institutions master or import is refused | I |
 | STC-01 | Student chapter column | A student can be saved with a chapter and no institution; a missing chapter is refused; an institution-only student still saves until the contract step | I |
+
+## College admin pages (boards 89 to 93, DC-150, DC-151)
+
+| ID | Case | Expected | Lvl |
+|---|---|---|---|
+| CST-01 | Students list scope | Only the admin's own chapter, status counts, search and status filter | I |
+| CST-02 | Load 20 more | 20 rows first, then the window widens | I |
+| CST-03 | Attendance rules | Present from 30 min, Partial 10 to 29; no report means Pending, never Absent | I |
+| CST-04 | Other-chapter ids | Panel, deactivate, reactivate and export refuse a student of another chapter; nothing changes | I |
+| CST-05 | Deactivate | One student: simple confirm. More than 5: exact typed words, audit row for Super Admin | I |
+| CST-06 | Reactivate | Same term, free seat needed, term dates do not move | I |
+| CST-07 | Students CSV | Own chapter only, emails included, formula cells escaped, logged and watermarked | I |
+| CST-08 | Privacy | No phone in the panel; only the chapter's own admin reads it; Super Admin is refused | I |
+| DSC-01 | Students list design | Computed styles of the built Students page equal board 89 at 1280px, plus the bulk bar of board 90; screenshot docs/shots/89-built.png | E |
+| DSC-02 | Student panel and confirmations design | Computed styles of the panel, the one-student confirm and the typed confirmation equal board 90 at 1280px; the button stays off until the words match; screenshot docs/shots/90-built.png | E |
