@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { api } from "@/components/api";
@@ -17,9 +18,9 @@ export function CollegeHeader({ name }: { name: string }) {
   }
   return (
     <header className="one-app-header">
-      <div className="one-app-brand">
-        <span className="one-app-mark" aria-hidden="true">DOS</span>
-        <span>DOS Club <span className="one-grad-text">One</span></span>
+      <div className="one-brand">
+        <Image src="/brand/dos-club-logo.png" alt="Descience Open Source Club" width={100} height={30} priority />
+        <span className="one-tag">ONE</span>
       </div>
       <nav className="ops-modules" aria-label="College">
         {NAV.map((n) => <Link key={n.href} href={n.href} className={`ops-module${path.startsWith(n.href) ? " ops-module-active" : ""}`} aria-current={path.startsWith(n.href) ? "page" : undefined}>{n.label}</Link>)}

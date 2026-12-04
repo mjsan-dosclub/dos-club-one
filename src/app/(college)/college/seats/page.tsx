@@ -15,7 +15,7 @@ export default async function SeatsPage() {
   const canAdd = !ended && summary.used < summary.seats;
   return (
     <>
-      <h1>Seats and invites</h1>
+      <h1 className="cl-h1">Seats and invites</h1>
       <div className="one-sub" style={{ marginTop: 6 }}>Fill the seats Super Admin gave you. Copy each invite and send it on WhatsApp.</div>
       <div className="one-sub" style={{ marginTop: 4 }}><b>{summary.chapterName}</b> &middot; {summary.used} of {summary.seats} seats used</div>
       {suspended && (
