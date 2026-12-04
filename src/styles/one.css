@@ -837,14 +837,23 @@ a.rep-row:hover { background: var(--bg); }
 @media (max-width: 960px) { .ms-cards { grid-template-columns: repeat(2, 1fr); } .dg { grid-template-columns: 1fr; } .ms-row { grid-template-columns: 1fr !important; } }
 
 /* Masters import dialog (board 84, DC-125) */
-.imp { display: grid; gap: 14px; }
-.imp-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-.imp-bar .one-help { margin: 0; }
-.imp-sum { background: var(--bg); border: 1px solid var(--one-border); border-radius: 12px; padding: 10px 14px; font-size: 13px; font-weight: 600; }
-.imp-table { border: 1px solid var(--one-border); border-radius: 12px; max-height: 40vh; overflow: auto; font-size: 12.5px; }
-.imp-row { display: grid; grid-template-columns: 44px 84px 2fr 1.2fr; gap: 10px; padding: 9px 14px; align-items: center; border-top: 1px solid var(--one-border); }
+.one-card.dc-card.ms-imp { width: min(760px, calc(100vw - 32px)); border-radius: 24px; padding: 28px 30px; box-shadow: var(--one-shadow-dialog); }
+.one-card.dc-card.ms-imp .dc-title { font-size: 22px; }
+.one-card.dc-card.ms-imp .dc-sub { font-size: 14px; margin: 6px 0 0; }
+.imp-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 18px; }
+.imp-bar .one-help { margin: 0; font-size: 13.5px; }
+.imp-sum { margin-top: 18px; background: var(--one-summary-bg); border-radius: 14px; padding: 14px 18px; font-size: 14.5px; }
+.imp-table { margin-top: 14px; border: 1px solid var(--one-border); border-radius: 16px; overflow: hidden; }
+.imp-row { display: grid; grid-template-columns: 0.5fr 1fr 4fr 3fr; gap: 12px; padding: 12px 16px; align-items: center; border-top: 1px solid var(--one-border); font-size: 13px; }
+.imp-row > * { min-width: 0; }
 .imp-row:first-child { border-top: 0; }
-.imp-th { position: sticky; top: 0; background: var(--bg); font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+.imp-th { font-weight: 600; }
+.imp-row-valid { background: var(--one-row-ok-bg); }
+.imp-row-duplicate { background: var(--one-row-skip-bg); }
+.imp-row-error { background: var(--one-row-fix-bg); }
+.imp-actions { display: flex; justify-content: flex-end; gap: 12px; align-items: center; margin-top: 24px; }
+.imp-cancel { background: transparent; border: 0; font: inherit; font-size: 13.5px; font-weight: 600; padding: 0 10px; color: var(--text); cursor: pointer; }
+.one-card.dc-card.ms-imp .imp-actions .one-btn:disabled { background: var(--one-disabled-bg); color: var(--one-disabled-text); border-color: var(--one-border); }
 
 /* Passport (boards 86 to 88, DC-121 to DC-123) */
 /* Passport (board 86): values copied from the board; colours only through tokens */

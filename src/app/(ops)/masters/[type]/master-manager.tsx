@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { api, downloadGet } from "@/components/api";
 import { Field } from "@/components/field";
+import { DialogCard } from "@/components/admin/dialog-card";
 import { Drawer, Modal } from "@/components/modal";
 import { StatusChip } from "@/components/states";
 import { useToast } from "@/components/toast";
@@ -272,7 +273,7 @@ function ImportDialog({ type, open, onOpenChange, onDone }: { type: MasterType; 
     onDone();
   }
   return (
-    <Modal open={open} onOpenChange={(o) => { onOpenChange(o); if (!o) reset(); }} title={`Import ${label.plural.toLowerCase()}`} description={`Upload a CSV, review the preview, then confirm. Duplicates are flagged, never merged. Max ${IMPORT_MAX_ROWS.toLocaleString("en-IN")} rows.`} wide>
+    <DialogCard className="ms-imp" open={open} onOpenChange={(o) => { onOpenChange(o); if (!o) reset(); }} title={`Import ${label.plural.toLowerCase()}`} sub={`Upload a CSV, review the preview, then confirm. Duplicates are flagged, never merged. Max ${IMPORT_MAX_ROWS.toLocaleString("en-IN")} rows.`}>
       <div className="imp">
         <div className="imp-bar">
           <button type="button" className="one-btn one-btn-ghost" onClick={() => downloadGet(`/api/masters/${type}/template`, `${type}-template.csv`)}>Download template</button>
@@ -289,7 +290,7 @@ function ImportDialog({ type, open, onOpenChange, onDone }: { type: MasterType; 
             <div className="imp-table">
               <div className="imp-row imp-th"><span>Row</span><span>Result</span><span>Values</span><span>Message</span></div>
               {preview.rows.map((r) => (
-                <div key={r.rowNo} className="imp-row">
+                <div key={r.rowNo} className={`imp-row imp-row-${r.status.toLowerCase()}`}>
                   <span className="mono">{r.rowNo}</span>
                   <span><span className={`one-badge ${r.status === "VALID" ? "one-badge-ok" : r.status === "ERROR" ? "one-badge-danger" : "one-badge-warn"}`}>{r.status.toLowerCase()}</span></span>
                   <span>{Object.values(r.values).filter(Boolean).join(" · ") || "—"}</span>
@@ -299,8 +300,8 @@ function ImportDialog({ type, open, onOpenChange, onDone }: { type: MasterType; 
             </div>
           </>
         )}
-        <div className="one-actions" style={{ justifyContent: "flex-end" }}>
-          <button type="button" className="one-btn one-btn-ghost" onClick={() => onOpenChange(false)}>Cancel</button>
+        <div className="imp-actions">
+          <button type="button" className="imp-cancel" onClick={() => onOpenChange(false)}>Cancel</button>
           {!preview ? (
             <button type="button" className="one-btn" disabled={!file || busy} onClick={() => send(true)}>{busy ? "Checking…" : "Preview"}</button>
           ) : (
@@ -308,6 +309,6 @@ function ImportDialog({ type, open, onOpenChange, onDone }: { type: MasterType; 
           )}
         </div>
       </div>
-    </Modal>
+    </DialogCard>
   );
 }

@@ -45,13 +45,13 @@ export async function importMasters(type: ImportableMaster, file: { name: string
     for (const [hdr, field] of Object.entries(h.toField)) if (hdr in r.cells) input[field] = r.cells[hdr];
     const parsed = masterSchemas[type].safeParse(input);
     if (!parsed.success) {
-      preview.push({ rowNo: r.rowNo, values: r.cells, status: "ERROR", message: parsed.error.issues.map((i) => `${i.path.join(".") || "row"}: ${i.message}`).join("; ") });
+      preview.push({ rowNo: r.rowNo, values: r.cells, status: "ERROR", message: parsed.error.issues.map((i) => i.message).join("; ") });
       continue;
     }
     const data = parsed.data as Record<string, unknown>;
     const key = nameKey(data.name);
     if (existing.has(key)) {
-      preview.push({ rowNo: r.rowNo, values: r.cells, status: "DUPLICATE", message: "Already exists in Masters" });
+      preview.push({ rowNo: r.rowNo, values: r.cells, status: "DUPLICATE", message: "Already exists. Not merged." });
       continue;
     }
     if (seen.has(key)) {

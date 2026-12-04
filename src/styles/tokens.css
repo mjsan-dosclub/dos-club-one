@@ -96,6 +96,9 @@
   --one-drop-bg: #F6FBF6;
   --one-row-fix-bg: #FFF8F6;
   --one-row-skip-bg: #FFFBF2;
+  --one-row-ok-bg: #F2F9F3; /* import preview, valid row, board 84 */
+  --one-summary-bg: #EAF3F7; /* import preview summary, board 84 */
+  --one-shadow-dialog: 0 24px 64px rgb(16 34 43 / 0.28); /* dialog card, board 84 */
   --one-skel-green: #DCEFE0;
   --one-banner-border: rgb(47 138 54 / 0.267);
   --one-drop-border: rgb(47 138 54 / 0.4); /* F3.4 at 40%, canvas board 79 */
