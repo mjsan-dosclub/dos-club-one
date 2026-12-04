@@ -474,3 +474,5 @@
 | DSC-10 | Super Admin Dashboard design | Computed styles of the built /events equal board 23 at 1280px (head, buttons, banner, five tiles, Upcoming workshops table, Recently registered); screenshot docs/shots/23-built.png; e2e/ui-events.spec.ts | E |
 | DSC-11 | Past events design | Computed styles of the built /events/past (list, chips, row menu) and its Filters popover equal boards 25 and 25b at 1280px; screenshots docs/shots/25-built.png, 25b-built.png; e2e/ui-events.spec.ts | E |
 | DSC-12 | Create event design | Computed styles of the built /events/new equal board 24 at 1280px (head, five cards, fields, mode pills, speaker add row, certificate box, checkboxes, buttons); screenshot docs/shots/24-built.png; e2e/ui-events.spec.ts | E |
+| APP-01 | Total apps installed | Counts member browsers only; public OSF subscribers and devices are not counted; Super Admin only (DC-162) | I |
+

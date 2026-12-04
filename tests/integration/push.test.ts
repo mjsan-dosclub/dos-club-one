@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { db } from "@/lib/db";
 import { clearOsfContent, makeAdmin, resetData } from "../helpers";
-import { deleteAllHistory, deleteHistory, historyCsv, listHistory, notifyNewEpisode, processEpisodeReminders, pushStats, sendManualPush, sendPushToAll, type PushSender } from "@/server/push";
+import { deleteAllHistory, deleteHistory, historyCsv, listHistory, notifyNewEpisode, processEpisodeReminders, pushStats, appsInstalled, sendManualPush, sendPushToAll, type PushSender } from "@/server/push";
 import type { SessionAdmin } from "@/server/auth/session";
 import type { RuntimeFlags } from "@/server/runtime-flags";
 
@@ -183,5 +183,11 @@ describe("reminder route", () => {
     expect(ok.status).toBe(200);
     expect(await ok.json()).toEqual({ ok: true, sent: 0 });
     if (saved === undefined) delete process.env.CRON_SECRET; else process.env.CRON_SECRET = saved;
+  });
+  it("APP-01 Total apps installed counts members only: public OSF subscribers and devices are not counted; Super Admin only", async () => {
+    await db.osfPushSubscriptions.upsert({ where: { endpoint: "https://push.example.test/app01" }, update: {}, create: { endpoint: "https://push.example.test/app01", p256dh: "p", auth: "a" } });
+    await db.osfMobileDevices.upsert({ where: { token: "device-token-app0100000001" }, update: {}, create: { token: "device-token-app0100000001" } });
+    expect(await appsInstalled(su)).toBe(0);
+    await expect(appsInstalled(other)).rejects.toThrow();
   });
 });

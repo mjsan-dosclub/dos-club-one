@@ -2,7 +2,7 @@ import Link from "next/link";
 import { FlashNotice } from "@/components/admin/chrome";
 import { noticeText } from "@/lib/notices";
 import { dashboardData } from "@/server/events";
-import { pushStats } from "@/server/push";
+import { appsInstalled } from "@/server/push";
 import { requirePageAdmin } from "@/server/page-auth";
 import { parseQuery } from "./ui";
 
@@ -20,8 +20,8 @@ const when = (iso: string, time: string | null) => {
 export default async function EventsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const me = await requirePageAdmin(["SUPER_ADMIN"]);
   const q = parseQuery(await searchParams);
-  const [d, push] = await Promise.all([dashboardData(me), pushStats(me)]);
-  const tiles: [string, number][] = [["Total registrations", d.totals.registrations], ["Total episodes created", d.totals.episodes], ["Welcome messages sent", push.welcomeSent], ["Mobile devices", push.appInstalls]];
+  const [d, apps] = await Promise.all([dashboardData(me), appsInstalled(me)]);
+  const tiles: [string, number][] = [["Total registrations", d.totals.registrations], ["Total episodes created", d.totals.episodes], ["Total apps installed", apps]];
   const n = d.failed.length;
   return (
     <div className="sd-page">

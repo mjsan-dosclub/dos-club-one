@@ -1284,7 +1284,7 @@ button.one-badge[role="switch"] { border: 0; cursor: pointer; }
 .sd-head .one-sub { margin-top: 4px; }
 .sd-actions { display: flex; gap: 10px; }
 .sd-attn { margin-bottom: 14px; }
-.sd-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+.sd-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
 .sd-tile { padding: 18px; }
 .sd-num { font-size: 30px; font-weight: 600; margin-top: 2px; }
 .sd-card h2 { margin: 0; font-size: 17px; font-weight: 600; }
