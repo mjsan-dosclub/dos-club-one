@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { deleteChapter, reactivateChapter, resetCollegeAdminPassword, suspendChapter, updateChapter } from "@/server/chapters";
+import { deleteChapter, reactivateChapter, resetCollegeAdminPassword, suspendChapter, updateChapter, updateCommonChapterEmail } from "@/server/chapters";
 import { HttpError } from "@/server/http";
 import { requirePageAdmin } from "@/server/page-auth";
 
@@ -80,4 +80,18 @@ export async function updateChapterAction(id: string, _prev: EditState, formData
   }
   revalidatePath("/chapters");
   redirect(`/chapters/${id}`);
+}
+
+export async function updateCommonChapterAction(_prev: EditState, formData: FormData): Promise<EditState> {
+  const me = await requirePageAdmin(["SUPER_ADMIN"]);
+  const values = { extraEmail: String(formData.get("extraEmail") ?? "") };
+  try {
+    await updateCommonChapterEmail(values, me, await meta());
+  } catch (e) {
+    if (e instanceof z.ZodError) return { errors: { extraEmail: e.issues[0]?.message ?? "Enter a valid email" }, values };
+    if (e instanceof HttpError) return { errors: { form: e.publicMessage }, values };
+    throw e;
+  }
+  revalidatePath("/chapters");
+  redirect("/chapters/common");
 }

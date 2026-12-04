@@ -59,6 +59,9 @@ export default async function ChapterPage({ params, searchParams }: { params: Pr
             </>
           )}
         </dl>
+        {c.kind === "COMMON" && (
+          <div className="seat-actions"><Link className="one-btn one-btn-ghost" href={`/chapters/${c.id}/edit`}>Edit chapter</Link></div>
+        )}
         {c.kind === "COLLEGE" && <ChapterActions id={c.id} name={c.name} suspended={c.suspended} />}
         {c.kind === "COLLEGE" && c.adminName && <ResetPassword chapterId={c.id} adminName={c.adminName} />}
       </div>

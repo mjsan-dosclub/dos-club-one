@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { filterChapters } from "@/lib/chapter-list";
 import { toCsv } from "@/lib/csv-export";
 import { chapterStatus, termEnd, todayInIndia, type ChapterStatus } from "@/lib/chapter";
-import { createChapterSchema, updateChapterSchema } from "@/lib/validation/chapter";
+import { createChapterSchema, updateChapterSchema, updateCommonChapterSchema } from "@/lib/validation/chapter";
 import { audit } from "./audit";
 import { hashPassword } from "./auth/password";
 import type { SessionAdmin } from "./auth/session";
@@ -153,6 +153,19 @@ export async function updateChapter(id: string, raw: unknown, actor: SessionAdmi
   });
 }
 
+/** DC-146: the DOS Club chapter stays undeletable and fixed; a Super Admin may change only the address that receives its notices. */
+export async function updateCommonChapterEmail(raw: unknown, actor: SessionAdmin, meta: Meta) {
+  requireSuperAdmin(actor);
+  const c = await db.chapter.findFirst({ where: { id: "common", kind: "COMMON", deletedAt: null } });
+  if (!c) throw new HttpError(404, "Chapter not found");
+  const d = updateCommonChapterSchema.parse(raw);
+  const after = { extraEmail: d.extraEmail ?? null };
+  await db.$transaction(async (tx) => {
+    await tx.chapter.update({ where: { id: c.id }, data: after });
+    await audit(tx, { actorId: actor.id, action: "chapter.update", entity: "chapter", entityId: c.id, before: { extraEmail: c.extraEmail }, after, ip: meta.ip, userAgent: meta.userAgent });
+  });
+}
+
 /** Suspend: its students are blocked on their next request and its college admin can only look (DC-025). The common chapter cannot be suspended. */
 export async function suspendChapter(id: string, actor: SessionAdmin, meta: Meta) {
   requireSuperAdmin(actor);
@@ -180,6 +193,8 @@ export async function deleteChapter(id: string, actor: SessionAdmin, meta: Meta)
   const c = await collegeChapter(id);
   const inUse = await db.member.count({ where: { chapterId: c.id, status: { not: "DEACTIVATED" } } });
   if (inUse > 0) throw new HttpError(409, `This chapter still has ${inUse} student${inUse === 1 ? "" : "s"}. Remove or revoke them first.`);
+  const mapped = await db.student.count({ where: { chapterId: c.id } }); // DC-146 (OQ-93): students mapped to it, soft-deleted included
+  if (mapped > 0) throw new HttpError(409, `${mapped} student record${mapped === 1 ? " is" : "s are"} mapped to this chapter, so it cannot be deleted.`);
   await db.$transaction(async (tx) => {
     await tx.chapter.update({ where: { id }, data: { deletedAt: new Date() } });
     const admins = await tx.chapterAdmin.findMany({ where: { chapterId: id }, select: { adminUserId: true } });

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { db } from "@/lib/db";
-import { makeAdmin, resetData } from "../helpers";
-import { createChapter, deleteChapter, getChapter, listChapters, listDeletedChapters, reactivateChapter, resetCollegeAdminPassword, restoreChapter, suspendChapter, updateChapter } from "@/server/chapters";
+import { makeAdmin, resetData, seedMasters } from "../helpers";
+import { createChapter, deleteChapter, getChapter, listChapters, listDeletedChapters, reactivateChapter, resetCollegeAdminPassword, restoreChapter, suspendChapter, updateChapter , updateCommonChapterEmail } from "@/server/chapters";
 import { passwordLogin } from "@/server/auth/service";
 import { createChapterSchema } from "@/lib/validation/chapter";
 import { verifyPassword } from "@/server/auth/password";
@@ -255,5 +255,42 @@ describe("edit, suspend, delete and restore a chapter (DC-025)", () => {
     const login = await passwordLogin("dr.sample@college.example.test", c.oneTimePassword, { ip: "10.1.1.2", userAgent: "t" }, "college");
     expect(login.status).toBe("ok");
     expect(await db.auditLog.count({ where: { action: { in: ["chapter.delete", "chapter.restore"] }, entityId: c.chapterId } })).toBe(2);
+  });
+});
+
+describe("common chapter notification address (DC-146)", () => {
+  it("CH35 a Super Admin can set the DOS Club chapter's notification address and nothing else; it stays undeletable and unsuspendable", async () => {
+    const { admin: sa } = await makeAdmin("SUPER_ADMIN");
+    const actor = asSession(sa);
+    const before = await db.chapter.findUniqueOrThrow({ where: { id: "common" } });
+    await updateCommonChapterEmail({ extraEmail: "club@example.test" }, actor, meta);
+    const after = await db.chapter.findUniqueOrThrow({ where: { id: "common" } });
+    expect(after.extraEmail).toBe("club@example.test");
+    expect({ ...after, extraEmail: null, updatedAt: null }).toEqual({ ...before, extraEmail: null, updatedAt: null });
+    expect((await getChapter("common", actor))!.extraEmail).toBe("club@example.test");
+    await updateCommonChapterEmail({ extraEmail: "" }, actor, meta);
+    expect((await db.chapter.findUniqueOrThrow({ where: { id: "common" } })).extraEmail).toBeNull();
+    await expect(updateCommonChapterEmail({ extraEmail: "nope" }, actor, meta)).rejects.toThrow();
+    expect(await db.auditLog.count({ where: { action: "chapter.update", entityId: "common" } })).toBe(2);
+    for (const role of ["ADMIN", "VIEWER", "COLLEGE_ADMIN"] as const) {
+      const { admin } = await makeAdmin(role);
+      await expect(updateCommonChapterEmail({ extraEmail: "x@example.test" }, asSession(admin), meta)).rejects.toMatchObject({ status: 403 });
+    }
+    await expect(deleteChapter("common", actor, meta)).rejects.toMatchObject({ status: 404 });
+    await expect(suspendChapter("common", actor, meta)).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("CH36 a chapter with students mapped to it cannot be deleted, even if its members are deactivated; with none mapped it can (OQ-93)", async () => {
+    const { admin: sa } = await makeAdmin("SUPER_ADMIN");
+    const actor = asSession(sa);
+    const c = await createChapter(input(), actor, meta);
+    const m = await seedMasters();
+    const s = await db.student.create({ data: { studentCode: "CH36-1", fullName: "Chapter Sample", email: "ch36@example.test", phone: "+919000000936", degreeId: m.degree.id, departmentId: m.cse.id, statusId: m.active.id, graduationYear: 2028, chapterId: c.chapterId } });
+    await expect(deleteChapter(c.chapterId, actor, meta)).rejects.toMatchObject({ status: 409 });
+    await db.student.update({ where: { id: s.id }, data: { deletedAt: new Date() } });
+    await expect(deleteChapter(c.chapterId, actor, meta)).rejects.toMatchObject({ status: 409 }); // soft-deleted students are still mapped
+    await db.student.delete({ where: { id: s.id } });
+    await deleteChapter(c.chapterId, actor, meta);
+    expect((await listDeletedChapters(actor)).map((r) => r.id)).toEqual([c.chapterId]);
   });
 });
