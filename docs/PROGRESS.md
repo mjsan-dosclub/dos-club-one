@@ -185,3 +185,4 @@
 - UI fix pass 3 (UI only, DC-149): global body line-height is now "normal" on the One shell as every board draws it (Tailwind set 1.5), which removes the 6 to 9px vertical drift on all student pages; Skills head sub-line spacing, banner button colour, Suggested for you 17px, Career plan Target role eyebrow; DSM-01 spec line-height corrected to the board (normal). DSN/DS specs pass [ran]. Skills pages keep their logic and components; only styling was changed.
 - DC-150: College admin fully in launch scope; boards 89-92 (Students, Student panel, Sessions, Session detail) drawn as proposal; open OQ-94..98; design only
 - DC-151: owner answers OQ-94..98; College boards 89-93 approved for build (Students, Student panel, Sessions, Session detail, chapter end banner); UI instruction issued for Overview, Reports, Students, Sessions
+- DC-152: board 85 College import unchanged and approved for build; OQ-71 closed as drawn
