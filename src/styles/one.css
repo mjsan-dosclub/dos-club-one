@@ -1716,3 +1716,28 @@ textarea.cf-input { line-height: normal; resize: vertical; }
 .ps-th > div, .ps-row > div { min-width: 0; overflow-wrap: anywhere; }
 .ps-empty { padding: 16px; font-size: 13.5px; color: var(--text-muted); }
 .ps-row input[type="checkbox"] { vertical-align: middle; margin: 0 6px 0 0; }
+
+/* Site settings and Domains (board 37, DC-187) */
+.ss-btn.one-btn { padding: 11px 20px; min-height: 0; line-height: normal; }
+.ss-card { background: var(--surface); border: 1px solid var(--one-border); border-radius: 18px; padding: 24px; box-shadow: var(--one-shadow-card); }
+.ss-title { font-size: 17px; font-weight: 600; }
+.ss-sub { color: var(--text-muted); font-size: 13px; line-height: 1.5; margin: 2px 0 12px; }
+.ss-row { display: grid; grid-template-columns: 1fr 2fr auto; gap: 12px; align-items: flex-end; margin-bottom: 12px; }
+.ss-field { width: 100%; }
+.ss-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.ss-req { color: var(--one-red); }
+.ss-opt { color: var(--text-muted); font-weight: 400; }
+.ss-input { display: block; width: 100%; box-sizing: border-box; border: 1px solid var(--one-border); background: var(--surface); border-radius: 12px; padding: 12px 14px; font: inherit; font-size: 14px; color: var(--text); }
+.ss-input::placeholder { color: var(--one-placeholder); }
+.ss-btns { display: flex; gap: 10px; }
+.ss-row .one-btn-link { color: var(--dos-accent); }
+.ss-empty { padding: 16px 0; font-size: 13.5px; color: var(--text-muted); }
+.ss-msg { margin-bottom: 12px; }
+.ss-table { background: var(--surface); border: 1px solid var(--one-border); border-radius: 16px; overflow: hidden; }
+.ss-th, .ss-row-d { display: grid; grid-template-columns: 2fr .8fr; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--one-border); font-size: 13.5px; }
+.ss-th { font-family: var(--font-code); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); background: var(--bg); }
+.ss-hidden { color: var(--text-muted); font-size: 12px; }
+.ss-edit { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--one-border); font-size: 13.5px; }
+.ss-edit .ss-input { max-width: 280px; }
+.ss-check { display: inline-flex; gap: 6px; align-items: center; }
+.ss-used { color: var(--text-muted); font-size: 12px; }

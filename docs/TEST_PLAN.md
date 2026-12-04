@@ -490,3 +490,5 @@
 | DSC-22 | Enquiry trash design | Computed styles of the built /pitches/trash (tabs, table, Restore, Delete permanently dialog) equal board 30b at 1280px. | E |
 | DSC-23 | Tips design | Computed styles of the built /tips (New tip card, fields, table, Edit/Delete row, delete confirmation) equal board 35 at 1280px; Edit fills the form; Delete removes the tip. | E |
 | DSC-24 | Push notifications design | Computed styles of the built /push (counters, send card, warning, history table, empty state) equal board 36 at 1280px; the counter follows typing; an empty send is refused. | E |
+| DSC-25 | Site settings design | Computed styles of the built /site-settings (Club numbers card, rows, Remove, Add number, Save settings) equal board 37 at 1280px; add and remove rows work. | E |
+| DSC-26 | Domains design | Computed styles of the built /site-settings/domains (heading button, Name field, table, Edit) equal board 37 at 1280px; Edit opens the rename; New domain adds the typed name. | E |
