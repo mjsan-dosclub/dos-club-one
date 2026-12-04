@@ -19,13 +19,12 @@ const FILTERS: { key: string; label: string; options?: [string, string][]; date?
   { key: "college", label: "College", placeholder: "College contains…" },
   { key: "department", label: "Department", placeholder: "Department contains…" },
   { key: "year", label: "Year of study (1st to 4th, Passed Out)", options: [["", "All years"], ...["1", "2", "3", "4", "5", "6"].map((n): [string, string] => [n, `Year ${n}`]), ["Passed Out", "Passed out"]] },
-  { key: "member", label: "DOS club membership (Yes or No)", options: [["", "All attendees"], ["Yes", "Members"], ["No", "Non-members"]] },
-  { key: "whatsapp", label: "WhatsApp event updates", options: [["", "All preferences"], ["opted_in", "Opted in"], ["declined", "Declined"], ["not_recorded", "Not recorded"], ["withdrawn", "Withdrawn"]] },
+  { key: "whatsapp", label: "WhatsApp event updates", options: [["", "All preferences"], ["opted_in", "Opted in"], ["not_recorded", "Not recorded"]] },
   { key: "zoom", label: "Zoom registration", options: [["", "All statuses"], ["zoom_managed", "Registered with Zoom"], ["not_sent", "Not registered"], ["pending", "Pending"], ["failed", "Failed"], ["rate_limited", "Waiting for Zoom limit"]] },
   { key: "from", label: "Registered from (IST)", date: true },
   { key: "to", label: "Registered to (IST)", date: true },
 ];
-const SHORT: Record<string, string> = { college: "College", department: "Department", year: "Year", member: "Membership", whatsapp: "WhatsApp", zoom: "Zoom", from: "From", to: "To" };
+const SHORT: Record<string, string> = { college: "College", department: "Department", year: "Year", whatsapp: "WhatsApp", zoom: "Zoom", from: "From", to: "To" };
 const chipText = (key: string, v: string) => {
   const f = FILTERS.find((x) => x.key === key)!;
   return `${SHORT[key]}: ${f.options?.find(([o]) => o === v)?.[1] ?? v}`;
@@ -34,7 +33,7 @@ const ZOOM: Record<string, [string, string]> = {
   zoom_managed: ["Registered with Zoom", "one-badge-ok"], pending: ["Zoom pending", "one-badge-warn"], failed: ["Zoom failed", "one-badge-danger"],
   rate_limited: ["Waiting for Zoom limit", "one-badge-warn"], not_sent: ["Not registered", "one-badge-muted"],
 };
-const whatsapp = (s: RosterRow): [string, string] => (s.whatsapp_status === "opted_in" ? ["Opted in", "one-badge-ok"] : s.whatsapp_status === "withdrawn" ? ["Withdrawn", "one-badge-muted"] : ["No", "one-badge-muted"]);
+const whatsapp = (s: RosterRow): [string, string] => (s.whatsapp_status === "opted_in" ? ["Opted in", "one-badge-ok"] : ["No", "one-badge-muted"]);
 const when = (iso: string | null) => { if (!iso) return "—"; const d = new Date(iso); return `${formatDay(d)}, ${formatClock(d)}`; };
 
 export default async function RosterPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -77,7 +76,7 @@ export default async function RosterPage({ params, searchParams }: { params: Pro
         )}
       </div>
       <FlashNotice text={noticeText(q.notice, q.ep)} dismissHref={base} />
-      <div className="rs-note">WhatsApp opt-ins cover this event only. Export the opt-in list for event reminders; a phone number in the full export does not mean permission.</div>
+      <div className="rs-note">Every member has agreed to WhatsApp and other messages by joining. Export the opt-in list for event reminders; a phone number in the full export does not mean permission.</div>
 
       <form method="get" action={base} className="pe-filters" aria-label="Filters">
         {q.page_size && <input type="hidden" name="page_size" value={q.page_size} />}
@@ -131,7 +130,7 @@ export default async function RosterPage({ params, searchParams }: { params: Pro
                   <div>{when(s.registered_at)}</div>
                   <div><span className={`one-badge ${wc}`}>{wt}</span></div>
                   <div><span className={`one-badge ${zc}`}>{zt}</span>{s.zoom_error && <div className="sd-sub">{s.zoom_error}</div>}</div>
-                  <RosterActions episodeId={r.episode.id} registrationId={s.registration_id} studentId={s.student_id} name={s.full_name ?? "This student"} zoomButton={zoomButton} canWithdraw={s.whatsapp_status === "opted_in"} canRemove={r.episode.policy.can_delete} />
+                  <RosterActions episodeId={r.episode.id} registrationId={s.registration_id} studentId={s.student_id} name={s.full_name ?? "This student"} zoomButton={zoomButton} canRemove={r.episode.policy.can_delete} />
                 </div>
               );
             })}

@@ -14,12 +14,14 @@ let su: SessionAdmin;
 beforeEach(async () => {
   await resetData();
   for (const m of [db.osfEpisodeTrash, db.osfAttendanceOverrides, db.osfAttendanceParticipants, db.osfAttendanceSyncs, db.osfZoomRegistrationJobs, db.osfEpisodeRegistrations, db.osfInviteCampaigns, db.osfEpisodeSpeakers, db.osfStudents, db.osfEpisodes]) await (m as unknown as { deleteMany: () => Promise<unknown> }).deleteMany();
+  await db.member.deleteMany({ where: { emailKey: { endsWith: "@example.test" } } });
   su = asSession((await makeAdmin("SUPER_ADMIN")).admin);
 });
 
 async function student(n: number, over: Record<string, unknown> = {}) {
   return db.osfStudents.create({ data: { email: `s${n}@example.test`, whatsapp_number: `+9190000${String(n).padStart(5, "0")}`, full_name: `Student ${n}`, college: "Sample College", department: "CSE", year_of_study: "3rd Year", is_dos_club_member: "No", ...over } });
 }
+const member = (n: number, optIn: boolean) => db.member.create({ data: { name: `Student ${n}`, email: `S${n}@example.test`, emailKey: `s${n}@example.test`, status: "ACTIVE", whatsappOptIn: optIn, consentedAt: new Date("2026-11-20T10:00:00Z") } });
 const register = (episode_id: number, student_id: number, over: Record<string, unknown> = {}) => db.osfEpisodeRegistrations.create({ data: { episode_id, student_id, ...over } });
 
 describe("event form rules (OSF AdminEpisodeForm)", () => {
@@ -210,25 +212,22 @@ describe("lists (Dashboard, Past events, Archived)", () => {
 });
 
 describe("roster", () => {
-  it("EVT19 lists registrations with filters, whatsapp status and pages; withdrawal is one way", async () => {
+  it("EVT19 lists registrations with filters, WhatsApp status from the membership, and pages", async () => {
     const { id } = await createEvent(form(), su);
     const a = await student(1, { college: "Alpha College", year_of_study: "2nd Year", is_dos_club_member: "Yes" });
     const b = await student(2, { college: "Beta College", year_of_study: "Passed Out" });
-    const ra = await register(id, a.id, { whatsapp_opt_in: true, whatsapp_notice_version: "v1", whatsapp_consent_number: "+919000000001" });
-    await register(id, b.id, { whatsapp_opt_in: false });
+    await member(1, true); // Student 2 has no member record: not recorded
+    await register(id, a.id);
+    await register(id, b.id);
     const all = await roster(id, {}, su, NOW);
     expect(all.total).toBe(2);
     expect(all.episode.registration_count).toBe(2);
     expect((await roster(id, { whatsapp: "opted_in" }, su, NOW)).data.map((r) => r.full_name)).toEqual(["Student 1"]);
-    expect((await roster(id, { whatsapp: "declined" }, su, NOW)).data.map((r) => r.full_name)).toEqual(["Student 2"]);
+    expect((await roster(id, { whatsapp: "not_recorded" }, su, NOW)).data.map((r) => r.full_name)).toEqual(["Student 2"]);
     expect((await roster(id, { college: "beta" }, su, NOW)).total).toBe(1);
     expect((await roster(id, { year: "2" }, su, NOW)).data[0]!.full_name).toBe("Student 1");
     expect((await roster(id, { year: "Passed Out" }, su, NOW)).data[0]!.full_name).toBe("Student 2");
-    expect((await roster(id, { member: "Yes" }, su, NOW)).total).toBe(1);
     expect((await roster(id, { sort: "name_desc", page_size: "1" }, su, NOW)).data[0]!.full_name).toBe("Student 2");
-    await expect(withdrawWhatsapp(id, ra.id, "no", su)).rejects.toMatchObject({ status: 400 });
-    await withdrawWhatsapp(id, ra.id, "WITHDRAW WHATSAPP", su);
-    expect((await roster(id, { whatsapp: "withdrawn" }, su, NOW)).total).toBe(1);
     await expect(roster(999999, {}, su, NOW)).rejects.toMatchObject({ status: 404 });
   });
   it("EVT20 a registration can be removed only while the event is deletable", async () => {
@@ -247,22 +246,22 @@ describe("roster", () => {
 });
 
 describe("roster downloads", () => {
-  it("EVT30 the roster CSV follows the filters and neutralises formulas; the WhatsApp list holds only current opt-ins with their consented number", async () => {
+  it("EVT30 the roster CSV follows the filters and neutralises formulas; the WhatsApp list holds every member and no one without a member record", async () => {
     const { id } = await createEvent(form(), su);
     const a = await student(1, { full_name: "=cmd()", college: "Alpha College" }), b = await student(2, { college: "Beta College" }), c = await student(3, { college: "Beta College" });
-    await register(id, a.id, { whatsapp_opt_in: true, whatsapp_notice_version: "v1", whatsapp_consent_number: "+919000000001", whatsapp_consent_at: new Date("2026-11-20T10:00:00Z") });
-    await register(id, b.id, { whatsapp_opt_in: true, whatsapp_notice_version: "v1", whatsapp_consent_number: "+919000000002", whatsapp_withdrawn_at: new Date() });
-    await register(id, c.id, { whatsapp_opt_in: false });
+    await member(1, true); await member(3, false); // every member counts as opted in (DC-164)
+    await register(id, a.id); await register(id, b.id); await register(id, c.id);
     const all = await rosterCsv(id, {}, "roster", su);
-    expect(all.split("\r\n")[0]).toBe("Full Name,Email,WhatsApp,Gender,College,Degree,Department,Year of Study,DOS Member,Topic,Registered At (IST),WhatsApp Event Consent");
+    expect(all.split("\r\n")[0]).toBe("Full Name,Email,WhatsApp,Gender,College,Degree,Department,Year of Study,Topic,Registered At (IST),WhatsApp Consent");
     expect(all).toContain("'=cmd()");
     expect(all.trim().split("\r\n")).toHaveLength(4);
     expect((await rosterCsv(id, { college: "beta" }, "roster", su)).trim().split("\r\n")).toHaveLength(3);
     const wa = (await rosterCsv(id, {}, "whatsapp", su)).trim().split("\r\n");
-    expect(wa).toHaveLength(2);
-    expect(wa[1]).toContain("+919000000001");
-    expect(wa[1]).toContain("This registered event only");
-    expect(wa.join("")).not.toContain("+919000000002"); // withdrawn
+    expect(wa).toHaveLength(3);
+    expect(wa.join("")).toContain("+919000000001");
+    expect(wa.join("")).toContain("+919000000003");
+    expect(wa[1]).toContain("Member sign-up consent");
+    expect(wa.join("")).not.toContain("+919000000002"); // no member record
     const admin = asSession((await makeAdmin("ADMIN")).admin);
     await expect(rosterCsv(id, {}, "roster", admin)).rejects.toMatchObject({ status: 403 });
   });

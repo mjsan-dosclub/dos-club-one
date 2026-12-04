@@ -8,6 +8,7 @@ import { eventListSchema, eventSchema, rosterSchema, type EventInput } from "@/l
 import { audit } from "./audit";
 import type { SessionAdmin } from "./auth/session";
 import { HttpError } from "./http";
+import { normaliseEmail } from "./identity/resolve";
 import { getZoom, ZoomError } from "./zoom";
 import { enqueueZoomRegistrations, processZoomJobs } from "./zoom-jobs";
 
@@ -301,6 +302,16 @@ export function whatsappStatus(r: { whatsapp_opt_in: boolean | null; whatsapp_wi
   return "not_recorded";
 }
 
+/** DC-163, DC-164: agreeing to the membership is the consent (WhatsApp and other communications). Every member is opted in; no member record = not recorded. The roster reads that, not a per-event answer. */
+type MemberConsent = { at: Date | null };
+async function memberConsents(emails: (string | null)[]): Promise<Map<string, MemberConsent>> {
+  const keys = [...new Set(emails.filter((e): e is string => !!e && e.includes("@")).map((e) => normaliseEmail(e)))];
+  const members = keys.length ? await db.member.findMany({ where: { emailKey: { in: keys } }, select: { emailKey: true, consentedAt: true, registeredAt: true } }) : [];
+  return new Map(members.map((m) => [m.emailKey, { at: m.consentedAt ?? m.registeredAt }]));
+}
+const consentStatus = (c: MemberConsent | undefined): RosterRow["whatsapp_status"] => (c ? "opted_in" : "not_recorded");
+const consentOf = (m: Map<string, MemberConsent>, email: string | null) => (email && email.includes("@") ? m.get(normaliseEmail(email)) : undefined);
+
 const yearKey = (y: string | null) => (y && /^[1-6]/.test(y) ? y[0]! : y);
 const istDay = (d: Date) => new Date(d.getTime() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
 
@@ -311,6 +322,7 @@ export async function roster(episodeId: number, rawQuery: unknown, actor: Sessio
   const ep = await db.osfEpisodes.findUnique({ where: { id: episodeId } });
   if (!ep) throw new HttpError(404, "Episode not found.");
   const regs: Reg[] = await db.osfEpisodeRegistrations.findMany({ where: { episode_id: episodeId, students: { isNot: null } }, include: { students: true, zoom_registration_jobs: true } });
+  const consents = await memberConsents(regs.map((r) => r.students!.email));
   const rows = regs.filter((r) => {
     const s = r.students!;
     if (q.search && !(like(s.full_name, q.search) || like(s.email, q.search) || like(s.whatsapp_number, q.search))) return false;
@@ -318,7 +330,7 @@ export async function roster(episodeId: number, rawQuery: unknown, actor: Sessio
     if (q.department && !like(s.department, q.department)) return false;
     if (q.member && s.is_dos_club_member !== q.member) return false;
     if (q.year && yearKey(s.year_of_study) !== q.year) return false;
-    if (q.whatsapp && whatsappStatus(r) !== q.whatsapp) return false;
+    if (q.whatsapp && consentStatus(consentOf(consents, s.email)) !== q.whatsapp) return false;
     if (q.zoom && zoomStatus(r) !== q.zoom) return false;
     const d = r.registered_at ? istDay(r.registered_at) : "";
     return !(q.from && d < q.from) && !(q.to && d > q.to);
@@ -337,12 +349,14 @@ export async function roster(episodeId: number, rawQuery: unknown, actor: Sessio
   rows.sort(sorts[q.sort ?? "newest"]!);
   const data: RosterRow[] = paginate(rows, q.page, q.page_size).map((r) => {
     const s = r.students!;
+    const c = consentOf(consents, s.email);
+    const optedIn = consentStatus(c) === "opted_in";
     return {
       registration_id: r.id, student_id: s.id, full_name: s.full_name, email: s.email, whatsapp_number: s.whatsapp_number, country_code: s.country_code,
       college: s.college, degree: s.degree, department: s.department, year_of_study: s.year_of_study, gender: s.gender, is_dos_club_member: s.is_dos_club_member,
-      excited_topic: s.excited_topic, registered_at: r.registered_at ? r.registered_at.toISOString() : null, whatsapp_status: whatsappStatus(r),
-      whatsapp_opt_in: r.whatsapp_opt_in, whatsapp_consent_at: r.whatsapp_consent_at?.toISOString() ?? null, whatsapp_withdrawn_at: r.whatsapp_withdrawn_at?.toISOString() ?? null,
-      whatsapp_consent_number: r.whatsapp_consent_number, whatsapp_notice_version: r.whatsapp_notice_version,
+      excited_topic: s.excited_topic, registered_at: r.registered_at ? r.registered_at.toISOString() : null, whatsapp_status: consentStatus(c),
+      whatsapp_opt_in: c ? true : null, whatsapp_consent_at: c?.at?.toISOString() ?? null, whatsapp_withdrawn_at: null,
+      whatsapp_consent_number: optedIn ? [s.country_code, s.whatsapp_number].filter(Boolean).join(" ") || null : null, whatsapp_notice_version: optedIn ? "Member sign-up" : null,
       // The personal join link is never sent to the list; only the status and a safe reason.
       zoom_status: zoomStatus(r), zoom_error: r.zoom_registration_jobs?.status === "registered" ? null : (r.zoom_registration_jobs?.last_error ?? null), zoom_next_attempt: r.zoom_registration_jobs && r.zoom_registration_jobs.status !== "registered" ? r.zoom_registration_jobs.next_attempt_at.toISOString() : null,
     };
@@ -519,10 +533,10 @@ export async function rosterCsv(episodeId: number, rawQuery: unknown, kind: "ros
   if (kind === "whatsapp") {
     return toCsv(["Episode", "Name", "WhatsApp number consented to", "Scope", "Consent recorded at", "Notice version"],
       rows.filter((r) => r.whatsapp_status === "opted_in" && !r.whatsapp_withdrawn_at && r.whatsapp_consent_number)
-        .map((r) => [first.episode.episode_number, r.full_name, r.whatsapp_consent_number, "This registered event only", r.whatsapp_consent_at, r.whatsapp_notice_version]));
+        .map((r) => [first.episode.episode_number, r.full_name, r.whatsapp_consent_number, "Member sign-up consent", r.whatsapp_consent_at, r.whatsapp_notice_version]));
   }
-  return toCsv(["Full Name", "Email", "WhatsApp", "Gender", "College", "Degree", "Department", "Year of Study", "DOS Member", "Topic", "Registered At (IST)", "WhatsApp Event Consent"],
-    rows.map((r) => [r.full_name, r.email, r.whatsapp_number, r.gender, r.college, r.degree, r.department, r.year_of_study, r.is_dos_club_member, r.excited_topic, istText(r.registered_at), r.whatsapp_status]));
+  return toCsv(["Full Name", "Email", "WhatsApp", "Gender", "College", "Degree", "Department", "Year of Study", "Topic", "Registered At (IST)", "WhatsApp Consent"],
+    rows.map((r) => [r.full_name, r.email, r.whatsapp_number, r.gender, r.college, r.degree, r.department, r.year_of_study, r.excited_topic, istText(r.registered_at), r.whatsapp_status]));
 }
 
 /** Register one waiting student with Zoom now (OSF "send invitation"). Zoom sends the confirmation email; nothing is sent from here. */
