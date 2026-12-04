@@ -15,7 +15,7 @@ const asSession = (a: { id: string; email: string; name: string; role: SessionAd
 const meta = { ip: "127.0.0.1", userAgent: "test" };
 const ORIGIN = "https://one.example.test";
 
-function mailbox(result: SendResult = { ok: true, provider: "resend", id: "" }) {
+function mailbox(result: SendResult = { ok: true, provider: "ses", id: "" }) {
   const sent: EmailMessage[] = [];
   let n = 0;
   const mail = async (m: EmailMessage): Promise<SendResult> => {
@@ -61,7 +61,7 @@ describe("add student and invite email (canvas 20)", () => {
     expect(sent[0]!.html).toContain(`${ORIGIN}/invite/${token}`);
     expect(await getInvitePreview(token, deps.now)).toMatchObject({ college: "Sample College", maskedEmail: "a*****k@college.example.test" }); // the invite page names the chapter
     const row = await db.emailMessage.findFirstOrThrow({ where: { memberId: m.id } });
-    expect(row).toMatchObject({ provider: "resend", providerMessageId: "msg-1", kind: "invite", status: "SENT" });
+    expect(row).toMatchObject({ provider: "ses", providerMessageId: "msg-1", kind: "invite", status: "SENT" });
   });
 
   it("SEAT02 if the email cannot be sent the student is still added and the admin is told to copy the invite instead", async () => {

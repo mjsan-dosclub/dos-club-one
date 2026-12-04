@@ -134,7 +134,7 @@ describe("five wrong codes (canvas 16)", () => {
     const { admin } = await makeAdmin("COLLEGE_ADMIN", { enrolled: true });
     const token = await preMfaToken(admin.email);
     const sent: EmailMessage[] = [];
-    const mail = async (m: EmailMessage): Promise<SendResult> => (sent.push(m), { ok: true, provider: "resend", id: "x" });
+    const mail = async (m: EmailMessage): Promise<SendResult> => (sent.push(m), { ok: true, provider: "ses", id: "x" });
     const lefts: unknown[] = [];
     for (let i = 0; i < 4; i++) {
       const r = await totpLogin(token, "000000", meta(mail));
@@ -153,7 +153,7 @@ describe("five wrong codes (canvas 16)", () => {
     const { admin } = await makeAdmin("COLLEGE_ADMIN", { enrolled: true });
     const token = await preMfaToken(admin.email);
     const sent: EmailMessage[] = [];
-    const mail = async (m: EmailMessage): Promise<SendResult> => (sent.push(m), { ok: true, provider: "resend", id: "x" });
+    const mail = async (m: EmailMessage): Promise<SendResult> => (sent.push(m), { ok: true, provider: "ses", id: "x" });
     for (let i = 0; i < 5; i++) await totpLogin(token, "111111", meta(mail));
     expect(sent.map((m) => m.to.email).sort()).toEqual([...SUPER_ADMIN_ALLOWLIST].sort());
     for (const m of sent) {

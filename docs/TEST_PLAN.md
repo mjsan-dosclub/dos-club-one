@@ -447,7 +447,20 @@
 | CIM-02 | Already registered | A student active or invited in any chapter is "Already registered"; a removed student is free again | I |
 | CIM-03 | Free seats | Ready rows beyond the free seats show "No free seat, not imported"; only the free seats are added | I |
 | CIM-04 | File rules | Not .csv, wrong type or a binary file renamed, over 200 KB, and a missing name or email column are each refused with the board's wording | I |
-| CIM-05 | Invite emails and the daily limit | Each new student gets the invite email; after 100 emails in a day the student is still added and the invite link is copied by the admin | I |
-| CIM-06 | India day | The daily 100 is counted over the India day (from 00:00 IST); emails sent before that do not count | I |
+| CIM-05 | Invite emails | Each new student gets the invite email; one whose email cannot be sent is still added and counted under Copy invite link; there is no daily limit | I |
 | CIM-07 | Own chapter only | The import reads and changes only the admin's chapter; Super Admin is refused | I |
+| SES-01 | Send through SES SMTP | ap-south-1 host, port 587 with STARTTLS, login, from, to, subject, html, text; returns the SES message id | U |
+| SES-02 | Host, port, configuration set | Settable from the environment; the configuration set is sent as the SES header | U |
+| SES-03 | Not configured | A missing login or from address sends nothing and says not configured | U |
+| SES-04 | Failure classes | 454 throttled, 5xx rejected, no reply unavailable; accepted without an id is not "sent" | U |
+| SES-05 | No secrets in results | An error result never holds the login, password or recipient | U |
+| SES-06 | Header injection | Line breaks or a bad address are refused before sending | U |
+| SES-07 | Suppressed address | An address that bounced for good or complained is not sent to | U |
+| SNB-01 | SNS signature | Versions 1 and 2 verify; a changed message or wrong key fails | I |
+| SNB-02 | Refusals | Unset topic 503, other topic 403, bad signature or a certificate not on amazonaws.com 401; nothing saved | I |
+| SNB-03 | Permanent bounce | Invite marked Bounced, address suppressed, audit once; repeating changes nothing more | I |
+| SNB-04 | Temporary bounce | Invite marked Bounced; address not suppressed | I |
+| SNB-05 | Complaint and undetermined | Both suppress the address | I |
+| SNB-06 | Never sent again | After a permanent bounce the sender refuses that address (any letter case); other addresses still send | I |
+| SNB-07 | Subscription and other notices | The confirmation is followed only to an SNS address; delivery and unknown notices are acknowledged | I |
 | DSC-08 | College import design | Computed styles of the built import equal board 85 at 1280px for steps 1, 2 and 3; screenshots docs/shots/85-built.png, 85-step2-built.png, 85-step3-built.png; the six imported students appear on Seats and invites | E |

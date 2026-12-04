@@ -21,6 +21,8 @@
     "eslint-config-next"
   ],
   "added": {
+    "nodemailer": "SMTP client for AWS SES (exact pin 10.6.3; package.json overrides next-auth's optional peer to it). Owner approved 2026-12-05 (DECISIONS DC-158)",
+    "@types/nodemailer": "Types for nodemailer (dev). Owner approved 2026-12-05 (DECISIONS DC-158)",
     "next-auth": "Auth.js v5 (beta, exact pin 5.0.0-beta.32; supports Next 16): Google, Microsoft and GitHub sign-in. Owner approved 2026-12-01 (DECISIONS DC-004)",
     "@prisma/adapter-pg": "Prisma 7 requires a driver adapter for PostgreSQL",
     "pg": "PostgreSQL driver used by the adapter and the test DB reset",

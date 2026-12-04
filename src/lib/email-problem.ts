@@ -6,7 +6,9 @@ export function emailProblemText(reason?: string): string {
     case "rejected":
       return "The email provider refused the message (for example an address or sender problem).";
     case "rate_limited":
-      return "The daily email limit was reached.";
+      return "The email service is limiting how fast we send right now.";
+    case "suppressed":
+      return "This address bounced earlier or reported our email as spam, so we no longer send to it.";
     case "unavailable":
       return "The email provider could not be reached.";
     case "not_on_test_list":

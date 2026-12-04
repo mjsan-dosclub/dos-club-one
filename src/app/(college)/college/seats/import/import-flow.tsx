@@ -141,7 +141,6 @@ export function ImportFlow({ chapterName, seats, used, free }: { chapterName: st
                 `You can add at most as many students as you have free seats (${free}).`,
                 "Each new student gets the invite email.",
                 "A student who is already in any chapter cannot be added to another.",
-                "If the daily email limit is reached, the student is still added and you copy the invite link yourself.",
               ].map((t) => <div key={t} className="ci-rule"><span>✓</span><span>{t}</span></div>)}
             </div>
           </div>
@@ -221,14 +220,14 @@ export function ImportFlow({ chapterName, seats, used, free }: { chapterName: st
               <div className="ci-done-t">Import finished</div>
               <div className="one-sub">
                 {plural(run.added, "student was", "students were")} added to your chapter. {plural(run.emailsSent, "invite email was", "invite emails were")} sent.
-                {run.copyLink > 0 && ` ${run.copyLink} ${run.copyLink === 1 ? "is" : "are"} waiting for you to copy ${run.copyLink === 1 ? "its" : "their"} invite link because ${run.limitReached ? "the daily email limit was reached" : emailProblemText(run.emailProblem).charAt(0).toLowerCase() + emailProblemText(run.emailProblem).slice(1).replace(/\.$/, "")}.`}
+                {run.copyLink > 0 && ` ${run.copyLink} ${run.copyLink === 1 ? "is" : "are"} waiting for you to copy ${run.copyLink === 1 ? "its" : "their"} invite link because ${emailProblemText(run.emailProblem).charAt(0).toLowerCase() + emailProblemText(run.emailProblem).slice(1).replace(/\.$/, "")}.`}
               </div>
             </div>
           </div>
           <div className="ci-results">
             <div className="one-card"><div className="ci-rn ci-n-free">{run.added}</div><div className="ci-rl">Added</div><div className="one-sub">Now on Seats and invites as Invited.</div></div>
             <div className="one-card"><div className="ci-rn ci-n-blue">{run.emailsSent}</div><div className="ci-rl">Invite emails sent</div><div className="one-sub">Delivered to the students.</div></div>
-            <div className="one-card"><div className="ci-rn ci-n-amber">{run.copyLink}</div><div className="ci-rl">Copy invite link</div><div className="one-sub">{run.limitReached || !run.emailProblem ? "Daily email limit reached. Copy and send on WhatsApp." : `${emailProblemText(run.emailProblem)} Copy and send on WhatsApp.`}</div></div>
+            <div className="one-card"><div className="ci-rn ci-n-amber">{run.copyLink}</div><div className="ci-rl">Copy invite link</div><div className="one-sub">{`${emailProblemText(run.emailProblem)} Copy and send on WhatsApp.`}</div></div>
             <div className="one-card"><div className="ci-rn ci-n-red">{run.notImported.fix + run.notImported.registered + run.notImported.noseat}</div><div className="ci-rl">Not imported</div><div className="one-sub">{plural(run.notImported.fix, "needs a fix", "need a fix")}, {run.notImported.registered} already registered, {plural(run.notImported.noseat, "had no free seat", "had no free seat")}.</div></div>
           </div>
           <div className="ci-actions">

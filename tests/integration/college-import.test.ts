@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { db } from "@/lib/db";
 import { makeAdmin, resetData } from "../helpers";
-import { DAILY_EMAIL_LIMIT, previewImport, runImport } from "@/server/college-import";
+import { previewImport, runImport } from "@/server/college-import";
 import { normaliseEmail } from "@/server/identity/resolve";
 import type { SessionAdmin } from "@/server/auth/session";
 import type { EmailMessage, SendResult } from "@/server/email/send";
@@ -15,7 +15,7 @@ const lines = (n: number, from = 1) => Array.from({ length: n }, (_, i) => `Stud
 function mailer() {
   const sent: EmailMessage[] = [];
   let n = 0;
-  const mail = async (m: EmailMessage): Promise<SendResult> => (sent.push(m), { ok: true, provider: "resend", id: `m-${++n}` });
+  const mail = async (m: EmailMessage): Promise<SendResult> => (sent.push(m), { ok: true, provider: "ses", id: `m-${++n}` });
   return { sent, deps: { mail, flags: LIVE, origin: "https://one.example.test", now: NOW } };
 }
 async function setup(seats = 5) {
@@ -78,29 +78,14 @@ describe("College import (board 85, DC-022, DC-152)", () => {
     expect((await previewImport(actor, { name: "a.csv", type: "text/csv", bytes: new Uint8Array([0x50, 0x4b, 0x03, 0x04, 1]) })).fileError?.kind).toBe("other");
   });
 
-  it("CIM-05 each new student gets the invite email; the 101st email of the day is not sent but the student is added", async () => {
-    const { actor, ch } = await setup(150);
-    const m = mailer();
-    for (let i = 0; i < DAILY_EMAIL_LIMIT - 2; i++) {
-      const mem = await seatMember(ch.id, 1000 + i);
-      await db.emailMessage.create({ data: { provider: "resend", providerMessageId: `old-${i}`, kind: "invite", memberId: mem.id, createdAt: new Date("2027-02-01T01:00:00Z") } }); // 06:30 IST, today
-    }
-    const r = await runImport(actor, file(`name,email\n${lines(4)}`), meta, m.deps);
-    expect(r).toMatchObject({ added: 4, emailsSent: 2, copyLink: 2, limitReached: true });
-    expect(m.sent).toHaveLength(2);
-    const pending = await db.member.findMany({ where: { email: { startsWith: "s" }, status: "INVITED" } });
-    expect(pending).toHaveLength(4); // all four are on Seats and invites, two with a link to copy
-  });
-
-  it("CIM-06 the day is the India day: emails before 00:00 IST do not count against today", async () => {
-    const { actor, ch } = await setup(150);
-    for (let i = 0; i < 100; i++) {
-      const mem = await seatMember(ch.id, 2000 + i);
-      await db.emailMessage.create({ data: { provider: "resend", providerMessageId: `y-${i}`, kind: "invite", memberId: mem.id, createdAt: new Date("2027-01-31T18:00:00Z") } });
-    }
-    const m = mailer();
-    const r = await runImport(actor, file(`name,email\n${lines(2)}`), meta, m.deps);
-    expect(r).toMatchObject({ added: 2, emailsSent: 2, limitReached: false });
+  it("CIM-05 each new student gets the invite email; one whose email cannot be sent is still added and counted under Copy invite link (no daily limit)", async () => {
+    const { actor } = await setup(150);
+    const sent: string[] = [];
+    const mail = async (m: EmailMessage): Promise<SendResult> => (m.to.email === "s2@example.test" ? { ok: false, provider: "ses", reason: "suppressed" } : (sent.push(m.to.email), { ok: true, provider: "ses", id: `x-${sent.length}` }));
+    const r = await runImport(actor, file(`name,email\n${lines(130)}`), meta, { ...mailer().deps, mail });
+    expect(r).toMatchObject({ added: 130, emailsSent: 129, copyLink: 1, emailProblem: "suppressed" });
+    expect(sent).toHaveLength(129);
+    expect(await db.member.count({ where: { status: "INVITED" } })).toBe(130);
   });
 
   it("CIM-07 only the chapter's own admin; the import changes nothing in another chapter", async () => {

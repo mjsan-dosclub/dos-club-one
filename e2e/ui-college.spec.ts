@@ -261,7 +261,7 @@ test("DSC-08 College import matches board 85 at 1280px (steps 1, 2 and 3)", asyn
   expect.soft(await style(page, ".ci-cols-t", ["margin-top", "font-size", "line-height"])).toEqual({ "margin-top": "10px", "font-size": "13px", "line-height": "20.8px" });
   expect.soft(await style(page, ".ci-rule", ["font-size", "padding-top", "column-gap", "border-top-width", "line-height"], 0)).toEqual({ "font-size": "13px", "padding-top": "8px", "column-gap": "8px", "border-top-width": "1px", "line-height": "18.2px" });
   expect.soft(await style(page, ".ci-rule > span", ["color", "font-weight"], 0)).toEqual({ color: GREEN, "font-weight": "700" });
-  expect(await page.locator(".ci-rule").count()).toBe(5);
+  expect(await page.locator(".ci-rule").count()).toBe(4);
   await page.screenshot({ path: "docs/shots/85-built.png", fullPage: true });
 
   // the file rules answer at once

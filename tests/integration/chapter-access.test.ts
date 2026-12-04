@@ -85,7 +85,7 @@ describe("students and their chapter (canvas 06, DC-025)", () => {
 describe("college admin of a suspended chapter", () => {
   const asSession = (a: { id: string; email: string; name: string; role: SessionAdmin["role"] }): SessionAdmin => ({ id: a.id, email: a.email, name: a.name, role: a.role, totpEnabled: true, canExport: false });
   const meta = { ip: "127.0.0.1", userAgent: "t" };
-  const deps = { mail: async () => ({ ok: true as const, provider: "resend" as const, id: "x" }), flags: LIVE, origin: "https://one.example.test", now: D("2027-06-01") };
+  const deps = { mail: async () => ({ ok: true as const, provider: "ses" as const, id: "x" }), flags: LIVE, origin: "https://one.example.test", now: D("2027-06-01") };
 
   it("ACC07 can look at the seats but every change is refused until the chapter is reactivated", async () => {
     const { admin } = await makeAdmin("COLLEGE_ADMIN");

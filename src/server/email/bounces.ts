@@ -1,35 +1,90 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { audit } from "@/server/audit";
-import { verifySvixSignature } from "./svix";
+import { normaliseEmail } from "@/server/identity/resolve";
+import { isSnsHost, verifySnsSignature, type SnsMessage } from "./sns";
 
-const MAX_BODY = 64 * 1024;
+const MAX_BODY = 256 * 1024;
 
-export type WebhookInput = { rawBody: string; id: string; timestamp: string; signature: string; secret: string | undefined; nowSeconds?: number };
-export type WebhookResult = { status: number; body: { ok?: true; error?: string } };
+export type SesHookInput = { rawBody: string; topicArn: string | undefined; fetch?: typeof fetch };
+export type SesHookResult = { status: number; body: { ok?: true; error?: string } };
+
+type Recipient = { emailAddress?: unknown };
+type SesEvent = {
+  notificationType?: unknown;
+  eventType?: unknown;
+  mail?: { messageId?: unknown };
+  bounce?: { bounceType?: unknown; bouncedRecipients?: Recipient[] };
+  complaint?: { complainedRecipients?: Recipient[] };
+};
+
+const emails = (r: Recipient[] | undefined) => (Array.isArray(r) ? r.map((x) => x?.emailAddress).filter((e): e is string => typeof e === "string" && e.length < 320) : []);
 
 /**
- * Resend webhook [doc: resend.com/docs/webhooks, Svix signature]. Refuses everything until a signing secret is set, checks the
- * signature over the raw body, then marks the invite email Bounced. Delivery is at-least-once, so every step is safe to repeat.
- * Unknown emails and other event types are acknowledged (200) so the provider stops retrying.
+ * AWS SES bounce and complaint notices, delivered by an SNS topic (DC-157, OQ-111). Refuses everything until SES_SNS_TOPIC_ARN is
+ * set, checks the SNS signature (certificate fetched only from an amazonaws.com SNS address) and that the notice is from our own
+ * topic. A permanent or undetermined bounce, or a complaint, puts the address on the suppression list so we never send to it
+ * again; a temporary bounce (full mailbox) is only recorded. The invite email is marked Bounced so the admin sees it on Seats.
+ * Delivery is at-least-once, so every step is safe to repeat. Other notice types are acknowledged (200).
  */
-export async function handleResendWebhook(i: WebhookInput): Promise<WebhookResult> {
-  if (!i.secret) return { status: 503, body: { error: "Webhook is not configured" } };
+export async function handleSesHook(i: SesHookInput): Promise<SesHookResult> {
+  if (!i.topicArn) return { status: 503, body: { error: "Webhook is not configured" } };
   if (i.rawBody.length > MAX_BODY) return { status: 413, body: { error: "Body too large" } };
-  if (!verifySvixSignature({ id: i.id, timestamp: i.timestamp, signature: i.signature, body: i.rawBody, secret: i.secret, nowSeconds: i.nowSeconds })) return { status: 401, body: { error: "Bad signature" } };
-  let ev: { type?: unknown; data?: { email_id?: unknown; bounce?: { type?: unknown } } };
+  let m: SnsMessage;
   try {
-    ev = JSON.parse(i.rawBody);
+    m = JSON.parse(i.rawBody);
   } catch {
     return { status: 400, body: { error: "Invalid JSON" } };
   }
-  if (ev.type !== "email.bounced" || typeof ev.data?.email_id !== "string") return { status: 200, body: { ok: true } };
-  const bounceType = typeof ev.data.bounce?.type === "string" ? ev.data.bounce.type.slice(0, 40) : null;
-  const msg = await db.emailMessage.findUnique({ where: { providerMessageId: ev.data.email_id } });
-  if (!msg || msg.status === "BOUNCED") return { status: 200, body: { ok: true } };
+  if (!m || typeof m !== "object" || m.TopicArn !== i.topicArn) return { status: 403, body: { error: "Unknown topic" } };
+  if (!m.SigningCertURL || !isSnsHost(m.SigningCertURL)) return { status: 401, body: { error: "Bad signature" } };
+  const doFetch = i.fetch ?? fetch;
+  let cert: string;
+  try {
+    const r = await doFetch(m.SigningCertURL, { signal: AbortSignal.timeout(10_000) });
+    if (!r.ok) return { status: 401, body: { error: "Bad signature" } };
+    cert = await r.text();
+  } catch {
+    return { status: 503, body: { error: "Could not check the signature" } }; // SNS retries
+  }
+  if (!verifySnsSignature(m, cert)) return { status: 401, body: { error: "Bad signature" } };
+
+  if (m.Type === "SubscriptionConfirmation") {
+    if (!m.SubscribeURL || !isSnsHost(m.SubscribeURL)) return { status: 400, body: { error: "Bad subscribe address" } };
+    try {
+      await doFetch(m.SubscribeURL, { signal: AbortSignal.timeout(10_000) });
+    } catch {
+      return { status: 503, body: { error: "Could not confirm" } };
+    }
+    return { status: 200, body: { ok: true } };
+  }
+  if (m.Type !== "Notification" || typeof m.Message !== "string") return { status: 200, body: { ok: true } };
+
+  let ev: SesEvent;
+  try {
+    ev = JSON.parse(m.Message);
+  } catch {
+    return { status: 200, body: { ok: true } };
+  }
+  const kind = ev.notificationType ?? ev.eventType;
+  const messageId = typeof ev.mail?.messageId === "string" ? ev.mail.messageId : null;
+  if (kind === "Bounce") {
+    const bounceType = typeof ev.bounce?.bounceType === "string" ? ev.bounce.bounceType.slice(0, 40) : "Undetermined";
+    await record(messageId, emails(ev.bounce?.bouncedRecipients), bounceType, bounceType === "Transient" ? null : "BOUNCE");
+  } else if (kind === "Complaint") {
+    await record(messageId, emails(ev.complaint?.complainedRecipients), "Complaint", "COMPLAINT");
+  }
+  return { status: 200, body: { ok: true } };
+}
+
+async function record(messageId: string | null, addresses: string[], bounceType: string, suppress: "BOUNCE" | "COMPLAINT" | null) {
+  if (suppress) {
+    for (const a of addresses) await db.emailSuppression.upsert({ where: { emailKey: normaliseEmail(a) }, update: {}, create: { emailKey: normaliseEmail(a), reason: suppress, bounceType } });
+  }
+  const msg = messageId ? await db.emailMessage.findUnique({ where: { providerMessageId: messageId } }) : null;
+  if (!msg || msg.status === "BOUNCED") return;
   await db.$transaction(async (tx) => {
     await tx.emailMessage.update({ where: { id: msg.id }, data: { status: "BOUNCED", bounceType } });
     await audit(tx, { actorId: null, action: "seat.invite_bounced", entity: "member", entityId: msg.memberId, after: { bounceType } });
   });
-  return { status: 200, body: { ok: true } };
 }

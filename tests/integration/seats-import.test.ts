@@ -16,7 +16,7 @@ function mailer(ok = true) {
   let n = 0;
   const mail = async (m: EmailMessage): Promise<SendResult> => {
     sent.push(m);
-    return ok ? { ok: true, provider: "resend", id: `imp-${++n}` } : { ok: false, reason: "rate_limited", status: 429 };
+    return ok ? { ok: true, provider: "ses", id: `imp-${++n}` } : { ok: false, reason: "rate_limited", status: 429 };
   };
   return { sent, deps: { mail, flags: LIVE, origin: "https://one.example.test", now: new Date("2027-02-01T10:00:00Z") } };
 }

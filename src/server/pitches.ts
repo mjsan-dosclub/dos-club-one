@@ -175,7 +175,7 @@ export async function processThankYous(limit = 10, deps: ThankYouDeps = {}): Pro
     try { res = await send({ to: { email: next.email, name: next.name }, subject: mail.subject, text: mail.text, html: mail.html, idempotencyKey: `speaker-thank-you-${next.id}` }); } catch { res = null; }
     if (res?.ok) { sent++; await finish("sent", null, res.id.slice(0, 200)); }
     // Rejected or not sent at all: safe to retry. A transport failure or server error may still have gone out, so it stays Unknown.
-    else if (res && (res.reason === "rejected" || res.reason === "rate_limited" || res.reason === "not_configured" || res.reason === "invalid_message")) await finish("failed", res.reason === "not_configured" ? "The email service is not set up yet." : `The email provider did not accept the thank-you email (${res.reason}). Please check the sending account before retrying.`);
+    else if (res && (res.reason === "rejected" || res.reason === "rate_limited" || res.reason === "suppressed" || res.reason === "not_configured" || res.reason === "invalid_message")) await finish("failed", res.reason === "not_configured" ? "The email service is not set up yet." : `The email provider did not accept the thank-you email (${res.reason}). Please check the sending account before retrying.`);
     else await finish("unknown", "The email provider did not confirm acceptance. Check the provider before retrying.");
   }
   return { sent };

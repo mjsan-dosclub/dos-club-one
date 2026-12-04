@@ -4,14 +4,10 @@ import { checkCsvUpload, MAX_CSV_BYTES, parseStudentCsv } from "@/lib/csv";
 import { normaliseEmail } from "@/server/identity/resolve";
 import { HttpError } from "@/server/http";
 import type { SessionAdmin } from "@/server/auth/session";
-import { todayInIndia } from "@/lib/chapter";
-import { sendEmail } from "@/server/email/send";
 import { addStudent, listSeats, type SeatDeps } from "./seats";
 
 // College student import (board 85, DC-022, DC-152): check the file and every row first, save nothing; then add only the Ready rows.
 
-/** Resend free plan: 100 emails a day (DC-022). Past that the student is still added and the admin copies the invite link. */
-export const DAILY_EMAIL_LIMIT = 100;
 export const MSG_NO_SEAT = "No more Seats";
 export const MSG_REGISTERED = "Already in a chapter. Cannot be added to another.";
 export const MSG_EMAIL_BAD = "Email is not valid";
@@ -66,29 +62,12 @@ export async function previewImport(actor: SessionAdmin, file: ImportFile): Prom
   return { ...base, rows, counts: countOf(rows) };
 }
 
-/** Invite emails already sent today. "Today" is the India day (DC-156: the whole application follows IST only). */
-export const emailsSentToday = (now: Date) => db.emailMessage.count({ where: { createdAt: { gte: new Date(`${todayInIndia(now)}T00:00:00+05:30`) } } });
-
 export type ImportOutcome = ImportRow & { added: boolean; emailSent: boolean };
-export type ImportRun = { preview: ImportPreview; rows: ImportOutcome[]; added: number; emailsSent: number; copyLink: number; limitReached: boolean; emailProblem?: string; notImported: { fix: number; registered: number; noseat: number } };
+export type ImportRun = { preview: ImportPreview; rows: ImportOutcome[]; added: number; emailsSent: number; copyLink: number; emailProblem?: string; notImported: { fix: number; registered: number; noseat: number } };
 
-/** Adds the Ready rows one by one, exactly like "Add student". The 101st email of the day is not sent: the student is still added and the admin copies the link. */
+/** Adds the Ready rows one by one, exactly like "Add student". A student whose invite email cannot be sent is still added and the admin copies the invite link. */
 export async function runImport(actor: SessionAdmin, file: ImportFile, meta: { ip?: string; userAgent?: string | null }, deps: SeatDeps = {}): Promise<ImportRun> {
   const preview = await previewImport(actor, file);
-  const now = deps.now ?? new Date();
-  let budget = Math.max(0, DAILY_EMAIL_LIMIT - (await emailsSentToday(now)));
-  const send = deps.mail ?? sendEmail;
-  let limitReached = false;
-  const mail: NonNullable<SeatDeps["mail"]> = async (m) => {
-    if (budget <= 0) {
-      limitReached = true;
-      return { ok: false, reason: "rate_limited" };
-    }
-    const r = await send(m);
-    if (r.ok) budget--;
-    else if (r.reason === "rate_limited") limitReached = true;
-    return r;
-  };
   let emailProblem: string | undefined;
   const rows: ImportOutcome[] = [];
   for (const r of preview.rows) {
@@ -97,7 +76,7 @@ export async function runImport(actor: SessionAdmin, file: ImportFile, meta: { i
       continue;
     }
     try {
-      const a = await addStudent(actor, { name: r.name, email: r.email }, meta, { ...deps, mail });
+      const a = await addStudent(actor, { name: r.name, email: r.email }, meta, deps);
       if (!a.emailSent) emailProblem ??= a.emailProblem;
       rows.push({ ...r, added: true, emailSent: a.emailSent, finding: a.emailSent ? "Added. Invite email sent." : "Added. Copy the invite link." });
     } catch (e) {
@@ -110,7 +89,7 @@ export async function runImport(actor: SessionAdmin, file: ImportFile, meta: { i
   const emailsSent = rows.filter((r) => r.emailSent).length;
   const left = rows.filter((r) => !r.added);
   return {
-    preview, rows, added, emailsSent, copyLink: added - emailsSent, limitReached, emailProblem,
+    preview, rows, added, emailsSent, copyLink: added - emailsSent, emailProblem,
     notImported: { fix: left.filter((r) => r.status === "fix").length, registered: left.filter((r) => r.status === "registered").length, noseat: left.filter((r) => r.status === "noseat").length },
   };
 }

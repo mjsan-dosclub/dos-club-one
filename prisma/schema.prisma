@@ -1839,3 +1839,16 @@ model AdminPushSubscription {
   @@map("admin_push_subscriptions")
   @@schema("one")
 }
+
+/// An address we never send to again (DC-157): it bounced for good or its owner marked a message as spam. Keeps the SES bounce and
+/// complaint rates low. Only the normalised address and why; no message body.
+model EmailSuppression {
+  id         String   @id @default(uuid())
+  emailKey   String   @unique
+  reason     String // "BOUNCE" or "COMPLAINT"
+  bounceType String?
+  createdAt  DateTime @default(now())
+
+  @@map("email_suppressions")
+  @@schema("one")
+}

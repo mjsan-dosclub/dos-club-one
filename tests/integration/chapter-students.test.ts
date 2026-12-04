@@ -47,7 +47,7 @@ describe("students of a chapter for the Super Admin (DC-047)", () => {
   });
   it("CHS03 a bounced invitation shows as bounced", async () => {
     const m = await member("1");
-    await db.emailMessage.create({ data: { memberId: m.id, kind: "invite", provider: "resend", providerMessageId: "msg-1", status: "BOUNCED", bounceType: "Permanent" } });
+    await db.emailMessage.create({ data: { memberId: m.id, kind: "invite", provider: "ses", providerMessageId: "msg-1", status: "BOUNCED", bounceType: "Permanent" } });
     const r = await listChapterStudents(college, {}, su);
     expect(r.data[0]!.status).toBe("bounced");
     expect((await listChapterStudents(college, { status: "bounced" }, su)).total).toBe(1);

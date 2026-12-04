@@ -115,7 +115,7 @@ describe("speaker pitch actions", () => {
 });
 
 describe("thank-you email", () => {
-  const ok = (sent: EmailMessage[]) => async (m: EmailMessage): Promise<SendResult> => { sent.push(m); return { ok: true, provider: "resend", id: "msg-1" }; };
+  const ok = (sent: EmailMessage[]) => async (m: EmailMessage): Promise<SendResult> => { sent.push(m); return { ok: true, provider: "ses", id: "msg-1" }; };
   it("PIT20 queue once; not again while pending, sending, sent or unknown; failed and skipped can be retried", async () => {
     const a = await pitch();
     await queueThankYou(su, a.id);

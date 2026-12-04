@@ -219,7 +219,7 @@ describe("speaker's private link", () => {
   }
   const capture = () => {
     const sent: { to: string; text: string }[] = [];
-    return { sent, deps: { flags: live, origin: "https://one.example.test", mail: async (m: { to: { email: string }; text: string }) => { sent.push({ to: m.to.email, text: m.text }); return { ok: true as const, provider: "resend" as const, id: "m1" }; } } };
+    return { sent, deps: { flags: live, origin: "https://one.example.test", mail: async (m: { to: { email: string }; text: string }) => { sent.push({ to: m.to.email, text: m.text }); return { ok: true as const, provider: "ses" as const, id: "m1" }; } } };
   };
   const tokenOf = (text: string) => /speaker-certificate\/([A-Za-z0-9_-]+)/.exec(text)![1]!;
 
