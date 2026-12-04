@@ -1817,3 +1817,41 @@ textarea.cf-input { line-height: normal; resize: vertical; }
 .rn-load { margin-top: 20px; max-width: 360px; padding: 18px; }
 .rn-banner { margin-bottom: 18px; }
 .rn-banner-btn { margin-top: 10px; }
+
+/* Renewal reviews, board 100 (DC-196). Values copied from the board. */
+.rv-btn.one-btn { padding: 11px 20px; min-height: 0; line-height: normal; text-decoration: none; display: inline-block; }
+.rv-filters { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+.rv-search { margin: 0; }
+.rv-search-in { box-sizing: border-box; border: 1px solid var(--one-border); background: var(--surface); border-radius: 999px; padding: 10px 16px; font-size: 13.5px; font-family: var(--font-display); color: var(--text); min-width: 260px; }
+.rv-search-in::placeholder { color: var(--text-muted); }
+.rv-chip { padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; background: var(--surface); color: var(--text-muted); border: 1px solid var(--one-border); text-decoration: none; }
+.rv-chip-on { font-weight: 600; background: var(--one-green-tint); color: var(--dos-primary-dark); border-color: var(--dos-primary-dark); }
+.rv-grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 22px; align-items: start; }
+.rv-table { background: var(--surface); border: 1px solid var(--one-border); border-radius: 16px; overflow: hidden; }
+.rv-th, .rv-row { display: grid; grid-template-columns: 2fr 1.8fr 0.7fr 1.2fr 0.9fr; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--one-border); align-items: center; font-size: 13.5px; }
+.rv-th { background: var(--bg); font-family: var(--font-code); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+.rv-row > div, .rv-th > div { min-width: 0; }
+.rv-name { font-weight: 700; }
+.rv-mail { font-size: 12px; color: var(--text-muted); }
+.rv-foot { padding: 12px 18px; font-size: 13px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
+.rv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.rv-card { background: var(--surface); border: 1px solid var(--one-border); border-radius: 18px; padding: 24px; box-shadow: var(--one-shadow-card); }
+.rv-panel-title { font-size: 18px; font-weight: 600; }
+.rv-sub { color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+.rv-img { display: block; width: 100%; margin-top: 12px; height: 170px; object-fit: contain; border-radius: 12px; background: var(--one-chip); color: var(--text-muted); font-size: 13px; }
+.rv-line { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--one-border); font-size: 13.5px; }
+.rv-line > span:first-child { color: var(--text-muted); }
+.rv-line > span:last-child { font-weight: 500; text-align: right; }
+.rv-reason { margin-top: 12px; width: 100%; }
+.rv-textarea.one-input { padding: 12px 14px; min-height: 0; resize: vertical; }
+.rv-hint { color: var(--text-muted); font-size: 12px; margin-top: 5px; }
+.rv-btns { margin-top: 8px; display: flex; gap: 10px; justify-content: flex-end; }
+.rv-note { margin-top: 10px; color: var(--text-muted); font-size: 12.5px; line-height: 1.5; }
+.rv-state { max-width: 420px; padding: 18px; }
+.rv-eyebrow { font-family: var(--font-code); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+.rv-state-title { font-size: 15px; font-weight: 600; margin-top: 8px; color: var(--text); }
+.rv-bad { color: var(--one-red); }
+.rv-state-btn { margin-top: 12px; }
+.rv-skel { max-width: 420px; }
+.rv-bar { height: 10px; border-radius: 8px; background: var(--one-chip); margin-top: 8px; animation: rv-pulse 1.4s infinite; }
+@keyframes rv-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }

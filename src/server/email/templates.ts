@@ -173,6 +173,18 @@ export function approvalResult(p: { firstName: string; chapterName: string; appr
       });
 }
 
+export function claimDecision(p: { firstName: string; approved: boolean; reason?: string; renewUrl: string }): Email {
+  return p.approved
+    ? make("Your ID card is approved", "You can now continue to payment.", {
+        eyebrow: "Approved", title: `Hello ${p.firstName}`, lead: "Your student ID card is approved. You can now continue to payment on the renewal page.",
+        cta: { label: "Continue to payment", url: p.renewUrl }, notes: ["Never share card details or OTPs by email. We will not ask for them."],
+      })
+    : make("Your ID card was not approved", "Please send a clearer ID card.", {
+        eyebrow: "Not approved", title: `Hello ${p.firstName}`, lead: "We could not approve your student ID card.",
+        rows: [{ label: "Reason", value: p.reason ?? "" }], cta: { label: "Send another ID card", url: p.renewUrl }, notes: ["You can send a new JPG from the renewal page."],
+      });
+}
+
 export function paymentFailed(p: { firstName: string; retryUrl: string }): Email {
   return make("Your DOS Club ONE payment did not go through", "No seat was reserved. You can try again.", {
     eyebrow: "Payment not completed", title: `Hello ${p.firstName}`, lead: "Your payment was not completed, so no seat has been reserved. If money left your account, your bank usually returns it automatically.",

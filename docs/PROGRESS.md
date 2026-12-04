@@ -264,3 +264,5 @@
 - Renewal webhook and pay address (DC-194, REN-15, REN-16): POST /api/webhooks/renewal, renewalPayUrl. Owner sets RENEWAL_PAY_URL and RENEWAL_WEBHOOK_SECRET; the OSF site must sign its reports. Pages 94 and 95 next.
 
 - Boards 94 and 95 (DC-195, DSC-30, DSC-31, REN-17 to REN-21): /renew with year, locked passing year, master's claim and ID card, review states, summary, Continue to payment, waiting/renewed/not paid/cancelled, grace/seat not kept/ended, Home reminder. Playwright 8 passing; shots docs/shots/94-built.png, 94b, 95, 95b. Differences from the boards: computed styles asserted; side-by-side board render not made this pass; Contact support button not built (OQ-178). OQ-177 to OQ-179 open.
+
+- Board 100 Renewal reviews (DC-196, REN-22, REN-23, DSC-32): /renewal-reviews, ID card route, approve / not approved with reason, audit log, student email. Playwright 2 passing; shot docs/shots/100-built.png. Differences: computed styles asserted, side-by-side board render not made; Loading/Could not load states are on loading.tsx/error.tsx. OQ-180, OQ-181 open.
