@@ -28,7 +28,7 @@ async function main() {
       const email = `student.${n.toLowerCase()}@ui-events.example.test`;
       const c = await db.osfStudents.upsert({ where: { email }, update: {}, create: { email, full_name: `Student ${n}`, college: "Sample College" } });
       const reg = await db.osfEpisodeRegistrations.create({ data: { student_id: c.id, episode_id: ep.id } });
-      if (ep === up1) await db.osfZoomRegistrationJobs.create({ data: { registration_id: reg.id, meeting_id: "99999999999", invitation_status: "failed" } });
+      if (ep === up1) await db.osfZoomRegistrationJobs.create({ data: { registration_id: reg.id, meeting_id: "99999999999", invitation_status: "failed", next_attempt_at: new Date("2099-01-01") } });
     }
   }
   await db.osfAttendanceSyncs.create({ data: { episode_id: p20.id, meeting_uuid: "ui-events-20", source: "test", report_complete: true } });
