@@ -1,6 +1,6 @@
 # RENEWAL: build instruction for Claude Code (UI follows the canvas boards)
 
-Read CLAUDE.md (section 10 binds), docs/DESIGN-SPEC.md, then DC-150, DC-151, DC-160 and DC-161 in docs/DECISIONS.md. Canvas: artifact 94b77583-08d5-49a1-af89-56094da28925, boards `project/<n>-*.dc.html`. Open each board HTML and copy its styles. Do not redesign. Anything the boards and decisions do not cover: `TODO(QUESTION)` in DECISIONS, do not choose.
+Read CLAUDE.md (section 10 binds), docs/DESIGN-SPEC.md, then DC-150, DC-151, DC-160, DC-161 and DC-162 in docs/DECISIONS.md. Canvas: artifact 94b77583-08d5-49a1-af89-56094da28925, boards `project/<n>-*.dc.html`. Open each board HTML and copy its styles. Do not redesign. Anything the boards and decisions do not cover: `TODO(QUESTION)` in DECISIONS, do not choose.
 
 ## Boards to build
 | Board | Page | Who |
@@ -12,6 +12,8 @@ Read CLAUDE.md (section 10 binds), docs/DESIGN-SPEC.md, then DC-150, DC-151, DC-
 | 97 | Chapter renewals list (status, seats used, email log, bounce) | Super Admin |
 | 98 | Renewal actions: record renewal, extend term, allow access for a limited time, suspend | Super Admin |
 | 100 | Renewal reviews: ID card queue, review panel (Approve, Not approved with reason) | Super Admin |
+| 101 | Billing settings: rate card, payment gateway charge, GST switch, receipt details (Platform menu, under Website, after Site settings) | Super Admin |
+| 56, 57 | OSF Join shows the three prices by study status; OSF Pay shows price plus gateway charge | Public |
 Nav changes: College admin header gets a sixth tab **Subscription** on boards 19, 20, 21, 85, 89 to 93, 96 (build it into the shared College header). Super Admin Platform menu gets **Renewal reviews** under Chapters (add it to the menu registry). Board 93 banner: the 30-day banner has an "Open Subscription" button.
 
 ## Look (every page, from the boards)
@@ -23,14 +25,16 @@ Nav changes: College admin header gets a sixth tab **Subscription** on boards 19
 ## Rules (from approved decisions)
 - Time: India time only (IST). Renewal dates, reminders and "today" use the IST helpers.
 - Student renewal: due on the anniversary of the date of joining. Year options are narrowed by the year of joining and passing-out year on the profile. Board shows 2nd, 3rd, 4th year and Passed out for a student who joined as 1st year in 2026; the exact rule is OQ-112/OQ-120, build it as one pure function with tests and flag it as TODO(QUESTION).
-- Price: Rs 1000 for studying students. Rs 2500 is locked when the passing-out year has passed. A master's student pays Rs 1000 only, after the ID card is approved.
-- Master's claim: checkbox plus degree level. The student uploads a student ID card (JPG, PNG or PDF, up to 2 MB, proposal OQ-117). Check extension, MIME and magic bytes and the size limit. States: Under review, Approved, Not approved with a reason. "Continue to payment" is disabled until Approved. Only Super Admin sees the card (OQ-118 open for retention). Approve and Not approved are logged and the student is emailed.
+- Price (DC-162, rate card, all without GST): studying Rs 1000; passed out under 1 year Rs 2500; passed out over 1 year Rs 5000; corporate Rs 25,000 (not in these boards, OQ-123). A master's student pays Rs 1000 after the ID card is approved. The price comes from the Billing settings table (101), never a literal in code. The passing-out year and year of study are locked at renewal: the student cannot change them there, so the price cannot be lowered by editing them. How "under 1 year" is measured is OQ-122: build it as one pure function with tests and flag it TODO(QUESTION).
+- Master's claim: checkbox plus degree level. The student uploads a student ID card (JPG only, up to 2 MB, DC-162). Check extension, MIME and magic bytes and the size limit. States: Under review, Approved, Not approved with a reason. "Continue to payment" is disabled until Approved. Only Super Admin sees the card. It is kept until the membership expires, then deleted (DC-162). Approve and Not approved are logged and the student is emailed.
 - Payment: only on the existing OSF payment page. The student returns to the matching One page (95). Never show card details in One.
 - Reminders: emails and a banner on Home at 30, 14, 7 and 1 days and on the day (DC-011).
 - Students whose college did not keep their seat show as expired with a Renew membership button (95) and keep certificates and Passport.
-- Billing (99): date, what for, amount, status. Shown only to B2C members. A college-paid student gets no Billing tab and the route refuses them (server side). No receipts until OQ-119 is answered.
+- Billing (99): date, what for, price, status, Receipt button for paid rows. Shown only to B2C members. A college-paid student gets no Billing tab and the route refuses them (server side). While GST is off the document is a receipt with the price and the gateway charge; when GST is on in Billing settings it is a tax invoice (DC-162).
+- Gateway charge: added to the price on the payment page for individual payments, shown as its own line with the total before the student pays. The percent is set in Billing settings (101), OQ-121 until the owner gives it. College chapters pay offline: no gateway charge.
+- Billing settings (101): Super Admin only, every change in the audit log. GST is off now; the switch, GSTIN and rate are stored but have no effect until it is on.
 - College Subscription (96): the college pays offline, so the page shows the status. When the renewal has fewer seats than students, the College admin chooses who to keep. Nobody is deactivated until they confirm. Not chosen students show as expired. Server side: only the admin's own chapter.
-- Super Admin renewals (97, 98): record an offline renewal with new term (starts the day after the old term, 52 weeks), seats, amount received, payment date, reference and note. Amount due is calculated as seats x Rs 1000; if the received amount differs, a note is required and the record is flagged. Extend term needs a reason. Allow access for a limited time needs an end date and a reason, expires by itself. Suspend needs a reason and behaves like Expired with a different message. Every action is logged in the audit log. Adding seats in mid-term (S13) is a separate action and is not part of this task.
+- Super Admin renewals (97, 98): record an offline renewal with new term (starts the day after the old term, 52 weeks), seats, amount received, payment date, reference and note. Amount due is calculated as seats x the studying price (Rs 1000, from Billing settings); if the received amount differs, a note is required and the record is flagged. Extend term needs a reason. Allow access for a limited time needs an end date and a reason, expires by itself. Suspend needs a reason and behaves like Expired with a different message. Every action is logged in the audit log. Adding seats in mid-term (S13) is a separate action and is not part of this task.
 - 7-day grace period (D-C) applies after the end date, with banners.
 - Server-side authorisation on every route and action. One Zod schema per entity. New tables only in schema `one`; a migration is run by the owner, never by you.
 
@@ -41,6 +45,6 @@ Nav changes: College admin header gets a sixth tab **Subscription** on boards 19
 4. `npm run verify` clean. PROGRESS.md updated.
 
 ## Order (one PR each)
-1. Subscription nav tab on the College header and board 93 button. 2. Student renewal (94, 95) with the ID card review states. 3. Super Admin Renewal reviews (100). 4. Billing (99). 5. Super Admin renewals and actions (97, 98). 6. College Subscription (96).
+1. Subscription nav tab on the College header and board 93 button. 2. Student renewal (94, 95) with the ID card review states. 3. Super Admin Renewal reviews (100). 4. Billing settings (101), then Billing (99) and OSF 56, 57 price display. 5. Super Admin renewals and actions (97, 98). 6. College Subscription (96).
 
 Report per page, max 6 lines: board, test result, screenshot path, differences.
