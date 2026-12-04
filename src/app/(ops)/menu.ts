@@ -9,11 +9,12 @@ export const MODULES: Module[] = [
     id: "events",
     label: "Events",
     home: "/events",
-    prefixes: ["/events", "/tips", "/speakers", "/pitches", "/push"],
+    prefixes: ["/events", "/tips", "/speakers", "/pitches", "/push", "/site-settings"],
     groups: [
-      { title: "Events", items: [{ label: "Dashboard", href: "/events" }, { label: "Create event", href: "/events/new" }] },
-      { title: "Content", items: [{ label: "Speakers", href: "/speakers" }, { label: "Speaker pitches", href: "/pitches" }, { label: "Tips", href: "/tips" }, { label: "Push notifications", href: "/push" }] },
-      { title: "History", items: [{ label: "Past events", href: "/events/past" }, { label: "Archived", href: "/events/archived" }, { label: "Event trash", href: "/events/trash" }] },
+      { title: "Run events", items: [{ label: "Dashboard", href: "/events" }, { label: "Past events", href: "/events/past" }, { label: "Trash", href: "/events/trash" }] },
+      { title: "People", items: [{ label: "Speakers", href: "/speakers" }, { label: "Speaker pitches", href: "/pitches" }] },
+      { title: "Community", items: [{ label: "Tips", href: "/tips" }, { label: "Push notifications", href: "/push" }] },
+      { title: "Website", items: [{ label: "Site settings", href: "/site-settings" }, { label: "Domains", href: "/site-settings/domains" }] },
     ],
   },
   {
@@ -37,13 +38,12 @@ export const MODULES: Module[] = [
     id: "platform",
     label: "Platform",
     home: "/chapters",
-    prefixes: ["/chapters", "/platform", "/site-settings", "/masters"],
+    prefixes: ["/chapters", "/platform", "/masters"],
     groups: [
       { title: "Chapters", items: [{ label: "Chapters", href: "/chapters" }] },
       { title: "Certificates", items: [{ label: "Issue certificates", href: "/platform/certificates" }] },
       { title: "Email", items: [{ label: "Blocked addresses", href: "/platform/email-suppressions" }] },
       { title: "Masters", items: [{ label: "Masters", href: "/masters" }] },
-      { title: "Website", items: [{ label: "Site settings", href: "/site-settings" }, { label: "Domains", href: "/site-settings/domains" }] },
     ],
   },
 ];

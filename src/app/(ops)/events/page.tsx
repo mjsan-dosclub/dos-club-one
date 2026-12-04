@@ -1,82 +1,101 @@
 import Link from "next/link";
 import { FlashNotice } from "@/components/admin/chrome";
-import { PROGRAM_WEEKS } from "@/lib/events/time";
 import { noticeText } from "@/lib/notices";
 import { dashboardData } from "@/server/events";
+import { pushStats } from "@/server/push";
 import { requirePageAdmin } from "@/server/page-auth";
-import { RegistrationToggle } from "./registration-toggle";
-import { dayText, PageHead, parseQuery } from "./ui";
+import { parseQuery } from "./ui";
 
 export const metadata = { title: { absolute: "Dashboard · DOS Club One" } };
 
-// The events landing page, laid out like the OSF Dashboard: totals, programme progress, upcoming workshops as cards, and the newest registrations.
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** "Fri 4 Dec, 7:00 PM": the date is a plain calendar day (IST), the time is the start of the slot. */
+const when = (iso: string, time: string | null) => {
+  if (!iso) return "No date";
+  const d = new Date(`${iso}T00:00:00Z`);
+  return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${time ? `, ${time.split("-")[0]!.trim()}` : ""}`;
+};
+
+// Board 23: the Super Admin Dashboard. Attention banner, five totals, Upcoming workshops, Recently registered.
 export default async function EventsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const me = await requirePageAdmin(["SUPER_ADMIN"]);
   const q = parseQuery(await searchParams);
-  const d = await dashboardData(me);
-  const week = d.week;
+  const [d, push] = await Promise.all([dashboardData(me), pushStats(me)]);
+  const tiles: [string, number][] = [["Total registrations", d.totals.registrations], ["Total episodes created", d.totals.episodes], ["Subscribers", push.browsers], ["Welcome messages sent", push.welcomeSent], ["Mobile devices", push.appInstalls]];
+  const n = d.failed.length;
   return (
-    <>
-      <PageHead title="Dashboard" sub="Plan the next workshop and follow new registrations.">
-        <Link className="one-btn one-btn-ghost" href="/events">Refresh data</Link>
-        <Link className="one-btn" href="/events/new">Create event</Link>
-      </PageHead>
+    <div className="sd-page">
+      <div className="sd-head">
+        <div>
+          <h1>Dashboard</h1>
+          <div className="one-sub">Plan the next workshop and follow new registrations.</div>
+        </div>
+        <div className="sd-actions">
+          <Link className="one-btn one-btn-ghost" href="/push">Push notifications</Link>
+          <Link className="one-btn" href="/events/new">Create episode</Link>
+          <Link className="one-btn one-btn-ghost" href="/events">Refresh data</Link>
+        </div>
+      </div>
       <FlashNotice text={noticeText(q.notice, q.ep)} dismissHref="/events" />
 
-      <div className="dash-stats">
-        <div className="one-card"><div className="dash-k">Total registrations</div><b className="ev-num">{d.totals.registrations}</b><div className="one-help">Across all events, including past</div></div>
-        <div className="one-card"><div className="dash-k">Program progress</div><b className="ev-num">Week {week} / {PROGRAM_WEEKS}</b><div className="dash-bar" role="progressbar" aria-valuemin={0} aria-valuemax={PROGRAM_WEEKS} aria-valuenow={week} aria-label="Programme progress"><span style={{ width: `${(week / PROGRAM_WEEKS) * 100}%` }} /></div></div>
-        <div className="one-card dash-green"><div className="dash-k">Total episodes created</div><b className="ev-num">{d.totals.episodes}</b><div className="dash-sub">Includes completed and archived events</div></div>
-      </div>
-
-      <div className="dash-cols">
-        <section className="one-card dash-panel" aria-labelledby="up-h">
-          <div className="dash-head">
-            <div><h2 id="up-h">Upcoming workshops</h2><div className="one-help" style={{ marginTop: 2 }}>Upcoming and live sessions, nearest first</div></div>
-            <Link className="dash-link" href="/events/past">Past events →</Link>
+      {n > 0 && (
+        <div className="sd-attn" role="status">
+          <div className="one-notice one-notice-warn">
+            <div className="one-notice-icon" aria-hidden>!</div>
+            <div>
+              <b>{n === 1 ? "1 thing needs you" : `${n} things need you`}</b>
+              <span>{d.failed.map((f) => `EP ${f.episode_number} has ${f.count} ${f.count === 1 ? "student" : "students"} whose Zoom registration failed.`).join(" ")} Open the attendees list to retry.</span>
+            </div>
           </div>
-          {d.upcoming.length === 0 && <p className="one-help" style={{ padding: "16px 0" }}>No upcoming events. Create the next Friday session.</p>}
-          {d.upcoming.map((e) => (
-            <article className="dash-ev" key={e.id}>
-              <div className="dash-chips">
-                <span className="dash-chip dash-chip-dark">Episode {e.episode_number}</span>
-                <span className="dash-chip dash-chip-ok">{e.live ? "Live" : "Upcoming"}</span>
-                {e.is_test && <span className="dash-chip dash-chip-warn">Test event</span>}
-                {e.is_silent && <span className="dash-chip">Silent</span>}
-              </div>
-              <h3 className="dash-title"><Link href={`/events/${e.id}/roster`}>{e.title}</Link></h3>
-              <div className="dash-meta">{dayText(e.event_date)} · {e.event_time} IST · {e.event_mode}</div>
-              <div className="dash-meta">{e.presenter_name ? `${e.presenter_name} · ` : ""}{e.registration_count} registered</div>
-              <div className="dash-foot">
-                <div className="seg" role="group" aria-label={`Actions for episode ${e.episode_number}`}>
-                  <Link href={`/events/${e.id}/roster`} className="seg-green">Attendees</Link>
-                  <Link href={`/events/${e.id}/attendance`}>Attendance</Link>
-                  <Link href={`/events/${e.id}/edit`}>Edit</Link>
-                  {e.policy.can_delete && <Link href={`/events/${e.id}/trash`} className="seg-red">{e.is_test ? "Trash test" : "Delete"}</Link>}
-                </div>
-                <RegistrationToggle id={e.id} open={e.is_registration_open !== false} />
-              </div>
-            </article>
-          ))}
-        </section>
+        </div>
+      )}
 
-        <section className="one-card dash-panel" aria-labelledby="rc-h">
-          <div className="dash-head"><div><h2 id="rc-h">Recently registered</h2><div className="one-help" style={{ marginTop: 2 }}>Latest 5 registrations · all workshops</div></div></div>
-          {d.recent.length === 0 && <p className="one-help" style={{ padding: "16px 0" }}>No registrations yet.</p>}
-          <ol className="dash-recent">
-            {d.recent.map((r, i) => (
-              <li key={`${r.student_id}-${i}`}>
-                <span className="one-muted">{i + 1}</span>
-                <span className="dash-chip dash-chip-ep">#{r.episode_number}</span>
-                <div style={{ minWidth: 0 }}>
-                  {r.student_id ? <Link href={`/contacts/${r.student_id}`} className="dt-name">{r.full_name}</Link> : <b>{r.full_name}</b>}
-                  <div className="one-muted dt-sub">{r.college ?? "No college"}</div>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
+      <div className="sd-tiles">
+        {tiles.map(([k, v]) => (
+          <div className="one-card sd-tile" key={k}><div className="one-eyebrow">{k}</div><div className="sd-num">{v.toLocaleString("en-IN")}</div></div>
+        ))}
       </div>
-    </>
+
+      <section className="one-card sd-card" aria-labelledby="up-h">
+        <div className="sd-card-head">
+          <h2 id="up-h">Upcoming workshops</h2>
+          <Link className="sd-link" href="/events/past">Past events →</Link>
+        </div>
+        <div className="sd-table">
+          <div className="sd-row sd-th"><div>Episode</div><div>Date and time</div><div>Registered</div><div>Status</div><div /></div>
+          {d.upcoming.length === 0 && <div className="sd-empty">No upcoming events. Create the next Friday session.</div>}
+          {d.upcoming.map((e) => {
+            const open = e.is_registration_open !== false;
+            const sub = [e.is_test ? "Test event" : null, e.event_mode, e.is_active === false ? "Inactive" : null].filter(Boolean).join(" · ");
+            return (
+              <div className="sd-row" key={e.id}>
+                <div><b>EP {e.episode_number} · {e.title}</b>{sub && <div className="sd-sub">{sub}</div>}</div>
+                <div>{when(e.event_date, e.event_time)}</div>
+                <div>{e.registration_count}</div>
+                <div><span className={`one-badge ${open ? "one-badge-ok" : "one-badge-muted"}`}>{open ? "Registration enabled" : "Registration closed"}</span>{e.is_silent && <> <span className="one-badge one-badge-muted">Silent</span></>}</div>
+                <div className="sd-row-actions">
+                  <Link className="one-btn one-btn-ghost" href={`/events/${e.id}/roster`}>Attendees</Link>{" "}
+                  <Link className="one-btn one-btn-ghost" href={`/events/${e.id}/attendance`}>Attendance</Link>{" "}
+                  <Link className="one-btn one-btn-link" href={`/events/${e.id}/edit`}>Edit</Link>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <div className="sd-gap" />
+      <section className="one-card sd-card" aria-labelledby="rc-h">
+        <h2 id="rc-h">Recently registered</h2>
+        <div className="one-sub">Latest 5 registrations across all workshops</div>
+        {d.recent.length === 0 && <div className="sd-empty">No registrations yet.</div>}
+        {d.recent.map((r, i) => (
+          <div className="sd-recent" key={`${r.student_id}-${i}`}>
+            <span>{r.student_id ? <Link href={`/contacts/${r.student_id}`}><b>{r.full_name}</b></Link> : <b>{r.full_name}</b>} · {r.college ?? "No college"}</span>
+            <span className="sd-sub">#{r.episode_number}</span>
+          </div>
+        ))}
+      </section>
+    </div>
   );
 }

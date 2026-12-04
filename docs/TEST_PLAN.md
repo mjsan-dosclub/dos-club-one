@@ -471,3 +471,4 @@
 | SUP-06 | Delivery test limits | Super Admin only; at most 10 an hour | I |
 | DSC-09 | Blocked addresses screen | Renders for a Super Admin with the delivery test form, empty states and a screenshot docs/shots/email-suppressions-built.png (no canvas board exists, DC-159) | E |
 | DSC-08 | College import design | Computed styles of the built import equal board 85 at 1280px for steps 1, 2 and 3; screenshots docs/shots/85-built.png, 85-step2-built.png, 85-step3-built.png; the six imported students appear on Seats and invites | E |
+| DSC-10 | Super Admin Dashboard design | Computed styles of the built /events equal board 23 at 1280px (head, buttons, banner, five tiles, Upcoming workshops table, Recently registered); screenshot docs/shots/23-built.png; e2e/ui-events.spec.ts | E |

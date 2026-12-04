@@ -21,7 +21,7 @@ export function OpsModules() {
   );
 }
 
-/** "Search or jump to…" (Ctrl K): finds any menu entry from the one registry and goes there. */
+/** "Search or jump to..." (Ctrl K): finds any menu entry from the one registry and goes there. */
 export function OpsSearch() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -44,13 +44,13 @@ export function OpsSearch() {
   return (
     <>
       <button type="button" className="ops-search" onClick={show} aria-label="Search or jump to">
-        <span>Search or jump to…</span><span className="one-mono">Ctrl K</span>
+        <span>Search or jump to...</span><span className="one-mono">Ctrl K</span>
       </button>
       {open && (
         <div className="ops-pal-back" onClick={() => setOpen(false)}>
           <div className="ops-pal" role="dialog" aria-label="Search or jump to" onClick={(e) => e.stopPropagation()}>
             <input
-              ref={input} className="input" placeholder="Search or jump to…" value={q} aria-label="Search the menu"
+              ref={input} className="input" placeholder="Search or jump to..." value={q} aria-label="Search the menu"
               onChange={(e) => { setQ(e.target.value); setAt(0); }}
               onKeyDown={(e) => {
                 if (e.key === "ArrowDown") { e.preventDefault(); setAt((a) => Math.min(a + 1, hits.length - 1)); }

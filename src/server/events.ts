@@ -566,5 +566,10 @@ export async function dashboardData(actor: SessionAdmin, now = Date.now()) {
     const s = eventStart(t), f = eventEnd(t);
     return { ...e, live: s !== null && f !== null && s <= now && now < f };
   });
-  return { upcoming, totals: overview.totals, recent: overview.recent, week: programWeek(now) };
+  // Board 23 banner: Zoom registrations that failed, per upcoming or live workshop.
+  const failedRows = upcoming.length
+    ? await db.osfEpisodeRegistrations.groupBy({ by: ["episode_id"], where: { episode_id: { in: upcoming.map((e) => e.id) }, zoom_registration_jobs: { is: { invitation_status: "failed" } } }, _count: { _all: true } })
+    : [];
+  const failed = failedRows.map((r) => ({ id: r.episode_id!, episode_number: upcoming.find((e) => e.id === r.episode_id)?.episode_number ?? null, count: r._count._all })).filter((f) => f.count > 0);
+  return { upcoming, totals: overview.totals, recent: overview.recent, failed, week: programWeek(now) };
 }
