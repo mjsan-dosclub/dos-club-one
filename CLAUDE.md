@@ -15,6 +15,8 @@ docs/archive/t-portal/ is reference only. If two sources disagree: stop and ask 
 - Fake data only in `prisma/seed.dev.ts` and `tests/fixtures/` (`@example.test`, `+9190000xxxxx`). Never touch real students.
 - OSF admin screens and fields are copied exactly from the canvas; do not rename, add or drop fields.
 
+- TIME (strict, DC-156): India time (IST, Asia/Kolkata) only, everywhere. Every day boundary, date, "today", per-day count, schedule and displayed time uses IST. Never a UTC day or a browser/server zone. Use `todayInIndia` (src/lib/chapter.ts) and the IST helpers; a new use of another zone needs an owner-approved DECISIONS row.
+
 ## 3. No new features (scope lock)
 - Build only what is in SCOPE.md and the milestone in docs/PLAN.md. No "while I'm here" features, refactors or dependencies.
 - A change to scope, a route, a table, a dependency or a screen needs a DECISIONS row approved by the owner in chat first.

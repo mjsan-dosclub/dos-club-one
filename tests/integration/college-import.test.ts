@@ -55,14 +55,14 @@ describe("College import (board 85, DC-022, DC-152)", () => {
     expect(r.counts).toMatchObject({ registered: 2, ready: 1 });
   });
 
-  it("CIM-03 Ready rows beyond the free seats show \"No free seat, not imported\" and only the free seats are added", async () => {
+  it("CIM-03 Ready rows beyond the free seats show \"No more Seats\" and only the free seats are added", async () => {
     const { actor, ch } = await setup(5);
     await seatMember(ch.id, 1); await seatMember(ch.id, 2); await seatMember(ch.id, 3); // 2 free
     const m = mailer();
     const p = await previewImport(actor, file(`name,email\n${lines(4)}`));
     expect(p).toMatchObject({ seats: 5, used: 3, free: 2 });
     expect(p.rows.map((x) => x.status)).toEqual(["ready", "ready", "noseat", "noseat"]);
-    expect(p.rows[2]!.finding).toBe("No free seat, not imported");
+    expect(p.rows[2]!.finding).toBe("No more Seats");
     const r = await runImport(actor, file(`name,email\n${lines(4)}`), meta, m.deps);
     expect(r).toMatchObject({ added: 2, emailsSent: 2, copyLink: 0, notImported: { fix: 0, registered: 0, noseat: 2 } });
     expect(await db.member.count({ where: { chapterId: ch.id, status: { not: "DEACTIVATED" } } })).toBe(5);
@@ -83,7 +83,7 @@ describe("College import (board 85, DC-022, DC-152)", () => {
     const m = mailer();
     for (let i = 0; i < DAILY_EMAIL_LIMIT - 2; i++) {
       const mem = await seatMember(ch.id, 1000 + i);
-      await db.emailMessage.create({ data: { provider: "resend", providerMessageId: `old-${i}`, kind: "invite", memberId: mem.id, createdAt: new Date("2027-02-01T01:00:00Z") } });
+      await db.emailMessage.create({ data: { provider: "resend", providerMessageId: `old-${i}`, kind: "invite", memberId: mem.id, createdAt: new Date("2027-02-01T01:00:00Z") } }); // 06:30 IST, today
     }
     const r = await runImport(actor, file(`name,email\n${lines(4)}`), meta, m.deps);
     expect(r).toMatchObject({ added: 4, emailsSent: 2, copyLink: 2, limitReached: true });
@@ -92,11 +92,11 @@ describe("College import (board 85, DC-022, DC-152)", () => {
     expect(pending).toHaveLength(4); // all four are on Seats and invites, two with a link to copy
   });
 
-  it("CIM-06 emails sent on an earlier day do not count against today", async () => {
+  it("CIM-06 the day is the India day: emails before 00:00 IST do not count against today", async () => {
     const { actor, ch } = await setup(150);
     for (let i = 0; i < 100; i++) {
       const mem = await seatMember(ch.id, 2000 + i);
-      await db.emailMessage.create({ data: { provider: "resend", providerMessageId: `y-${i}`, kind: "invite", memberId: mem.id, createdAt: new Date("2027-01-31T20:00:00Z") } });
+      await db.emailMessage.create({ data: { provider: "resend", providerMessageId: `y-${i}`, kind: "invite", memberId: mem.id, createdAt: new Date("2027-01-31T18:00:00Z") } });
     }
     const m = mailer();
     const r = await runImport(actor, file(`name,email\n${lines(2)}`), meta, m.deps);

@@ -298,7 +298,7 @@ test("DSC-08 College import matches board 85 at 1280px (steps 1, 2 and 3)", asyn
   expect.soft(await style(page, ".ci-row-fix .one-badge", ["color", "background-color"])).toEqual({ color: "rgb(192, 57, 43)", "background-color": "rgb(251, 233, 231)" });
   expect.soft(await style(page, ".ci-row-registered .one-badge", ["color", "background-color"])).toEqual({ color: "rgb(183, 121, 31)", "background-color": "rgb(251, 241, 221)" });
   expect.soft(await style(page, ".ci-row-noseat .one-badge", ["color", "background-color"])).toEqual({ color: MUTED, "background-color": "rgb(234, 240, 243)" });
-  await expect(page.getByText("No free seat, not imported").first()).toBeVisible();
+  await expect(page.getByText("No more Seats").first()).toBeVisible();
   await expect(page.getByText("Already in a chapter. Cannot be added to another.")).toBeVisible();
   expect.soft(await style(page, ".ci-grid-2 > .one-card", Object.keys(CARD("22px")), 0)).toEqual(CARD("22px"));
   expect.soft(await style(page, ".ci-side-b", ["margin-top", "row-gap", "flex-direction"])).toEqual({ "margin-top": "14px", "row-gap": "10px", "flex-direction": "column" });

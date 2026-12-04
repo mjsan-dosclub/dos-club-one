@@ -4,6 +4,7 @@ import { checkCsvUpload, MAX_CSV_BYTES, parseStudentCsv } from "@/lib/csv";
 import { normaliseEmail } from "@/server/identity/resolve";
 import { HttpError } from "@/server/http";
 import type { SessionAdmin } from "@/server/auth/session";
+import { todayInIndia } from "@/lib/chapter";
 import { sendEmail } from "@/server/email/send";
 import { addStudent, listSeats, type SeatDeps } from "./seats";
 
@@ -11,7 +12,7 @@ import { addStudent, listSeats, type SeatDeps } from "./seats";
 
 /** Resend free plan: 100 emails a day (DC-022). Past that the student is still added and the admin copies the invite link. */
 export const DAILY_EMAIL_LIMIT = 100;
-export const MSG_NO_SEAT = "No free seat, not imported";
+export const MSG_NO_SEAT = "No more Seats";
 export const MSG_REGISTERED = "Already in a chapter. Cannot be added to another.";
 export const MSG_EMAIL_BAD = "Email is not valid";
 
@@ -65,8 +66,8 @@ export async function previewImport(actor: SessionAdmin, file: ImportFile): Prom
   return { ...base, rows, counts: countOf(rows) };
 }
 
-/** Invite emails already sent today (UTC day, which is when the Resend daily limit resets). */
-export const emailsSentToday = (now: Date) => db.emailMessage.count({ where: { createdAt: { gte: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())) } } });
+/** Invite emails already sent today. "Today" is the India day (DC-156: the whole application follows IST only). */
+export const emailsSentToday = (now: Date) => db.emailMessage.count({ where: { createdAt: { gte: new Date(`${todayInIndia(now)}T00:00:00+05:30`) } } });
 
 export type ImportOutcome = ImportRow & { added: boolean; emailSent: boolean };
 export type ImportRun = { preview: ImportPreview; rows: ImportOutcome[]; added: number; emailsSent: number; copyLink: number; limitReached: boolean; emailProblem?: string; notImported: { fix: number; registered: number; noseat: number } };

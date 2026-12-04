@@ -448,6 +448,6 @@
 | CIM-03 | Free seats | Ready rows beyond the free seats show "No free seat, not imported"; only the free seats are added | I |
 | CIM-04 | File rules | Not .csv, wrong type or a binary file renamed, over 200 KB, and a missing name or email column are each refused with the board's wording | I |
 | CIM-05 | Invite emails and the daily limit | Each new student gets the invite email; after 100 emails in a day the student is still added and the invite link is copied by the admin | I |
-| CIM-06 | Earlier days do not count | Emails sent on an earlier day do not use up today's 100 | I |
+| CIM-06 | India day | The daily 100 is counted over the India day (from 00:00 IST); emails sent before that do not count | I |
 | CIM-07 | Own chapter only | The import reads and changes only the admin's chapter; Super Admin is refused | I |
 | DSC-08 | College import design | Computed styles of the built import equal board 85 at 1280px for steps 1, 2 and 3; screenshots docs/shots/85-built.png, 85-step2-built.png, 85-step3-built.png; the six imported students appear on Seats and invites | E |
