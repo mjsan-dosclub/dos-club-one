@@ -250,3 +250,5 @@
 - Board 37 built (DC-187, DSC-25, DSC-26, shots 37-board, 37-built, 37b-board, 37b-built). Differences: Value and Label are drawn optional but the server still needs them (OQ-163); Computed automatically card dropped; Shown tick, used-by counts and Hidden label only after Edit (OQ-165); shell menu lists differ (unbuilt screens).
 
 - Board 38 built (DC-188, DSC-27, shots 38-board, 38-built). Differences: test events show #2 not #T2 (OQ-166); Past events button dropped; Delete permanently sits 4px right (flex gap vs a text space); shell menu lists differ (unbuilt screens).
+
+- Board 39 built (DC-189, DSC-28, shots 39-board, 39-built). Differences: filter toolbar sits above the table (kept, DC-183); admin line under the name dropped; the student table is not built (OQ-168); shell menu lists differ (unbuilt screens).

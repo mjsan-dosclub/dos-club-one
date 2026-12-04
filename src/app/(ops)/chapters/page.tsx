@@ -4,7 +4,6 @@ import { requirePageAdmin } from "@/server/page-auth";
 import { listChapters, type ChapterRow } from "@/server/chapters";
 import { Notice } from "../../(sign-in)/ui";
 import { StatusBadge } from "../status-badge";
-import { DataTable, PersonCell, type Column } from "@/components/admin/data-table";
 import { FilterBar, type FilterField } from "@/components/admin/filters";
 import { filterChapters } from "@/lib/chapter-list";
 import { parseQuery } from "../events/ui";
@@ -32,14 +31,9 @@ export default async function ChaptersPage({ searchParams }: { searchParams: Pro
   const all = await listChapters(me);
   const rows = filterChapters(all, q);
   const exportQuery = new URLSearchParams(Object.entries(q).filter((e): e is [string, string] => !!e[1] && e[0] !== "page")).toString();
-  const columns: Column<ChapterRow>[] = [
-    { header: "Chapter", width: "2fr", sort: { asc: "name", desc: "name_desc" }, render: (c) => <PersonCell name={c.name} href={`/chapters/${c.id}`} sub={c.adminName ? `${c.adminName} · ${c.adminEmail}` : undefined} /> },
-    { header: "Seats", width: "0.7fr", sort: { asc: "seats_asc", desc: "seats_desc" }, render: (c) => c.seats ?? "—" },
-    { header: "Used", width: "0.7fr", render: (c) => c.seatsUsed },
-    { header: "Term", width: "1.6fr", sort: { asc: "start_asc", desc: "start_desc" }, render: (c) => termText(c) },
-    { header: "Status", width: "1fr", render: (c) => <StatusBadge status={c.status} /> },
-    { header: "Actions", width: "1fr", render: (c) => <Link className="one-btn one-btn-ghost" href={`/chapters/${c.id}`}>Open</Link> },
-  ];
+  const sort = q.sort ?? "name";
+  const href = (extra: Record<string, string>) => `/chapters?${new URLSearchParams({ ...Object.fromEntries(Object.entries(q).filter((e): e is [string, string] => !!e[1])), ...extra })}`;
+  const empty = all.filter((r) => r.kind === "COLLEGE").length === 0 ? "No college chapters yet. Create the first one when a college has paid." : "No chapters match.";
   return (
     <>
       <div className="ops-pagehead">
@@ -48,12 +42,32 @@ export default async function ChaptersPage({ searchParams }: { searchParams: Pro
           <div className="one-sub" style={{ marginTop: 4 }}>College chapters and the common DOS Club chapter.</div>
         </div>
         <div className="one-actions" style={{ marginTop: 0 }}>
-          <Link className="one-btn one-btn-ghost" href="/chapters/deleted">Deleted chapters</Link>
-          <Link className="one-btn" href="/chapters/new">Create chapter</Link>
+          <Link className="one-btn one-btn-ghost ch-btn" href="/chapters/deleted">Deleted chapters</Link>
+          <Link className="one-btn ch-btn" href="/chapters/new">Create chapter</Link>
         </div>
       </div>
       <FilterBar fields={fields} q={q} action="/chapters" exportHref={`/chapters/export${exportQuery ? `?${exportQuery}` : ""}`} />
-      <DataTable columns={columns} rows={rows} getKey={(c) => c.id} caption="Chapters" empty={all.filter((r) => r.kind === "COLLEGE").length === 0 ? "No college chapters yet. Create the first one when a college has paid." : "No chapters match."} base="/chapters" q={q} sort={q.sort ?? "name"} serial />
+      <div className="ch-table" role="table" aria-label="Chapters">
+        <div className="ch-th" role="row">
+          <div role="columnheader"><Link href={href({ sort: sort === "name" ? "name_desc" : "name" })}>Chapter</Link></div>
+          <div role="columnheader"><Link href={href({ sort: sort === "seats_desc" ? "seats_asc" : "seats_desc" })}>Seats</Link></div>
+          <div role="columnheader">Used</div>
+          <div role="columnheader"><Link href={href({ sort: sort === "start_asc" ? "start_desc" : "start_asc" })}>Term</Link></div>
+          <div role="columnheader">Status</div>
+          <div role="columnheader">Actions</div>
+        </div>
+        {rows.length === 0 && <div className="ch-empty">{empty}</div>}
+        {rows.map((c) => (
+          <div key={c.id} className="ch-row" role="row">
+            <div role="cell"><b><Link href={`/chapters/${c.id}`} className="ch-name">{c.name}</Link></b></div>
+            <div role="cell">{c.seats ?? "—"}</div>
+            <div role="cell">{c.seatsUsed}</div>
+            <div role="cell">{termText(c)}</div>
+            <div role="cell"><StatusBadge status={c.status} /></div>
+            <div role="cell"><Link className="one-btn one-btn-ghost ch-btn" href={`/chapters/${c.id}`}>Open</Link></div>
+          </div>
+        ))}
+      </div>
       <div style={{ marginTop: 16 }}>
         <Notice title="Every student belongs to exactly one chapter">
           A student from a college sits in that college chapter. If someone registers or upgrades after their chapter has expired, or has no college chapter, they join the common DOS Club chapter as an individual. Skills, Insights and Internships all read students from here.

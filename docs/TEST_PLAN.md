@@ -493,3 +493,4 @@
 | DSC-25 | Site settings design | Computed styles of the built /site-settings (Club numbers card, rows, Remove, Add number, Save settings) equal board 37 at 1280px; add and remove rows work. | E |
 | DSC-26 | Domains design | Computed styles of the built /site-settings/domains (heading button, Name field, table, Edit) equal board 37 at 1280px; Edit opens the rename; New domain adds the typed name. | E |
 | DSC-27 | Event trash design | Computed styles of the built /events/trash (table, Restore, Delete permanently, info banner, typed confirmation card) equal board 38 at 1280px; wrong words are refused, the right words delete. | E |
+| DSC-28 | Chapters list design | Computed styles of the built /chapters (heading, table, status pills, Open, notice) equal board 39 at 1280px. | E |

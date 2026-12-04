@@ -1571,7 +1571,7 @@ textarea.cf-input { line-height: normal; resize: vertical; }
 
 /* Speakers list (board 29) */
 .sp-wrap { margin-top: 0; }
-.sp-table { background: var(--surface); border: 1px solid var(--one-border); border-radius: 16px; overflow: hidden; margin-top: 16px; }
+.sp-table { background: var(--surface); border: 1px solid var(--one-border); border-radius: 16px; overflow: hidden; }
 .sp-th, .sp-row { display: grid; grid-template-columns: 0.6fr 1.6fr 1.8fr 1.4fr 0.8fr 0.7fr; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--one-border); font-size: 13.5px; }
 .sp-row:last-child { border-bottom: 0; }
 .sp-row > div, .sp-th > div { min-width: 0; overflow-wrap: anywhere; }
@@ -1626,7 +1626,7 @@ textarea.cf-input { line-height: normal; resize: vertical; }
 
 /* Speaker pitches (board 30) */
 .pt-btn.one-btn { padding: 11px 20px; min-height: 0; line-height: normal; }
-.pt-table { background: var(--surface); border: 1px solid var(--one-border); border-radius: 16px; overflow: hidden; margin-top: 16px; }
+.pt-table { background: var(--surface); border: 1px solid var(--one-border); border-radius: 16px; overflow: hidden; }
 .pt-th, .pt-row { display: grid; grid-template-columns: 0.4fr 1.4fr 1.2fr 1.2fr 0.9fr 1fr; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--one-border); font-size: 13.5px; }
 .pt-row:last-child { border-bottom: 0; }
 .pt-th > div, .pt-row > div { min-width: 0; overflow-wrap: anywhere; }
@@ -1765,3 +1765,11 @@ textarea.cf-input { line-height: normal; resize: vertical; }
 .et-btns { display: flex; gap: 10px; margin-top: 12px; }
 .et-actions { display: flex; gap: 4px; }
 .et-actions .one-btn { flex: none; white-space: nowrap; }
+
+/* Chapters (board 39, DC-189) */
+.ch-btn.one-btn { padding: 11px 20px; min-height: 0; line-height: normal; }
+.ch-table { background: var(--surface); border: 1px solid var(--one-border); border-radius: 16px; overflow: hidden; }
+.ch-th, .ch-row { display: grid; grid-template-columns: 1.8fr .8fr .8fr 1.2fr 1fr 1.2fr; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--one-border); font-size: 13.5px; }
+.ch-th { font-family: var(--font-code); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); background: var(--bg); }
+.ch-th a, .ch-name { color: inherit; text-decoration: none; }
+.ch-empty { padding: 16px; font-size: 13.5px; color: var(--text-muted); }
