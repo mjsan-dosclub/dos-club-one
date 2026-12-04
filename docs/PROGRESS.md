@@ -248,3 +248,5 @@
 - Board 36 built (DC-186, DSC-24, shots 36-board, 36-built). Differences: filter toolbar and pager sit inside the history card (kept, DC-183); Body column dropped and types read Automated/Manual (OQ-162); counters show real numbers; body limit 120 in the form only (OQ-161); Delete selected and Delete all stay below (extras); shell menu lists differ (unbuilt screens).
 
 - Board 37 built (DC-187, DSC-25, DSC-26, shots 37-board, 37-built, 37b-board, 37b-built). Differences: Value and Label are drawn optional but the server still needs them (OQ-163); Computed automatically card dropped; Shown tick, used-by counts and Hidden label only after Edit (OQ-165); shell menu lists differ (unbuilt screens).
+
+- Board 38 built (DC-188, DSC-27, shots 38-board, 38-built). Differences: test events show #2 not #T2 (OQ-166); Past events button dropped; Delete permanently sits 4px right (flex gap vs a text space); shell menu lists differ (unbuilt screens).

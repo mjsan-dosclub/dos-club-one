@@ -1741,3 +1741,27 @@ textarea.cf-input { line-height: normal; resize: vertical; }
 .ss-edit .ss-input { max-width: 280px; }
 .ss-check { display: inline-flex; gap: 6px; align-items: center; }
 .ss-used { color: var(--text-muted); font-size: 12px; }
+
+/* Event trash (board 38, DC-188) */
+.et-btn.one-btn { padding: 11px 20px; min-height: 0; line-height: normal; }
+.et-table { background: var(--surface); border: 1px solid var(--one-border); border-radius: 16px; overflow: hidden; }
+.et-th, .et-row { display: grid; grid-template-columns: .6fr 2fr 1fr 1.6fr; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--one-border); font-size: 13.5px; }
+.et-th { font-family: var(--font-code); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); background: var(--bg); }
+.et-row .one-btn-link { color: var(--dos-accent); }
+.et-empty { padding: 16px; font-size: 13.5px; color: var(--text-muted); }
+.et-msg { margin-bottom: 12px; }
+.et-banner { display: flex; gap: 12px; margin-top: 16px; background: var(--one-blue-tint); border: 1px solid var(--one-blue-line); border-radius: 14px; padding: 12px 14px; }
+.et-banner-mark { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--dos-accent); color: var(--surface); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.et-banner-title { font-weight: 600; font-size: 14px; }
+.et-banner-text { color: var(--text-muted); font-size: 13px; line-height: 1.45; margin-top: 2px; }
+.et-purge { margin-top: 16px; max-width: 520px; }
+.et-purge-card { background: var(--surface); border: 1px solid var(--one-border); border-radius: 18px; padding: 22px; box-shadow: var(--one-shadow-card); }
+.et-purge-title { font-size: 16px; font-weight: 600; }
+.et-purge-sub { color: var(--text-muted); font-size: 13px; line-height: 1.5; margin: 6px 0 12px; }
+.et-label { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.et-req { color: var(--one-red); }
+.et-input { display: block; width: 100%; box-sizing: border-box; border: 1px solid var(--one-border); background: var(--surface); border-radius: 12px; padding: 12px 14px; font: inherit; font-size: 14px; color: var(--text); }
+.et-input::placeholder { color: var(--one-placeholder); }
+.et-btns { display: flex; gap: 10px; margin-top: 12px; }
+.et-actions { display: flex; gap: 4px; }
+.et-actions .one-btn { flex: none; white-space: nowrap; }

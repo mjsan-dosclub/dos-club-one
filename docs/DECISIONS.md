@@ -363,3 +363,6 @@ Owner asked for canvas 01's floating speakers with their images, keeping the cur
 - TODO(QUESTION) OQ-163 DC-187: the board marks Value and Label `optional`; the server still refuses an empty pair. Should an empty value or label be allowed?
 - TODO(QUESTION) OQ-164 DC-187: the board's card line `Computed automatically values are shown but cannot be edited.` reads as two sentences run together, and no computed values are drawn. Keep the words as drawn?
 - TODO(QUESTION) OQ-165 DC-187: the Domains board shows no Shown tick, used-by counts or Hidden label; they appear only in Edit and beside the name. Right place?
+- DC-188 (5 Dec 2026) Board 38 built (DC-183 policy): Event trash as a table (Ep, Event, Deleted, Restore and Delete permanently), the blue note `Restoring leaves the event inactive`, and the typed confirmation card under it (opens from Delete permanently, Cancel closes it). The Past events button is dropped from the heading (the board draws only Refresh, which reloads the page).
+- TODO(QUESTION) OQ-166 DC-188: the board shows test events as `#T2`; trash rows keep only the episode number, so tests show as `#2`. How should a test event be numbered in Trash?
+- TODO(QUESTION) OQ-167 DC-188: the board's confirmation field has an empty label; the built field has no visible label (screen readers read `Confirmation`). Right?
