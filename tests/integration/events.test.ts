@@ -249,7 +249,7 @@ describe("roster downloads", () => {
   it("EVT30 the roster CSV follows the filters and neutralises formulas; the WhatsApp list holds every member and no one without a member record", async () => {
     const { id } = await createEvent(form(), su);
     const a = await student(1, { full_name: "=cmd()", college: "Alpha College" }), b = await student(2, { college: "Beta College" }), c = await student(3, { college: "Beta College" });
-    await member(1, true); await member(3, false); // every member counts as opted in (DC-164)
+    await member(1, true); await member(3, false); // every member counts as opted in (DC-170)
     await register(id, a.id); await register(id, b.id); await register(id, c.id);
     const all = await rosterCsv(id, {}, "roster", su);
     expect(all.split("\r\n")[0]).toBe("Full Name,Email,WhatsApp,Gender,College,Degree,Department,Year of Study,Topic,Registered At (IST),WhatsApp Consent");

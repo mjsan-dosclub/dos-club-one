@@ -23,7 +23,7 @@ test("DSC-18 Verify page matches board 59 at 1280px", async ({ page }) => {
   await page.goto(`/verify/${ID}`);
   await expect(page.getByText("MEENA RAMESH")).toBeVisible();
   expect.soft(await style(page, ".vf-header", ["padding-top", "padding-left", "background-color", "border-bottom-color"])).toEqual({ "padding-top": "18px", "padding-left": "48px", "background-color": "rgba(255, 255, 255, 0.92)", "border-bottom-color": BORDER });
-  await expect(page.locator(".vf-nav")).toHaveCount(0); // OQ-132: no EPISODES / HOW IT WORKS / HELP
+  await expect(page.locator(".vf-nav")).toHaveCount(0); // OQ-149: no EPISODES / HOW IT WORKS / HELP
   expect.soft(await style(page, ".vf-signin", ["font-size", "font-weight", "border-radius", "padding-top", "padding-left", "background-color", "color"])).toEqual({ "font-size": "12.5px", "font-weight": "500", "border-radius": "999px", "padding-top": "11px", "padding-left": "20px", "background-color": "rgb(255, 255, 255)", color: INK });
   expect.soft(await style(page, ".vf-dos-lg", ["width", "height", "font-size"])).toEqual({ width: "32px", height: "32px", "font-size": "11px" });
   expect.soft(await style(page, ".vf-card", ["width", "padding-top", "padding-left", "border-radius", "border-top-color"])).toEqual({ width: "560px", "padding-top": "34px", "padding-left": "34px", "border-radius": "18px", "border-top-color": BORDER });

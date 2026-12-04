@@ -62,7 +62,7 @@ describe("International internships (INT-1..3)", () => {
     expect((await call(createPOST, { body: program({ startDate: null }), cookie: editor.cookie })).status).toBe(400); // ongoing needs a start date
     expect((await call(createPOST, { body: program({ durationValue: 120, durationUnit: "WEEKS" }), cookie: editor.cookie })).status).toBe(400); // > 2 years
 
-    const noMentor = await call(createPOST, { body: program({ mentorName: "" }), cookie: editor.cookie }); // DC-171: a mentor is required
+    const noMentor = await call(createPOST, { body: program({ mentorName: "" }), cookie: editor.cookie }); // DC-177: a mentor is required
     expect(noMentor.status).toBe(400);
     expect(Object.keys(noMentor.json.fields as object)).toContain("mentorName");
     expect(p.mentorName).toBe("Anna Weber");

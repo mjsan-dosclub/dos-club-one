@@ -302,7 +302,7 @@ export function whatsappStatus(r: { whatsapp_opt_in: boolean | null; whatsapp_wi
   return "not_recorded";
 }
 
-/** DC-163, DC-164: agreeing to the membership is the consent (WhatsApp and other communications). Every member is opted in; no member record = not recorded. The roster reads that, not a per-event answer. */
+/** DC-169, DC-170: agreeing to the membership is the consent (WhatsApp and other communications). Every member is opted in; no member record = not recorded. The roster reads that, not a per-event answer. */
 type MemberConsent = { at: Date | null };
 async function memberConsents(emails: (string | null)[]): Promise<Map<string, MemberConsent>> {
   const keys = [...new Set(emails.filter((e): e is string => !!e && e.includes("@")).map((e) => normaliseEmail(e)))];

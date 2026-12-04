@@ -66,7 +66,7 @@ export async function pushStats(actor: SessionAdmin) {
   return { browsers, welcomeSent, appInstalls };
 }
 
-/** Dashboard "Total apps installed" (DC-162): members' browsers that allowed notifications. Starts at zero; the public OSF subscribers and devices are not counted. */
+/** Dashboard "Total apps installed" (DC-168): members' browsers that allowed notifications. Starts at zero; the public OSF subscribers and devices are not counted. */
 export async function appsInstalled(actor: SessionAdmin) {
   requireSuper(actor);
   return db.memberPushSubscription.count();

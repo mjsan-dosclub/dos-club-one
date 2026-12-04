@@ -101,8 +101,8 @@ Paste this block into FACTS.md after F3.13 (the source is the canvas, owner-appr
 | F3.31 | Bulk upload Needs fix row fill (canvas boards 80 and 81, owner approval 5 Dec 2026) | `#FFF8F6` |
 | F3.32 | Bulk upload Skipped row fill (canvas boards 80 and 81, owner approval 5 Dec 2026) | `#FFFBF2` |
 | F3.33 | Bulk upload importing skeleton (canvas board 81, owner approval 5 Dec 2026) | `#DCEFE0` |
-| F3.34 | Import preview Valid row fill (canvas board 84, owner approval 5 Dec 2026, OQ-135) | `#F2F9F3` |
-| F3.35 | Import preview summary fill (canvas board 84, owner approval 5 Dec 2026, OQ-135) | `#EAF3F7` |
+| F3.34 | Import preview Valid row fill (canvas board 84, owner approval 5 Dec 2026, OQ-152) | `#F2F9F3` |
+| F3.35 | Import preview summary fill (canvas board 84, owner approval 5 Dec 2026, OQ-152) | `#EAF3F7` |
 
 Notes: the canvas muted text is `#5B6F7A`; FACTS F3.8 has `#5B6F79` (one digit apart), so the build uses F3.8. The canvas uses `#2F8A36` (F3.4) as the button fill with white text; F3.4 is "large/bold text only" (4.37:1), so the 12.5px button labels are below 4.5:1. The owner chose this look in the canvas.
 These also settle the open D3 item (danger and warning hues) in tokens.css.

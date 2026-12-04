@@ -204,7 +204,7 @@
 | INT-07 | Week maths | Weeks = ceil(days ÷ 7); due = start + 7 × week; end date | U |
 | INT-08 | Attendance % | (submitted + accepted) ÷ weeks due (early submissions count); revision/missing don't; no start date → no % | U |
 | INT-09 | Browser: admin creates a program, assigns a student; student uploads a weekly report; admin accepts it | Works end to end; attendance shows 100 % | E |
-| INT-11 | Mentor on a program (DC-171) | Creating a program without a mentor name is refused with a field error; the saved name is shown to the student on Internships | I |
+| INT-11 | Mentor on a program (DC-177) | Creating a program without a mentor name is refused with a field error; the saved name is shown to the student on Internships | I |
 | INT-12 | Current internship week (board 47) | currentWeek is 0 before the start or with no start date, counts 7-day weeks on the India date, never passes the last week | U |
 | INT-10 | Assign picker without partner priority (DC-141) | Assign picker lists students by name with their chapter, no partner flag or filter; any student can be assigned; the roster shows the chapter | I |
 
@@ -477,7 +477,7 @@
 | DSC-10 | Super Admin Dashboard design | Computed styles of the built /events equal board 23 at 1280px (head, buttons, banner, five tiles, Upcoming workshops table, Recently registered); screenshot docs/shots/23-built.png; e2e/ui-events.spec.ts | E |
 | DSC-11 | Past events design | Computed styles of the built /events/past (list, chips, row menu) and its Filters popover equal boards 25 and 25b at 1280px; screenshots docs/shots/25-built.png, 25b-built.png; e2e/ui-events.spec.ts | E |
 | DSC-12 | Create event design | Computed styles of the built /events/new equal board 24 at 1280px (head, five cards, fields, mode pills, speaker add row, certificate box, checkboxes, buttons); screenshot docs/shots/24-built.png; e2e/ui-events.spec.ts | E |
-| APP-01 | Total apps installed | Counts member browsers only; public OSF subscribers and devices are not counted; Super Admin only (DC-162) | I |
+| APP-01 | Total apps installed | Counts member browsers only; public OSF subscribers and devices are not counted; Super Admin only (DC-168) | I |
 | DSC-13 | Attendees design | Computed styles of the built /events/:id/roster, its Filters panel, Add participant dialog and the Remove confirmation equal boards 26 and 26b at 1280px; screenshots docs/shots/26-built.png, 26b-filters-built.png, 26b-add-built.png, 26b-remove-built.png; e2e/ui-events.spec.ts | E |
 | DSC-14 | Attendance design | Computed styles of the built /events/:id/attendance (tiles, tabs, table, pills), the Adjust, Sync and Import dialogs and the Needs review, Duplicates and Audit history tabs equal boards 27 to 27d at 1280px; screenshots docs/shots/27-built.png, 27b-built.png, 27c-*-built.png, 27d-*-built.png; e2e/ui-events.spec.ts | E |
 | DSC-15 | Super Admin sign-in design | Computed styles of the built /ops/sign-in and its Unknown account state equal board 22 at 1280px; screenshots docs/shots/22-built.png, 22-error-built.png; e2e/ui-events.spec.ts | E |
