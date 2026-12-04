@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 // DSC-01 to DSC-02: the built College pages against their canvas boards (computed styles at 1280px) and the screenshots for docs/shots.
 const TEST_DB = process.env.TEST_DATABASE_URL ?? "postgresql://dos:dos-local-only@127.0.0.1:54329/dos_test";
-const token = (bannerDays?: number) => execSync("npx tsx e2e/ui-college-fixture.ts", { env: { ...process.env, DATABASE_URL: TEST_DB, ...(bannerDays === undefined ? {} : { BANNER_DAYS: String(bannerDays) }) }, encoding: "utf8" }).match(/TOKEN:(\S+)/)![1]!;
+const token = (bannerDays?: number, importFree?: number) => execSync("npx tsx e2e/ui-college-fixture.ts", { env: { ...process.env, DATABASE_URL: TEST_DB, ...(bannerDays === undefined ? {} : { BANNER_DAYS: String(bannerDays) }), ...(importFree === undefined ? {} : { IMPORT_FREE: String(importFree) }) }, encoding: "utf8" }).match(/TOKEN:(\S+)/)![1]!;
 type Px = Record<string, string>;
 const style = (page: Page, selector: string, props: string[], nth = 0): Promise<Px> =>
   page.evaluate(([sel, ps, i]) => {
@@ -219,4 +219,113 @@ test("DSC-07 Chapter end banner matches board 93 at 1280px; Dismiss for today hi
     await page.goto(path);
     await expect(page.getByText("Your chapter ends in 7 days", { exact: true })).toBeVisible();
   }
+});
+
+// DSC-08: the College import, board 85, all three steps.
+const CARD = (pad: string) => ({ "border-radius": "18px", "padding-top": pad, "padding-left": pad, "background-color": WHITE, "border-top-width": "1px" });
+const PILL_KEYS = ["font-size", "letter-spacing", "padding-top", "padding-right", "border-radius"];
+const PILL_V = { "font-size": "11px", "letter-spacing": "0.33px", "padding-top": "4px", "padding-right": "10px", "border-radius": "999px" };
+const csvOf = (rows: string[]) => ({ name: "students.csv", mimeType: "text/csv", buffer: Buffer.from(`name,email\n${rows.join("\n")}\n`) });
+
+test("DSC-08 College import matches board 85 at 1280px (steps 1, 2 and 3)", async ({ page, context }) => {
+  await context.clearCookies();
+  await context.addCookies([{ name: "dos_session", value: token(undefined, 6), url: "http://localhost:3100" }]);
+  await page.goto("/college/seats/import");
+  await expect(page.getByRole("heading", { level: 1, name: "Import students" })).toBeVisible();
+  // header, chapter chip, stepper
+  expect.soft(await style(page, ".cs-page h1", ["font-size", "font-weight", "letter-spacing"])).toEqual({ "font-size": "28px", "font-weight": "600", "letter-spacing": "-0.56px" });
+  expect.soft(await style(page, ".ci-head", ["margin-bottom", "align-items", "justify-content"])).toEqual({ "margin-bottom": "16px", "align-items": "flex-end", "justify-content": "space-between" });
+  expect.soft(await style(page, ".ci-head .one-btn", BTN_KEYS)).toEqual(BTN);
+  expect.soft(await style(page, ".ci-chip .one-badge", [...PILL_KEYS, "color", "background-color"])).toEqual({ ...PILL_V, color: MUTED, "background-color": "rgb(234, 240, 243)" });
+  expect.soft(await style(page, ".ci-steps", ["padding-top", "padding-left", "margin-bottom", "border-radius"])).toEqual({ "padding-top": "16px", "padding-left": "16px", "margin-bottom": "16px", "border-radius": "18px" });
+  expect.soft(await style(page, ".ci-dot", ["width", "height", "border-radius", "font-size", "font-weight", "background-color", "color"], 0)).toEqual({ width: "28px", height: "28px", "border-radius": "50%", "font-size": "13px", "font-weight": "700", "background-color": GREEN, color: WHITE });
+  expect.soft(await style(page, ".ci-dot", ["background-color", "color", "border-top-color"], 1)).toEqual({ "background-color": WHITE, color: MUTED, "border-top-color": BORDER });
+  expect.soft(await style(page, ".ci-step-l", ["font-size", "font-weight", "color"], 0)).toEqual({ "font-size": "14px", "font-weight": "600", color: INK });
+  expect.soft(await style(page, ".ci-step-l", ["font-size", "font-weight", "color"], 1)).toEqual({ "font-size": "14px", "font-weight": "500", color: MUTED });
+  expect.soft(await style(page, ".ci-line", ["height", "margin-left", "background-color"])).toEqual({ height: "1px", "margin-left": "14px", "background-color": BORDER });
+  // seats card
+  expect.soft(await style(page, ".ci-seats", ["max-width", "margin-bottom"])).toEqual({ "max-width": "360px", "margin-bottom": "16px" });
+  expect.soft(await style(page, ".ci-seats .one-card", ["padding-top", "border-radius"])).toEqual({ "padding-top": "18px", "border-radius": "18px" });
+  expect.soft(await style(page, ".ci-nums", ["column-gap"])).toEqual({ "column-gap": "32px" });
+  expect.soft(await style(page, ".ci-n", ["font-size", "font-weight"], 0)).toEqual({ "font-size": "26px", "font-weight": "600" });
+  expect.soft(await style(page, ".ci-n", ["color"], 2)).toEqual({ color: GREEN });
+  expect.soft(await page.locator(".ci-n").allInnerTexts()).toEqual(["12", "6", "6"]);
+  // grid, drop zone, cards, rules
+  expect.soft(await style(page, ".ci-grid", ["grid-template-columns", "column-gap"])).toEqual({ "grid-template-columns": "708px 472px", "column-gap": "20px" }); // 1.5fr 1fr of 1180px
+  expect.soft(await style(page, ".ci-drop", ["border-top-width", "border-top-style", "border-top-left-radius", "background-color", "padding-top", "text-align"])).toEqual({ "border-top-width": "2px", "border-top-style": "dashed", "border-top-left-radius": "18px", "background-color": "rgb(246, 251, 246)", "padding-top": "30px", "text-align": "center" });
+  expect.soft(await style(page, ".ci-drop-t", ["font-size", "font-weight"])).toEqual({ "font-size": "16px", "font-weight": "600" });
+  expect.soft(await style(page, ".ci-drop-b", ["margin-top", "column-gap", "justify-content"])).toEqual({ "margin-top": "14px", "column-gap": "10px", "justify-content": "center" });
+  expect.soft(await style(page, ".ci-drop-b .one-btn", BTN_KEYS, 0)).toEqual(BTN);
+  expect.soft(await style(page, ".ci-col", ["row-gap"])).toEqual({ "row-gap": "16px" });
+  expect.soft(await style(page, ".ci-col > .one-card", Object.keys(CARD("22px")), 0)).toEqual(CARD("22px"));
+  expect.soft(await style(page, ".ci-cols-t", ["margin-top", "font-size", "line-height"])).toEqual({ "margin-top": "10px", "font-size": "13px", "line-height": "20.8px" });
+  expect.soft(await style(page, ".ci-rule", ["font-size", "padding-top", "column-gap", "border-top-width", "line-height"], 0)).toEqual({ "font-size": "13px", "padding-top": "8px", "column-gap": "8px", "border-top-width": "1px", "line-height": "18.2px" });
+  expect.soft(await style(page, ".ci-rule > span", ["color", "font-weight"], 0)).toEqual({ color: GREEN, "font-weight": "700" });
+  expect(await page.locator(".ci-rule").count()).toBe(5);
+  await page.screenshot({ path: "docs/shots/85-built.png", fullPage: true });
+
+  // the file rules answer at once
+  await page.locator("input[type=file]").setInputFiles({ name: "students.xlsx", mimeType: "application/vnd.ms-excel", buffer: Buffer.from("x") });
+  await expect(page.getByText("Please choose a .csv file")).toBeVisible();
+  expect.soft(await style(page, ".ci-errs", ["grid-template-columns", "column-gap", "margin-top"])).toMatchObject({ "column-gap": "16px" });
+  expect.soft(await style(page, ".ci-err", Object.keys(CARD("18px")), 0)).toEqual(CARD("18px"));
+  expect.soft(await style(page, ".ci-err-t", ["font-size", "font-weight", "color", "margin-top"])).toEqual({ "font-size": "15px", "font-weight": "600", color: "rgb(192, 57, 43)", "margin-top": "8px" });
+  expect.soft(await style(page, ".ci-err-b", ["margin-top"])).toEqual({ "margin-top": "12px" });
+  await page.locator("input[type=file]").setInputFiles({ name: "students.csv", mimeType: "text/csv", buffer: Buffer.from("name,phone\nA B,1\n") });
+  await expect(page.getByText("Column email is missing")).toBeVisible();
+  await page.locator("input[type=file]").setInputFiles({ name: "big.csv", mimeType: "text/csv", buffer: Buffer.alloc(201 * 1024, "a") });
+  await expect(page.getByText("This file is over 200 KB")).toBeVisible();
+
+  // step 2: 10 rows, 6 ready, 1 needs a fix, 1 already registered, 2 no free seat
+  const rows = ["Student One,student.one@ui-import.example.test", "Student Two,student.two@ui-import.example.test", "Student Three,student.three@example", "Student Four,meena.r@ui-college.example.test", ...[5, 6, 7, 8, 9, 10].map((n) => `Student ${n},student.${n}@ui-import.example.test`)];
+  await page.locator("input[type=file]").setInputFiles(csvOf(rows));
+  await expect(page.getByText("Check the rows before anything is saved.")).toBeVisible();
+  expect.soft(await page.locator(".ci-counts .ci-n").allInnerTexts()).toEqual(["10", "6", "1", "1", "2"]);
+  expect.soft(await style(page, ".ci-counts", ["grid-template-columns", "column-gap", "margin-bottom"])).toMatchObject({ "column-gap": "14px", "margin-bottom": "16px" });
+  expect.soft(await style(page, ".ci-counts .one-card", Object.keys(CARD("16px")), 0)).toEqual(CARD("16px"));
+  expect.soft(await style(page, ".ci-n", ["color"], 1)).toEqual({ color: GREEN });
+  expect.soft(await style(page, ".ci-n", ["color"], 2)).toEqual({ color: "rgb(192, 57, 43)" });
+  expect.soft(await style(page, ".ci-n", ["color"], 3)).toEqual({ color: "rgb(183, 121, 31)" });
+  expect.soft(await style(page, ".ci-n", ["color"], 4)).toEqual({ color: MUTED });
+  expect.soft(await style(page, ".ci-grid-2", ["column-gap"])).toEqual({ "column-gap": "20px" });
+  expect.soft(await style(page, ".cs-table", ["border-radius", "overflow"])).toEqual({ "border-radius": "16px", overflow: "hidden" }); // board CARD0 is 18px: see PROGRESS
+  expect.soft(await style(page, ".ci-row.cs-th", ["padding-top", "padding-left", "column-gap", "background-color", "font-size", "letter-spacing", "text-transform", "color"])).toEqual({ "padding-top": "12px", "padding-left": "18px", "column-gap": "12px", "background-color": BG, "font-size": "11px", "letter-spacing": "0.88px", "text-transform": "uppercase", color: MUTED });
+  expect.soft(await style(page, ".ci-row-ready", ["padding-top", "padding-left", "column-gap", "font-size", "background-color", "border-bottom-width", "align-items"], 0)).toEqual({ "padding-top": "12px", "padding-left": "18px", "column-gap": "12px", "font-size": "13px", "background-color": WHITE, "border-bottom-width": "1px", "align-items": "center" });
+  expect.soft((await style(page, ".ci-row-fix", ["background-color"])).valueOf()).toEqual({ "background-color": "rgb(255, 248, 246)" });
+  expect.soft(await style(page, ".ci-row-registered", ["background-color"])).toEqual({ "background-color": "rgb(255, 251, 242)" });
+  expect.soft(await style(page, ".ci-row-noseat", ["background-color"])).toEqual({ "background-color": BG });
+  expect.soft(await style(page, ".ci-row-ready .one-badge", [...PILL_KEYS, "color", "background-color"])).toEqual({ ...PILL_V, color: GREEN, "background-color": GREEN_TINT });
+  expect.soft(await style(page, ".ci-row-fix .one-badge", ["color", "background-color"])).toEqual({ color: "rgb(192, 57, 43)", "background-color": "rgb(251, 233, 231)" });
+  expect.soft(await style(page, ".ci-row-registered .one-badge", ["color", "background-color"])).toEqual({ color: "rgb(183, 121, 31)", "background-color": "rgb(251, 241, 221)" });
+  expect.soft(await style(page, ".ci-row-noseat .one-badge", ["color", "background-color"])).toEqual({ color: MUTED, "background-color": "rgb(234, 240, 243)" });
+  await expect(page.getByText("No free seat, not imported").first()).toBeVisible();
+  await expect(page.getByText("Already in a chapter. Cannot be added to another.")).toBeVisible();
+  expect.soft(await style(page, ".ci-grid-2 > .one-card", Object.keys(CARD("22px")), 0)).toEqual(CARD("22px"));
+  expect.soft(await style(page, ".ci-side-b", ["margin-top", "row-gap", "flex-direction"])).toEqual({ "margin-top": "14px", "row-gap": "10px", "flex-direction": "column" });
+  expect.soft(await style(page, ".ci-side-b .one-btn", BTN_KEYS, 0)).toEqual(BTN);
+  await expect(page.getByRole("button", { name: "Import 6 students" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Download rows to fix (4)" })).toBeVisible();
+  await page.screenshot({ path: "docs/shots/85-step2-built.png", fullPage: true });
+  const dl = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download rows to fix (4)" }).click();
+  expect((await dl).suggestedFilename()).toBe("rows-to-fix.csv");
+
+  // step 3
+  await page.getByRole("button", { name: "Import 6 students" }).click();
+  await expect(page.getByText("Import finished")).toBeVisible();
+  expect.soft(await style(page, ".ci-done", ["border-radius", "padding-top", "padding-left", "column-gap", "background-color", "margin-bottom"])).toEqual({ "border-radius": "18px", "padding-top": "18px", "padding-left": "20px", "column-gap": "12px", "background-color": GREEN_TINT, "margin-bottom": "16px" });
+  expect.soft(await style(page, ".ci-done-i", ["width", "height", "border-radius", "background-color", "font-weight"])).toEqual({ width: "30px", height: "30px", "border-radius": "50%", "background-color": GREEN, "font-weight": "700" });
+  expect.soft(await style(page, ".ci-done-t", ["font-size", "font-weight"])).toEqual({ "font-size": "16px", "font-weight": "600" });
+  expect.soft(await style(page, ".ci-results", ["column-gap", "margin-bottom"])).toMatchObject({ "column-gap": "14px", "margin-bottom": "16px" });
+  expect.soft(await style(page, ".ci-results .one-card", Object.keys(CARD("20px")), 0)).toEqual(CARD("20px"));
+  expect.soft(await style(page, ".ci-rn", ["font-size", "font-weight"], 0)).toEqual({ "font-size": "30px", "font-weight": "600" });
+  expect.soft(await style(page, ".ci-rl", ["font-weight", "margin-top"], 0)).toEqual({ "font-weight": "600", "margin-top": "4px" });
+  expect.soft(await page.locator(".ci-rn").allInnerTexts()).toEqual(["6", "0", "6", "4"]); // the test server sends no email (not on the test list), so all six wait for a link
+  expect.soft(await style(page, ".ci-actions", ["column-gap"])).toEqual({ "column-gap": "10px" });
+  expect.soft(await style(page, ".ci-actions .one-btn", BTN_KEYS, 0)).toEqual(BTN);
+  expect.soft(await style(page, ".ci-actions .one-btn", BTN_KEYS, 3)).toEqual(BTN);
+  await page.screenshot({ path: "docs/shots/85-step3-built.png", fullPage: true });
+  // the six are on Seats and invites as Invited
+  await page.getByRole("link", { name: "Open Seats and invites" }).click();
+  await expect(page.getByText("12 of 12 seats used")).toBeVisible();
 });

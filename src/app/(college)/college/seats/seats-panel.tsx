@@ -1,16 +1,15 @@
 "use client";
+import Link from "next/link";
 import { useActionState, useMemo, useState, useTransition } from "react";
 import { PAGE_SIZES, pageWindow, showing } from "@/lib/pagination";
 import type { SeatRow } from "@/server/seats";
-import { addStudentAction, copyAllAction, copyInviteAction, fixEmailAction, importCsvAction, removeAction, revokeAction, type ActionState, type ImportState } from "./actions";
+import { addStudentAction, copyAllAction, copyInviteAction, fixEmailAction, removeAction, revokeAction, type ActionState } from "./actions";
 
 const Req = () => <span className="one-req" aria-hidden="true"> *</span>;
 const BADGE = { active: ["one-badge-ok", "Active"], invited: ["one-badge-info", "Invited"], bounced: ["one-badge-danger", "Bounced"] } as const;
 
 export function SeatsPanel({ seats, canAdd }: { seats: SeatRow[]; canAdd: boolean }) {
   const [adding, setAdding] = useState(false);
-  const [importing, setImporting] = useState(false);
-  const [impState, impAction, impBusy] = useActionState<ImportState, FormData>(importCsvAction, {});
   const [note, setNote] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [manual, setManual] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -57,7 +56,7 @@ export function SeatsPanel({ seats, canAdd }: { seats: SeatRow[]; canAdd: boolea
     <>
       <div className="seat-toolbar">
         <button className="one-btn" type="button" onClick={() => setAdding((v) => !v)} disabled={!canAdd} aria-expanded={adding}>Add student</button>
-        <button className="one-btn one-btn-ghost" type="button" onClick={() => setImporting((v) => !v)} disabled={!canAdd} aria-expanded={importing}>Import CSV</button>
+        {canAdd ? <Link className="one-btn one-btn-ghost" href="/college/seats/import">Import CSV</Link> : <button className="one-btn one-btn-ghost" type="button" disabled>Import CSV</button>}
         <button className="one-btn one-btn-ghost" type="button" disabled={pending} onClick={() => run(copyAllAction, (r) => r.text && copy(r.text, r.message ?? "Copied."))}>Copy all pending invites</button>
       </div>
       {!canAdd && <div className="one-help" style={{ marginTop: -8, marginBottom: 12 }}>New students cannot be added: no free seat, or the chapter has ended.</div>}
@@ -81,31 +80,6 @@ export function SeatsPanel({ seats, canAdd }: { seats: SeatRow[]; canAdd: boolea
             <button className="one-btn" type="submit" disabled={addBusy}>{addBusy ? "Adding…" : "Add and send invite"}</button>
             <button className="one-btn one-btn-ghost" type="button" onClick={() => setAdding(false)}>Cancel</button>
           </div>
-        </form>
-      )}
-
-      {importing && (
-        <form action={impAction} className="one-card" style={{ maxWidth: 640, marginBottom: 16 }}>
-          <label htmlFor="csv-file" style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 6 }}>CSV file<Req /></label>
-          <input id="csv-file" name="file" type="file" accept=".csv,text/csv" className="one-input" required aria-describedby="csv-help" />
-          <div id="csv-help" className="one-help">First row must be <span className="one-mono">name,email</span>. At most 500 rows and 200 KB. Each new student gets an invite email, up to your free seats. Our email plan sends 100 emails a day; if some are not sent, use Copy all pending invites.</div>
-          {impState.error && <div role="alert" className="one-error" style={{ marginTop: 8 }}>{impState.error}</div>}
-          <div className="one-actions">
-            <button className="one-btn" type="submit" disabled={impBusy}>{impBusy ? "Importing…" : "Import students"}</button>
-            <button className="one-btn one-btn-ghost" type="button" onClick={() => setImporting(false)}>Close</button>
-          </div>
-          {impState.done && (
-            <div role="status" style={{ marginTop: 14 }}>
-              <div className="one-notice"><div className="one-notice-icon" aria-hidden="true">i</div><div><b>{impState.done.added} student{impState.done.added === 1 ? "" : "s"} added, {impState.done.emailsSent} invite email{impState.done.emailsSent === 1 ? "" : "s"} sent.</b>{impState.done.emailsSent < impState.done.added && <span>Some emails were not sent. Use Copy all pending invites for those students.</span>}</div></div>
-              {impState.done.skipped.length > 0 && (
-                <div style={{ marginTop: 10, fontSize: 13 }}>
-                  <b>{impState.done.skipped.length} row{impState.done.skipped.length === 1 ? "" : "s"} skipped</b>
-                  <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>{impState.done.skipped.slice(0, 20).map((k) => <li key={k.line}>Line {k.line}: {k.message}</li>)}</ul>
-                  {impState.done.skipped.length > 20 && <div className="one-help">Showing the first 20.</div>}
-                </div>
-              )}
-            </div>
-          )}
         </form>
       )}
 

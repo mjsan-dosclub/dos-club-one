@@ -1218,3 +1218,56 @@ button.one-badge[role="switch"] { border: 0; cursor: pointer; }
 .cb { margin-bottom: 18px; }
 .cb-act { margin-top: 12px; display: flex; gap: 10px; }
 .cb-act .one-btn { padding: 11px 20px; min-height: 0; line-height: normal; }
+
+/* College import, board 85 (DC-152). Values copied from the board HTML. */
+.ci-head { margin-bottom: 16px; }
+.ci-chip { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; }
+.ci-steps { padding: 16px; display: flex; align-items: center; margin-bottom: 16px; }
+.ci-step { display: flex; align-items: center; gap: 10px; }
+.ci-dot { width: 28px; height: 28px; border-radius: 50%; background: var(--surface); color: var(--text-muted); border: 1px solid var(--one-border); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+.ci-dot-on { background: var(--dos-primary-dark); color: var(--surface); border-color: var(--dos-primary-dark); }
+.ci-step-l { font-size: 14px; font-weight: 500; color: var(--text-muted); }
+.ci-step-l-on { font-weight: 600; color: var(--text); }
+.ci-line { flex: 1; height: 1px; background: var(--one-border); margin: 0 14px; }
+.ci-seats { margin-bottom: 16px; max-width: 360px; }
+.ci-seats .one-card { padding: 18px; }
+.ci-nums { display: flex; gap: 32px; }
+.ci-n { font-size: 26px; font-weight: 600; color: var(--text); }
+.ci-n-free { color: var(--dos-primary-dark); }
+.ci-n-red { color: var(--one-red); }
+.ci-n-amber { color: var(--one-amber); }
+.ci-n-muted { color: var(--text-muted); }
+.ci-n-blue { color: var(--dos-accent); }
+.ci-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: start; }
+.ci-grid-2 { grid-template-columns: 2.4fr 1fr; }
+.ci-col { display: flex; flex-direction: column; gap: 16px; }
+.ci-drop { border: 2px dashed var(--one-drop-border); border-radius: 18px; background: var(--one-drop-bg); padding: 30px; text-align: center; }
+.ci-drop-t { font-size: 16px; font-weight: 600; }
+.ci-drop-b { margin-top: 14px; display: flex; gap: 10px; justify-content: center; }
+.ci-cols-t { margin-top: 10px; font-size: 13px; line-height: 1.6; }
+.ci-cols-s { margin-top: 8px; }
+.ci-rule { display: flex; gap: 8px; font-size: 13px; padding: 8px 0; border-top: 1px solid var(--one-border); line-height: 1.4; }
+.ci-rule > span:first-child { color: var(--dos-primary-dark); font-weight: 700; }
+.ci-errs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px; }
+.ci-err { padding: 18px; }
+.ci-err-t { font-size: 15px; font-weight: 600; margin-top: 8px; color: var(--one-red); }
+.ci-err-b { margin-top: 12px; }
+.ci-counts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 16px; }
+.ci-counts .one-card { padding: 16px; }
+.ci-row { grid-template-columns: 0.4fr 1.6fr 1.1fr 1.8fr 2fr; font-size: 13px; }
+.ci-row > div { overflow: hidden; text-overflow: ellipsis; }
+.ci-row.cs-th { font-size: 11px; }
+.ci-row-fix { background: var(--one-row-fix-bg); }
+.ci-row-registered { background: var(--one-row-skip-bg); }
+.ci-row-noseat { background: var(--bg); }
+.ci-foot { text-align: center; padding: 12px; color: var(--text-muted); font-size: 13px; background: var(--surface); }
+.ci-side-b { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+.ci-done { display: flex; gap: 12px; align-items: flex-start; background: var(--one-green-tint); border: 1px solid var(--one-banner-border); border-radius: 18px; padding: 18px 20px; margin-bottom: 16px; }
+.ci-done-i { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--dos-primary-dark); color: var(--surface); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.ci-done-t { font-size: 16px; font-weight: 600; }
+.ci-results { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+.ci-results .one-card { padding: 20px; }
+.ci-rn { font-size: 30px; font-weight: 600; }
+.ci-rl { font-weight: 600; margin-top: 4px; }
+.ci-actions { display: flex; gap: 10px; }
+.cs-page a.one-btn { text-decoration: none; }

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { emailProblemText } from "@/lib/email-problem";
 import { HttpError } from "@/server/http";
 import { requireCollegeAdmin } from "@/server/page-auth";
-import { addStudent, copyAllPending, copyInviteMessage, fixEmail, importStudents, removeStudent, revokeInvite } from "@/server/seats";
+import { addStudent, copyAllPending, copyInviteMessage, fixEmail, removeStudent, revokeInvite } from "@/server/seats";
 
 async function meta() {
   const h = await headers();
@@ -91,24 +91,5 @@ export async function fixEmailAction(memberId: string, email: string): Promise<A
     return { ok: true, message: `Email updated. ${sentence(r)}` };
   } catch (e) {
     return fail(e);
-  }
-}
-
-export type ImportState = { done?: { added: number; emailsSent: number; skipped: { line: number; message: string }[] }; error?: string };
-
-/** Import CSV: the file is checked again on the server (extension, type, first bytes, size) before any row is read. */
-export async function importCsvAction(_prev: ImportState, formData: FormData): Promise<ImportState> {
-  const me = await requireCollegeAdmin();
-  const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) return { error: "Choose a .csv file first." };
-  if (file.size > 200 * 1024) return { error: "The file is too large (200 KB at most)." };
-  try {
-    const r = await importStudents(me, { name: file.name, type: file.type, bytes: new Uint8Array(await file.arrayBuffer()) }, await meta());
-    if (r.fileError) return { error: r.fileError };
-    revalidatePath("/college/seats");
-    return { done: { added: r.added, emailsSent: r.emailsSent, skipped: r.skipped } };
-  } catch (e) {
-    const f = fail(e);
-    return { error: f.error ?? "Import failed." };
   }
 }
