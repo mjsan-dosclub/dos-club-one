@@ -1,0 +1,72 @@
+import { execSync } from "node:child_process";
+import { expect, test, type Page } from "@playwright/test";
+
+// DSC-17: the member Skills pages (My record, My profile, Career plan, Internships) against boards 44 to 47 (computed styles at 1280px) and the screenshots for docs/shots.
+const TEST_DB = process.env.TEST_DATABASE_URL ?? "postgresql://dos:dos-local-only@127.0.0.1:54329/dos_test";
+const token = () => execSync("npx tsx e2e/ui-notifications-fixture.ts", { env: { ...process.env, DATABASE_URL: TEST_DB }, encoding: "utf8" }).match(/TOKEN:(\S+)/)![1]!;
+type Px = Record<string, string>;
+const style = (page: Page, selector: string, props: string[], nth = 0): Promise<Px> =>
+  page.evaluate(([sel, ps, i]) => {
+    const el = document.querySelectorAll(sel as string)[i as number] as HTMLElement | undefined;
+    if (!el) throw new Error(`no element ${sel}`);
+    const cs = getComputedStyle(el);
+    return Object.fromEntries((ps as string[]).map((p) => [p, cs.getPropertyValue(p)]));
+  }, [selector, props, nth] as const);
+
+const INK = "rgb(16, 34, 43)", MUTED = "rgb(91, 111, 122)", BORDER = "rgb(220, 229, 234)", GREEN = "rgb(47, 138, 54)", GREEN_TINT = "rgb(230, 243, 231)", WHITE = "rgb(255, 255, 255)";
+const BTN = { "font-size": "12.5px", "font-weight": "500", "letter-spacing": "0.25px", "border-radius": "999px", "padding-top": "11px", "padding-right": "20px", "padding-bottom": "11px", "padding-left": "20px", height: "41px" };
+const BTN_KEYS = Object.keys(BTN);
+const CARD = (pad: string) => ({ "padding-top": pad, "padding-left": pad, "border-radius": "18px", "border-top-color": BORDER });
+
+test.beforeEach(async ({ page, context }) => {
+  await context.addCookies([{ name: "dos_member_session", value: token(), url: "http://localhost:3100" }]);
+  await page.setViewportSize({ width: 1280, height: 900 });
+});
+
+async function head(page: Page, sub: string) {
+  await expect(page.getByRole("heading", { level: 1, name: "Skills" })).toBeVisible();
+  expect.soft(await style(page, "h1", ["font-size", "font-weight", "letter-spacing", "color"])).toEqual({ "font-size": "28px", "font-weight": "600", "letter-spacing": "-0.56px", color: INK });
+  expect.soft(await style(page, ".m-skills-sub", ["font-size", "color", "margin-top", "margin-bottom"])).toEqual({ "font-size": "13px", color: MUTED, "margin-top": "4px", "margin-bottom": "18px" });
+  await expect(page.locator(".m-skills-sub")).toHaveText(sub);
+  expect.soft(await style(page, ".m-pills", ["column-gap", "padding-top", "padding-left", "border-radius", "border-top-color", "background-color"])).toEqual({ "column-gap": "4px", "padding-top": "4px", "padding-left": "4px", "border-radius": "999px", "border-top-color": BORDER, "background-color": WHITE });
+  expect.soft(await style(page, ".m-pills a.m-pill-on", ["padding-top", "padding-left", "font-size", "font-weight", "color", "background-color", "border-radius"])).toEqual({ "padding-top": "8px", "padding-left": "16px", "font-size": "13px", "font-weight": "600", color: GREEN, "background-color": GREEN_TINT, "border-radius": "999px" });
+  expect.soft(await style(page, ".m-pills a:not(.m-pill-on)", ["font-weight", "color"])).toEqual({ "font-weight": "500", color: MUTED });
+}
+
+test("DSC-17 My record matches board 44 at 1280px", async ({ page }) => {
+  await page.goto("/student");
+  await head(page, "Your skills, mapped to real roles. Keep them current to see your readiness.");
+  expect.soft(await style(page, ".m-banner", ["padding-top", "padding-left", "border-radius", "column-gap", "color"])).toEqual({ "padding-top": "18px", "padding-left": "22px", "border-radius": "18px", "column-gap": "12px", color: WHITE });
+  expect.soft(await style(page, ".m-banner-tag", ["font-size", "letter-spacing"])).toEqual({ "font-size": "11px", "letter-spacing": "1.1px" });
+  expect.soft(await style(page, ".m-banner-text", ["font-size", "font-weight", "margin-top"])).toEqual({ "font-size": "20px", "font-weight": "600", "margin-top": "2px" });
+  expect.soft(await style(page, ".m-banner .one-btn", [...BTN_KEYS, "background-color", "color"])).toEqual({ ...BTN, "background-color": WHITE, color: INK });
+  expect.soft(await style(page, ".m-cols", ["column-gap", "row-gap"])).toEqual({ "column-gap": "20px", "row-gap": "20px" });
+  expect.soft(await style(page, ".m-cols .one-card", ["padding-top", "padding-left", "border-radius", "border-top-color"])).toEqual(CARD("24px"));
+  expect.soft(await style(page, ".m-cols .one-eyebrow", ["font-size", "letter-spacing", "text-transform", "color", "display"])).toEqual({ "font-size": "11px", "letter-spacing": "1.1px", "text-transform": "uppercase", color: MUTED, display: "block" });
+  expect.soft(await style(page, ".m-sec-t", ["font-size", "font-weight"])).toEqual({ "font-size": "17px", "font-weight": "600" });
+  expect.soft(await style(page, ".m-rows li", ["padding-top", "border-top-color", "column-gap"])).toEqual({ "padding-top": "12px", "border-top-color": BORDER, "column-gap": "12px" });
+  expect.soft(await style(page, ".m-rows .one-btn", [...BTN_KEYS, "background-color", "color"])).toEqual({ ...BTN, "background-color": WHITE, color: INK });
+  await page.screenshot({ path: "docs/shots/44-built.png", fullPage: true });
+});
+
+test("DSC-17 My profile matches board 45 at 1280px", async ({ page }) => {
+  await page.goto("/student/profile");
+  await head(page, "Everything here feeds your readiness and the roles we suggest.");
+  expect.soft(await style(page, ".m-profile", ["column-gap"])).toEqual({ "column-gap": "20px" });
+  expect.soft(await style(page, ".fold-list", ["padding-top", "padding-left", "border-radius", "border-top-color"])).toEqual(CARD("24px"));
+  expect.soft(await style(page, ".fold-row", ["padding-top", "padding-bottom", "column-gap"])).toEqual({ "padding-top": "14px", "padding-bottom": "14px", "column-gap": "14px" });
+  expect.soft(await style(page, ".fold-t", ["font-size", "font-weight"])).toEqual({ "font-size": "14.5px", "font-weight": "600" });
+  expect.soft(await style(page, ".fold-row .one-btn", [...BTN_KEYS, "background-color", "color"])).toEqual({ ...BTN, "background-color": WHITE, color: INK });
+  expect.soft(await style(page, ".fold-row .one-badge-warn", ["font-size", "padding-top", "padding-left", "color", "background-color"])).toEqual({ "font-size": "11px", "padding-top": "4px", "padding-left": "10px", color: "rgb(183, 121, 31)", "background-color": "rgb(251, 241, 221)" });
+  expect.soft(await style(page, ".profile-aside", ["padding-top", "padding-left", "border-radius"])).toEqual({ "padding-top": "22px", "padding-left": "22px", "border-radius": "18px" });
+  await page.screenshot({ path: "docs/shots/45-built.png", fullPage: true });
+});
+
+test("DSC-17 Career plan and Internships match boards 46 and 47 at 1280px", async ({ page }) => {
+  await page.goto("/student/career-plan");
+  await head(page, "Pick a target role. We show what to learn next.");
+  await page.screenshot({ path: "docs/shots/46-built.png", fullPage: true });
+  await page.goto("/student/internships");
+  await head(page, "Your internship program with DOS Club.");
+  await page.screenshot({ path: "docs/shots/47-built.png", fullPage: true });
+});

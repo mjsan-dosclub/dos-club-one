@@ -1492,3 +1492,8 @@ textarea.cf-input { line-height: normal; resize: vertical; }
 .ic-speakers { margin-top: 28px; }
 .ic-page .one-btn { padding: 11px 20px; min-height: 0; line-height: normal; }
 .ic-speakers h2 { margin: 0 0 4px; font-size: 17px; font-weight: 600; }
+
+/* Skills pages (boards 44 to 47): buttons use box padding (height 41), the first column's cards are 24px, eyebrows are block lines */
+.m-skills .one-btn { padding: 11px 20px; min-height: 0; line-height: normal; }
+.m-cols > div:first-child > .one-card { padding: 24px; }
+.m-cols .one-eyebrow { display: block; }
