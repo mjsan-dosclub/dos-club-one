@@ -402,5 +402,6 @@
 | DSNA-01 | Super Admin notifications design | Computed styles of the built bell panel and the Notifications page equal boards 78 and 77 at 1280px | E |
 | DSM-01 | Masters design | Computed styles of the built Masters list and Degree links pages equal boards 82 and 83 at 1280px | E |
 | DSBK-01 | Bulk upload design, step 1 | Computed styles of the built Bulk upload Choose file page and its wrong-file card equal board 79 at 1280px | E |
+| DSBK-02 | Bulk upload design, steps 2 and 3 | Computed styles of the built Bulk upload Check rows and Result pages equal boards 80 and 81 at 1280px | E |
 | MST-13 | No Institutions master | Masters lists only Degrees, Departments and Statuses; an institutions master or import is refused | I |
 | STC-01 | Student chapter column | A student can be saved with a chapter and no institution; a missing chapter is refused; an institution-only student still saves until the contract step | I |

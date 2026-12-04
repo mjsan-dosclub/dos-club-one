@@ -135,7 +135,7 @@ export function BulkForm() {
       )}
 
       {phase === "reading" && (
-        <section className="one-card bk-card" role="status"><div className="one-eyebrow">Reading file</div><div className="bk-skel" style={{ width: "60%" }} /><div className="bk-skel" style={{ width: "40%" }} /><div className="bk-skel" style={{ width: "75%" }} /><p>Checking every row. Nothing is saved yet.</p></section>)}
+        <section className="one-card bk-card" role="status"><div className="one-eyebrow">Reading file</div><div className="bk-skel" style={{ width: "70%" }} /><div className="bk-skel" style={{ width: "45%" }} /><div className="bk-skel" style={{ width: "80%" }} /><p>Checking every row. Nothing is saved yet.</p></section>)}
 
       {check && !result && <Preview check={check} file={file?.name ?? ""} filter={filter} setFilter={(f) => { setFilter(f); setShown(PAGE); }} shown={shown} more={() => setShown((n) => n + PAGE)} importing={phase === "importing"} failed={failed} onImport={runImport} onFix={() => downloadFix(check.rows)} onReset={reset} />}
 
@@ -148,7 +148,7 @@ function Preview(p: { check: BulkCheck; file: string; filter: BulkRowStatus | "a
   const { counts, rows } = p.check;
   const list = rows.filter((r) => p.filter === "all" || r.status === p.filter);
   const tabs: [BulkRowStatus | "all", string, number][] = [["all", "All", counts.read], ["ready", "Ready", counts.ready], ["fix", "Needs fix", counts.fix], ["skip", "Skipped", counts.skip]];
-  const cols = ".5fr 1fr 1.6fr 1.3fr .9fr 1fr 2.2fr";
+  const cols = ".5fr 1fr 1.5fr 1.2fr .9fr 1fr 2fr";
   return (
     <>
       <div className="bk-stats">
@@ -169,7 +169,7 @@ function Preview(p: { check: BulkCheck; file: string; filter: BulkRowStatus | "a
                 <div role="cell">{r.status === "fix" && /startsOn|Starts/i.test(r.message) ? <b>{r.startsOn}</b> : r.startsOn}</div><div role="cell">{r.message}</div>
               </div>))}
           </div>
-          <p className="bk-more">Showing {Math.min(p.shown, list.length)} of {list.length} rows{list.length > p.shown && <> · <button type="button" className="one-link bk-linkbtn" onClick={p.more}>Load {PAGE} more</button></>}</p>
+          <div className="bk-foot">Showing {Math.min(p.shown, list.length)} of {list.length} rows{list.length > p.shown && <> · <button type="button" className="one-btn one-btn-ghost" onClick={p.more}>Load {PAGE} more</button></>}</div>
         </div>
         <section className="one-card bk-card">
           {counts.ready === 0 ? (<><div className="one-eyebrow">Nothing to import</div><h3 className="bk-bad">No row can be imported</h3><p>Every row needs a fix or is already listed.</p></>)
