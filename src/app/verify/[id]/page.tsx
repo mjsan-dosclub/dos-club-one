@@ -21,7 +21,6 @@ export default async function VerifyPage({ params }: { params: Promise<{ id: str
     <div className="one-shell">
       <header className="vf-header">
         <div className="vf-brand"><div className="vf-dos vf-dos-lg">DOS</div><div className="vf-word">DOS Club <span>One</span></div></div>
-        <div className="vf-nav"><span>EPISODES</span><span>HOW IT WORKS</span><span>HELP</span></div>
         <Link href="/sign-in" className="vf-signin">Sign in</Link>
       </header>
       <main className="one-app-main m-main vf-main">

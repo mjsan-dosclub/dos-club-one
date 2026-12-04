@@ -1557,6 +1557,5 @@ textarea.cf-input { line-height: normal; resize: vertical; }
 .vf-speaker .vf-spk-name { margin-top: 4px; }
 .vf-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 48px; background: var(--glass-header); border-bottom: 1px solid var(--one-border); }
 .vf-dos.vf-dos-lg { width: 32px; height: 32px; font-size: 11px; }
-.vf-nav { display: flex; gap: 26px; font-family: var(--font-code); font-size: 12px; letter-spacing: 0.08em; color: var(--text); }
 .vf-signin { background: var(--surface); color: var(--text); border: 1px solid var(--one-border); font-family: var(--font-code); font-size: 12.5px; font-weight: 500; letter-spacing: 0.02em; border-radius: 999px; padding: 11px 20px; text-decoration: none; }
 .one-app-main.vf-main { padding: 0; display: flex; } /* board 59: the card sits straight under the header */
