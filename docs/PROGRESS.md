@@ -167,3 +167,4 @@
 - DC-136: Masters boards 82 and 83 (DSM-01 passes, shots 82 and 83). Differences: card count and Download template button, help card below the table, no highlighted first row. Board 84 pending.
 - DC-137: Institutions page removed from Masters (cards, redirect, 404, nav, Help, tests); table and API kept. OQ-91 asks about removing them.
 - DC-138: institutions removal plan written (docs/INSTITUTIONS_REMOVAL_PLAN.md); no code.
+- DC-139: proposed answers to the institutions removal questions added to the plan; awaiting owner.

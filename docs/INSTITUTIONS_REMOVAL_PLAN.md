@@ -38,3 +38,12 @@ One branch, three migrations, each run by the owner with `prod:migrate`. Nothing
 - No migration or backfill run from this session.
 - No guess when a name does not match a chapter.
 - No drop of the table before the owner has read the backfill report.
+
+## 6. Proposed answers (from the code and docs; the owner confirms or changes each one)
+1. **Legacy T-Portal still on the same tables?** I cannot see this from the code. [read] SCOPE.md line 50 says this app's code base is T-Portal and it is merged into One, so there should be one app. The owner confirms that no separate T-Portal deployment still connects to this database (check the Vercel projects and the Supabase connection list). If one does, option B waits.
+2. **College with no chapter at upload.** Proposed: the upload takes the chapter of the college admin who is signed in, so no college name has to be matched and no chapter is created by the upload. A super admin upload must choose the chapter first.
+3. **Students with no chapter (B2C passed-out).** Proposed: they stay on the common DOS Club chapter and keep the free-text college that `Member.college` already holds. [read: prisma/schema.prisma:763, 768]
+4. **`students` table future.** [read: prisma/schema.prisma:759] The `Student` row is the Skills record, made on first need from a member, and the member already has `chapterId`. Proposed: do not add `chapterId` to `Student`. Reads go Student, then Member, then Chapter. Step 1 of section 3 shrinks to making `institutionId` optional. The backfill then only has to cover students that have no member. The owner or I count those with a read-only query before step 4.
+5. **Reports and Insights.** Proposed: yes, same column titles, chapter name in place of the institution name.
+
+If these are accepted, option B changes as follows: no new column, a smaller backfill, and the contract step waits for the read-only count in answer 4 to be zero or mapped by hand.
