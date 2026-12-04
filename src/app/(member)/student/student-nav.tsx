@@ -17,7 +17,7 @@ export function SkillsHead() {
   return (
     <>
       <h1>Skills</h1>
-      <p className="one-muted" style={{ margin: "6px 0 18px" }}>{on.sub}</p>
+      <p className="one-muted m-skills-sub">{on.sub}</p>
       <nav className="m-pills" aria-label="Skills">
         {TABS.map((t) => (
           <Link key={t.href} href={t.href} className={p === t.href ? "m-pill-on" : undefined} aria-current={p === t.href ? "page" : undefined}>{t.label}</Link>

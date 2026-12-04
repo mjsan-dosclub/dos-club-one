@@ -21,7 +21,7 @@ export function CareerPlan({ profile, roles, catalog }: { profile: Profile; role
     <div className="m-career">
       <div className="m-career-main">
       <section className="glass card" aria-labelledby="cp-role-h" style={{ display: "grid", gap: "0.9rem" }}>
-        <h2 id="cp-role-h" style={{ fontSize: "1.15rem", fontWeight: 600 }}>Target role</h2>
+        <div className="one-eyebrow" id="cp-role-h">Target role</div>
         <TargetRole profile={profile} roles={roles} onSaved={refresh} />
         {profile.targetRole && (
           <div style={{ display: "flex", gap: "1rem", alignItems: "center", flexWrap: "wrap" }} data-testid="cp-summary">

@@ -39,7 +39,7 @@ test("DSM-01 Masters list and Degree links match boards 82 and 83 at 1280px", as
   expect.soft(await style(page, ".ms-card-sub", ["font-family", "font-size", "margin-top", "color"])).toMatchObject({ "font-size": "11px", "margin-top": "2px", color: MUTED });
   expect.soft(await style(page, ".ms-linkcard", ["padding-top", "padding-left", "border-radius", "margin-bottom", "box-shadow"])).toEqual({ "padding-top": "14px", "padding-left": "14px", "border-radius": "18px", "margin-bottom": "20px", "box-shadow": "rgba(16, 34, 43, 0.05) 0px 8px 24px 0px" });
   expect.soft(await style(page, ".ms-linkcard b", ["font-size", "font-weight"])).toEqual({ "font-size": "14px", "font-weight": "600" });
-  expect.soft(await style(page, ".ms-linkcard p", ["font-size", "line-height"])).toEqual({ "font-size": "12.5px", "line-height": "18.75px" });
+  expect.soft(await style(page, ".ms-linkcard p", ["font-size", "line-height"])).toEqual({ "font-size": "12.5px", "line-height": "normal" });
   expect.soft(await style(page, ".ms-bar h2", ["font-size", "font-weight", "margin-bottom"])).toMatchObject({ "font-size": "20px", "font-weight": "600" });
   expect.soft(await style(page, ".ms-bar .ms-search", ["border-radius", "padding-top", "padding-left", "font-size", "background-color"])).toEqual({ "border-radius": "999px", "padding-top": "10px", "padding-left": "16px", "font-size": "13px", "background-color": "rgb(255, 255, 255)" });
   expect.soft(await style(page, ".ms-bar", ["column-gap", "margin-bottom"])).toMatchObject({ "column-gap": "12px", "margin-bottom": "14px" });

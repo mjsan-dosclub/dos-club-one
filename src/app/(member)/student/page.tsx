@@ -58,7 +58,7 @@ export default async function StudentHome() {
             )}
           </section>
           <section className="one-card" aria-labelledby="sug-h">
-            <h3 id="sug-h" style={{ margin: 0 }}>Suggested for you</h3>
+            <h3 id="sug-h" className="m-sec-t">Suggested for you</h3>
             <p className="one-muted" style={{ margin: "4px 0 10px", fontSize: 13 }}>Because you added a project or internship, or attended a session</p>
             {suggested.length === 0 ? (
               <p className="one-muted" style={{ fontSize: 13 }}>Nothing new right now. Add a project or an internship and suggestions appear here.</p>
