@@ -22,6 +22,7 @@ export async function resetData() {
   );
   await db.$executeRawUnsafe(`ALTER TABLE audit_logs ENABLE TRIGGER USER`);
   await db.chapter.deleteMany({ where: { id: { in: [...TEST_CHAPTER_IDS] } } }); // fixture chapters made by seedMasters (DC-140)
+  await db.member.updateMany({ where: { studentId: { not: null }, chapterId: { not: null } }, data: { chapterId: null } }); // members of the legacy students must not carry a college chapter left by an earlier file (it can have ended, which blocks their session)
   await db.studentStatus.updateMany({ data: { isActive: true } });
   await db.degree.updateMany({ data: { isActive: true } });
 }
