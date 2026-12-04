@@ -220,3 +220,5 @@
 - Attendance: fifth tile Not synced added (owner, DC-166); the Settings button stays disabled (purpose unknown, DC-166).
 
 - Super Admin sign-in to board 22 (DC-167): inputs, Continue button and the Unknown account notice now use the board's padding and tint (also on the College sign-in, same form). Test DSC-15 passes; screenshots docs/shots/22-built.png, 22-error-built.png, 22-board.png. Differences left: the board's public header links (Episodes, How it works, Help, Sign in) and the card placed against the header are not built (OQ-126); the board username shows a sample address. Nothing else seen.
+
+- Board 22 sign-in: the two remaining differences (public header links, card placement) are accepted by the owner (DC-168); zero open differences.
