@@ -36,8 +36,8 @@ test("DSC-10 Dashboard matches board 23 at 1280px", async ({ page }) => {
   expect.soft(await style(page, ".sd-attn .one-notice b", ["font-size", "font-weight"])).toEqual({ "font-size": "14px", "font-weight": "600" });
   expect.soft(await style(page, ".sd-attn .one-notice span", ["font-size", "color", "line-height", "margin-top"])).toEqual({ "font-size": "13px", color: MUTED, "line-height": "18.85px", "margin-top": "2px" });
   expect.soft(await style(page, ".sd-tiles", ["column-gap", "margin-bottom"])).toEqual({ "column-gap": "14px", "margin-bottom": "16px" });
-  expect.soft((await style(page, ".sd-tiles", ["grid-template-columns"]))["grid-template-columns"]!.split(" ").length).toBe(5); // five equal columns as board 23
-  expect.soft(await page.locator(".sd-tile").count()).toBe(5);
+  expect.soft((await style(page, ".sd-tiles", ["grid-template-columns"]))["grid-template-columns"]!.split(" ").length).toBe(4); // four equal columns (board 23 has five; Subscribers removed, DC-161)
+  expect.soft(await page.locator(".sd-tile").count()).toBe(4); // Subscribers removed (DC-161)
   expect.soft(await style(page, ".sd-tile", ["padding-top", "padding-left", "border-radius", "box-shadow", "border-top-color"])).toEqual({ "padding-top": "18px", "padding-left": "18px", "border-radius": "18px", "box-shadow": "rgba(16, 34, 43, 0.05) 0px 8px 24px 0px", "border-top-color": BORDER });
   expect.soft(await style(page, ".sd-tile .one-eyebrow", ["font-size", "letter-spacing", "text-transform", "color"])).toEqual({ "font-size": "11px", "letter-spacing": "1.1px", "text-transform": "uppercase", color: MUTED });
   expect.soft(await style(page, ".sd-num", ["font-size", "font-weight", "margin-top"])).toEqual({ "font-size": "30px", "font-weight": "600", "margin-top": "2px" });

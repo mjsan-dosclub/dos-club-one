@@ -21,7 +21,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const me = await requirePageAdmin(["SUPER_ADMIN"]);
   const q = parseQuery(await searchParams);
   const [d, push] = await Promise.all([dashboardData(me), pushStats(me)]);
-  const tiles: [string, number][] = [["Total registrations", d.totals.registrations], ["Total episodes created", d.totals.episodes], ["Subscribers", push.browsers], ["Welcome messages sent", push.welcomeSent], ["Mobile devices", push.appInstalls]];
+  const tiles: [string, number][] = [["Total registrations", d.totals.registrations], ["Total episodes created", d.totals.episodes], ["Welcome messages sent", push.welcomeSent], ["Mobile devices", push.appInstalls]];
   const n = d.failed.length;
   return (
     <div className="sd-page">
