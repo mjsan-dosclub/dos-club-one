@@ -22,15 +22,16 @@ beforeEach(async () => {
 });
 
 describe("Skills record for a One student (DC-072, option A)", () => {
-  it("MS01 creates one Student for the member, linked, with code, institution and graduation year; a second call returns the same one", async () => {
+  it("MS01 creates one Student for the member, linked, with code, chapter and graduation year; a second call returns the same one", async () => {
     const m = await member("asha@college.example.test");
     const a = await ensureStudentForMember(m.id);
     const b = await ensureStudentForMember(m.id);
     expect(b).toBe(a);
-    const s = await db.student.findUniqueOrThrow({ where: { id: a }, include: { institution: true } });
+    const s = await db.student.findUniqueOrThrow({ where: { id: a }, include: { chapter: true } });
     expect(s).toMatchObject({ fullName: "Asha Test", email: "asha@college.example.test", phone: "9000012345", graduationYear: 2029, yearOfStudy: 2 });
     expect(s.studentCode).toMatch(/^DOS-\d{4}-\d{5}$/);
-    expect(s.institution?.name).toBe("Sample College");
+    expect(s.chapterId).toBe("common"); // a member with no chapter is in DOS Club
+    expect(s.institutionId).toBeNull();
     expect(await db.student.count()).toBe(1);
     expect((await db.member.findUniqueOrThrow({ where: { id: m.id } })).studentId).toBe(a);
   });
@@ -59,5 +60,12 @@ describe("Skills record for a One student (DC-072, option A)", () => {
     const s = await db.student.findUniqueOrThrow({ where: { id: await ensureStudentForMember(m.id) } });
     expect(s.yearOfStudy).toBeNull();
     expect(s.graduationYear).toBe(2026);
+  });
+
+  it("MS01b a member of a college chapter gets a student in that chapter", async () => {
+    const c = await db.chapter.create({ data: { name: "Sample College", seats: 10, startsOn: new Date("2027-01-01"), endsOn: new Date("2027-12-31") } });
+    const m = await member("ravi@college.example.test", { chapterId: c.id });
+    const s = await db.student.findUniqueOrThrow({ where: { id: await ensureStudentForMember(m.id) } });
+    expect(s.chapterId).toBe(c.id);
   });
 });

@@ -16,10 +16,10 @@ type Detail = { job: Job; unknownValues: Unknown; rows: Row[]; page: number; pag
 type Recent = { id: string; fileName: string; status: string; total: number; imported: number; createdAt: string };
 
 const STEP_LABELS = ["Template", "Upload", "Preview & fix", "Import"];
-const MASTER_FOR: Record<string, keyof MasterOptions> = { institution: "institutions", degree: "degrees", department: "departments", status: "statuses" };
-const MASTER_ROUTE: Record<string, string> = { institution: "institutions", degree: "degrees", department: "departments", status: "statuses" };
+const MASTER_FOR: Record<string, keyof MasterOptions> = { degree: "degrees", department: "departments", status: "statuses" };
+const MASTER_ROUTE: Record<string, string> = { degree: "degrees", department: "departments", status: "statuses" };
 const STATUS_LABEL: Record<Row["status"], string> = { VALID: "✓ Valid", DUPLICATE_FILE: "⚠ Duplicate in file", DUPLICATE_DB: "⚠ Already exists", ERROR: "✕ Error" };
-const SHOW_COLS = ["full_name", "email", "phone", "institution", "degree", "department", "graduation_year", "status"];
+const SHOW_COLS = ["full_name", "email", "phone", "degree", "department", "graduation_year", "status"];
 
 export function UploadWizard({ options, initialJobId, recent }: { options: MasterOptions; initialJobId?: string; recent: Recent[] }) {
   const router = useRouter();
@@ -35,6 +35,7 @@ export function UploadWizard({ options, initialJobId, recent }: { options: Maste
   const [mapping, setMapping] = useState<Record<string, Record<string, string>>>({});
   const [result, setResult] = useState<{ imported: number; updated: number; skipped: number; total: number } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [chapterId, setChapterId] = useState("");
 
   const [refresh, setRefresh] = useState(0);
   useEffect(() => {
@@ -56,10 +57,12 @@ export function UploadWizard({ options, initialJobId, recent }: { options: Maste
 
   async function onFile(file: File | undefined) {
     if (!file) return;
+    if (!chapterId) return setUploadError({ message: "Choose a chapter first." });
     setUploadError(null);
     setBusy("Reading and checking your file…");
     const form = new FormData();
     form.set("file", file);
+    form.set("chapterId", chapterId);
     const r = await api<{ jobId: string; notes: string[] }>("/api/uploads", { form });
     setBusy(null);
     if (fileRef.current) fileRef.current.value = "";
@@ -142,7 +145,7 @@ export function UploadWizard({ options, initialJobId, recent }: { options: Maste
           <section className="glass card" aria-labelledby="s1">
             <h2 id="s1" style={{ fontSize: "1.1rem", fontWeight: 600 }}>1. Download the template</h2>
             <p className="hint" style={{ fontSize: "0.9rem", margin: "0.4rem 0 1rem" }}>
-              Keep the header row exactly as it is. Row 2 is an example and is ignored. Institution, degree and department must match values in Masters (department aliases like &ldquo;CSE&rdquo; work too).
+              Keep the header row exactly as it is. Row 2 is an example and is ignored. Degree and department must match values in Masters (department aliases like &ldquo;CSE&rdquo; work too).
             </p>
             <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
               <button type="button" className="btn btn-secondary" onClick={() => downloadGet("/api/uploads/template?format=xlsx", "dos-students-template.xlsx")}>Excel template (.xlsx)</button>
@@ -151,6 +154,8 @@ export function UploadWizard({ options, initialJobId, recent }: { options: Maste
           </section>
           <section className="glass card" aria-labelledby="s2">
             <h2 id="s2" style={{ fontSize: "1.1rem", fontWeight: 600 }}>2. Upload your file</h2>
+            <label htmlFor="upload-chapter" style={{ display: "block", marginTop: "0.75rem", fontWeight: 600 }}>Chapter <span aria-hidden="true">*</span></label>
+            <Select id="upload-chapter" value={chapterId} onChange={setChapterId} options={options.chapters.filter((c) => c.isActive).map((c) => ({ value: c.id, label: c.label }))} placeholder="Choose a chapter" required growing name="chapterId" />
             <label
               htmlFor="upload-file"
               onDragOver={(e) => e.preventDefault()}

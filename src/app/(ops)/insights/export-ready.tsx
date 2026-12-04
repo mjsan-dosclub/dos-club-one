@@ -3,7 +3,7 @@
 import { downloadPost } from "@/components/api";
 import { useToast } from "@/components/toast";
 
-export function ExportReady({ filter }: { filter: { institutionId?: string; roleId?: string; level?: "ready" | "nearly" } }) {
+export function ExportReady({ filter }: { filter: { chapterId?: string; roleId?: string; level?: "ready" | "nearly" } }) {
   const toast = useToast();
   return (
     <button

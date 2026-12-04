@@ -58,14 +58,16 @@ export async function masterOverview(): Promise<{ type: MasterType; total: numbe
 /** Active options for dropdowns (MST-03), plus any extra ids so existing records still show their (inactive) value. */
 export async function masterOptions(includeIds: string[] = []) {
   const w = { OR: [{ isActive: true }, { id: { in: includeIds } }] };
-  const [institutions, degrees, departments, statuses] = await Promise.all([
+  const [institutions, chapters, degrees, departments, statuses] = await Promise.all([
     db.institution.findMany({ where: w, orderBy: { name: "asc" }, select: { id: true, name: true, isActive: true } }),
+    db.chapter.findMany({ where: { deletedAt: null }, orderBy: [{ kind: "desc" }, { name: "asc" }], select: { id: true, name: true, suspendedAt: true } }),
     db.degree.findMany({ where: w, orderBy: { name: "asc" }, select: { id: true, name: true, isActive: true } }),
     db.department.findMany({ where: w, orderBy: { name: "asc" }, select: { id: true, name: true, isActive: true } }),
     db.studentStatus.findMany({ where: w, orderBy: { name: "asc" }, select: { id: true, name: true, isActive: true, isDefault: true, color: true } }),
   ]);
   return {
     institutions: institutions.map((r) => ({ id: r.id, label: r.name, isActive: r.isActive })),
+    chapters: chapters.map((r) => ({ id: r.id, label: r.name, isActive: !r.suspendedAt })), // DC-140: what students are mapped to
     degrees: degrees.map((r) => ({ id: r.id, label: r.name, isActive: r.isActive })),
     departments: departments.map((r) => ({ id: r.id, label: r.name, isActive: r.isActive })),
     statuses: statuses.map((r) => ({ id: r.id, label: r.name, isActive: r.isActive, isDefault: r.isDefault, color: r.color })),

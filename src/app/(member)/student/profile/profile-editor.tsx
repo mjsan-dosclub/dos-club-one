@@ -278,7 +278,7 @@ function Personal({ profile, onSaved, score }: { profile: Profile; onSaved: () =
     <form id="personal" className="glass card" onSubmit={submit} noValidate aria-labelledby="personal-h" style={{ display: "grid", gap: "0.9rem", scrollMarginTop: "1rem" }}>
       <SectionHead id="personal" title="Personal details" score={score} />
       <dl className="kv" style={{ background: "var(--bg-soft)", padding: "0.8rem 1rem", borderRadius: "var(--r-xl)" }}>
-        {([["Name", st.fullName], ["Email", st.email], ["Mobile", st.phone], ["College", st.institution], ["Degree", `${st.degree} · ${st.department}`], ["Graduating", st.graduationYear]] as [string, unknown][]).map(([k, val]) => (
+        {([["Name", st.fullName], ["Email", st.email], ["Mobile", st.phone], ["College", st.chapter], ["Degree", `${st.degree} · ${st.department}`], ["Graduating", st.graduationYear]] as [string, unknown][]).map(([k, val]) => (
           <div key={k} style={{ display: "contents" }}><dt>{k}</dt><dd>{String(val)}</dd></div>
         ))}
       </dl>

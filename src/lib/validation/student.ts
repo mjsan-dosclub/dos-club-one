@@ -74,7 +74,7 @@ export function studentSchema(now = new Date()) {
         }
         return r.iso;
       }).optional(),
-      institutionId: z.string().uuid("Choose an institution"),
+      chapterId: z.string().min(1, "Choose a chapter").max(64, "Choose a chapter"), // chapter ids are not all uuids: the DOS Club chapter is "common"
       degreeId: z.string().uuid("Choose a degree"),
       departmentId: z.string().uuid("Choose a department"),
       yearOfStudy: z.preprocess(
@@ -118,11 +118,11 @@ export const studentQuerySchema = z.object({
   page: z.number().int().min(1).default(1),
   pageSize: z.union([z.literal(25), z.literal(50), z.literal(100)]).default(25),
   sort: z
-    .enum(["studentCode", "fullName", "email", "phone", "institution", "department", "degree", "graduationYear", "status", "createdAt", "updatedAt"])
+    .enum(["studentCode", "fullName", "email", "phone", "chapter", "department", "degree", "graduationYear", "status", "createdAt", "updatedAt"])
     .default("createdAt"),
   dir: z.enum(["asc", "desc"]).default("desc"),
   q: z.string().max(100).optional(),
-  institutionId: z.array(z.string().uuid()).optional(),
+  chapterId: z.array(z.string().min(1).max(64)).optional(),
   departmentId: z.array(z.string().uuid()).optional(),
   degreeId: z.array(z.string().uuid()).optional(),
   statusId: z.array(z.string().uuid()).optional(),

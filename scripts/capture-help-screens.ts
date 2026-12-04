@@ -43,10 +43,10 @@ async function main() {
   await page.goto(`${BASE}/students/upload`);
   const y = new Date().getFullYear() + 1;
   const csv = [
-    "full_name,email,phone,institution,degree,department,graduation_year",
-    `Nila Devi,guide.nila@example.test,9000077701,Example Institute of Technology,B.E.,CSE,${y}`,
-    `Bala Murugan,guide.bala@example.test,9000077702,Example Institute of Technology,B.Tech,Comp Engg,${y}`,
-    `Priya S,not-an-email,9.18E+11,Demo University,BCA,IT,${y}`,
+    "full_name,email,phone,degree,department,graduation_year",
+    `Nila Devi,guide.nila@example.test,9000077701,B.E.,CSE,${y}`,
+    `Bala Murugan,guide.bala@example.test,9000077702,B.Tech,Comp Engg,${y}`,
+    `Priya S,not-an-email,9.18E+11,BCA,IT,${y}`,
   ].join("\r\n");
   await page.getByTestId("upload-input").setInputFiles({ name: "new-members.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
   await page.getByTestId("mapping-step").waitFor();

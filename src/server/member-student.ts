@@ -1,6 +1,5 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { nameKey } from "@/lib/normalize";
 import { HttpError } from "./http";
 import { nextStudentCode } from "./students";
 
@@ -20,19 +19,19 @@ export async function ensureStudentForMember(memberId: string): Promise<string> 
   if (!m.registeredAt || !m.mobile || !m.college || !m.courseStartYear || !m.passOutYear || !m.degreeId || !m.departmentId) {
     throw new HttpError(409, "Complete your profile first");
   }
-  const { courseStartYear, passOutYear, degreeId, departmentId, mobile, college } = { ...m, courseStartYear: m.courseStartYear, passOutYear: m.passOutYear, degreeId: m.degreeId, departmentId: m.departmentId, mobile: m.mobile, college: m.college };
+  const { courseStartYear, passOutYear, degreeId, departmentId, mobile } = { ...m, courseStartYear: m.courseStartYear, passOutYear: m.passOutYear, degreeId: m.degreeId, departmentId: m.departmentId, mobile: m.mobile };
   try {
     const studentId = await db.$transaction(async (tx) => {
       const existing = await tx.student.findFirst({ where: { email: { equals: m.email.trim(), mode: "insensitive" } }, select: { id: true } });
       let id = existing?.id;
       if (!id) {
         if (await tx.student.findFirst({ where: { phone: mobile }, select: { id: true } })) throw new HttpError(409, "This mobile number is already used by another student. Ask your college admin to check it.");
-        const institution = await tx.institution.upsert({ where: { nameKey: nameKey(college) }, create: { name: college.trim(), nameKey: nameKey(college) }, update: {} });
+        const chapterId = m.chapterId ?? "common"; // a member with no chapter is in the DOS Club chapter (DC-140)
         const status = (await tx.studentStatus.findFirst({ where: { isDefault: true } })) ?? (await tx.studentStatus.findFirstOrThrow({ where: { isActiveState: true } }));
         const created = await tx.student.create({
           data: {
             studentCode: await nextStudentCode(tx, passOutYear), fullName: m.name, email: m.email.trim().toLowerCase(), phone: mobile,
-            institutionId: institution.id, degreeId, departmentId, yearOfStudy: yearNumber(m.yearOfStudy), graduationYear: passOutYear, statusId: status.id,
+            chapterId, degreeId, departmentId, yearOfStudy: yearNumber(m.yearOfStudy), graduationYear: passOutYear, statusId: status.id,
           },
         });
         id = created.id;

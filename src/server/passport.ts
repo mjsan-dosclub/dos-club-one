@@ -69,7 +69,7 @@ export async function getPassport(memberId: string, now = new Date()) {
         where: { id: m.studentId },
         select: {
           linkedinUrl: true, githubUrl: true,
-          institution: { select: { name: true } }, degree: { select: { name: true } }, department: { select: { name: true } },
+          chapter: { select: { name: true } }, degree: { select: { name: true } }, department: { select: { name: true } },
           skills: { select: { skillCode: true, selfLevel: true, verifiedLevel: true, skill: { select: { name: true, isActive: true } } } },
           accomplishments: { where: { type: "HACKATHON" }, orderBy: [{ date: "desc" }, { createdAt: "desc" }], select: { id: true, title: true, description: true, date: true } },
           internshipAssignments: { where: { status: { not: "WITHDRAWN" } }, select: { program: { select: { title: true, code: true, startDate: true, durationValue: true, durationUnit: true } } } },
@@ -103,7 +103,7 @@ export async function getPassport(memberId: string, now = new Date()) {
     issuedAt: card.issuedAt.toISOString(),
     header: {
       name: m.certificateName ?? m.name,
-      college: student?.institution?.name ?? m.college ?? null,
+      college: m.chapter?.kind === "COLLEGE" ? m.chapter.name : (m.college ?? student?.chapter?.name ?? null),
       degree: student?.degree.name ?? null,
       department: student?.department.name ?? null,
       year: m.yearOfStudy ?? null,

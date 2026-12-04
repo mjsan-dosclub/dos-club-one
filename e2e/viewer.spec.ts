@@ -6,7 +6,7 @@ test.use({ storageState: statePath("VIEWER") });
 test("DSH-02 a Viewer sees dashboard counts but no student rows, and the student list is read-only", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByTestId("stat-total-value")).toHaveText(/\d/);
-  await expect(page.getByTestId("by-institution")).toBeVisible();
+  await expect(page.getByTestId("by-chapter")).toBeVisible();
   const text = await page.locator("main").innerText();
   expect(text).not.toMatch(/@example\.test|\+91\d{10}/);
   await expect(page.getByRole("link", { name: "Add student" })).toHaveCount(0);

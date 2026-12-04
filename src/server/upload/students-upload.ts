@@ -13,13 +13,12 @@ import { checkHeaders, parseFile } from "./parse";
 export const MAX_ROWS = 10_000; // P6
 export const IMPORT_BATCH = 500;
 
-export const REQUIRED_HEADERS = ["full_name", "email", "phone", "institution", "degree", "department", "graduation_year"] as const;
+export const REQUIRED_HEADERS = ["full_name", "email", "phone", "degree", "department", "graduation_year"] as const;
 export const OPTIONAL_HEADERS = ["gender", "date_of_birth", "year_of_study", "status", "city", "state", "linkedin_url", "github_url", "notes"] as const;
-export const TEMPLATE_HEADERS = ["full_name", "email", "phone", "gender", "date_of_birth", "institution", "degree", "department", "year_of_study", "graduation_year", "status", "city", "state", "linkedin_url", "github_url", "notes"] as const;
+export const TEMPLATE_HEADERS = ["full_name", "email", "phone", "gender", "date_of_birth", "degree", "department", "year_of_study", "graduation_year", "status", "city", "state", "linkedin_url", "github_url", "notes"] as const;
 
 /** Columns that reference master tables; unknown values go through the mapping step (P2, UPL-07). */
 export const MAPPED_FIELDS = {
-  institution: { lookup: "institution", target: "institutionId", label: "Institution", master: "institutions" },
   degree: { lookup: "degree", target: "degreeId", label: "Degree", master: "degrees" },
   department: { lookup: "department", target: "departmentId", label: "Department", master: "departments" },
   status: { lookup: "status", target: "statusId", label: "Status", master: "statuses" },
@@ -30,7 +29,7 @@ export type Mapping = Partial<Record<MappedHeader, Record<string, string | null>
 /** Example row shipped in the template. Rows with this exact email are skipped on upload. */
 export const EXAMPLE_ROW: Record<(typeof TEMPLATE_HEADERS)[number], string> = {
   full_name: "Example Student", email: "example.student@example.test", phone: "+91 90000 12345", gender: "Female", date_of_birth: "2005-03-15",
-  institution: "(exact name from Masters → Institutions)", degree: "B.E.", department: "CSE", year_of_study: "2", graduation_year: "",
+  degree: "B.E.", department: "CSE", year_of_study: "2", graduation_year: "",
   status: "Active", city: "Chennai", state: "Tamil Nadu",
   linkedin_url: "https://www.linkedin.com/in/example", github_url: "https://github.com/example", notes: "",
 };
@@ -60,8 +59,8 @@ type RowEval = {
   decision: "skip" | "update" | null;
 };
 
-function toInput(raw: Record<string, string>, lk: MasterLookups, mapping: Mapping, unknown: Map<MappedHeader, Map<string, string>>) {
-  const input: Record<string, unknown> = {};
+function toInput(raw: Record<string, string>, lk: MasterLookups, mapping: Mapping, unknown: Map<MappedHeader, Map<string, string>>, chapterId: string) {
+  const input: Record<string, unknown> = { chapterId }; // the chapter is chosen once for the whole file (DC-141)
   const errors: Record<string, string> = {};
   for (const [h, f] of Object.entries(FIELD_FOR_HEADER)) if (h in raw) input[f] = raw[h];
   if (cleanText(raw.gender)) {
@@ -88,12 +87,12 @@ function toInput(raw: Record<string, string>, lk: MasterLookups, mapping: Mappin
 }
 
 /** Validate every row: schema + masters + duplicates in-file and vs DB (UPL-03/04). */
-export async function evaluateRows(rows: { rowNo: number; raw: Record<string, string>; problem?: string; decision?: string | null }[], mapping: Mapping) {
+export async function evaluateRows(rows: { rowNo: number; raw: Record<string, string>; problem?: string; decision?: string | null }[], mapping: Mapping, chapterId: string) {
   const lk = await masterLookups();
   const schema = studentSchema();
   const unknown = new Map<MappedHeader, Map<string, string>>();
   const evals: RowEval[] = rows.map((r) => {
-    const { input, errors } = toInput(r.raw, lk, mapping, unknown);
+    const { input, errors } = toInput(r.raw, lk, mapping, unknown, chapterId);
     const parsed = schema.safeParse(input);
     if (!parsed.success) {
       for (const issue of parsed.error.issues) {
@@ -193,7 +192,9 @@ async function persistEvaluation(jobId: string, evals: RowEval[]) {
   return counts;
 }
 
-export async function createStudentUpload(file: { name: string; type: string; buffer: Buffer }, actor: SessionAdmin) {
+export async function createStudentUpload(file: { name: string; type: string; buffer: Buffer }, actor: SessionAdmin, chapterId: string) {
+  const chapter = await db.chapter.findUnique({ where: { id: chapterId }, select: { id: true, deletedAt: true, suspendedAt: true } });
+  if (!chapter || chapter.deletedAt || chapter.suspendedAt) throw new HttpError(400, "Choose a chapter that exists. Students can only be uploaded into a chapter that has already been created.", { fields: { chapterId: "Choose a chapter" } });
   const sheet = parseFile(file.name, file.type, file.buffer, MAX_ROWS);
   checkHeaders(sheet.headers, REQUIRED_HEADERS, OPTIONAL_HEADERS);
   if (sheet.rows.length > MAX_ROWS) throw new HttpError(400, `The file has more than ${MAX_ROWS.toLocaleString("en-IN")} data rows. Split it into smaller files.`);
@@ -202,8 +203,8 @@ export async function createStudentUpload(file: { name: string; type: string; bu
   if (sheet.rows.length < before) sheet.notes.push("The template's example row was ignored.");
   if (sheet.rows.length === 0) throw new HttpError(400, "The file has a header row but no data rows");
 
-  const job = await db.uploadJob.create({ data: { kind: "students", fileName: file.name.slice(0, 200), uploadedById: actor.id, mapping: {} } });
-  const { evals, unknownValues } = await evaluateRows(sheet.rows.map((r) => ({ rowNo: r.rowNo, raw: r.cells, problem: r.problem })), {});
+  const job = await db.uploadJob.create({ data: { kind: "students", fileName: file.name.slice(0, 200), uploadedById: actor.id, mapping: {}, chapterId: chapter.id } });
+  const { evals, unknownValues } = await evaluateRows(sheet.rows.map((r) => ({ rowNo: r.rowNo, raw: r.cells, problem: r.problem })), {}, chapter.id);
   const counts = await persistEvaluation(job.id, evals);
   return { jobId: job.id, ...counts, unknownValues, notes: sheet.notes };
 }
@@ -229,7 +230,7 @@ export async function getUpload(jobId: string, actor: SessionAdmin, opts: { stat
     const errRows = await db.uploadRow.findMany({ where: { jobId, status: "ERROR" }, select: { raw: true } });
     const lk = await masterLookups();
     const unknown = new Map<MappedHeader, Map<string, string>>();
-    for (const r of errRows) toInput(r.raw as Record<string, string>, lk, (job.mapping ?? {}) as Mapping, unknown);
+    for (const r of errRows) toInput(r.raw as Record<string, string>, lk, (job.mapping ?? {}) as Mapping, unknown, job.chapterId ?? "");
     unknownValues = Object.fromEntries([...unknown.entries()].map(([h, m]) => [h, [...m.entries()].map(([key, value]) => ({ key, value }))]));
   }
   return {
@@ -246,11 +247,12 @@ export async function getUpload(jobId: string, actor: SessionAdmin, opts: { stat
   };
 }
 
-async function reevaluate(jobId: string, mapping: Mapping) {
+async function reevaluate(jobId: string, mapping: Mapping, chapterId: string) {
   const rows = await db.uploadRow.findMany({ where: { jobId }, orderBy: { rowNo: "asc" } });
   const { evals } = await evaluateRows(
     rows.map((r) => ({ rowNo: r.rowNo, raw: r.raw as Record<string, string>, decision: r.decision, problem: (r.errors as Record<string, string> | null)?._row })),
     mapping,
+    chapterId,
   );
   return persistEvaluation(jobId, evals);
 }
@@ -265,7 +267,7 @@ export async function saveMapping(jobId: string, mapping: Mapping, actor: Sessio
     merged[h] = { ...(merged[h] ?? {}), ...Object.fromEntries(Object.entries(m).map(([k, v]) => [nameKey(k), v])) };
   }
   await db.uploadJob.update({ where: { id: jobId }, data: { mapping: merged } });
-  return reevaluate(jobId, merged);
+  return reevaluate(jobId, merged, job.chapterId!);
 }
 
 export async function setDecisions(jobId: string, decision: "skip" | "update", rowNos: number[] | "all", actor: SessionAdmin) {
@@ -286,7 +288,7 @@ export async function runImport(jobId: string, actor: SessionAdmin, meta: { ip?:
   if (claimed.count !== 1) throw new HttpError(409, "This upload is already being imported");
 
   // Re-validate right before importing so new duplicates / deactivated masters are caught.
-  await reevaluate(jobId, (job.mapping ?? {}) as Mapping);
+  await reevaluate(jobId, (job.mapping ?? {}) as Mapping, job.chapterId!);
   const rows = await db.uploadRow.findMany({ where: { jobId, OR: [{ status: "VALID" }, { status: "DUPLICATE_DB", decision: "update" }] }, orderBy: { rowNo: "asc" } });
   const all = await db.uploadRow.groupBy({ by: ["status"], where: { jobId }, _count: true });
   const totalRows = all.reduce((n, g) => n + g._count, 0);
@@ -308,7 +310,7 @@ export async function runImport(jobId: string, actor: SessionAdmin, meta: { ip?:
                 where: { id: row.duplicateStudentId },
                 data: {
                   fullName: d.fullName, email: d.email, phone: d.phone, gender: d.gender ?? before.gender, dateOfBirth: d.dateOfBirth ? new Date(d.dateOfBirth + "T00:00:00Z") : before.dateOfBirth,
-                  institutionId: d.institutionId, degreeId: d.degreeId, departmentId: d.departmentId, yearOfStudy: d.yearOfStudy ?? before.yearOfStudy,
+                  chapterId: d.chapterId, degreeId: d.degreeId, departmentId: d.departmentId, yearOfStudy: d.yearOfStudy ?? before.yearOfStudy,
                   graduationYear: d.graduationYear, statusId: d.statusId,
                   city: d.city ?? before.city, state: d.state ?? before.state, linkedinUrl: d.linkedinUrl ?? before.linkedinUrl, githubUrl: d.githubUrl ?? before.githubUrl, notes: d.notes ?? before.notes,
                   version: { increment: 1 }, updatedById: actor.id,

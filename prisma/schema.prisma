@@ -285,6 +285,7 @@ model UploadJob {
   skipped      Int          @default(0)
   failed       Int          @default(0)
   mapping      Json?
+  chapterId    String? // DC-141: the chapter every student in this upload goes into (students jobs only)
   failure      String?
   createdAt    DateTime     @default(now())
   completedAt  DateTime?

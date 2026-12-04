@@ -14,14 +14,14 @@ import { bulkStudents, call, resetData, seedMasters, signedIn, studentInput } fr
 describe("Dashboard, performance, logging, dependencies", () => {
   beforeEach(resetData);
 
-  it("DSH-01 dashboard totals by status and institution match SQL counts", async () => {
+  it("DSH-01 dashboard totals by status and chapter match SQL counts", async () => {
     const m = await seedMasters();
-    await bulkStudents(m, 40, (i) => ({ institutionId: i % 4 ? m.inst.id : m.inst2.id, statusId: i % 5 ? m.active.id : m.alumni.id }));
+    await bulkStudents(m, 40, (i) => ({ chapterId: i % 4 ? m.ch.id : m.ch2.id, statusId: i % 5 ? m.active.id : m.alumni.id }));
     await db.student.updateMany({ where: { studentCode: "DOS-2026-00001" }, data: { deletedAt: new Date() } }); // deleted rows don't count
     const s = await dashboardStats();
     expect(s.total).toBe(await db.student.count({ where: { deletedAt: null } }));
     expect(s.active).toBe(await db.student.count({ where: { deletedAt: null, status: { isActiveState: true } } }));
-    expect(s.byInstitution.find((b) => b.label === m.inst2.name)!.count).toBe(await db.student.count({ where: { deletedAt: null, institutionId: m.inst2.id } }));
+    expect(s.byChapter.find((b) => b.label === m.ch2.name)!.count).toBe(await db.student.count({ where: { deletedAt: null, chapterId: m.ch2.id } }));
     expect(s.byStatus.find((b) => b.label === "Alumni")!.count).toBe(await db.student.count({ where: { deletedAt: null, statusId: m.alumni.id } }));
   });
 
@@ -32,7 +32,7 @@ describe("Dashboard, performance, logging, dependencies", () => {
     const bodies = [
       { page: 1, pageSize: 25 },
       { page: 200, pageSize: 50, sort: "fullName", dir: "asc" },
-      { q: "Student", pageSize: 100, sort: "institution", dir: "desc" },
+      { q: "Student", pageSize: 100, sort: "chapter", dir: "desc" },
       { graduationYear: [2027], departmentId: [m.cse.id], sort: "studentCode" },
       { q: "10077" },
     ];

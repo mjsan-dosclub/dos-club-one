@@ -70,7 +70,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </section>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(20rem, 1fr))", gap: "1.25rem" }}>
-        <Breakdown title="By institution" rows={s.byInstitution} total={s.total} testId="by-institution" />
+        <Breakdown title="By chapter" rows={s.byChapter} total={s.total} testId="by-chapter" />
         <section className="glass card" aria-labelledby="status-h">
           <h2 id="status-h" style={{ fontSize: "1.05rem", fontWeight: 600, marginBottom: "1rem" }}>By status</h2>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>

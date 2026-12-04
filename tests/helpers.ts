@@ -12,8 +12,11 @@ export const ORIGIN = "http://localhost:3000";
 // Generated per run so no credential-looking literal is committed (GRD-07).
 export const PASSWORD = randomBytes(12).toString("base64url");
 
+export const TEST_CHAPTER_IDS = ["test-chapter-1", "test-chapter-2"] as const;
+
 /** Wipe everything except the seeded ontology/base masters. Audit triggers are disabled only for this test cleanup. */
 export async function resetData() {
+  await db.chapter.deleteMany({ where: { id: { in: [...TEST_CHAPTER_IDS] } } }); // fixture chapters made by seedMasters (DC-140)
   await db.$executeRawUnsafe(`ALTER TABLE audit_logs DISABLE TRIGGER USER`);
   await db.$executeRawUnsafe(
     `TRUNCATE student_sessions, student_recovery_codes, student_users, students, code_counters, upload_rows, upload_jobs, sessions, recovery_codes, rate_limits, admin_users, audit_logs, department_aliases, departments, institutions RESTART IDENTITY CASCADE`,
@@ -100,12 +103,14 @@ export async function recoveryCodesFor(adminId: string, codes: string[]) {
 export async function seedMasters() {
   const inst = await db.institution.create({ data: { name: "Example Institute of Technology", nameKey: nameKey("Example Institute of Technology"), shortCode: "EIT" } });
   const inst2 = await db.institution.create({ data: { name: "Sample College", nameKey: nameKey("Sample College") } });
+  const ch = await db.chapter.create({ data: { id: TEST_CHAPTER_IDS[0], name: "Example Institute of Technology", seats: 100, startsOn: new Date("2027-01-01"), endsOn: new Date("2027-12-31") } });
+  const ch2 = await db.chapter.create({ data: { id: TEST_CHAPTER_IDS[1], name: "Sample College", seats: 100, startsOn: new Date("2027-01-01"), endsOn: new Date("2027-12-31") } });
   const cse = await db.department.create({ data: { name: "Computer Science and Engineering", nameKey: nameKey("Computer Science and Engineering"), shortCode: "CSE", aliases: { create: [{ alias: "Computer Science", aliasKey: nameKey("Computer Science") }, { alias: "CSE", aliasKey: "cse" }] } } });
   const ece = await db.department.create({ data: { name: "Electronics and Communication Engineering", nameKey: nameKey("Electronics and Communication Engineering"), shortCode: "ECE" } });
   const degree = await db.degree.findFirstOrThrow({ where: { nameKey: "b.e." } });
   const active = await db.studentStatus.findFirstOrThrow({ where: { isDefault: true } });
   const alumni = await db.studentStatus.findFirstOrThrow({ where: { nameKey: "alumni" } });
-  return { inst, inst2, cse, ece, degree, active, alumni };
+  return { inst, inst2, ch, ch2, cse, ece, degree, active, alumni };
 }
 export type Masters = Awaited<ReturnType<typeof seedMasters>>;
 
@@ -114,7 +119,7 @@ export function studentInput(m: Masters, i: number, over: Record<string, unknown
     fullName: `Student ${String.fromCharCode(65 + (i % 26))}${i}`.replace(/\d/g, (d) => "abcdefghij"[Number(d)]!),
     email: `s${i}@example.test`,
     phone: `+9190000${String(10000 + i).slice(-5)}`,
-    institutionId: m.inst.id,
+    chapterId: m.ch.id,
     degreeId: m.degree.id,
     departmentId: m.cse.id,
     graduationYear: new Date().getUTCFullYear() + 1,

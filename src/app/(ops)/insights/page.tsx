@@ -30,13 +30,14 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
   const admin = await requirePageAdmin();
   const sp = await searchParams;
   const str = (k: string) => (typeof sp[k] === "string" && UUID.test(sp[k] as string) ? (sp[k] as string) : undefined);
-  const f = { institutionId: str("institution") };
+  const chapter = typeof sp.chapter === "string" && /^[\w-]{1,64}$/.test(sp.chapter) ? sp.chapter : undefined; // chapter ids are not all uuids (the DOS Club chapter is "common")
+  const f = { chapterId: chapter };
   const roleId = str("role");
   const level = sp.level === "ready" || sp.level === "nearly" ? sp.level : undefined;
-  const [data, ready, institutions] = await Promise.all([
+  const [data, ready, chapters] = await Promise.all([
     insights(f),
     readyList({ ...f, roleId, level }),
-    db.institution.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    db.chapter.findMany({ where: { deletedAt: null }, orderBy: [{ kind: "desc" }, { name: "asc" }], select: { id: true, name: true } }),
   ]);
   const a = data.adoption;
   const topGaps = data.skillGaps.slice(0, 12);
@@ -49,11 +50,11 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
 
       <form className="glass card" style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "end", padding: "1rem 1.25rem" }} aria-label="Filters">
         <div className="field" style={{ flex: "2 1 16rem" }}>
-          <label className="label" htmlFor="in-inst">Institution</label>
-          <FormSelect id="in-inst" name="institution" growing defaultValue={f.institutionId ?? ""} placeholder="All institutions" options={institutions.map((i) => ({ value: i.id, label: i.name }))} />
+          <label className="label" htmlFor="in-inst">Chapter</label>
+          <FormSelect id="in-inst" name="chapter" growing defaultValue={f.chapterId ?? ""} placeholder="All chapters" options={chapters.map((i) => ({ value: i.id, label: i.name }))} />
         </div>
         <button type="submit" className="btn btn-primary">Apply</button>
-        {f.institutionId && <Link className="btn btn-ghost" href="/insights">Clear</Link>}
+        {f.chapterId && <Link className="btn btn-ghost" href="/insights">Clear</Link>}
       </form>
 
       {a.total === 0 ? (
@@ -124,19 +125,19 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
           </section>
 
           <section className="glass-strong card" aria-labelledby="hm-h">
-            <h2 id="hm-h" style={{ fontSize: "1.1rem", fontWeight: 600 }}>Skill readiness by area and institution</h2>
+            <h2 id="hm-h" style={{ fontSize: "1.1rem", fontWeight: 600 }}>Skill readiness by area and chapter</h2>
             <p className="hint" style={{ margin: "0.25rem 0 0.8rem" }}>Share of required skill levels already met, for students with a target role. Darker = more ready. Cells show % and how many skill requirements were counted.</p>
             {data.heatmap.categories.length === 0 ? <p className="hint">No target roles chosen yet.</p> : (
               <div className="table-wrap">
                 <table className="dtable heat" data-testid="heatmap" style={{ background: "var(--surface)" }}>
                   <thead>
-                    <tr><th scope="col">Skill area</th>{data.heatmap.institutions.map((b) => (<th key={b.id} scope="col" style={{ textAlign: "center" }}>{b.name}</th>))}</tr>
+                    <tr><th scope="col">Skill area</th>{data.heatmap.chapters.map((b) => (<th key={b.id} scope="col" style={{ textAlign: "center" }}>{b.name}</th>))}</tr>
                   </thead>
                   <tbody>
                     {data.heatmap.categories.map((c) => (
                       <tr key={c.id}>
                         <th scope="row" style={{ position: "static", background: "transparent", fontWeight: 500 }}>{c.name}</th>
-                        {data.heatmap.institutions.map((b) => {
+                        {data.heatmap.chapters.map((b) => {
                           const cell = data.heatmap.cells[`${c.id}|${b.id}`];
                           return cell ? (
                             <td key={b.id} className="cell" style={{ background: heatBg(cell.share) }} title={`${c.name} · ${b.name}: ${Math.round(cell.share * 100)}% met (${cell.met} of ${cell.n})`}>
@@ -168,7 +169,7 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
                   {data.roles.slice(0, 10).map((r) => (
                     <li key={r.id}>
                       <div style={{ fontSize: "0.86rem", marginBottom: "0.15rem", display: "flex", justifyContent: "space-between", gap: "0.5rem" }}>
-                        <Link href={`/insights?${new URLSearchParams({ ...(f.institutionId ? { institution: f.institutionId } : {}), role: r.id })}#ready`}>{r.name}</Link>
+                        <Link href={`/insights?${new URLSearchParams({ ...(f.chapterId ? { chapter: f.chapterId } : {}), role: r.id })}#ready`}>{r.name}</Link>
                         <span className="hint">{r.ready} ready · {r.nearly} nearly</span>
                       </div>
                       <Bar value={r.students} max={maxRole} label={`${r.students}`} />
@@ -186,7 +187,7 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
                 <p className="hint">{ready.length} student(s){roleId ? " for the selected role" : ""}. Use this for placement shortlists.</p>
               </div>
               <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-                {roleId && <Link className="btn btn-ghost" href={`/insights?${new URLSearchParams({ ...(f.institutionId ? { institution: f.institutionId } : {}) })}#ready`}>All roles</Link>}
+                {roleId && <Link className="btn btn-ghost" href={`/insights?${new URLSearchParams({ ...(f.chapterId ? { chapter: f.chapterId } : {}) })}#ready`}>All roles</Link>}
                 {canExport(admin) && ready.length > 0 && <ExportReady filter={{ ...f, roleId, level }} />}
               </div>
             </div>

@@ -16,7 +16,7 @@ type Query = {
   sort: string;
   dir: "asc" | "desc";
   q: string;
-  institutionId: string;
+  chapterId: string;
   departmentId: string;
   degreeId: string;
   statusId: string;
@@ -28,14 +28,14 @@ const COLUMNS: { key: keyof StudentRow; label: string; sort?: string; always?: b
   { key: "fullName", label: "Name", sort: "fullName", always: true },
   { key: "email", label: "Email", sort: "email" },
   { key: "phone", label: "Phone", sort: "phone" },
-  { key: "institution", label: "Institution", sort: "institution" },
+  { key: "chapter", label: "Chapter", sort: "chapter" },
   { key: "department", label: "Department", sort: "department" },
   { key: "degree", label: "Degree", sort: "degree" },
   { key: "graduationYear", label: "Grad. year", sort: "graduationYear" },
   { key: "status", label: "Status", sort: "status" },
 ];
 
-const EMPTY_QUERY: Query = { page: 1, pageSize: 25, sort: "createdAt", dir: "desc", q: "", institutionId: "", departmentId: "", degreeId: "", statusId: "", graduationYear: "" };
+const EMPTY_QUERY: Query = { page: 1, pageSize: 25, sort: "createdAt", dir: "desc", q: "", chapterId: "", departmentId: "", degreeId: "", statusId: "", graduationYear: "" };
 const STORAGE_KEY = "dos.students.query";
 
 function toApi(q: Query, deleted: boolean) {
@@ -46,7 +46,7 @@ function toApi(q: Query, deleted: boolean) {
     sort: q.sort,
     dir: q.dir,
     q: q.q.trim() || undefined,
-    institutionId: arr(q.institutionId),
+    chapterId: arr(q.chapterId),
     departmentId: arr(q.departmentId),
     degreeId: arr(q.degreeId),
     statusId: arr(q.statusId),
@@ -56,7 +56,7 @@ function toApi(q: Query, deleted: boolean) {
 }
 function filterOnly(q: Query, deleted: boolean) {
   const a = toApi(q, deleted);
-  return { q: a.q, institutionId: a.institutionId, departmentId: a.departmentId, degreeId: a.degreeId, statusId: a.statusId, graduationYear: a.graduationYear, deleted };
+  return { q: a.q, chapterId: a.chapterId, departmentId: a.departmentId, degreeId: a.degreeId, statusId: a.statusId, graduationYear: a.graduationYear, deleted };
 }
 
 type Props = {
@@ -185,7 +185,7 @@ export function StudentsTable({ options, role, canExport, initialHidden, initial
     void load();
   }
 
-  const anyFilter = !!(query.q || query.institutionId || query.departmentId || query.degreeId || query.statusId || query.graduationYear);
+  const anyFilter = !!(query.q || query.chapterId || query.departmentId || query.degreeId || query.statusId || query.graduationYear);
   const years = useMemo(() => {
     const y = new Date().getFullYear();
     return Array.from({ length: 12 }, (_, i) => y - 5 + i);
@@ -239,7 +239,7 @@ export function StudentsTable({ options, role, canExport, initialHidden, initial
           )}
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(10.5rem, 1fr))", gap: "0.6rem" }}>
-          <FilterSelect id="f-inst" label="Institution" value={query.institutionId} onChange={(v) => setFilter("institutionId", v)} options={options.institutions} />
+          <FilterSelect id="f-chapter" label="Chapter" value={query.chapterId} onChange={(v) => setFilter("chapterId", v)} options={options.chapters} />
           <FilterSelect id="f-dept" label="Department" value={query.departmentId} onChange={(v) => setFilter("departmentId", v)} options={options.departments} />
           <FilterSelect id="f-deg" label="Degree" value={query.degreeId} onChange={(v) => setFilter("degreeId", v)} options={options.degrees} />
           <FilterSelect id="f-status" label="Status" value={query.statusId} onChange={(v) => setFilter("statusId", v)} options={options.statuses} />
@@ -537,7 +537,7 @@ export function StudentPreview({ s, canEditIt }: { s: StudentDetail; canEditIt: 
     ["Phone", <span className="mono" key="p">{s.phone}</span>],
     ["Gender", s.gender ? GENDER[s.gender] : dash],
     ["Date of birth", s.dateOfBirth ?? dash],
-    ["Institution", s.institution],
+    ["Chapter", s.chapter],
     ["Degree", s.degree],
     ["Department", s.department],
     ["Year of study", s.yearOfStudy ?? dash],

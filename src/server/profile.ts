@@ -60,7 +60,7 @@ export async function getProfile(studentId: string) {
     select: {
       id: true, studentCode: true, fullName: true, email: true, phone: true, deletedAt: true, gender: true, dateOfBirth: true, city: true, state: true,
       linkedinUrl: true, githubUrl: true, portfolioUrl: true, graduationYear: true,
-      institution: { select: { name: true } }, degree: { select: { name: true } }, department: { select: { name: true } },
+      chapter: { select: { name: true } }, degree: { select: { name: true } }, department: { select: { name: true } },
       targetRole: { select: { id: true, name: true, isActive: true, levelMin: true, levelMax: true, category: { select: { name: true } }, skills: { where: { skill: { isActive: true } }, select: { level: true, skill: { select: { code: true, name: true } } } }, roadmapSteps: { orderBy: { sort: "asc" }, select: { levelLabel: true, whatYouDo: true, next: true } } } },
       skills: { select: { skillCode: true, selfLevel: true, verifiedLevel: true, verifiedAt: true, skill: { select: { name: true, isActive: true } } } },
       projects: { orderBy: { createdAt: "desc" } },
@@ -93,7 +93,7 @@ export async function getProfile(studentId: string) {
   return {
     student: {
       id: s.id, studentCode: s.studentCode, fullName: s.fullName, email: s.email, phone: s.phone,
-      institution: s.institution?.name ?? "", degree: s.degree.name, department: s.department.name, graduationYear: s.graduationYear,
+      chapter: s.chapter?.name ?? "", degree: s.degree.name, department: s.department.name, graduationYear: s.graduationYear,
     },
     personal: { gender: s.gender, dateOfBirth: day(s.dateOfBirth), city: s.city, state: s.state, hometown: pr?.hometown ?? null, languages },
     about: { headline: pr?.headline ?? null, summary: pr?.summary ?? null },

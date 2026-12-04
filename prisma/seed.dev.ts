@@ -56,14 +56,14 @@ async function main() {
   const count = Number(process.argv[2] ?? 300);
   const db = scriptClient();
   await seedBase(db);
-  for (const name of INSTITUTIONS) await db.institution.upsert({ where: { nameKey: nameKey(name) }, create: { name, nameKey: nameKey(name), isPartner: true, city: "Chennai", state: "Tamil Nadu" }, update: {} });
+  for (const name of INSTITUTIONS) if (!(await db.chapter.findFirst({ where: { name, kind: "COLLEGE" } }))) await db.chapter.create({ data: { name, seats: 500, startsOn: new Date("2026-06-01"), endsOn: new Date("2027-05-31") } }); // fake college chapters (DC-140)
   for (const [name, code, aliases] of DEPARTMENTS) {
     const d = await db.department.upsert({ where: { nameKey: nameKey(name) }, create: { name, nameKey: nameKey(name), shortCode: code }, update: {} });
     for (const a of [code, ...aliases]) await db.departmentAlias.upsert({ where: { aliasKey: nameKey(a) }, create: { alias: a, aliasKey: nameKey(a), departmentId: d.id }, update: {} });
   }
 
-  const [insts, degs, depts, statuses] = await Promise.all([
-    db.institution.findMany(), db.degree.findMany(), db.department.findMany(), db.studentStatus.findMany(),
+  const [chapters, degs, depts, statuses] = await Promise.all([
+    db.chapter.findMany({ where: { kind: "COLLEGE" } }), db.degree.findMany(), db.department.findMany(), db.studentStatus.findMany(),
   ]);
   const existing = await db.student.count();
   let made = 0;
@@ -79,7 +79,7 @@ async function main() {
         email: `student${i + 1}@example.test`,
         phone: `+9190000${String(10000 + i).slice(-5)}`,
         gender: (["MALE", "FEMALE", "OTHER", "PREFER_NOT_TO_SAY"] as const)[i % 4],
-        institutionId: insts[i % insts.length]!.id,
+        chapterId: chapters[i % chapters.length]!.id,
         degreeId: degs[i % degs.length]!.id,
         departmentId: depts[(i * 3) % depts.length]!.id,
         yearOfStudy: (i % 4) + 1,

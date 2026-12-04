@@ -16,7 +16,7 @@ describe("Student chapter backfill (DC-140 step B)", () => {
 
   it("STB-01 without --yes it only counts; with --yes students take their member's chapter, or DOS Club; existing chapters stay; safe to repeat", async () => {
     const m = await seedMasters();
-    const mk = (i: number, over: Record<string, unknown> = {}) => db.student.create({ data: { ...studentInput(m, i, over), studentCode: `STB-${i}` } as never });
+    const mk = (i: number, over: Record<string, unknown> = {}) => db.student.create({ data: { ...studentInput(m, i, { chapterId: null, ...over }), studentCode: `STB-${i}` } as never });
     const college = await db.chapter.create({ data: { name: "Sample College", seats: 10, startsOn: new Date("2027-01-01"), endsOn: new Date("2027-12-31") } });
     const other = await db.chapter.create({ data: { name: "Other College", seats: 10, startsOn: new Date("2027-01-01"), endsOn: new Date("2027-12-31") } });
     const a = await mk(1); // member in a college chapter

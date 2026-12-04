@@ -204,20 +204,14 @@ describe("International internships (INT-1..3)", () => {
     expect((await call(adminFileGET, { cookie: viewer.cookie, params: { id: "not-a-uuid" } })).status).toBe(404);
   });
 
-  it("INT-10 partner-college students are listed first and flagged; 'partner only' filter; others can still be assigned", async () => {
-    const partner = await db.institution.create({ data: { name: "Partner College of Engineering", nameKey: "partner college of engineering", isPartner: true } });
-    await db.student.updateMany({ where: { id: { in: [ids[2]!, ids[3]!] } }, data: { institutionId: partner.id } });
+  it("INT-10 the assign picker lists students by name with their chapter, with no partner priority or filter (DC-141); any student can be assigned", async () => {
     const id = await newProgram({ seats: 4 });
     const url = (q: string) => `http://localhost:3000/api/x?${q}`;
-    const all = (await call(candidatesGET, { cookie: editor.cookie, params: { id }, url: url("q=") })).json.students as { id: string; partner: boolean }[];
-    expect(all.map((s) => s.partner)).toEqual([true, true, false, false]);
-    expect(all.slice(0, 2).map((s) => s.id).sort()).toEqual([ids[2], ids[3]].sort());
-    const only = (await call(candidatesGET, { cookie: editor.cookie, params: { id }, url: url("q=&partner=1") })).json.students as { partner: boolean }[];
-    expect(only.length).toBe(2);
-    expect(only.every((s) => s.partner)).toBe(true);
-
+    const all = (await call(candidatesGET, { cookie: editor.cookie, params: { id }, url: url("q=") })).json.students as { id: string; chapter: string; fullName: string; partner?: unknown }[];
+    expect(all.map((s) => s.fullName)).toEqual([...all.map((s) => s.fullName)].sort((x, y) => x.localeCompare(y)));
+    expect(all.every((s) => typeof s.chapter === "string" && s.partner === undefined)).toBe(true);
     expect((await call(assignPOST, { body: { studentIds: [ids[0], ids[2]] }, cookie: editor.cookie, params: { id } })).json).toEqual({ assigned: 2, alreadyAssigned: 0 });
-    const roster = (await call(oneGET, { cookie: editor.cookie, params: { id } })).json.assignments as { student: { id: string; partner: boolean } }[];
-    expect(Object.fromEntries(roster.map((a) => [a.student.id, a.student.partner]))).toEqual({ [ids[0]!]: false, [ids[2]!]: true });
+    const roster = (await call(oneGET, { cookie: editor.cookie, params: { id } })).json.assignments as { student: { id: string; chapter: string } }[];
+    expect(roster.map((a) => a.student.id).sort()).toEqual([ids[0], ids[2]].sort());
   });
 });

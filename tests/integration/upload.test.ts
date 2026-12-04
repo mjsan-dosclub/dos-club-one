@@ -12,10 +12,10 @@ import { call, resetData, seedMasters, signedIn, type Masters } from "../helpers
 let m: Masters;
 let actor: SessionAdmin;
 const YEAR = new Date().getUTCFullYear() + 1;
-const HEADER = "full_name,email,phone,institution,degree,department,graduation_year,date_of_birth,notes";
+const HEADER = "full_name,email,phone,degree,department,graduation_year,date_of_birth,notes";
 
 function row(i: number, over: Partial<Record<string, string>> = {}) {
-  const r = { full_name: `Student ${"abcdefghij"[i % 10]}${"klmnopqrst"[Math.floor(i / 10) % 10]}${"uvwxyz"[Math.floor(i / 100) % 6]}`, email: `u${i}@example.test`, phone: `90000${String(10000 + i).slice(-5)}`, institution: "Example Institute of Technology", degree: "B.E.", department: "CSE", graduation_year: String(YEAR), date_of_birth: "", notes: "", ...over };
+  const r = { full_name: `Student ${"abcdefghij"[i % 10]}${"klmnopqrst"[Math.floor(i / 10) % 10]}${"uvwxyz"[Math.floor(i / 100) % 6]}`, email: `u${i}@example.test`, phone: `90000${String(10000 + i).slice(-5)}`, degree: "B.E.", department: "CSE", graduation_year: String(YEAR), date_of_birth: "", notes: "", ...over };
   return HEADER.split(",").map((h) => csvCell(r[h as keyof typeof r] ?? "")).join(",");
 }
 function csvCell(v: string) {
@@ -34,7 +34,7 @@ function xlsxFile(aoa: unknown[][], opts: { merges?: XLSX.Range[]; extraSheet?: 
   return { name: "students.xlsx", type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buffer: XLSX.write(wb, { type: "buffer", bookType: "xlsx" }) as Buffer };
 }
 function aoaRow(i: number, over: Partial<Record<string, unknown>> = {}) {
-  const base: Record<string, unknown> = { full_name: `Student ${"abcdefghij"[i % 10]}`, email: `x${i}@example.test`, phone: `90000${String(20000 + i).slice(-5)}`, institution: "EIT", degree: "B.E.", department: "CSE", graduation_year: YEAR, date_of_birth: "", notes: "", ...over };
+  const base: Record<string, unknown> = { full_name: `Student ${"abcdefghij"[i % 10]}`, email: `x${i}@example.test`, phone: `90000${String(20000 + i).slice(-5)}`, degree: "B.E.", department: "CSE", graduation_year: YEAR, date_of_birth: "", notes: "", ...over };
   return HEADER.split(",").map((h) => base[h]);
 }
 async function rejects(p: Promise<unknown>) {
@@ -60,9 +60,9 @@ describe("Bulk upload", () => {
     const header = text.split("\r\n")[0]!;
     expect(header.split(",")).toEqual([...TEMPLATE_HEADERS]);
     const rows = [0, 1, 2].map((i) =>
-      TEMPLATE_HEADERS.map((h) => ({ full_name: `Priya ${"abc"[i]}`, email: `p${i}@example.test`, phone: `9000030${i}00`, institution: "EIT", degree: "B.Tech", department: "Computer Science", graduation_year: String(YEAR), status: "Active" } as Record<string, string>)[h] ?? "").join(","),
+      TEMPLATE_HEADERS.map((h) => ({ full_name: `Priya ${"abc"[i]}`, email: `p${i}@example.test`, phone: `9000030${i}00`, degree: "B.Tech", department: "Computer Science", graduation_year: String(YEAR), status: "Active" } as Record<string, string>)[h] ?? "").join(","),
     );
-    const job = await createStudentUpload({ name: "t.csv", type: "text/csv", buffer: Buffer.from([text.trimEnd(), ...rows].join("\r\n")) }, actor);
+    const job = await createStudentUpload({ name: "t.csv", type: "text/csv", buffer: Buffer.from([text.trimEnd(), ...rows].join("\r\n")) }, actor, m.ch.id);
     expect(job.notes.join(" ")).toMatch(/example row was ignored/);
     expect(job).toMatchObject({ total: 3, valid: 3, errors: 0 });
     const r = await runImport(job.jobId, actor, {});
@@ -72,7 +72,7 @@ describe("Bulk upload", () => {
 
   it("UPL-02 wrong or missing headers are rejected before preview, listing expected headers", async () => {
     const f = { name: "bad.csv", type: "text/csv", buffer: Buffer.from("name,mail\nA,b@example.test") };
-    const e = await rejects(createStudentUpload(f, actor));
+    const e = await rejects(createStudentUpload(f, actor, m.ch.id));
     expect(e.status).toBe(400);
     expect(e.details?.missing).toEqual(expect.arrayContaining(["full_name", "email", "phone"]));
     expect(e.details?.expectedHeaders).toEqual(expect.arrayContaining([...TEMPLATE_HEADERS]));
@@ -80,7 +80,7 @@ describe("Bulk upload", () => {
   });
 
   it("UPL-03 the same email twice in one file flags both rows as duplicate-in-file", async () => {
-    const job = await createStudentUpload(csvFile([row(1), row(2, { email: "U1@example.test" }), row(3)]), actor);
+    const job = await createStudentUpload(csvFile([row(1), row(2, { email: "U1@example.test" }), row(3)]), actor, m.ch.id);
     expect(job).toMatchObject({ total: 3, valid: 1, duplicates: 2 });
     const d = await getUpload(job.jobId, actor, { status: "DUPLICATE_FILE" });
     expect(d.rows.map((r) => r.rowNo)).toEqual([2, 3]);
@@ -88,9 +88,9 @@ describe("Bulk upload", () => {
   });
 
   it("UPL-04 an email already in the DB is flagged; default skip, or update existing", async () => {
-    const first = await createStudentUpload(csvFile([row(1)]), actor);
+    const first = await createStudentUpload(csvFile([row(1)]), actor, m.ch.id);
     await runImport(first.jobId, actor, {});
-    const job = await createStudentUpload(csvFile([row(1, { full_name: "Renamed Person" }), row(2)]), actor);
+    const job = await createStudentUpload(csvFile([row(1, { full_name: "Renamed Person" }), row(2)]), actor, m.ch.id);
     expect(job).toMatchObject({ valid: 1, duplicates: 1 });
     const d = await getUpload(job.jobId, actor, { status: "DUPLICATE_DB" });
     expect(d.rows[0]!.decision).toBe("skip");
@@ -105,7 +105,7 @@ describe("Bulk upload", () => {
     expect(normalizePhone("+91 98765-43210")).toEqual({ ok: true, e164: "+919876543210" });
     expect(normalizePhone("98765 43210")).toEqual({ ok: true, e164: "+919876543210" });
     expect(normalizePhone("9.18E+11").ok).toBe(false);
-    const job = await createStudentUpload(csvFile([row(1, { phone: "9.18E+11" }), row(2, { phone: "+91 90000-10002" })]), actor);
+    const job = await createStudentUpload(csvFile([row(1, { phone: "9.18E+11" }), row(2, { phone: "+91 90000-10002" })]), actor, m.ch.id);
     const d = await getUpload(job.jobId, actor);
     expect(d.rows[0]!.status).toBe("ERROR");
     expect(d.rows[0]!.errors.phone).toMatch(/scientific notation/);
@@ -116,7 +116,7 @@ describe("Bulk upload", () => {
     expect(excelSerialToISO(38426)).toBe("2005-03-15");
     expect(excelSerialToISO(45123)).toBe("2023-07-16");
     const f = xlsxFile([HEADER.split(","), aoaRow(1, { date_of_birth: 38426 }), aoaRow(2, { date_of_birth: 45123 })]);
-    const job = await createStudentUpload(f, actor);
+    const job = await createStudentUpload(f, actor, m.ch.id);
     const d = await getUpload(job.jobId, actor);
     expect(d.rows[0]!.status).toBe("VALID");
     expect(d.rows[1]!.errors.date_of_birth).toBe("Age must be between 15 and 40");
@@ -125,7 +125,7 @@ describe("Bulk upload", () => {
   });
 
   it("UPL-07 unknown department 'Comp Sci' goes to the mapping step; unmapped rows stay errors", async () => {
-    const job = await createStudentUpload(csvFile([row(1, { department: "Comp Sci" }), row(2, { department: "Comp Sci" }), row(3, { department: "Basket Weaving" })]), actor);
+    const job = await createStudentUpload(csvFile([row(1, { department: "Comp Sci" }), row(2, { department: "Comp Sci" }), row(3, { department: "Basket Weaving" })]), actor, m.ch.id);
     expect(job.errors).toBe(3);
     expect(job.unknownValues.department!.map((v) => v.value).sort()).toEqual(["Basket Weaving", "Comp Sci"]);
     await saveMapping(job.jobId, { department: { "comp sci": m.cse.id, "basket weaving": null } }, actor);
@@ -137,9 +137,9 @@ describe("Bulk upload", () => {
 
   it("UPL-08 Tamil names survive CSV with BOM, CSV without BOM, and XLSX", async () => {
     const name = "அருண் குமார்";
-    const a = await createStudentUpload(csvFile([row(1, { full_name: name })], "a.csv", true), actor);
-    const b = await createStudentUpload(csvFile([row(2, { full_name: name })], "b.csv", false), actor);
-    const c = await createStudentUpload(xlsxFile([HEADER.split(","), aoaRow(3, { full_name: name })]), actor);
+    const a = await createStudentUpload(csvFile([row(1, { full_name: name })], "a.csv", true), actor, m.ch.id);
+    const b = await createStudentUpload(csvFile([row(2, { full_name: name })], "b.csv", false), actor, m.ch.id);
+    const c = await createStudentUpload(xlsxFile([HEADER.split(","), aoaRow(3, { full_name: name })]), actor, m.ch.id);
     for (const j of [a, b, c]) {
       expect(j.valid).toBe(1);
       await runImport(j.jobId, actor, {});
@@ -150,18 +150,18 @@ describe("Bulk upload", () => {
 
   it("UPL-09 10,001 rows are rejected with a limit message", async () => {
     const lines = Array.from({ length: 10_001 }, (_, i) => row(i));
-    const e = await rejects(createStudentUpload(csvFile(lines), actor));
+    const e = await rejects(createStudentUpload(csvFile(lines), actor, m.ch.id));
     expect(e.status).toBe(400);
     expect(e.publicMessage).toMatch(/10,000/);
   });
 
   it("UPL-10 an .exe renamed to .xlsx is rejected (magic bytes)", async () => {
     const exe = Buffer.concat([Buffer.from([0x4d, 0x5a, 0x90, 0x00]), Buffer.alloc(200)]);
-    const e = await rejects(createStudentUpload({ name: "students.xlsx", type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buffer: exe }, actor));
+    const e = await rejects(createStudentUpload({ name: "students.xlsx", type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buffer: exe }, actor, m.ch.id));
     expect(e.status).toBe(400);
-    const e2 = await rejects(createStudentUpload({ name: "students.csv", type: "text/csv", buffer: exe }, actor));
+    const e2 = await rejects(createStudentUpload({ name: "students.csv", type: "text/csv", buffer: exe }, actor, m.ch.id));
     expect(e2.status).toBe(400);
-    const e3 = await rejects(createStudentUpload({ name: "students.exe", type: "application/octet-stream", buffer: exe }, actor));
+    const e3 = await rejects(createStudentUpload({ name: "students.exe", type: "application/octet-stream", buffer: exe }, actor, m.ch.id));
     expect(e3.status).toBe(400);
     // and via the real multipart endpoint
     const { cookie } = await signedIn("ADMIN");
@@ -171,10 +171,10 @@ describe("Bulk upload", () => {
   });
 
   it("UPL-11 =HYPERLINK(...) is stored as plain text, never evaluated", async () => {
-    const f = xlsxFile([HEADER.split(","), aoaRow(1), aoaRow(2)], { formulaAt: { r: 1, c: 8, f: 'HYPERLINK("http://evil.example","x")' } });
+    const f = xlsxFile([HEADER.split(","), aoaRow(1), aoaRow(2)], { formulaAt: { r: 1, c: 7, f: 'HYPERLINK("http://evil.example","x")' } });
     const csv = csvFile([row(5, { notes: '=HYPERLINK("http://evil.example","x")' })]);
     for (const file of [f, csv]) {
-      const j = await createStudentUpload(file, actor);
+      const j = await createStudentUpload(file, actor, m.ch.id);
       await runImport(j.jobId, actor, {});
     }
     const notes = (await db.student.findMany({ orderBy: { createdAt: "asc" } })).map((s) => s.notes).filter(Boolean);
@@ -183,7 +183,7 @@ describe("Bulk upload", () => {
 
   it("UPL-12 90 valid + 10 errors → 90 imported; error CSV lists the 10 with row numbers and reasons", async () => {
     const lines = Array.from({ length: 100 }, (_, i) => (i % 10 === 9 ? row(i, { email: "not-an-email" }) : row(i)));
-    const job = await createStudentUpload(csvFile(lines), actor);
+    const job = await createStudentUpload(csvFile(lines), actor, m.ch.id);
     expect(job).toMatchObject({ total: 100, valid: 90, errors: 10 });
     expect((await runImport(job.jobId, actor, {})).imported).toBe(90);
     const csv = await errorReportCsv(job.jobId, actor);
@@ -194,7 +194,7 @@ describe("Bulk upload", () => {
 
   it("UPL-13 a DB failure mid-import rolls back that whole batch and marks the job failed", async () => {
     const lines = Array.from({ length: 600 }, (_, i) => row(i)); // 2 batches of 500 + 100
-    const job = await createStudentUpload(csvFile(lines), actor);
+    const job = await createStudentUpload(csvFile(lines), actor, m.ch.id);
     expect(job.valid).toBe(600);
     // A conflicting student appears in the DB just before batch 2 runs (e.g. another admin's insert).
     const err = await rejects(
@@ -202,7 +202,7 @@ describe("Bulk upload", () => {
         beforeBatch: async (n) => {
           if (n !== 1) return;
           await db.student.create({
-            data: { studentCode: "DOS-2099-00001", fullName: "Race Condition", email: "u550@example.test", phone: "+919000099999", institutionId: m.inst.id, degreeId: m.degree.id, departmentId: m.cse.id, graduationYear: YEAR, statusId: m.active.id },
+            data: { studentCode: "DOS-2099-00001", fullName: "Race Condition", email: "u550@example.test", phone: "+919000099999", chapterId: m.ch.id, degreeId: m.degree.id, departmentId: m.cse.id, graduationYear: YEAR, statusId: m.active.id },
           });
         },
       }),
@@ -215,7 +215,7 @@ describe("Bulk upload", () => {
   });
 
   it("UPL-14 leading/trailing spaces are trimmed and email is lower-cased", async () => {
-    const job = await createStudentUpload(csvFile([row(1, { full_name: "   Meena   Raj  ", email: "  MEENA.RAJ@Example.TEST " })]), actor);
+    const job = await createStudentUpload(csvFile([row(1, { full_name: "   Meena   Raj  ", email: "  MEENA.RAJ@Example.TEST " })]), actor, m.ch.id);
     await runImport(job.jobId, actor, {});
     const s = await db.student.findFirstOrThrow();
     expect(s.fullName).toBe("Meena Raj");
@@ -224,16 +224,16 @@ describe("Bulk upload", () => {
 
   it("UPL-15 empty rows at the end of the sheet are ignored, not counted as errors", async () => {
     const f = csvFile([row(1), row(2), ",,,,,,,,,", "", ",,,,,,,,,"]);
-    const job = await createStudentUpload(f, actor);
+    const job = await createStudentUpload(f, actor, m.ch.id);
     expect(job).toMatchObject({ total: 2, valid: 2, errors: 0 });
-    const x = await createStudentUpload(xlsxFile([HEADER.split(","), aoaRow(1), [], [], ["", "", ""]]), actor);
+    const x = await createStudentUpload(xlsxFile([HEADER.split(","), aoaRow(1), [], [], ["", "", ""]]), actor, m.ch.id);
     expect(x.total).toBe(1);
   });
 
   it("UPL-16 a 5,000-row file validates in under 30 seconds", async () => {
     const lines = Array.from({ length: 5000 }, (_, i) => row(i));
     const t0 = performance.now();
-    const job = await createStudentUpload(csvFile(lines), actor);
+    const job = await createStudentUpload(csvFile(lines), actor, m.ch.id);
     const secs = (performance.now() - t0) / 1000;
     expect(job.valid).toBe(5000);
     expect(secs).toBeLessThan(30);
@@ -242,10 +242,25 @@ describe("Bulk upload", () => {
 
   it("UPL-18 multi-sheet workbook reads only the first sheet (with a note); merged cells give a clear row error", async () => {
     const f = xlsxFile([HEADER.split(","), aoaRow(1), aoaRow(2), aoaRow(3)], { extraSheet: true, merges: [{ s: { r: 2, c: 3 }, e: { r: 3, c: 3 } }] });
-    const job = await createStudentUpload(f, actor);
+    const job = await createStudentUpload(f, actor, m.ch.id);
     expect(job.notes.join(" ")).toMatch(/Only the first sheet/);
     const d = await getUpload(job.jobId, actor);
     expect(d.rows.find((r) => r.rowNo === 2)!.status).toBe("VALID");
     expect(d.rows.find((r) => r.rowNo === 3)!.errors._row).toMatch(/merged cells/);
+  });
+
+  it("UPL-19 an upload needs an existing chapter; every student lands in it; an old file with an institution column is refused (DC-141)", async () => {
+    for (const bad of ["", "no-such-chapter"]) expect((await rejects(createStudentUpload(csvFile([row(1)]), actor, bad))).status).toBe(400);
+    await db.chapter.update({ where: { id: m.ch2.id }, data: { suspendedAt: new Date() } });
+    expect((await rejects(createStudentUpload(csvFile([row(1)]), actor, m.ch2.id))).status).toBe(400);
+    expect(await db.uploadJob.count()).toBe(0);
+
+    const job = await createStudentUpload(csvFile([row(1), row(2)]), actor, "common");
+    expect((await db.uploadJob.findUniqueOrThrow({ where: { id: job.jobId } })).chapterId).toBe("common");
+    await runImport(job.jobId, actor, {});
+    expect((await db.student.findMany()).map((x) => x.chapterId)).toEqual(["common", "common"]);
+
+    const old = { name: "old.csv", type: "text/csv", buffer: Buffer.from(["full_name,email,phone,institution,degree,department,graduation_year", `A B,o@example.test,9000011111,EIT,B.E.,CSE,${YEAR}`].join("\r\n")) };
+    expect((await rejects(createStudentUpload(old, actor, m.ch.id))).message).toMatch(/not recognised: institution/);
   });
 });

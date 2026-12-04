@@ -45,12 +45,12 @@ test("UX-01 form fields line up: dropdowns, text, number and date boxes share he
 test("UX-09 long or growing lists are searchable dropdowns; short fixed lists stay plain (Chrome and Safari)", async ({ page }) => {
   await page.goto("/students/new");
   // Growing master lists → searchable; short fixed list (gender) → native select
-  for (const label of ["Institution", "Degree", "Department", "Status", "Target role (Skills Ontology)"])
+  for (const label of ["Chapter", "Degree", "Department", "Status", "Target role (Skills Ontology)"])
     await expect(page.getByLabel(label, { exact: true }), label).toHaveAttribute("aria-haspopup", "listbox");
   await expect(page.locator("select#gender")).toHaveCount(1);
 
   // Not hidden behind the next card: the bottom of the open list is really on top (screenshot bug 2026-10-13).
-  for (const label of ["Degree", "Institution"]) {
+  for (const label of ["Degree", "Chapter"]) {
     const t = page.getByLabel(label, { exact: true });
     await t.click();
     const list = t.locator("xpath=..").locator(".ss-panel");

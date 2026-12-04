@@ -78,7 +78,7 @@ export async function getProgram(id: string) {
       assignments: {
         orderBy: { assignedAt: "asc" },
         include: {
-          student: { select: { id: true, studentCode: true, fullName: true, email: true, institution: { select: { name: true, isPartner: true } }, portalUser: { select: { id: true } } } },
+          student: { select: { id: true, studentCode: true, fullName: true, email: true, chapter: { select: { name: true } }, portalUser: { select: { id: true } } } },
           reports: { select: { id: true, weekNo: true, status: true, late: true, fileName: true, fileType: true, sizeBytes: true, note: true, submittedAt: true, reviewNote: true, reviewedAt: true } },
         },
       },
@@ -95,7 +95,7 @@ export async function getProgram(id: string) {
     },
     assignments: p.assignments.map((a) => ({
       id: a.id, status: a.status, assignedAt: a.assignedAt.toISOString(),
-      student: { id: a.student.id, studentCode: a.student.studentCode, fullName: a.student.fullName, email: a.student.email, institution: a.student.institution?.name ?? "", partner: a.student.institution?.isPartner ?? false, activated: !!a.student.portalUser },
+      student: { id: a.student.id, studentCode: a.student.studentCode, fullName: a.student.fullName, email: a.student.email, chapter: a.student.chapter?.name ?? "", activated: !!a.student.portalUser },
       grid: weekGrid(p.startDate, weeks, a.reports, now),
       reports: a.reports.map((r) => ({ ...r, submittedAt: r.submittedAt.toISOString(), reviewedAt: r.reviewedAt?.toISOString() ?? null })),
     })),
@@ -209,19 +209,18 @@ export async function reportFile(reportId: string, who: { adminId?: string; stud
   return r;
 }
 
-/** Candidate students for assignment (search by name/email/code). Partner-college students come first (INT-4). */
-export async function assignCandidates(programId: string, q: string, partnerOnly = false) {
+/** Candidate students for assignment (search by name/email/code). The partner flag was dropped with Institutions (DC-141). */
+export async function assignCandidates(programId: string, q: string) {
   const term = q.trim().replace(/[\\%_]/g, (c) => "\\" + c);
   const assigned = new Set((await db.internshipAssignment.findMany({ where: { programId, status: { in: ACTIVE } }, select: { studentId: true } })).map((a) => a.studentId));
   const rows = await db.student.findMany({
     where: {
       deletedAt: null,
-      ...(partnerOnly ? { institution: { isPartner: true } } : {}),
       ...(term ? { OR: [{ fullName: { contains: term, mode: "insensitive" } }, { email: { contains: term.toLowerCase() } }, { studentCode: { contains: term, mode: "insensitive" } }] } : {}),
     },
-    orderBy: [{ institution: { isPartner: "desc" } }, { fullName: "asc" }],
+    orderBy: { fullName: "asc" },
     take: 50,
-    select: { id: true, studentCode: true, fullName: true, institution: { select: { name: true, isPartner: true } }, portalUser: { select: { id: true } } },
+    select: { id: true, studentCode: true, fullName: true, chapter: { select: { name: true } }, portalUser: { select: { id: true } } },
   });
-  return rows.map((r) => ({ id: r.id, studentCode: r.studentCode, fullName: r.fullName, institution: r.institution?.name ?? "", partner: r.institution?.isPartner ?? false, activated: !!r.portalUser, assigned: assigned.has(r.id) }));
+  return rows.map((r) => ({ id: r.id, studentCode: r.studentCode, fullName: r.fullName, chapter: r.chapter?.name ?? "", activated: !!r.portalUser, assigned: assigned.has(r.id) }));
 }

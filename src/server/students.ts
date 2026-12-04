@@ -15,7 +15,7 @@ export const PURGE_AFTER_DAYS = 30; // D6
 export const TYPE_DELETE_THRESHOLD = 10; // FR-STU-DEL
 
 const listInclude = {
-  institution: { select: { name: true } },
+  chapter: { select: { name: true } },
   department: { select: { name: true } },
   degree: { select: { name: true } },
   status: { select: { name: true, color: true } },
@@ -35,7 +35,7 @@ export function buildWhere(f: Partial<StudentFilter>): Prisma.StudentWhereInput 
     if (digits.length >= 3) or.push({ phone: { contains: digits } });
     and.push({ OR: or });
   }
-  if (f.institutionId?.length) and.push({ institutionId: { in: f.institutionId } });
+  if (f.chapterId?.length) and.push({ chapterId: { in: f.chapterId } });
   if (f.departmentId?.length) and.push({ departmentId: { in: f.departmentId } });
   if (f.degreeId?.length) and.push({ degreeId: { in: f.degreeId } });
   if (f.statusId?.length) and.push({ statusId: { in: f.statusId } });
@@ -49,7 +49,7 @@ function orderBy(sort: StudentQuery["sort"], dir: "asc" | "desc"): Prisma.Studen
     fullName: { fullName: dir },
     email: { email: dir },
     phone: { phone: dir },
-    institution: { institution: { name: dir } },
+    chapter: { chapter: { name: dir } },
     department: { department: { name: dir } },
     degree: { degree: { name: dir } },
     graduationYear: { graduationYear: dir },
@@ -66,7 +66,7 @@ export type StudentRow = {
   fullName: string;
   email: string;
   phone: string;
-  institution: string;
+  chapter: string;
   department: string;
   degree: string;
   graduationYear: number;
@@ -85,7 +85,7 @@ function toRow(s: ListRecord): StudentRow {
     fullName: s.fullName,
     email: s.email,
     phone: s.phone,
-    institution: s.institution?.name ?? "",
+    chapter: s.chapter?.name ?? "",
     department: s.department.name,
     degree: s.degree.name,
     graduationYear: s.graduationYear,
@@ -126,8 +126,8 @@ export async function getStudent(id: string, viewer: SessionAdmin) {
     phone: s.phone,
     gender: s.gender,
     dateOfBirth: s.dateOfBirth?.toISOString().slice(0, 10) ?? null,
-    institutionId: s.institutionId,
-    institution: s.institution?.name ?? "",
+    chapterId: s.chapterId,
+    chapter: s.chapter?.name ?? "",
     degreeId: s.degreeId,
     degree: s.degree.name,
     departmentId: s.departmentId,
@@ -151,9 +151,9 @@ export async function getStudent(id: string, viewer: SessionAdmin) {
 }
 
 /** Masters must exist; new values must be active. Unchanged (already-linked) inactive values are allowed (MST-03). */
-async function assertMasters(d: StudentData, existing?: Pick<StudentData, "degreeId" | "departmentId" | "statusId"> & { institutionId?: string | null; targetRoleId?: string | null }) {
+async function assertMasters(d: StudentData, existing?: Pick<StudentData, "degreeId" | "departmentId" | "statusId"> & { chapterId?: string | null; targetRoleId?: string | null }) {
   const checks: [string, string | undefined, () => Promise<{ isActive: boolean } | null>, string | null | undefined][] = [
-    ["institutionId", d.institutionId, () => db.institution.findUnique({ where: { id: d.institutionId }, select: { isActive: true } }), existing?.institutionId],
+    ["chapterId", d.chapterId, async () => { const c = await db.chapter.findUnique({ where: { id: d.chapterId }, select: { deletedAt: true, suspendedAt: true } }); return !c || c.deletedAt ? null : { isActive: !c.suspendedAt }; }, existing?.chapterId],
     ["degreeId", d.degreeId, () => db.degree.findUnique({ where: { id: d.degreeId }, select: { isActive: true } }), existing?.degreeId],
     ["departmentId", d.departmentId, () => db.department.findUnique({ where: { id: d.departmentId }, select: { isActive: true } }), existing?.departmentId],
     ["statusId", d.statusId, () => db.studentStatus.findUnique({ where: { id: d.statusId }, select: { isActive: true } }), existing?.statusId],
@@ -205,7 +205,7 @@ function dataFor(d: StudentData) {
     phone: d.phone,
     gender: d.gender ?? null,
     dateOfBirth: d.dateOfBirth ? new Date(d.dateOfBirth + "T00:00:00Z") : null,
-    institutionId: d.institutionId,
+    chapterId: d.chapterId,
     degreeId: d.degreeId,
     departmentId: d.departmentId,
     yearOfStudy: d.yearOfStudy ?? null,
@@ -375,7 +375,7 @@ export const EXPORT_COLUMNS = [
   ["fullName", "Full name"],
   ["email", "Email"],
   ["phone", "Phone"],
-  ["institution", "Institution"],
+  ["chapter", "Chapter"],
   ["degree", "Degree"],
   ["department", "Department"],
   ["graduationYear", "Graduation year"],

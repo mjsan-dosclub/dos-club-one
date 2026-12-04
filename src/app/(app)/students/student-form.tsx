@@ -13,7 +13,7 @@ import type { MasterOptions } from "@/server/masters";
 import type { StudentDetail } from "@/server/students";
 
 type Values = Record<string, string>;
-const FIELDS = ["fullName", "email", "phone", "gender", "dateOfBirth", "institutionId", "degreeId", "departmentId", "yearOfStudy", "graduationYear", "statusId", "city", "state", "linkedinUrl", "githubUrl", "notes", "targetRoleId"] as const;
+const FIELDS = ["fullName", "email", "phone", "gender", "dateOfBirth", "chapterId", "degreeId", "departmentId", "yearOfStudy", "graduationYear", "statusId", "city", "state", "linkedinUrl", "githubUrl", "notes", "targetRoleId"] as const;
 
 function fromStudent(s?: StudentDetail | null, defaults: Partial<Values> = {}): Values {
   const v: Values = {};
@@ -170,7 +170,7 @@ export function StudentForm({ options, roles, student }: { options: MasterOption
       {section(
         "Education",
         <>
-          {sel("institutionId", "Institution", options.institutions)}
+          {sel("chapterId", "Chapter", options.chapters)}
           {sel("degreeId", "Degree", options.degrees)}
           {sel("departmentId", "Department", options.departments)}
           {txt("yearOfStudy", "Year of study", { type: "number", min: 1, max: 5 })}

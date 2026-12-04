@@ -66,8 +66,9 @@ describe("Master tables", () => {
   it("MST-04 department alias 'CSE' auto-maps during upload", async () => {
     const m = await seedMasters();
     const { evals } = await evaluateRows(
-      [{ rowNo: 2, raw: { full_name: "Arun Kumar", email: "arun@example.test", phone: "9000012345", institution: "EIT", degree: "B.E.", department: "cse", graduation_year: String(new Date().getUTCFullYear() + 1) } }],
+      [{ rowNo: 2, raw: { full_name: "Arun Kumar", email: "arun@example.test", phone: "9000012345", degree: "B.E.", department: "cse", graduation_year: String(new Date().getUTCFullYear() + 1) } }],
       {},
+      m.ch.id,
     );
     expect(evals[0]!.status).toBe("VALID");
     expect(evals[0]!.normalized!.departmentId).toBe(m.cse.id);

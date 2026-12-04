@@ -184,7 +184,7 @@ describe("Students: CRUD, datatable, bulk actions", () => {
     const ad = await signedIn("ADMIN");
     const c = await call(studentsPOST, { body: studentInput(m, 1, { notes: "Prefers evening batch", city: "Coimbatore" }), cookie: ad.cookie });
     const r = await call(studentGET, { cookie: ad.cookie, params: { id: c.json.id as string } });
-    expect(r.json).toMatchObject({ studentCode: c.json.studentCode, institution: m.inst.name, department: m.cse.name, status: "Active", notes: "Prefers evening batch", city: "Coimbatore" });
+    expect(r.json).toMatchObject({ studentCode: c.json.studentCode, chapter: m.ch.name, department: m.cse.name, status: "Active", notes: "Prefers evening batch", city: "Coimbatore" });
     const vw = await signedIn("VIEWER");
     expect((await call(studentGET, { cookie: vw.cookie, params: { id: c.json.id as string } })).json.notes).toBeNull();
   });
@@ -200,7 +200,7 @@ describe("Students: CRUD, datatable, bulk actions", () => {
     expect(r.text).not.toMatch(/secret note|Notes|Date of birth/);
     const bytes = new Uint8Array(await r.res.clone().arrayBuffer());
     expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]); // UTF-8 BOM so Excel reads Tamil correctly (P9)
-    expect(r.text.split("\r\n")[0]).toBe("Student code,Full name,Email,Phone,Institution,Degree,Department,Graduation year,Status");
+    expect(r.text.split("\r\n")[0]).toBe("Student code,Full name,Email,Phone,Chapter,Degree,Department,Graduation year,Status");
     const vw = await signedIn("VIEWER");
     expect((await call(exportPOST, { body: { filter: {} }, cookie: vw.cookie })).status).toBe(403);
     const vwx = await signedIn("VIEWER", { canExport: true });

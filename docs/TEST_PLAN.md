@@ -130,6 +130,7 @@
 | UPL-16 | 5,000-row file | Validation < 30 s; progress shown; UI responsive | I |
 | UPL-17 | Leave the wizard at the preview step and come back | Job resumes at preview (P15) | E |
 | UPL-18 | XLSX with multiple sheets / merged cells | First sheet only (or sheet picker); merged cells produce a clear row error | I |
+| UPL-19 | Upload into a chosen chapter (DC-141) | An upload needs an existing, active chapter; every student lands in it; a file with the old institution column is refused | I |
 
 ## 6. Ontology (ONT). M6.
 
@@ -203,7 +204,7 @@
 | INT-07 | Week maths | Weeks = ceil(days ÷ 7); due = start + 7 × week; end date | U |
 | INT-08 | Attendance % | (submitted + accepted) ÷ weeks due (early submissions count); revision/missing don't; no start date → no % | U |
 | INT-09 | Browser: admin creates a program, assigns a student; student uploads a weekly report; admin accepts it | Works end to end; attendance shows 100 % | E |
-| INT-10 | Partner-college privilege (INT-4) | Assign picker lists partner-college students first and flags them; *Partner colleges only* returns just them; program roster flags them; non-partner students can still be assigned | I |
+| INT-10 | Assign picker without partner priority (DC-141) | Assign picker lists students by name with their chapter, no partner flag or filter; any student can be assigned; the roster shows the chapter | I |
 
 ## 6e. Attendance (ATT). ATT-1.
 

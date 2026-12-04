@@ -19,7 +19,7 @@ export default async function EditStudentPage({ params }: PageProps<"/students/[
   });
   if (!student || student.deletedAt) notFound();
   const [options, roles] = await Promise.all([
-    masterOptions([student.institutionId, student.degreeId, student.departmentId, student.statusId].filter((x): x is string => !!x)),
+    masterOptions([student.chapterId, student.degreeId, student.departmentId, student.statusId].filter((x): x is string => !!x)),
     roleOptions(student.targetRoleId),
   ]);
   return (

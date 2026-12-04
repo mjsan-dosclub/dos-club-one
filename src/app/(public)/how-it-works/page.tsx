@@ -57,7 +57,7 @@ export default async function StudentGuide() {
           items={[
             <>When you join DOS Club, a coordinator adds you to the portal, either one by one or from your college&apos;s list.</>,
             <>You get a permanent <strong>DOS student code</strong> like <span className="mono">DOS-2026-00042</span>. The year is your graduation year. Quote this code whenever you contact DOS Club.</>,
-            <>Your record holds: <strong>name, email, mobile, gender (optional), date of birth (optional), institution, degree, department, year of study, graduation year, status, city/state, LinkedIn and GitHub links</strong>, and optionally a <strong>target job role</strong> from the skills framework.</>,
+            <>Your record holds: <strong>name, email, mobile, gender (optional), date of birth (optional), chapter, degree, department, year of study, graduation year, status, city/state, LinkedIn and GitHub links</strong>, and optionally a <strong>target job role</strong> from the skills framework.</>,
           ]}
         />
       </GuideSection>
