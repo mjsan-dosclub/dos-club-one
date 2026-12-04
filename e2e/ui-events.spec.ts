@@ -3,7 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 
 // DSC-10 to DSC-15: the built Super Admin Events pages against their canvas boards (computed styles at 1280px) and the screenshots for docs/shots.
 const TEST_DB = process.env.TEST_DATABASE_URL ?? "postgresql://dos:dos-local-only@127.0.0.1:54329/dos_test";
-const token = () => execSync("npx tsx e2e/ui-events-fixture.ts", { env: { ...process.env, DATABASE_URL: TEST_DB }, encoding: "utf8" }).match(/TOKEN:(\S+)/)![1]!;
+const fixture = () => { const out = execSync("npx tsx e2e/ui-events-fixture.ts", { env: { ...process.env, DATABASE_URL: TEST_DB }, encoding: "utf8" }); return { token: out.match(/TOKEN:(\S+)/)![1]!, ep: out.match(/EP:(\d+)/)![1]! }; };
+let fx = { token: "", ep: "" };
 type Px = Record<string, string>;
 const style = (page: Page, selector: string, props: string[], nth = 0): Promise<Px> =>
   page.evaluate(([sel, ps, i]) => {
@@ -18,7 +19,8 @@ const BTN = { "font-size": "12.5px", "font-weight": "500", "letter-spacing": "0.
 const BTN_KEYS = Object.keys(BTN);
 
 test.beforeEach(async ({ page, context }) => {
-  await context.addCookies([{ name: "dos_session", value: token(), url: "http://localhost:3100" }]);
+  fx = fixture();
+  await context.addCookies([{ name: "dos_session", value: fx.token, url: "http://localhost:3100" }]);
   await page.setViewportSize({ width: 1280, height: 900 });
 });
 
@@ -130,4 +132,55 @@ test("DSC-12 Create event matches board 24 at 1280px", async ({ page }) => {
   expect.soft(await style(page, ".cf-foot .one-btn", [...BTN_KEYS, "background-color", "color"])).toEqual({ ...BTN, "background-color": GREEN, color: WHITE });
   expect.soft(await style(page, ".cf-foot .one-btn", [...BTN_KEYS, "background-color", "color"], 1)).toEqual({ ...BTN, "background-color": WHITE, color: INK });
   await page.screenshot({ path: "docs/shots/24-built.png", fullPage: true });
+});
+
+test("DSC-13 Attendees and its dialogs match boards 26 and 26b at 1280px", async ({ page }) => {
+  await page.goto(`/events/${fx.ep}/roster`);
+  await expect(page.getByRole("heading", { level: 1, name: /Attendees/ })).toBeVisible();
+  expect.soft(await style(page, ".pe-head h1", ["font-size", "font-weight", "letter-spacing"])).toEqual({ "font-size": "28px", "font-weight": "600", "letter-spacing": "-0.56px" });
+  expect.soft(await style(page, ".pe-actions", ["column-gap"])).toEqual({ "column-gap": "10px" });
+  expect.soft(await style(page, ".pe-actions .one-btn", [...BTN_KEYS, "background-color", "color"])).toEqual({ ...BTN, "background-color": GREEN, color: WHITE });
+  expect.soft(await style(page, ".pe-actions .one-btn", [...BTN_KEYS, "background-color", "color"], 1)).toEqual({ ...BTN, "background-color": WHITE, color: INK });
+  expect.soft(await style(page, ".rs-note", ["font-size", "color", "margin-bottom"])).toEqual({ "font-size": "12px", color: MUTED, "margin-bottom": "12px" });
+  expect.soft(await style(page, ".pe-search", ["font-size", "border-radius", "padding-top", "padding-left", "max-width"])).toEqual({ "font-size": "13.5px", "border-radius": "999px", "padding-top": "10px", "padding-left": "16px", "max-width": "420px" });
+  expect.soft(await style(page, ".pe-table", ["border-radius", "border-top-color", "overflow"])).toEqual({ "border-radius": "16px", "border-top-color": BORDER, overflow: "hidden" });
+  expect.soft(await style(page, ".rs-row.sd-th", ["padding-top", "padding-left", "column-gap", "background-color", "font-size", "letter-spacing", "text-transform", "color"])).toEqual({ "padding-top": "12px", "padding-left": "16px", "column-gap": "12px", "background-color": BG, "font-size": "11px", "letter-spacing": "0.88px", "text-transform": "uppercase", color: MUTED });
+  expect.soft(await style(page, ".rs-row:not(.sd-th)", ["padding-top", "padding-left", "font-size", "border-bottom-color", "column-gap"])).toEqual({ "padding-top": "12px", "padding-left": "16px", "font-size": "13.5px", "border-bottom-color": BORDER, "column-gap": "12px" });
+  expect.soft(await style(page, ".rs-row .sd-sub", ["font-size", "color"])).toEqual({ "font-size": "12px", color: MUTED });
+  expect.soft(await style(page, ".rs-row .one-badge-ok", ["font-size", "padding-top", "padding-left", "border-radius", "color", "background-color"])).toEqual({ "font-size": "11px", "padding-top": "4px", "padding-left": "10px", "border-radius": "999px", color: GREEN, "background-color": GREEN_TINT });
+  expect.soft(await style(page, ".rs-row .one-badge-warn", ["color", "background-color"])).toEqual({ color: "rgb(183, 121, 31)", "background-color": "rgb(251, 241, 221)" });
+  expect.soft(await style(page, ".rs-row .one-badge-danger", ["color", "background-color"])).toEqual({ color: "rgb(192, 57, 43)", "background-color": "rgb(251, 231, 228)" });
+  expect.soft(await style(page, ".rs-act .one-btn", [...BTN_KEYS, "background-color", "color"])).toEqual({ ...BTN, "background-color": WHITE, color: INK });
+  expect.soft(await style(page, ".rs-info .one-notice", ["border-radius", "padding-top", "padding-left", "background-color", "column-gap"])).toEqual({ "border-radius": "14px", "padding-top": "12px", "padding-left": "14px", "background-color": "rgb(227, 243, 250)", "column-gap": "12px" });
+  expect.soft(await style(page, ".rs-info", ["margin-top"])).toEqual({ "margin-top": "12px" });
+  await page.screenshot({ path: "docs/shots/26-built.png", fullPage: true });
+  // Filters panel (board 26b)
+  await page.locator(".pe-pop > summary").click();
+  expect.soft(await style(page, ".rs-panel", ["padding-top", "padding-left", "border-radius", "box-shadow", "border-top-color"])).toEqual({ "padding-top": "22px", "padding-left": "22px", "border-radius": "18px", "box-shadow": "rgba(16, 34, 43, 0.05) 0px 8px 24px 0px", "border-top-color": BORDER });
+  expect.soft(await style(page, ".rs-panel-title", ["font-size", "font-weight", "margin-bottom"])).toEqual({ "font-size": "16px", "font-weight": "600", "margin-bottom": "10px" });
+  expect.soft(await style(page, ".rs-field .pe-ctl", ["border-radius", "padding-top", "padding-left", "font-size"])).toEqual({ "border-radius": "12px", "padding-top": "12px", "padding-left": "14px", "font-size": "14px" });
+  expect.soft(await style(page, ".rs-field", ["margin-bottom"])).toEqual({ "margin-bottom": "8px" });
+  await page.screenshot({ path: "docs/shots/26b-filters-built.png", fullPage: true });
+  await page.keyboard.press("Escape");
+  // Add participant dialog
+  await page.getByRole("button", { name: "Add participant" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  expect.soft(await style(page, ".dc-card", ["padding-top", "padding-left", "border-radius", "border-top-color"])).toEqual({ "padding-top": "22px", "padding-left": "22px", "border-radius": "18px", "border-top-color": BORDER });
+  expect.soft(await style(page, ".dc-title", ["font-size", "font-weight"])).toEqual({ "font-size": "16px", "font-weight": "600" });
+  expect.soft(await style(page, ".dc-sub", ["font-size", "color", "margin-top", "margin-bottom"])).toEqual({ "font-size": "13px", color: MUTED, "margin-top": "6px", "margin-bottom": "12px" });
+  expect.soft(await style(page, ".ap-modes", ["column-gap", "margin-bottom"])).toEqual({ "column-gap": "8px", "margin-bottom": "12px" });
+  await page.getByPlaceholder("Name, email or phone").last().fill("Student");
+  await expect(page.getByText("Matching contacts")).toBeVisible();
+  expect.soft(await style(page, ".ap-results", ["border-radius", "margin-top", "padding-top", "padding-left", "font-size"])).toEqual({ "border-radius": "12px", "margin-top": "10px", "padding-top": "8px", "padding-left": "12px", "font-size": "13px" });
+  expect.soft(await style(page, ".ap-note", ["margin-top", "font-size", "color"])).toEqual({ "margin-top": "12px", "font-size": "12px", color: MUTED });
+  expect.soft(await style(page, ".dc-btns .one-btn", [...BTN_KEYS, "background-color", "color"])).toEqual({ ...BTN, "background-color": "rgb(238, 242, 244)", color: "rgb(107, 123, 132)" }); // disabled until a contact is picked
+  await page.screenshot({ path: "docs/shots/26b-add-built.png", fullPage: true });
+  await page.keyboard.press("Escape");
+  // Remove confirmation
+  await page.getByLabel(/More actions for Student A/).click();
+  await page.getByRole("menuitem", { name: "Remove registration" }).click();
+  await expect(page.getByRole("dialog", { name: "Remove attendee registration?" })).toBeVisible();
+  expect.soft(await style(page, ".dc-btns .one-btn", [...BTN_KEYS, "background-color", "color"])).toEqual({ ...BTN, "background-color": GREEN, color: WHITE });
+  expect.soft(await style(page, ".dc-btns .one-btn", [...BTN_KEYS, "background-color", "color"], 1)).toEqual({ ...BTN, "background-color": WHITE, color: INK });
+  await page.screenshot({ path: "docs/shots/26b-remove-built.png", fullPage: true });
 });

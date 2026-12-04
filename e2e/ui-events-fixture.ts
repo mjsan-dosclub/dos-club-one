@@ -6,6 +6,8 @@ import { scriptClient } from "../prisma/client-for-scripts";
 const TEST_DB = process.env.TEST_DATABASE_URL ?? "postgresql://dos:dos-local-only@127.0.0.1:54329/dos_test";
 const NUMBERS = [9931, 9932, 9920, 9919, 9918];
 
+const studentData = (n: string) => ({ full_name: `Student ${n}`, college: "Sample College", department: "Computer Science", year_of_study: "3rd Year", country_code: "+91", whatsapp_number: `98000000${n.charCodeAt(0) - 64}1` });
+
 async function main() {
   const db = scriptClient(TEST_DB);
   const admin = await db.adminUser.findFirstOrThrow({ where: { email: "e2e-super-admin@example.test" } });
@@ -18,7 +20,7 @@ async function main() {
   const day = (n: number) => new Date(new Date().toISOString().slice(0, 10) + "T00:00:00Z").getTime() + n * 86_400_000;
   const mk = (n: number, title: string, when: number, extra: Record<string, unknown> = {}) =>
     db.osfEpisodes.create({ data: { episode_number: n, title, event_date: new Date(when), event_time: "7:00 PM - 8:00 PM", presenter_name: "Sample Speaker", event_mode: "Online", ...extra } });
-  const up1 = await mk(9931, "Your First Open Source Contribution", day(7), { is_test: true, is_silent: true });
+  const up1 = await mk(9931, "Your First Open Source Contribution", day(7), { is_test: true, is_silent: true, zoom_meeting_id: "99999999999" });
   await mk(9932, "Reading real code, part 2", day(14), { is_active: false, is_silent: true });
   const p20 = await mk(9920, "Reading real code", new Date("2026-11-14").getTime());
   await mk(9919, "Git beyond commit", new Date("2026-11-14").getTime(), { archived_at: new Date("2026-11-20") });
@@ -26,9 +28,14 @@ async function main() {
   for (const [ep, names] of [[up1, ["A", "B", "C"]], [p20, ["A", "B", "C", "D", "E"]], [p18, ["A", "B"]]] as const) {
     for (const n of names) {
       const email = `student.${n.toLowerCase()}@ui-events.example.test`;
-      const c = await db.osfStudents.upsert({ where: { email }, update: {}, create: { email, full_name: `Student ${n}`, college: "Sample College" } });
-      const reg = await db.osfEpisodeRegistrations.create({ data: { student_id: c.id, episode_id: ep.id } });
-      if (ep === up1) await db.osfZoomRegistrationJobs.create({ data: { registration_id: reg.id, meeting_id: "99999999999", invitation_status: "failed", next_attempt_at: new Date("2099-01-01") } });
+      const c = await db.osfStudents.upsert({ where: { email }, update: studentData(n), create: { email, ...studentData(n) } });
+      const first = n === "A";
+      const reg = await db.osfEpisodeRegistrations.create({ data: { student_id: c.id, episode_id: ep.id, ...(ep === up1 && first ? { whatsapp_opt_in: true, whatsapp_consent_at: new Date(), whatsapp_notice_version: "v1", whatsapp_consent_number: "+919800000011" } : {}) } });
+      // Dashboard and Attendees fixtures: A is registered with Zoom, B is waiting, C failed.
+      if (ep === up1) {
+        const job = first ? { status: "registered", invitation_status: "zoom_managed" } : n === "B" ? {} : { invitation_status: "failed" };
+        await db.osfZoomRegistrationJobs.create({ data: { registration_id: reg.id, meeting_id: "99999999999", next_attempt_at: new Date("2099-01-01"), ...job } });
+      }
     }
   }
   await db.osfAttendanceSyncs.create({ data: { episode_id: p20.id, meeting_uuid: "ui-events-20", source: "test", report_complete: true } });
@@ -36,6 +43,6 @@ async function main() {
   const now = new Date();
   await db.session.create({ data: { id: createHash("sha256").update(token).digest("hex"), adminId: admin.id, mfaPassed: true, createdAt: now, lastSeenAt: now, expiresAt: new Date(now.getTime() + 3600_000) } });
   await db.$disconnect();
-  process.stdout.write(`TOKEN:${token}\n`);
+  process.stdout.write(`TOKEN:${token}\nEP:${up1.id}\n`);
 }
 main();
