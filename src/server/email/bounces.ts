@@ -25,7 +25,7 @@ const emails = (r: Recipient[] | undefined) => (Array.isArray(r) ? r.map((x) => 
  * set, checks the SNS signature (certificate fetched only from an amazonaws.com SNS address) and that the notice is from our own
  * topic. A permanent or undetermined bounce, or a complaint, puts the address on the suppression list so we never send to it
  * again; a temporary bounce (full mailbox) is only recorded. The invite email is marked Bounced so the admin sees it on Seats.
- * Delivery is at-least-once, so every step is safe to repeat. Other notice types are acknowledged (200).
+ * Delivery is at-least-once, so every step is safe to repeat. A Delivery notice marks a Super Admin test email Delivered. Other notice types are acknowledged (200).
  */
 export async function handleSesHook(i: SesHookInput): Promise<SesHookResult> {
   if (!i.topicArn) return { status: 503, body: { error: "Webhook is not configured" } };
@@ -68,6 +68,7 @@ export async function handleSesHook(i: SesHookInput): Promise<SesHookResult> {
   }
   const kind = ev.notificationType ?? ev.eventType;
   const messageId = typeof ev.mail?.messageId === "string" ? ev.mail.messageId : null;
+  if (kind === "Delivery" && messageId) await db.emailTest.updateMany({ where: { providerMessageId: messageId, status: "SENT" }, data: { status: "DELIVERED" } });
   if (kind === "Bounce") {
     const bounceType = typeof ev.bounce?.bounceType === "string" ? ev.bounce.bounceType.slice(0, 40) : "Undetermined";
     await record(messageId, emails(ev.bounce?.bouncedRecipients), bounceType, bounceType === "Transient" ? null : "BOUNCE");
@@ -78,6 +79,7 @@ export async function handleSesHook(i: SesHookInput): Promise<SesHookResult> {
 }
 
 async function record(messageId: string | null, addresses: string[], bounceType: string, suppress: "BOUNCE" | "COMPLAINT" | null) {
+  if (messageId) await db.emailTest.updateMany({ where: { providerMessageId: messageId }, data: bounceType === "Complaint" ? { status: "COMPLAINT", detail: "The receiver marked it as spam." } : { status: "BOUNCED", detail: `${bounceType} bounce: the address did not accept it.` } });
   if (suppress) {
     for (const a of addresses) await db.emailSuppression.upsert({ where: { emailKey: normaliseEmail(a) }, update: {}, create: { emailKey: normaliseEmail(a), reason: suppress, bounceType } });
   }

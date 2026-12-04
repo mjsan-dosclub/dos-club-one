@@ -463,4 +463,11 @@
 | SNB-05 | Complaint and undetermined | Both suppress the address | I |
 | SNB-06 | Never sent again | After a permanent bounce the sender refuses that address (any letter case); other addresses still send | I |
 | SNB-07 | Subscription and other notices | The confirmation is followed only to an SNS address; delivery and unknown notices are acknowledged | I |
+| SUP-01 | Blocked list | Newest first, counts by reason, search and reason filter, Load 20 more | I |
+| SUP-02 | Super Admin only | Admin, Viewer and College admin are refused for both list and remove | I |
+| SUP-03 | Remove an address | Email can go to it again, the removal is logged, a second remove says it is gone | I |
+| SUP-04 | Delivery test send | The fixed message goes to the receiver and is recorded Sent; a bad address is refused; a failed send shows a plain reason | I |
+| SUP-05 | Delivery test status | A Delivery notice makes it Delivered; a bounce or complaint makes it Bounced or Complaint | I |
+| SUP-06 | Delivery test limits | Super Admin only; at most 10 an hour | I |
+| DSC-09 | Blocked addresses screen | Renders for a Super Admin with the delivery test form, empty states and a screenshot docs/shots/email-suppressions-built.png (no canvas board exists, DC-159) | E |
 | DSC-08 | College import design | Computed styles of the built import equal board 85 at 1280px for steps 1, 2 and 3; screenshots docs/shots/85-built.png, 85-step2-built.png, 85-step3-built.png; the six imported students appear on Seats and invites | E |

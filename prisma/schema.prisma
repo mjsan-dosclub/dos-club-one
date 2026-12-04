@@ -1852,3 +1852,20 @@ model EmailSuppression {
   @@map("email_suppressions")
   @@schema("one")
 }
+
+/// A test email a Super Admin sent from the Blocked addresses page (DC-159) to check delivery. Status follows the SES notices:
+/// SENT (SES accepted it), DELIVERED, BOUNCED, COMPLAINT, or FAILED (not accepted; detail says why).
+model EmailTest {
+  id                String   @id @default(uuid())
+  toEmail           String
+  status            String
+  detail            String?
+  providerMessageId String?  @unique
+  sentById          String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([createdAt])
+  @@map("email_tests")
+  @@schema("one")
+}
