@@ -164,3 +164,4 @@
 - DC-133: boards 75 and 76 checked (DSH-03 passes; shots 75, 76). Differences: none measured on 75; 76 pills and columns fixed. Boards 69 to 74 have no built page yet.
 - DC-134: student Notifications to board 13 (DSNO-01 passes, shot docs/shots/13-built.png). Differences: Clear all, Dismiss and Open link are not on the board (behaviour kept).
 - DC-135: boards 77 and 78 (DSNA-01 passes, shots 77 and 78). Differences: Needs action tag, text Delete button and the Notification settings card are not on the board (kept).
+- DC-136: Masters boards 82 and 83 (DSM-01 passes, shots 82 and 83). Differences: card count and Download template button, help card below the table, no highlighted first row. Board 84 pending.

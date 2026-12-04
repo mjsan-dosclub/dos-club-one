@@ -116,6 +116,8 @@ export function MasterManager({ type, rows, editable }: { type: MasterType; rows
         )}
       </div>
 
+      <div className="ms-two">
+        <div>
       {rows.length === 0 ? (
         <div className="one-card ms-state"><div className="one-eyebrow">Empty</div><h3>No {label.plural.toLowerCase()} yet</h3><p>Add the first one, or import many from a CSV file.</p>{editable && <div style={{ marginTop: 12 }}><button type="button" className="one-btn" onClick={() => open()}>Add {label.singular.toLowerCase()}</button></div>}</div>
       ) : (
@@ -140,8 +142,8 @@ export function MasterManager({ type, rows, editable }: { type: MasterType; rows
               <div role="cell"><span className={`ms-pill ${r.isActive ? "ms-pill-on" : "ms-pill-off"}`}>{r.isActive ? "Active" : "Inactive"}</span></div>
               {editable && (
                 <div role="cell" className="ms-actions">
-                  <button type="button" className="one-btn one-btn-ghost" onClick={() => open(r)}>Edit</button>
-                  <button type="button" className="one-btn one-btn-ghost" aria-haspopup="menu" aria-expanded={menu === r.id} onClick={() => setMenu(menu === r.id ? null : r.id)}>More ▾</button>
+                  <button type="button" className="one-btn one-btn-ghost ms-edit" onClick={() => open(r)}>Edit</button>
+                  <button type="button" className="one-btn one-btn-ghost ms-more" aria-haspopup="menu" aria-expanded={menu === r.id} onClick={() => setMenu(menu === r.id ? null : r.id)}>More ▾</button>
                   {menu === r.id && (
                     <div className="ms-menu" role="menu">
                       <button type="button" role="menuitem" onClick={() => { setMenu(null); if (r.isActive) setConfirm({ kind: "deactivate", row: r }); else void setActive(r, true); }}>{r.isActive ? "Deactivate" : "Activate"}</button>
@@ -165,7 +167,7 @@ export function MasterManager({ type, rows, editable }: { type: MasterType; rows
           <label>Per page: <select className="one-input" style={{ width: "auto", display: "inline-block", minHeight: 32, padding: "0 8px" }} value={per} onChange={(e) => { setPer(Number(e.target.value)); setPage(1); }}>{PER_PAGE.map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
         </div>
       )}
-
+        </div>
       <section className="one-card ms-help" aria-labelledby="ms-fields"><div className="one-eyebrow" id="ms-fields">Fields by master</div><p className="one-help">What each master holds (the existing fields, unchanged)</p>
         <dl>
           <dt>Institutions</dt><dd>Name*, Short code, City, State, Academic partner (yes or no)</dd>
@@ -173,6 +175,7 @@ export function MasterManager({ type, rows, editable }: { type: MasterType; rows
           <dt>Departments</dt><dd>Name*, Short code (also used to match uploads), Aliases (separate with ;)</dd>
                               <dt>Student Statuses</dt><dd>Name*, Chip colour (from the fixed colour list), Counts as active (yes or no)</dd>
         </dl></section>
+      </div>
 
       <Drawer open={!!editing} onOpenChange={(o) => !o && setEditing(null)} title={editing?.id ? `Edit ${label.singular.toLowerCase()}` : `Add ${label.singular.toLowerCase()}`}>
         {editing && (

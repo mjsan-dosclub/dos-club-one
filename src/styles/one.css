@@ -933,3 +933,30 @@ a.rep-row:hover { background: var(--bg); }
 .inbox-card .inbox-group { margin: 0; padding: 10px 18px; font-family: var(--font-code); font-size: 11px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); background: var(--bg); border-bottom: 1px solid var(--one-border); }
 .inbox-row { display: flex; gap: 12px; align-items: flex-start; padding: 14px 18px; margin: 0; border-bottom: 1px solid var(--one-border); background: var(--surface); }
 .inbox-row .ops-bell-meta { margin: 0; }
+
+/* Masters (boards 82, 83) */
+.ms-cards { margin-bottom: 12px; }
+.ms-card { border-radius: 16px; box-shadow: none; gap: 0; }
+.ms-card-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.ms-card b { font-size: 24px; margin-top: 4px; }
+.ms-card-sub { font-family: var(--font-code); font-size: 11px; margin-top: 2px; }
+.ms-card.ms-card-on { background: var(--surface); border-color: var(--dos-primary-dark); box-shadow: 0 0 0 3px color-mix(in srgb, var(--dos-primary-dark) 13%, transparent); }
+.ms-card-on .ms-card-name { font-weight: 600; color: var(--dos-primary-dark); }
+.ms-linkcard { padding: 14px; margin-bottom: 20px; box-shadow: var(--one-shadow-card); }
+.ms-linkcard b { font-size: 14px; font-weight: 600; }
+.ms-linkcard p { font-size: 12.5px; }
+.ms-bar { gap: 12px; margin-bottom: 14px; }
+.ms-bar h2 { margin-bottom: 12px; }
+.ms-bar .ms-search { border-radius: 999px; padding: 10px 16px; min-height: 0; font-size: 13px; line-height: normal; }
+.ms-check { gap: 10px; font-size: 13.5px; color: var(--text); }
+.ms-two { display: block; } /* board 82 puts the field help beside the table; built has one more column than the board, so the table keeps the full width (DC-136) */
+.ms-table { overflow: hidden; border-radius: 18px; }
+.ms-th { border-radius: 0; }
+.ms-row[data-testid="master-row"] { padding-top: 13px; padding-bottom: 13px; }
+.ms-actions { gap: 14px; }
+.ms-actions .one-btn.ms-edit, .ms-actions .one-btn.ms-more { background: none; border: 0; padding: 0; height: auto; min-height: 0; font-size: 12.5px; font-weight: 600; letter-spacing: 0; color: var(--text); }
+.ms-actions .one-btn.ms-edit { color: var(--dos-primary-dark); }
+.ms-tabs { gap: 8px; margin-bottom: 16px; }
+.m-skills.ms .ms-tabs a:not(.ms-tab-on):not(.m-pills a) { padding: 9px 16px; background: var(--surface); color: var(--text); border: 1px solid var(--one-border); }
+.ms-tabs a { padding: 9px 16px; }
+.ms-tabs a.ms-tab-on { background: var(--one-green-tint); color: var(--dos-primary-dark); font-weight: 600; border-color: color-mix(in srgb, var(--dos-primary-dark) 40%, transparent); }
