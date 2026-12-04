@@ -4,19 +4,32 @@ import { deleteAllAction, deleteSelectedAction, sendPushAction, type PushState }
 
 export function SendForm() {
   const [state, run, pending] = useActionState<PushState, FormData>(sendPushAction, {});
+  const [len, setLen] = useState(0);
   return (
-    <form action={run} noValidate className="one-card" style={{ maxWidth: 760 }} aria-labelledby="send-h">
-      <h2 id="send-h" style={{ marginTop: 0 }}>Send push notification</h2>
-      <div className="one-field"><label htmlFor="push-title">Title <span aria-hidden="true">*</span></label><input id="push-title" name="title" className="one-input" maxLength={255} required autoComplete="off" /></div>
-      <div className="one-field">
-        <label htmlFor="push-url">Target URL</label>
-        <input id="push-url" name="url" className="one-input" maxLength={500} placeholder="/ or /register/episode-12" autoComplete="off" />
-        <div className="one-help">Optional. Where the notification opens on the website. Leave empty for the home page.</div>
+    <form action={run} noValidate className="ps-form" aria-labelledby="send-h">
+      <div className="ps-field">
+        <label className="ps-label" htmlFor="push-title">Notification title<span className="ps-req"> *</span></label>
+        <input id="push-title" name="title" className="ps-input" maxLength={255} required autoComplete="off" placeholder="e.g. EP 21 starts in 30 minutes" />
       </div>
-      <div className="one-field"><label htmlFor="push-body">Message <span aria-hidden="true">*</span></label><textarea id="push-body" name="body" className="one-input" rows={3} maxLength={1000} required style={{ padding: 14 }} /></div>
+      <div className="ps-field">
+        <label className="ps-label" htmlFor="push-body">Message body<span className="ps-req"> *</span></label>
+        <textarea id="push-body" name="body" className="ps-input" rows={1} maxLength={120} required placeholder="Notification message body..." onChange={(e) => setLen(e.target.value.length)} />
+        <div className="ps-count">{len} of 120</div>
+      </div>
+      <div className="ps-field">
+        <label className="ps-label" htmlFor="push-url">Target URL<span className="ps-opt"> optional</span></label>
+        <input id="push-url" name="url" className="ps-input" maxLength={500} placeholder="e.g. / or https://example.com" autoComplete="off" />
+      </div>
+      <div className="ps-warn">
+        <div className="ps-warn-mark" aria-hidden="true">!</div>
+        <div>
+          <div className="ps-warn-title">Check before sending</div>
+          <div className="ps-warn-text">Push cannot be recalled. Silent episodes stay silent unless you send this by hand.</div>
+        </div>
+      </div>
       {state.error && <div role="alert" className="one-error">{state.error}</div>}
       {state.ok && <div role="status" className="flash"><span className="flash-icon" aria-hidden="true">✓</span><span>{state.ok}</span></div>}
-      <div className="one-actions"><button className="one-btn" type="submit" disabled={pending}>{pending ? "Sending…" : "Send to all subscribers"}</button></div>
+      <button className="one-btn ps-btn" type="submit" disabled={pending}>{pending ? "Sending…" : "Send notification"}</button>
     </form>
   );
 }

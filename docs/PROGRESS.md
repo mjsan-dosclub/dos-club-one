@@ -244,3 +244,5 @@
 - Boards 30 and 30b built (DC-184, DSC-21, DSC-22, shots 30-board, 30-built, 30b-board, 30b-built). Differences: filter toolbar and pager sit between heading and table (kept, DC-183), so rows sit about 85px lower; shell menu lists differ from the board's (unbuilt screens); Enquiry trash title and `Confirmation` label (OQ-156, OQ-157); status form and thank-you status line kept below details (DC-184).
 
 - Board 35 built (DC-185, DSC-23, shots 35-board, 35-built). Differences: filter toolbar and pager sit above/under the table (kept, DC-183) so content sits about 77px lower; Published tick-box and Draft label extra (OQ-159); Delete tip and Cancel buttons in the confirmation (OQ-160); shell menu lists differ (unbuilt screens).
+
+- Board 36 built (DC-186, DSC-24, shots 36-board, 36-built). Differences: filter toolbar and pager sit inside the history card (kept, DC-183); Body column dropped and types read Automated/Manual (OQ-162); counters show real numbers; body limit 120 in the form only (OQ-161); Delete selected and Delete all stay below (extras); shell menu lists differ (unbuilt screens).

@@ -489,3 +489,4 @@
 | DSC-21 | Speaker pitches design | Computed styles of the built /pitches list, open details card, actions and thank-you dialog equal boards 30 at 1280px. | E |
 | DSC-22 | Enquiry trash design | Computed styles of the built /pitches/trash (tabs, table, Restore, Delete permanently dialog) equal board 30b at 1280px. | E |
 | DSC-23 | Tips design | Computed styles of the built /tips (New tip card, fields, table, Edit/Delete row, delete confirmation) equal board 35 at 1280px; Edit fills the form; Delete removes the tip. | E |
+| DSC-24 | Push notifications design | Computed styles of the built /push (counters, send card, warning, history table, empty state) equal board 36 at 1280px; the counter follows typing; an empty send is refused. | E |
