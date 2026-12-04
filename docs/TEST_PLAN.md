@@ -399,6 +399,12 @@
 | DSH-02 | Hackathons forms design | Computed styles of the built add, review, library and templates pages equal boards 62, 61b, 63 and 63b at 1280px | E |
 | DSH-03 | Hackathons reports and interests design | Computed styles of the built Member reports and Interest master pages equal boards 75 and 76 at 1280px | E |
 | DSNO-01 | Student Notifications design | Computed styles of the built student Notifications page equal board 13 at 1280px | E |
+| DSS-01 | Aha picks design | Computed styles of the built Find your zing page equal board 69 at 1280px; screenshot docs/shots/69-built.png | E |
+| DSS-02 | Find your team and Connect safely design | Computed styles equal boards 72 and 73 at 1280px; screenshots docs/shots/72-built.png, 73-built.png | E |
+| DSS-03 | Saved and alerts design | Computed styles equal board 74 at 1280px; screenshot docs/shots/74-built.png | E |
+| DSS-04 | Zing profile design | Computed styles equal board 70 at 1280px; screenshot docs/shots/70-built.png | E |
+| DSS-05 | Hackathon plan design | Computed styles equal board 71 at 1280px; screenshot docs/shots/71-built.png | E |
+| DSS-06 | Events, Certificates and Tips titles | h1 and subtitle styles equal boards 09, 11 and 12 at 1280px; screenshots docs/shots/09, 11, 12-built.png. Board 10 (event detail) is not covered: it needs an event, registration and recap in the OSF tables | E |
 | DSNA-01 | Super Admin notifications design | Computed styles of the built bell panel and the Notifications page equal boards 78 and 77 at 1280px | E |
 | DSM-01 | Masters design | Computed styles of the built Masters list and Degree links pages equal boards 82 and 83 at 1280px | E |
 | DSBK-01 | Bulk upload design, step 1 | Computed styles of the built Bulk upload Choose file page and its wrong-file card equal board 79 at 1280px | E |
