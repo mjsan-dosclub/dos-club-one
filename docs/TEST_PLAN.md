@@ -505,3 +505,5 @@
 | REN-08 | Home banner | Starts 30 days out; blue to 2 days, amber at 1 day and on the last day; none after the end. | U |
 | REN-09 | Grace | 7 days of grace after the last day, then ended. | U |
 | REN-10 | Year options | Years after the year at joining up to the 4th, plus Passed out. | U |
+| BIL-01 | Rate card row | The migration seeds one rate card row (Rs 1000, 2500, 5000, 25000; 3%; GST off); a second row is refused. | I |
+| BIL-02 | Claims and renewals tables | A master's claim starts under review with its card apart; deleting the member removes claim, card and renewals. | I |

@@ -256,3 +256,5 @@
 - Renewal step 1 built (DC-190, DSC-29, CBN-01 updated, shots 93-built, 96-built). Differences: Subscription page shows only the Waiting state without the Contact DOS Club button (OQ-169); other 96 states wait for step 6.
 
 - Renewal step 2 part 1 (DC-191, REN-01 to REN-10): pure rules in src/lib/renewal.ts with 10 unit tests passing. No UI yet (boards 94, 95 wait on OQ-174, OQ-175).
+
+- Renewal models added (DC-192, BIL-01, BIL-02): billing_settings, masters_claims, masters_claim_data, membership_renewals and migration 20261206130000_one_renewal. Tests pass on the local test database; owner must run prod:migrate.

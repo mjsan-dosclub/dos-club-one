@@ -762,6 +762,8 @@ model Member {
   certificateName            String?
   certificateNameConfirmedAt DateTime?
   certificates               Certificate[]
+  mastersClaims              MastersClaim[]
+  renewals                   MembershipRenewal[]
   passport                   PassportCard?
   nudges                     Nudge[]
   zing                       MemberZing?
@@ -1868,5 +1870,97 @@ model EmailTest {
 
   @@index([createdAt])
   @@map("email_tests")
+  @@schema("one")
+}
+
+// ───────────────────────── Renewal and billing (DC-160 to DC-165, DC-191) ─────────────────────────
+
+/// The one global rate card and receipt details (board 101). A single row, id 1. Prices are rupees for 52 weeks without GST; a saved change applies to new payments only.
+model BillingSettings {
+  id                  Int      @id @default(1)
+  studyingPrice       Int
+  passedUnderOnePrice Int
+  passedOverOnePrice  Int
+  corporatePrice      Int
+  gatewayPercent      Decimal  @db.Decimal(5, 2)
+  gstEnabled          Boolean  @default(false) // stored, no effect until on (DC-162)
+  gstin               String?
+  gstRate             Decimal? @db.Decimal(5, 2)
+  legalName           String?
+  address             String?
+  updatedBy           String?
+  updatedAt           DateTime @default(now()) @updatedAt
+
+  @@map("billing_settings")
+  @@schema("one")
+}
+
+enum ClaimStatus {
+  UNDER_REVIEW
+  APPROVED
+  NOT_APPROVED
+
+  @@schema("one")
+}
+
+/// A student's master's or other degree claim with the ID card (DC-161, DC-162). Only Super Admin sees the card; it is deleted when the membership expires.
+model MastersClaim {
+  id          String            @id @default(uuid())
+  memberId    String
+  member      Member            @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  degreeLevel String
+  status      ClaimStatus       @default(UNDER_REVIEW)
+  reason      String? // why it was not approved
+  fileName    String
+  mime        String
+  sizeBytes   Int
+  submittedAt DateTime          @default(now())
+  reviewedAt  DateTime?
+  reviewedBy  String? // AdminUser id
+  data        MastersClaimData?
+
+  @@index([memberId, submittedAt])
+  @@index([status, submittedAt])
+  @@map("masters_claims")
+  @@schema("one")
+}
+
+/// The ID card bytes, kept apart from the claim row like the Library files.
+model MastersClaimData {
+  claimId String       @id
+  claim   MastersClaim @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  bytes   Bytes
+
+  @@map("masters_claim_data")
+  @@schema("one")
+}
+
+enum RenewalStatus {
+  CONFIRMING
+  PAID
+  NOT_PAID
+  CANCELLED
+
+  @@schema("one")
+}
+
+/// One renewal payment of an individual member (board 95, 99). Price, charge and total are copied from the rate card at the time, so past payments never change.
+model MembershipRenewal {
+  id            String        @id @default(uuid())
+  memberId      String
+  member        Member        @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  termStart     DateTime      @db.Date
+  termEnd       DateTime      @db.Date // last active day
+  tier          String // STUDYING | UNDER_1Y | OVER_1Y | MASTERS
+  price         Decimal       @db.Decimal(10, 2)
+  gatewayCharge Decimal       @db.Decimal(10, 2)
+  total         Decimal       @db.Decimal(10, 2)
+  status        RenewalStatus @default(CONFIRMING)
+  reference     String? // the payment site's reference (OQ-174)
+  createdAt     DateTime      @default(now())
+  paidAt        DateTime?
+
+  @@index([memberId, createdAt])
+  @@map("membership_renewals")
   @@schema("one")
 }
