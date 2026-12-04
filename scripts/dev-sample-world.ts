@@ -27,7 +27,7 @@ async function main() {
   const member = await db.member.upsert({ where: { emailKey }, create: data, update: data });
 
   // 3. Skills areas and last Friday's attended session with its certificate (existing script).
-  execFileSync("npx", ["tsx", "scripts/dev-sample-student.ts", email, name], { stdio: "inherit", env: process.env });
+  execFileSync("npx", ["tsx", "--conditions=react-server", "scripts/dev-sample-student.ts", email, name], { stdio: "inherit", env: process.env });
 
   // 4. Events: a session next Friday the student is registered for, and a tip on the attended one.
   const contact = await db.osfStudents.findFirstOrThrow({ where: { email } });
