@@ -8,7 +8,7 @@ import { CropDialog } from "./crop-dialog";
 // The browser sends the cropped picture, the server checks the real file type and crops again to the exact shape. The form only sends this field when it changed.
 const MAX_MB = 10;
 
-export function ImageField({ name, label, hint, kind, current, error }: { name: string; label: string; hint: string; kind: ImageKind; current: string; error?: string }) {
+export function ImageField({ name, label, hint, kind, current, error, mark, placeholder }: { name: string; label: string; hint: string; kind: ImageKind; current: string; error?: string; mark?: React.ReactNode; placeholder?: string }) {
   const [value, setValue] = useState<string | null>(null); // null = unchanged
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
@@ -53,7 +53,7 @@ export function ImageField({ name, label, hint, kind, current, error }: { name: 
   const fileInput = <input id={`${name}-file`} ref={input} type="file" accept="image/jpeg,image/png,image/webp" className={shown ? "sr-only" : "ef-drop-input"} disabled={busy} onChange={(e) => choose(e.target.files?.[0])} />;
   return (
     <div className="one-field">
-      <label htmlFor={`${name}-file`}>{label}</label>
+      <label htmlFor={`${name}-file`}>{placeholder ? <>{hint}{mark}</> : label}</label>
       {value !== null && <input type="hidden" name={name} value={value} />}
       {shown ? (
         <div className="ef-drop ef-drop-has">
@@ -62,6 +62,11 @@ export function ImageField({ name, label, hint, kind, current, error }: { name: 
             <button type="button" className="one-btn one-btn-ghost" disabled={busy} onClick={() => input.current?.click()}>Change photo</button>
             <button type="button" className="one-btn one-btn-danger" disabled={busy} onClick={() => setValue("")}>Remove</button>
           </div>
+        </div>
+      ) : placeholder ? (
+        <div className={`cf-upload${over ? " ef-drop-over" : ""}`} onDragOver={() => setOver(true)} onDragLeave={() => setOver(false)} onDrop={() => setOver(false)}>
+          {fileInput}
+          <span aria-hidden="true">{placeholder}</span>
         </div>
       ) : (
         <div className={`ef-drop${over ? " ef-drop-over" : ""}`} onDragOver={() => setOver(true)} onDragLeave={() => setOver(false)} onDrop={() => setOver(false)}>

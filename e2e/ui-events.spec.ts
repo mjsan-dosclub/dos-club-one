@@ -96,3 +96,38 @@ test("DSC-11 Past events and Filters popover match boards 25 and 25b at 1280px",
   expect.soft(await style(page, ".pe-panel-actions .one-btn-link", ["color", "background-color"])).toEqual({ color: BLUE, "background-color": "rgba(0, 0, 0, 0)" });
   await page.screenshot({ path: "docs/shots/25b-built.png", fullPage: true });
 });
+
+test("DSC-12 Create event matches board 24 at 1280px", async ({ page }) => {
+  await page.goto("/events/new");
+  await expect(page.getByRole("heading", { level: 1, name: "Create event" })).toBeVisible();
+  expect.soft(await style(page, ".cf-head h1", ["font-size", "font-weight", "letter-spacing", "color"])).toEqual({ "font-size": "28px", "font-weight": "600", "letter-spacing": "-0.56px", color: INK });
+  expect.soft(await style(page, ".cf-head", ["margin-bottom"])).toEqual({ "margin-bottom": "18px" });
+  expect.soft(await style(page, ".cf-stack", ["row-gap", "max-width"])).toEqual({ "row-gap": "18px", "max-width": "900px" });
+  expect.soft(await style(page, ".cf-card", ["padding-top", "padding-left", "border-radius", "box-shadow", "border-top-color"])).toEqual({ "padding-top": "24px", "padding-left": "24px", "border-radius": "18px", "box-shadow": "rgba(16, 34, 43, 0.05) 0px 8px 24px 0px", "border-top-color": BORDER });
+  expect.soft(await style(page, ".cf-card h2", ["font-size", "font-weight"])).toEqual({ "font-size": "17px", "font-weight": "600" });
+  expect.soft(await style(page, ".cf-card > .one-sub", ["font-size", "color", "margin-top"])).toEqual({ "font-size": "13px", color: MUTED, "margin-top": "2px" });
+  expect.soft(await style(page, ".cf-body", ["margin-top", "row-gap"])).toEqual({ "margin-top": "16px", "row-gap": "16px" });
+  expect.soft(await style(page, ".cf-grid-13", ["column-gap"])).toEqual({ "column-gap": "16px" });
+  expect.soft(await style(page, ".cf-field label", ["font-size", "font-weight", "margin-bottom"])).toEqual({ "font-size": "13px", "font-weight": "600", "margin-bottom": "6px" });
+  expect.soft(await style(page, ".cf-req", ["color"])).toEqual({ color: "rgb(192, 57, 43)" });
+  expect.soft(await style(page, ".cf-opt", ["color", "font-weight"])).toEqual({ color: MUTED, "font-weight": "400" });
+  expect.soft(await style(page, "#title", ["font-size", "border-radius", "padding-top", "padding-left", "border-top-color", "background-color", "color"])).toEqual({ "font-size": "14px", "border-radius": "12px", "padding-top": "12px", "padding-left": "14px", "border-top-color": BORDER, "background-color": WHITE, color: INK });
+  expect.soft(await style(page, ".cf-help", ["font-size", "color", "margin-top"])).toEqual({ "font-size": "12px", color: MUTED, "margin-top": "5px" });
+  expect.soft(await style(page, ".cf-modes", ["column-gap"])).toEqual({ "column-gap": "10px" });
+  expect.soft(await style(page, ".cf-modes label", ["font-size", "letter-spacing", "padding-top", "padding-left", "border-radius", "color", "background-color"])).toEqual({ "font-size": "11px", "letter-spacing": "0.33px", "padding-top": "4px", "padding-left": "10px", "border-radius": "999px", color: GREEN, "background-color": GREEN_TINT });
+  expect.soft(await style(page, ".cf-modes label", ["color", "background-color"], 1)).toEqual({ color: MUTED, "background-color": CHIP });
+  expect.soft(await style(page, ".cf-grid3", ["column-gap"])).toEqual({ "column-gap": "16px" });
+  expect.soft(await style(page, ".cf-add", ["column-gap", "align-items"])).toEqual({ "column-gap": "10px", "align-items": "flex-end" });
+  expect.soft(await style(page, ".cf-add-btn", [...BTN_KEYS, "margin-bottom"])).toEqual({ ...BTN, "margin-bottom": "22px" });
+  expect.soft(await style(page, ".cf-points legend", ["font-size", "font-weight"])).toEqual({ "font-size": "12.5px", "font-weight": "600" });
+  expect.soft(await style(page, ".cf-point-input", ["font-size", "border-radius", "padding-top", "padding-left"])).toEqual({ "font-size": "13.5px", "border-radius": "12px", "padding-top": "10px", "padding-left": "14px" });
+  expect.soft(await style(page, ".cf-cert", ["border-top-width", "border-top-color", "border-radius", "padding-top", "background-color"])).toEqual({ "border-top-width": "2px", "border-top-color": GREEN, "border-radius": "18px", "padding-top": "22px", "background-color": GREEN_TINT });
+  expect.soft(await style(page, ".cf-cert-body", ["margin-top", "row-gap"])).toEqual({ "margin-top": "10px", "row-gap": "12px" });
+  expect.soft(await style(page, ".cf-cert-line", ["font-size", "color"])).toEqual({ "font-size": "12.5px", color: MUTED });
+  expect.soft(await style(page, ".cf-check", ["font-size", "color", "column-gap"])).toEqual({ "font-size": "13px", color: INK, "column-gap": "10px" });
+  expect.soft(await style(page, ".cf-check input", ["width", "height", "border-top-width", "border-top-color", "border-radius", "margin-top"])).toEqual({ width: "16px", height: "16px", "border-top-width": "1px", "border-top-color": MUTED, "border-radius": "4px", "margin-top": "1px" });
+  expect.soft(await style(page, ".cf-foot", ["column-gap"])).toEqual({ "column-gap": "10px" });
+  expect.soft(await style(page, ".cf-foot .one-btn", [...BTN_KEYS, "background-color", "color"])).toEqual({ ...BTN, "background-color": GREEN, color: WHITE });
+  expect.soft(await style(page, ".cf-foot .one-btn", [...BTN_KEYS, "background-color", "color"], 1)).toEqual({ ...BTN, "background-color": WHITE, color: INK });
+  await page.screenshot({ path: "docs/shots/24-built.png", fullPage: true });
+});
