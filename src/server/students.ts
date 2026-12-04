@@ -85,7 +85,7 @@ function toRow(s: ListRecord): StudentRow {
     fullName: s.fullName,
     email: s.email,
     phone: s.phone,
-    institution: s.institution.name,
+    institution: s.institution?.name ?? "",
     department: s.department.name,
     degree: s.degree.name,
     graduationYear: s.graduationYear,
@@ -127,7 +127,7 @@ export async function getStudent(id: string, viewer: SessionAdmin) {
     gender: s.gender,
     dateOfBirth: s.dateOfBirth?.toISOString().slice(0, 10) ?? null,
     institutionId: s.institutionId,
-    institution: s.institution.name,
+    institution: s.institution?.name ?? "",
     degreeId: s.degreeId,
     degree: s.degree.name,
     departmentId: s.departmentId,
@@ -151,7 +151,7 @@ export async function getStudent(id: string, viewer: SessionAdmin) {
 }
 
 /** Masters must exist; new values must be active. Unchanged (already-linked) inactive values are allowed (MST-03). */
-async function assertMasters(d: StudentData, existing?: Pick<StudentData, "institutionId" | "degreeId" | "departmentId" | "statusId"> & { targetRoleId?: string | null }) {
+async function assertMasters(d: StudentData, existing?: Pick<StudentData, "degreeId" | "departmentId" | "statusId"> & { institutionId?: string | null; targetRoleId?: string | null }) {
   const checks: [string, string | undefined, () => Promise<{ isActive: boolean } | null>, string | null | undefined][] = [
     ["institutionId", d.institutionId, () => db.institution.findUnique({ where: { id: d.institutionId }, select: { isActive: true } }), existing?.institutionId],
     ["degreeId", d.degreeId, () => db.degree.findUnique({ where: { id: d.degreeId }, select: { isActive: true } }), existing?.degreeId],

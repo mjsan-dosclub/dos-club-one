@@ -401,3 +401,4 @@
 | DSNA-01 | Super Admin notifications design | Computed styles of the built bell panel and the Notifications page equal boards 78 and 77 at 1280px | E |
 | DSM-01 | Masters design | Computed styles of the built Masters list and Degree links pages equal boards 82 and 83 at 1280px | E |
 | MST-13 | No Institutions master card | The Masters overview never lists Institutions, while the institutions API and table still work for student records | I |
+| STC-01 | Student chapter column | A student can be saved with a chapter and no institution; a missing chapter is refused; an institution-only student still saves until the contract step | I |

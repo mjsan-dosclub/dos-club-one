@@ -189,7 +189,8 @@ model Student {
   phone                 String                  @unique
   gender                Gender?
   dateOfBirth           DateTime?               @db.Date
-  institutionId         String
+  institutionId         String? // DC-140: being removed; students map to a chapter now
+  chapterId             String? // DC-140: required after the backfill (contract step)
   degreeId              String
   departmentId          String
   yearOfStudy           Int?
@@ -209,7 +210,8 @@ model Student {
   updatedById           String?
   deletedAt             DateTime?
   deletedById           String?
-  institution           Institution             @relation(fields: [institutionId], references: [id])
+  institution           Institution?            @relation(fields: [institutionId], references: [id])
+  chapter               Chapter?                @relation(fields: [chapterId], references: [id])
   degree                Degree                  @relation(fields: [degreeId], references: [id])
   department            Department              @relation(fields: [departmentId], references: [id])
   status                StudentStatus           @relation(fields: [statusId], references: [id])
@@ -230,6 +232,7 @@ model Student {
   @@index([deletedAt])
   @@index([fullName])
   @@index([institutionId])
+  @@index([chapterId])
   @@index([departmentId])
   @@index([degreeId])
   @@index([statusId])
@@ -887,6 +890,7 @@ model Chapter {
   suspendedAt  DateTime? // set while a Super Admin has suspended the chapter (DC-025); students and the college admin are blocked
   deletedAt    DateTime? // soft delete into the Recycle bin (DC-025); only an empty chapter can be deleted
   members      Member[]
+  students     Student[]
   admins       ChapterAdmin[]
   libraryFiles LibraryFile[]
 

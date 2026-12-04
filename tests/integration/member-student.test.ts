@@ -30,7 +30,7 @@ describe("Skills record for a One student (DC-072, option A)", () => {
     const s = await db.student.findUniqueOrThrow({ where: { id: a }, include: { institution: true } });
     expect(s).toMatchObject({ fullName: "Asha Test", email: "asha@college.example.test", phone: "9000012345", graduationYear: 2029, yearOfStudy: 2 });
     expect(s.studentCode).toMatch(/^DOS-\d{4}-\d{5}$/);
-    expect(s.institution.name).toBe("Sample College");
+    expect(s.institution?.name).toBe("Sample College");
     expect(await db.student.count()).toBe(1);
     expect((await db.member.findUniqueOrThrow({ where: { id: m.id } })).studentId).toBe(a);
   });

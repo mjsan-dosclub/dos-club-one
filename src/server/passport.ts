@@ -103,7 +103,7 @@ export async function getPassport(memberId: string, now = new Date()) {
     issuedAt: card.issuedAt.toISOString(),
     header: {
       name: m.certificateName ?? m.name,
-      college: student?.institution.name ?? m.college ?? null,
+      college: student?.institution?.name ?? m.college ?? null,
       degree: student?.degree.name ?? null,
       department: student?.department.name ?? null,
       year: m.yearOfStudy ?? null,

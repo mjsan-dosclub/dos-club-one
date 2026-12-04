@@ -93,7 +93,7 @@ export async function getProfile(studentId: string) {
   return {
     student: {
       id: s.id, studentCode: s.studentCode, fullName: s.fullName, email: s.email, phone: s.phone,
-      institution: s.institution.name, degree: s.degree.name, department: s.department.name, graduationYear: s.graduationYear,
+      institution: s.institution?.name ?? "", degree: s.degree.name, department: s.department.name, graduationYear: s.graduationYear,
     },
     personal: { gender: s.gender, dateOfBirth: day(s.dateOfBirth), city: s.city, state: s.state, hometown: pr?.hometown ?? null, languages },
     about: { headline: pr?.headline ?? null, summary: pr?.summary ?? null },

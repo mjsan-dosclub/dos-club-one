@@ -95,7 +95,7 @@ export async function getProgram(id: string) {
     },
     assignments: p.assignments.map((a) => ({
       id: a.id, status: a.status, assignedAt: a.assignedAt.toISOString(),
-      student: { id: a.student.id, studentCode: a.student.studentCode, fullName: a.student.fullName, email: a.student.email, institution: a.student.institution.name, partner: a.student.institution.isPartner, activated: !!a.student.portalUser },
+      student: { id: a.student.id, studentCode: a.student.studentCode, fullName: a.student.fullName, email: a.student.email, institution: a.student.institution?.name ?? "", partner: a.student.institution?.isPartner ?? false, activated: !!a.student.portalUser },
       grid: weekGrid(p.startDate, weeks, a.reports, now),
       reports: a.reports.map((r) => ({ ...r, submittedAt: r.submittedAt.toISOString(), reviewedAt: r.reviewedAt?.toISOString() ?? null })),
     })),
@@ -223,5 +223,5 @@ export async function assignCandidates(programId: string, q: string, partnerOnly
     take: 50,
     select: { id: true, studentCode: true, fullName: true, institution: { select: { name: true, isPartner: true } }, portalUser: { select: { id: true } } },
   });
-  return rows.map((r) => ({ id: r.id, studentCode: r.studentCode, fullName: r.fullName, institution: r.institution.name, partner: r.institution.isPartner, activated: !!r.portalUser, assigned: assigned.has(r.id) }));
+  return rows.map((r) => ({ id: r.id, studentCode: r.studentCode, fullName: r.fullName, institution: r.institution?.name ?? "", partner: r.institution?.isPartner ?? false, activated: !!r.portalUser, assigned: assigned.has(r.id) }));
 }

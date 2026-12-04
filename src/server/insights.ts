@@ -84,7 +84,7 @@ export async function insights(f: InsightFilter = {}) {
   const cats = new Map<number, string>();
   const cells = new Map<string, { met: number; n: number }>();
   for (const e of evaluated) {
-    insts.set(e.s.institutionId, e.s.institution.name);
+    if (e.s.institutionId && e.s.institution) insts.set(e.s.institutionId, e.s.institution.name);
     for (const r of e.required) {
       cats.set(r.category.id, r.category.name);
       const row = e.gap.rows.find((x) => x.code === r.code)!;
@@ -132,7 +132,7 @@ export async function readyList(f: InsightFilter & { roleId?: string; level?: "r
   return evaluated
     .filter((e) => e.role && want.includes(e.gap.readiness) && (!f.roleId || e.role.id === f.roleId))
     .map((e) => ({
-      id: e.s.id, studentCode: e.s.studentCode, fullName: e.s.fullName, institution: e.s.institution.name,
+      id: e.s.id, studentCode: e.s.studentCode, fullName: e.s.fullName, institution: e.s.institution?.name ?? "",
       role: e.role!.name, readiness: e.gap.readiness, met: e.gap.met, total: e.gap.total, verified: e.gap.rows.filter((r) => r.source === "verified").length, completeness: e.completeness,
     }))
     .sort((a, b) => (a.readiness === b.readiness ? b.met / b.total - a.met / a.total : a.readiness === "ready" ? -1 : 1) || a.fullName.localeCompare(b.fullName));

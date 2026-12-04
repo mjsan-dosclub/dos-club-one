@@ -23,7 +23,7 @@ export async function dashboardStats() {
   return {
     total,
     active: activeCount,
-    byInstitution: byInstitution.map((b) => ({ label: il.get(b.institutionId) ?? "?", count: b._count })).sort((a, b) => b.count - a.count),
+    byInstitution: byInstitution.map((b) => ({ label: il.get(b.institutionId ?? "") ?? "?", count: b._count })).sort((a, b) => b.count - a.count),
     byStatus: byStatus.map((b) => ({ label: sl.get(b.statusId)?.name ?? "?", color: sl.get(b.statusId)?.color ?? null, count: b._count })).sort((a, b) => b.count - a.count),
     recentUploads: recentUploads.map((u) => ({ ...u, createdAt: u.createdAt.toISOString() })),
     recentActivity: recentActivity.map((a) => ({ id: a.id.toString(), action: a.action, entity: a.entity, createdAt: a.createdAt.toISOString(), actor: a.actorId ? (a.actorId.startsWith("student:") ? "Student (self-service)" : (nameOf.get(a.actorId) ?? "Unknown")) : "System" })),
