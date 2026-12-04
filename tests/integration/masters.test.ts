@@ -48,10 +48,12 @@ describe("Master tables", () => {
     expect(dept.inUse).toBeLessThanOrEqual(dept.total);
     expect(o.map((x) => x.type)).toEqual(["degrees", "departments", "statuses"]);
   });
-  it("MST-13 the overview has no Institutions card, but the institutions table still works for student records", async () => {
+  it("MST-13 there is no Institutions master: the overview lacks it and its API, import and template are refused (DC-140)", async () => {
     await seedMasters();
     expect((await masterOverview()).some((x) => (x.type as string) === "institutions")).toBe(false);
-    expect(await db.institution.count()).toBeGreaterThanOrEqual(1);
+    const { cookie } = await signedIn("ADMIN");
+    expect((await call(mastersPOST, { body: { name: "X" }, cookie, params: { type: "institutions" } })).status).toBeGreaterThanOrEqual(400);
+    expect((await call(templateGET, { cookie, params: { type: "institutions" } })).status).toBe(404);
   });
   it("MST-03 a deactivated value is hidden from new-student options but kept for existing records", async () => {
     const m = await seedMasters();
@@ -91,16 +93,17 @@ describe("Master tables", () => {
 
   it("MST-07 master CSV import: 20 valid + 2 duplicates → preview flags 2, confirm imports 20", async () => {
     const { cookie } = await signedIn("ADMIN");
-    await call(mastersPOST, { body: { name: "Existing College" }, cookie, params: { type: "institutions" } });
-    const rows = Array.from({ length: 20 }, (_, i) => `College ${String.fromCharCode(65 + i)},C${i},Chennai,Tamil Nadu,yes`);
-    const csv = ["name,short_code,city,state,is_partner", ...rows, "existing college,,,,", "College A,,,,"].join("\n");
-    const preview = await call(importPOST, { form: csvForm("inst.csv", csv, true), cookie, params: { type: "institutions" } });
+    await call(mastersPOST, { body: { name: "Existing Department", aliases: [] }, cookie, params: { type: "departments" } });
+    const before = await db.department.count();
+    const rows = Array.from({ length: 20 }, (_, i) => `Department ${String.fromCharCode(65 + i)},D${i},`);
+    const csv = ["name,short_code,aliases", ...rows, "existing department,,", "Department A,,"].join("\n");
+    const preview = await call(importPOST, { form: csvForm("dept.csv", csv, true), cookie, params: { type: "departments" } });
     expect(preview.status).toBe(200);
     expect(preview.json.summary).toMatchObject({ total: 22, valid: 20, duplicates: 2, errors: 0 });
-    expect(await db.institution.count()).toBe(1); // dry run wrote nothing
-    const done = await call(importPOST, { form: csvForm("inst.csv", csv, false), cookie, params: { type: "institutions" } });
+    expect(await db.department.count()).toBe(before); // dry run wrote nothing
+    const done = await call(importPOST, { form: csvForm("dept.csv", csv, false), cookie, params: { type: "departments" } });
     expect((done.json.summary as { imported: number }).imported).toBe(20);
-    expect(await db.institution.count()).toBe(21);
+    expect(await db.department.count()).toBe(before + 20);
   });
 
   it("MST-12 student statuses have no bulk import or template; the other masters do", async () => {
@@ -108,13 +111,13 @@ describe("Master tables", () => {
     const csv = "name\nOn Hold";
     expect((await call(importPOST, { form: csvForm("s.csv", csv, true), cookie, params: { type: "statuses" } })).status).toBe(404);
     expect((await call(templateGET, { cookie, params: { type: "statuses" } })).status).toBe(404);
-    for (const type of ["institutions", "degrees", "departments"]) expect((await call(templateGET, { cookie, params: { type } })).status).toBe(200);
+    for (const type of ["degrees", "departments"]) expect((await call(templateGET, { cookie, params: { type } })).status).toBe(200);
   });
 
   it("MST-08 master CSV with 1,001 rows is rejected", async () => {
     const { cookie } = await signedIn("ADMIN");
-    const csv = ["name", ...Array.from({ length: 1001 }, (_, i) => `College ${i}`)].join("\n");
-    const r = await call(importPOST, { form: csvForm("colleges.csv", csv, true), cookie, params: { type: "institutions" } });
+    const csv = ["name", ...Array.from({ length: 1001 }, (_, i) => `Department ${i}`)].join("\n");
+    const r = await call(importPOST, { form: csvForm("departments.csv", csv, true), cookie, params: { type: "departments" } });
     expect(r.status).toBe(400);
     expect(String(r.json.error)).toMatch(/1,000/);
   });
@@ -122,7 +125,7 @@ describe("Master tables", () => {
   it("MST-10 Viewer can't create or edit masters", async () => {
     const m = await seedMasters();
     const { cookie } = await signedIn("VIEWER");
-    expect((await call(mastersPOST, { body: { name: "X" }, cookie, params: { type: "institutions" } })).status).toBe(403);
-    expect((await call(masterPATCH, { method: "PATCH", body: { isActive: false }, cookie, params: { type: "institutions", id: m.inst.id } })).status).toBe(403);
+    expect((await call(mastersPOST, { body: { name: "X", aliases: [] }, cookie, params: { type: "departments" } })).status).toBe(403);
+    expect((await call(masterPATCH, { method: "PATCH", body: { isActive: false }, cookie, params: { type: "departments", id: m.ece.id } })).status).toBe(403);
   });
 });

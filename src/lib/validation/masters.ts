@@ -1,11 +1,10 @@
 import { z } from "zod";
 import { cleanText } from "@/lib/normalize";
 
-export const MASTER_TYPES = ["institutions", "degrees", "departments", "statuses"] as const;
+export const MASTER_TYPES = ["degrees", "departments", "statuses"] as const;
 export type MasterType = (typeof MASTER_TYPES)[number];
 
 export const MASTER_LABELS: Record<MasterType, { plural: string; singular: string }> = {
-  institutions: { plural: "Institutions", singular: "Institution" },
   degrees: { plural: "Degrees", singular: "Degree" },
   departments: { plural: "Departments", singular: "Department" },
   statuses: { plural: "Student Statuses", singular: "Status" },
@@ -24,7 +23,6 @@ const bool = z.preprocess((v) => {
 }, z.boolean({ error: "Use yes/no" }).optional());
 
 export const masterSchemas = {
-  institutions: z.object({ name, shortCode: optText(20), city: optText(80), state: optText(80), isPartner: bool }).strict(),
   degrees: z
     .object({
       name,

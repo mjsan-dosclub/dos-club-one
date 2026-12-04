@@ -13,13 +13,6 @@ import type { MasterRow } from "@/server/masters";
 type FieldDef = { key: string; label: string; kind?: "text" | "bool" | "select" | "date" | "number" | "list"; options?: string[]; required?: boolean; hint?: string };
 
 const FIELDS: Record<MasterType, FieldDef[]> = {
-  institutions: [
-    { key: "name", label: "Name", required: true },
-    { key: "shortCode", label: "Short code" },
-    { key: "city", label: "City" },
-    { key: "state", label: "State" },
-    { key: "isPartner", label: "Academic partner", kind: "bool", hint: "Partner-college students get priority for international internships: they're listed first and badged when you assign students." },
-  ],
   degrees: [
     { key: "name", label: "Name", required: true, hint: "e.g. B.E., B.Tech, MCA" },
     { key: "level", label: "Level", kind: "select", options: ["UG", "PG", "DIPLOMA"], required: true },
@@ -44,13 +37,13 @@ function display(v: unknown) {
 }
 
 const PER_PAGE = [10, 25, 50];
-const COLS: Record<MasterType, string> = { institutions: ".4fr 2fr .7fr 1fr 1fr .8fr .7fr .8fr 1.2fr", degrees: ".4fr 2fr 1fr .7fr .8fr 1.2fr", departments: ".4fr 2fr .8fr 2fr .7fr .8fr 1.2fr", statuses: ".4fr 2fr 1fr 1fr .7fr .8fr 1.2fr" };
+const COLS: Record<MasterType, string> = { degrees: ".4fr 2fr 1fr .7fr .8fr 1.2fr", departments: ".4fr 2fr .8fr 2fr .7fr .8fr 1.2fr", statuses: ".4fr 2fr 1fr 1fr .7fr .8fr 1.2fr" };
 
 export function MasterManager({ type, rows, editable }: { type: MasterType; rows: MasterRow[]; editable: boolean }) {
   const router = useRouter();
   const toast = useToast();
   const label = MASTER_LABELS[type];
-  const defs = type === "institutions" ? FIELDS.institutions : FIELDS[type];
+  const defs = FIELDS[type];
   const [editing, setEditing] = useState<null | { id?: string; row?: MasterRow; values: Record<string, unknown> }>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -135,7 +128,7 @@ export function MasterManager({ type, rows, editable }: { type: MasterType; rows
               <div role="cell">{(cur - 1) * per + i + 1}</div>
               {defs.map((d) => (
                 <div key={d.key} role="cell" style={d.key === "name" || d.key === "batchCode" ? { fontWeight: 600 } : undefined}>
-                  {d.key === "color" && r.fields.color ? <StatusChip name={String(r.fields.color)} color={String(r.fields.color)} /> : d.kind === "bool" ? <span className={`ms-pill ${r.fields[d.key] ? "ms-pill-yes" : "ms-pill-off"}`}>{r.fields[d.key] ? (d.key === "isPartner" ? "Partner" : "Yes") : "No"}</span> : display(r.fields[d.key])}
+                  {d.key === "color" && r.fields.color ? <StatusChip name={String(r.fields.color)} color={String(r.fields.color)} /> : d.kind === "bool" ? <span className={`ms-pill ${r.fields[d.key] ? "ms-pill-yes" : "ms-pill-off"}`}>{r.fields[d.key] ? "Yes" : "No"}</span> : display(r.fields[d.key])}
                 </div>
               ))}
               <div role="cell">{r.usage}</div>

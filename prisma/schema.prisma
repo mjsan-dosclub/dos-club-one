@@ -88,23 +88,6 @@ model RateLimit {
 
 // ───────────────────────── Master tables ─────────────────────────
 
-model Institution {
-  id        String    @id @default(uuid())
-  name      String
-  nameKey   String    @unique // lower(trim(collapse(name)))
-  shortCode String?
-  city      String?
-  state     String?
-  isPartner Boolean   @default(false)
-  isActive  Boolean   @default(true)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  students  Student[]
-
-  @@map("institutions")
-  @@schema("public")
-}
-
 enum DegreeLevel {
   UG
   PG
@@ -189,8 +172,7 @@ model Student {
   phone                 String                  @unique
   gender                Gender?
   dateOfBirth           DateTime?               @db.Date
-  institutionId         String? // DC-140: being removed; students map to a chapter now
-  chapterId             String? // DC-140: required after the backfill (contract step)
+  chapterId             String // DC-140: every student belongs to a chapter
   degreeId              String
   departmentId          String
   yearOfStudy           Int?
@@ -210,8 +192,7 @@ model Student {
   updatedById           String?
   deletedAt             DateTime?
   deletedById           String?
-  institution           Institution?            @relation(fields: [institutionId], references: [id])
-  chapter               Chapter?                @relation(fields: [chapterId], references: [id])
+  chapter               Chapter                 @relation(fields: [chapterId], references: [id])
   degree                Degree                  @relation(fields: [degreeId], references: [id])
   department            Department              @relation(fields: [departmentId], references: [id])
   status                StudentStatus           @relation(fields: [statusId], references: [id])
@@ -231,7 +212,6 @@ model Student {
 
   @@index([deletedAt])
   @@index([fullName])
-  @@index([institutionId])
   @@index([chapterId])
   @@index([departmentId])
   @@index([degreeId])

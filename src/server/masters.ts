@@ -21,11 +21,6 @@ export async function listMaster(type: MasterType, opts: { activeOnly?: boolean 
   const where = opts.activeOnly ? { isActive: true } : {};
   const usage = { _count: { select: { students: { where: { deletedAt: null } } } } } as const;
   switch (type) {
-    case "institutions":
-      return (await db.institution.findMany({ where, orderBy: { name: "asc" }, include: usage })).map((r) => ({
-        id: r.id, label: r.name, isActive: r.isActive, usage: r._count.students,
-        fields: { name: r.name, shortCode: r.shortCode, city: r.city, state: r.state, isPartner: r.isPartner },
-      }));
     case "degrees":
       return (await db.degree.findMany({ where, orderBy: { name: "asc" }, include: usage })).map((r) => ({
         id: r.id, label: r.name, isActive: r.isActive, usage: r._count.students, fields: { name: r.name, level: r.level },
@@ -46,27 +41,24 @@ export async function listMaster(type: MasterType, opts: { activeOnly?: boolean 
 /** The three master cards shown in Masters (board 82): how many values each has and how many are in use by a student record. */
 export async function masterOverview(): Promise<{ type: MasterType; total: number; inUse: number }[]> {
   const used = { students: { some: { deletedAt: null } } };
-  const [i, d, p, s] = await Promise.all([
-    Promise.all([db.institution.count(), db.institution.count({ where: used })]),
+  const [d, p, s] = await Promise.all([
     Promise.all([db.degree.count(), db.degree.count({ where: used })]),
     Promise.all([db.department.count(), db.department.count({ where: used })]),
     Promise.all([db.studentStatus.count(), db.studentStatus.count({ where: used })]),
   ]);
-  return (["institutions", "degrees", "departments", "statuses"] as const).map((type, k) => ({ type, total: [i, d, p, s][k]![0], inUse: [i, d, p, s][k]![1] })).filter((o) => o.type !== "institutions"); // no Institutions card (DC-137)
+  return (["degrees", "departments", "statuses"] as const).map((type, k) => ({ type, total: [d, p, s][k]![0], inUse: [d, p, s][k]![1] }));
 }
 
 /** Active options for dropdowns (MST-03), plus any extra ids so existing records still show their (inactive) value. */
 export async function masterOptions(includeIds: string[] = []) {
   const w = { OR: [{ isActive: true }, { id: { in: includeIds } }] };
-  const [institutions, chapters, degrees, departments, statuses] = await Promise.all([
-    db.institution.findMany({ where: w, orderBy: { name: "asc" }, select: { id: true, name: true, isActive: true } }),
+  const [chapters, degrees, departments, statuses] = await Promise.all([
     db.chapter.findMany({ where: { deletedAt: null }, orderBy: [{ kind: "desc" }, { name: "asc" }], select: { id: true, name: true, suspendedAt: true } }),
     db.degree.findMany({ where: w, orderBy: { name: "asc" }, select: { id: true, name: true, isActive: true } }),
     db.department.findMany({ where: w, orderBy: { name: "asc" }, select: { id: true, name: true, isActive: true } }),
     db.studentStatus.findMany({ where: w, orderBy: { name: "asc" }, select: { id: true, name: true, isActive: true, isDefault: true, color: true } }),
   ]);
   return {
-    institutions: institutions.map((r) => ({ id: r.id, label: r.name, isActive: r.isActive })),
     chapters: chapters.map((r) => ({ id: r.id, label: r.name, isActive: !r.suspendedAt })), // DC-140: what students are mapped to
     degrees: degrees.map((r) => ({ id: r.id, label: r.name, isActive: r.isActive })),
     departments: departments.map((r) => ({ id: r.id, label: r.name, isActive: r.isActive })),
@@ -82,8 +74,7 @@ function duplicate(label: string): never {
 async function assertUnique(type: MasterType, key: string, exceptId?: string) {
   const not = exceptId ? { id: { not: exceptId } } : {};
   const hit =
-    type === "institutions" ? await db.institution.findFirst({ where: { nameKey: key, ...not } })
-    : type === "degrees" ? await db.degree.findFirst({ where: { nameKey: key, ...not } })
+    type === "degrees" ? await db.degree.findFirst({ where: { nameKey: key, ...not } })
     : type === "departments" ? await db.department.findFirst({ where: { nameKey: key, ...not } })
     : await db.studentStatus.findFirst({ where: { nameKey: key, ...not } });
   if (hit) duplicate("A value with this name");
@@ -121,10 +112,6 @@ type Tx = Parameters<Parameters<typeof db.$transaction>[0]>[0];
 
 async function insert<T extends MasterType>(tx: Tx, type: T, data: MasterInput<T>, key: string): Promise<string> {
   switch (type) {
-    case "institutions": {
-      const d = data as MasterInput<"institutions">;
-      return (await tx.institution.create({ data: { name: d.name, nameKey: key, shortCode: d.shortCode, city: d.city, state: d.state, isPartner: d.isPartner ?? false } })).id;
-    }
     case "degrees": {
       const d = data as MasterInput<"degrees">;
       return (await tx.degree.create({ data: { name: d.name, nameKey: key, level: d.level } })).id;
@@ -149,11 +136,6 @@ export async function updateMaster<T extends MasterType>(type: T, id: string, ra
   if (type === "departments") await assertAliasesFree((data as MasterInput<"departments">).aliases, id, key);
   await db.$transaction(async (tx) => {
     switch (type) {
-      case "institutions": {
-        const d = data as MasterInput<"institutions">;
-        await tx.institution.update({ where: { id }, data: { name: d.name, nameKey: key, shortCode: d.shortCode ?? null, city: d.city ?? null, state: d.state ?? null, isPartner: d.isPartner ?? false } });
-        break;
-      }
       case "degrees": {
         const d = data as MasterInput<"degrees">;
         await tx.degree.update({ where: { id }, data: { name: d.name, nameKey: key, level: d.level } });
@@ -181,8 +163,7 @@ export async function setMasterActive(type: MasterType, id: string, isActive: bo
   if (!isActive && type === "statuses" && row.fields.isDefault) throw new HttpError(400, "The default status can't be deactivated");
   const data = { isActive };
   await db.$transaction(async (tx) => {
-    if (type === "institutions") await tx.institution.update({ where: { id }, data });
-    else if (type === "degrees") await tx.degree.update({ where: { id }, data });
+    if (type === "degrees") await tx.degree.update({ where: { id }, data });
     else if (type === "departments") await tx.department.update({ where: { id }, data });
     else await tx.studentStatus.update({ where: { id }, data });
     await audit(tx, { actorId: actor.id, action: isActive ? "master.activate" : "master.deactivate", entity: `master:${type}`, entityId: id, before: { isActive: row.isActive }, after: data, ip: meta.ip, userAgent: meta.userAgent });
@@ -193,14 +174,13 @@ export async function setMasterActive(type: MasterType, id: string, isActive: bo
 export async function deleteMaster(type: MasterType, id: string, actor: SessionAdmin, meta: Meta) {
   const row = (await listMaster(type)).find((r) => r.id === id);
   if (!row) throw new HttpError(404, "Not found");
-  const fk = { [type === "institutions" ? "institutionId" : type === "degrees" ? "degreeId" : type === "departments" ? "departmentId" : "statusId"]: id };
+  const fk = { [type === "degrees" ? "degreeId" : type === "departments" ? "departmentId" : "statusId"]: id };
   const anyUse = await db.student.count({ where: fk });
   if (anyUse > 0) {
     throw new HttpError(409, `In use by ${anyUse} student record(s). Deactivate it instead.`, { inUse: anyUse, canDeactivate: true });
   }
   await db.$transaction(async (tx) => {
-    if (type === "institutions") await tx.institution.delete({ where: { id } });
-    else if (type === "degrees") await tx.degree.delete({ where: { id } });
+    if (type === "degrees") await tx.degree.delete({ where: { id } });
     else if (type === "departments") await tx.department.delete({ where: { id } });
     else await tx.studentStatus.delete({ where: { id } });
     await audit(tx, { actorId: actor.id, action: "master.delete", entity: `master:${type}`, entityId: id, before: row.fields, ip: meta.ip, userAgent: meta.userAgent });
@@ -209,8 +189,7 @@ export async function deleteMaster(type: MasterType, id: string, actor: SessionA
 
 /** Lookup maps used by the upload mapper (names, codes and department aliases → id). */
 export async function masterLookups() {
-  const [inst, deg, dept, aliases, statuses] = await Promise.all([
-    db.institution.findMany({ where: { isActive: true } }),
+  const [deg, dept, aliases, statuses] = await Promise.all([
     db.degree.findMany({ where: { isActive: true } }),
     db.department.findMany({ where: { isActive: true } }),
     db.departmentAlias.findMany({ where: { department: { isActive: true } } }),
@@ -222,7 +201,6 @@ export async function masterLookups() {
     return map;
   };
   return {
-    institution: m([...inst.map((r) => [r.name, r.id] as [string, string]), ...inst.map((r) => [r.shortCode, r.id] as [string | null, string])]),
     degree: m(deg.map((r) => [r.name, r.id])),
     department: m([...dept.map((r) => [r.name, r.id] as [string, string]), ...dept.map((r) => [r.shortCode, r.id] as [string | null, string]), ...aliases.map((a) => [a.alias, a.departmentId] as [string, string])]),
     status: m(statuses.map((r) => [r.name, r.id])),

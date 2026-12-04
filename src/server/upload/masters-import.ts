@@ -10,12 +10,11 @@ import { checkHeaders, parseFile } from "./parse";
 export const MASTER_MAX_ROWS = 1000; // FR-MASTER-IMP
 
 /** Masters that can be bulk imported. Student statuses cannot (DC-125). */
-export const IMPORTABLE_MASTERS = ["institutions", "degrees", "departments"] as const;
+export const IMPORTABLE_MASTERS = ["degrees", "departments"] as const;
 export type ImportableMaster = (typeof IMPORTABLE_MASTERS)[number];
 export const isImportable = (t: string): t is ImportableMaster => (IMPORTABLE_MASTERS as readonly string[]).includes(t);
 
 export const MASTER_HEADERS: Record<ImportableMaster, { required: string[]; optional: string[]; toField: Record<string, string>; example: string[] }> = {
-  institutions: { required: ["name"], optional: ["short_code", "city", "state", "is_partner"], toField: { name: "name", short_code: "shortCode", city: "city", state: "state", is_partner: "isPartner" }, example: ["Example Institute of Technology", "EIT", "Chennai", "Tamil Nadu", "yes"] },
   degrees: { required: ["name", "level"], optional: [], toField: { name: "name", level: "level" }, example: ["B.E.", "UG"] },
   departments: { required: ["name"], optional: ["short_code", "aliases"], toField: { name: "name", short_code: "shortCode", aliases: "aliases" }, example: ["Computer Science and Engineering", "CSE", "Computer Science;Comp Sci;CS"] },
 };

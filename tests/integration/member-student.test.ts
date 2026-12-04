@@ -31,7 +31,6 @@ describe("Skills record for a One student (DC-072, option A)", () => {
     expect(s).toMatchObject({ fullName: "Asha Test", email: "asha@college.example.test", phone: "9000012345", graduationYear: 2029, yearOfStudy: 2 });
     expect(s.studentCode).toMatch(/^DOS-\d{4}-\d{5}$/);
     expect(s.chapterId).toBe("common"); // a member with no chapter is in DOS Club
-    expect(s.institutionId).toBeNull();
     expect(await db.student.count()).toBe(1);
     expect((await db.member.findUniqueOrThrow({ where: { id: m.id } })).studentId).toBe(a);
   });
