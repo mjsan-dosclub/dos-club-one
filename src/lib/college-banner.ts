@@ -7,7 +7,7 @@ const ms = (d: string) => Date.parse(`${d}T00:00:00Z`);
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const long = (d: string) => `${Number(d.slice(8, 10))} ${MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`;
 
-export type ChapterBanner = { tone: "info" | "warn" | "danger"; title: string; body: string; dismissible: boolean };
+export type ChapterBanner = { tone: "info" | "warn" | "danger"; title: string; body: string; dismissible: boolean; openSubscription?: boolean };
 
 export function chapterBanner(endsOn: string, today: string): ChapterBanner | null {
   const left = Math.round((ms(endsOn) - ms(today)) / DAY);
@@ -16,7 +16,7 @@ export function chapterBanner(endsOn: string, today: string): ChapterBanner | nu
   if (left === 0) return { tone: "warn", title: "Your chapter ends today", body: "Students lose access after the end date. Contact DOS Club to renew.", dismissible: false };
   if (left === 1) return { tone: "warn", title: "Your chapter ends tomorrow", body: "Students lose access after the end date. Contact DOS Club to renew.", dismissible: false };
   if (left <= 7) return { tone: "warn", title: `Your chapter ends in ${left} days`, body: `Students lose access after ${long(endsOn)}. Contact DOS Club to renew.`, dismissible: true };
-  return { tone: "info", title: `Your chapter ends in ${left} days`, body: `The chapter ends on ${long(endsOn)}. Ask DOS Club about renewal.`, dismissible: true };
+  return { tone: "info", title: `Your chapter ends in ${left} days`, body: `The chapter ends on ${long(endsOn)}. Open Subscription to plan the renewal.`, dismissible: true, openSubscription: true };
 }
 
 export const BANNER_COOKIE = "college_banner_dismissed";

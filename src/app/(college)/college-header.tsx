@@ -5,8 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { api } from "@/components/api";
 
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
-// Canvas 20 also lists Overview, Students, Sessions and Reports; they are added here when those pages exist (no dead links).
-const NAV = [{ label: "Overview", href: "/college" }, { label: "Students", href: "/college/students" }, { label: "Seats", href: "/college/seats" }, { label: "Sessions", href: "/college/sessions" }, { label: "Reports", href: "/college/reports" }];
+// Canvas 20 lists the tabs; the sixth, Subscription (DC-160, board 96), is added with its page.
+const NAV = [{ label: "Overview", href: "/college" }, { label: "Students", href: "/college/students" }, { label: "Seats", href: "/college/seats" }, { label: "Sessions", href: "/college/sessions" }, { label: "Reports", href: "/college/reports" }, { label: "Subscription", href: "/college/subscription" }];
 
 export function CollegeHeader({ name }: { name: string }) {
   const path = usePathname();

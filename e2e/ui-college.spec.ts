@@ -205,7 +205,12 @@ test("DSC-07 Chapter end banner matches board 93 at 1280px; Dismiss for today hi
     if (days === 30) await page.screenshot({ path: "docs/shots/93-built.png", fullPage: true });
     if (!dismissible) { await expect(page.getByRole("button", { name: "Dismiss for today" })).toHaveCount(0); continue; }
     expect.soft(await style(page, ".cb-act", ["margin-top", "column-gap"])).toEqual({ "margin-top": "12px", "column-gap": "10px" });
-    expect.soft(await style(page, ".cb-act .one-btn", BTN_KEYS)).toEqual(BTN);
+    expect.soft(await style(page, ".cb-act form .one-btn", BTN_KEYS)).toEqual(BTN);
+    if (days === 30) {
+      await expect(page.getByText("The chapter ends on", { exact: false })).toContainText("Open Subscription to plan the renewal.");
+      await expect(page.locator(".cb-act .one-btn")).toHaveText(["Open Subscription", "Dismiss for today"]);
+      expect.soft(await style(page, ".cb-act a.one-btn", [...BTN_KEYS, "background-color", "color"])).toMatchObject({ ...BTN, "background-color": "rgb(47, 138, 54)", color: WHITE });
+    } else await expect(page.getByRole("link", { name: "Open Subscription" })).toHaveCount(0);
     await page.getByRole("button", { name: "Dismiss for today" }).click();
     await expect(page.getByText(title, { exact: true })).toHaveCount(0);
     await page.goto("/college/seats"); // every College page, same day
@@ -215,10 +220,25 @@ test("DSC-07 Chapter end banner matches board 93 at 1280px; Dismiss for today hi
   // it shows on the other College pages too (not dismissed here)
   await context.clearCookies();
   await context.addCookies([{ name: "dos_session", value: token(7), url: "http://localhost:3100" }]);
-  for (const path of ["/college", "/college/students", "/college/seats", "/college/sessions", "/college/reports"]) {
+  for (const path of ["/college", "/college/students", "/college/seats", "/college/sessions", "/college/reports", "/college/subscription"]) {
     await page.goto(path);
     await expect(page.getByText("Your chapter ends in 7 days", { exact: true })).toBeVisible();
   }
+});
+
+// DSC-29: the sixth College tab, Subscription, and its page (board 96, step 1 of the renewal build).
+test("DSC-29 Subscription is the sixth College tab; its page shows the Waiting state until DOS Club records a renewal", async ({ page, context }) => {
+  await context.clearCookies();
+  await context.addCookies([{ name: "dos_session", value: token(), url: "http://localhost:3100" }]);
+  await page.goto("/college/students");
+  await expect(page.locator(".ops-modules .ops-module")).toHaveText(["Overview", "Students", "Seats", "Sessions", "Reports", "Subscription"]);
+  await page.getByRole("link", { name: "Subscription" }).click();
+  await expect(page).toHaveURL(/\/college\/subscription$/);
+  await expect(page.locator(".ops-module-active")).toHaveText("Subscription");
+  await expect(page.getByRole("heading", { level: 1, name: "Subscription" })).toBeVisible();
+  await expect(page.getByText("Your chapter term and renewal. Colleges pay offline; DOS Club records the payment.", { exact: true })).toBeVisible();
+  await expect(page.locator(".cs-state")).toContainText("WaitingWaiting for DOS ClubYour renewal is not recorded yet. Colleges pay offline. We will email you when it is.");
+  await page.screenshot({ path: "docs/shots/96-built.png", fullPage: true });
 });
 
 // DSC-08: the College import, board 85, all three steps.

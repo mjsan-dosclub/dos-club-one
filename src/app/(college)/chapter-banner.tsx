@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { cookies } from "next/headers";
 import { BANNER_COOKIE, chapterBanner } from "@/lib/college-banner";
 import { todayInIndia } from "@/lib/chapter";
@@ -25,7 +26,12 @@ export async function ChapterBanner({ admin }: { admin: SessionAdmin }) {
         <div className="one-notice-icon" aria-hidden="true">{b.tone === "info" ? "i" : "!"}</div>
         <div><b>{b.title}</b><span>{b.body}</span></div>
       </div>
-      {b.dismissible && <form action={dismissBannerAction} className="cb-act"><button className="one-btn one-btn-ghost" type="submit">Dismiss for today</button></form>}
+      {b.dismissible && (
+        <div className="cb-act">
+          {b.openSubscription && <Link className="one-btn" href="/college/subscription">Open Subscription</Link>}
+          <form action={dismissBannerAction}><button className="one-btn one-btn-ghost" type="submit">Dismiss for today</button></form>
+        </div>
+      )}
     </div>
   );
 }

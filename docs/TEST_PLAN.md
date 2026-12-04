@@ -494,3 +494,4 @@
 | DSC-26 | Domains design | Computed styles of the built /site-settings/domains (heading button, Name field, table, Edit) equal board 37 at 1280px; Edit opens the rename; New domain adds the typed name. | E |
 | DSC-27 | Event trash design | Computed styles of the built /events/trash (table, Restore, Delete permanently, info banner, typed confirmation card) equal board 38 at 1280px; wrong words are refused, the right words delete. | E |
 | DSC-28 | Chapters list design | Computed styles of the built /chapters (heading, table, status pills, Open, notice) equal board 39 at 1280px. | E |
+| DSC-29 | College Subscription tab | The College header has Overview, Students, Seats, Sessions, Reports, Subscription; the Subscription page shows board 96's heading and Waiting state; the 30-day banner has an Open Subscription button (board 93). | E |

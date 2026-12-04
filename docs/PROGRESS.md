@@ -252,3 +252,5 @@
 - Board 38 built (DC-188, DSC-27, shots 38-board, 38-built). Differences: test events show #2 not #T2 (OQ-166); Past events button dropped; Delete permanently sits 4px right (flex gap vs a text space); shell menu lists differ (unbuilt screens).
 
 - Board 39 built (DC-189, DSC-28, shots 39-board, 39-built). Differences: filter toolbar sits above the table (kept, DC-183); admin line under the name dropped; the student table is not built (OQ-168); shell menu lists differ (unbuilt screens).
+
+- Renewal step 1 built (DC-190, DSC-29, CBN-01 updated, shots 93-built, 96-built). Differences: Subscription page shows only the Waiting state without the Contact DOS Club button (OQ-169); other 96 states wait for step 6.
