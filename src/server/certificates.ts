@@ -56,7 +56,7 @@ export type IssueRow = {
 
 export async function issueRoster(actor: SessionAdmin, episodeId: number) {
   requireSuper(actor);
-  const e = await db.osfEpisodes.findUnique({ where: { id: episodeId } });
+  const e = await db.osfEpisodes.findUnique({ where: { id: episodeId }, include: { attendance_syncs: true } });
   if (!e) throw new HttpError(404, "Event not found");
   const regs = await db.osfEpisodeRegistrations.findMany({
     where: { episode_id: episodeId },
@@ -87,7 +87,7 @@ export async function issueRoster(actor: SessionAdmin, episodeId: number) {
     return { speaker_id: l.speaker_id, name: l.speakers.name, certificate: c ? { certificateId: c.certificateId, status: c.status, linkSentTo: c.linkSentTo, linkSentAt: c.linkSentAt } : null, state: c ? (c.status === "REVOKED" ? "revoked" : "issued") : "ready" };
   });
   const blocker = e.is_test ? "A test event cannot issue certificates." : e.episode_number == null ? "This event has no episode number." : !e.certificate_title ? "This event has no certificate title. Edit the event and add one." : null;
-  return { event: { id: e.id, episode_number: e.episode_number, title: e.title, certificate_title: e.certificate_title, event_date: day(e.event_date), is_test: e.is_test }, blocker, rows, ready: rows.filter((r) => r.state === "ready").length, speakers, speakersReady: speakers.filter((x) => x.state === "ready").length };
+  return { event: { id: e.id, episode_number: e.episode_number, title: e.title, certificate_title: e.certificate_title, event_date: day(e.event_date), is_test: e.is_test, report_received: e.attendance_syncs?.report_complete === true }, blocker, rows, ready: rows.filter((r) => r.state === "ready").length, speakers, speakersReady: speakers.filter((x) => x.state === "ready").length };
 }
 
 /** Issues one certificate to every ready student. Safe to repeat: students who already have one are skipped. */

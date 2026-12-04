@@ -272,3 +272,24 @@ test.describe("signed out", () => {
     await page.screenshot({ path: "docs/shots/22-error-built.png", fullPage: true });
   });
 });
+
+test("DSC-16 Issue certificates matches board 28 at 1280px", async ({ page }) => {
+  await page.goto(`/platform/certificates/${fx.ep20}`);
+  await expect(page.getByRole("heading", { level: 1, name: "Issue certificates" })).toBeVisible();
+  expect.soft(await style(page, ".ic-page h1", ["font-size", "font-weight", "letter-spacing", "margin-top"])).toEqual({ "font-size": "32px", "font-weight": "600", "letter-spacing": "-0.8px", "margin-top": "0px" });
+  expect.soft(await style(page, ".ic-page > .one-sub", ["font-size", "color", "margin-top"])).toEqual({ "font-size": "13px", color: MUTED, "margin-top": "6px" });
+  expect.soft(await style(page, ".ic-gap", ["height"])).toEqual({ height: "18px" });
+  expect.soft(await style(page, ".pe-table", ["border-radius", "border-top-color", "overflow"])).toEqual({ "border-radius": "16px", "border-top-color": BORDER, overflow: "hidden" });
+  expect.soft(await style(page, ".ic-row.sd-th", ["padding-top", "padding-left", "column-gap", "background-color", "font-size", "letter-spacing", "text-transform", "color"])).toEqual({ "padding-top": "12px", "padding-left": "16px", "column-gap": "12px", "background-color": BG, "font-size": "11px", "letter-spacing": "0.88px", "text-transform": "uppercase", color: MUTED });
+  expect.soft(await style(page, ".ic-row:not(.sd-th)", ["padding-top", "padding-left", "font-size", "border-bottom-color", "column-gap"])).toEqual({ "padding-top": "12px", "padding-left": "16px", "font-size": "13.5px", "border-bottom-color": BORDER, "column-gap": "12px" });
+  expect.soft(await style(page, ".ic-row .one-badge-ok", ["font-size", "padding-top", "padding-left", "border-radius", "color", "background-color"])).toEqual({ "font-size": "11px", "padding-top": "4px", "padding-left": "10px", "border-radius": "999px", color: GREEN, "background-color": GREEN_TINT });
+  expect.soft(await style(page, ".ic-row .one-badge-warn", ["color", "background-color"])).toEqual({ color: "rgb(183, 121, 31)", "background-color": "rgb(251, 241, 221)" });
+  expect.soft(await style(page, ".ic-row .one-badge-danger", ["color", "background-color"])).toEqual({ color: "rgb(192, 57, 43)", "background-color": "rgb(251, 231, 228)" });
+  expect.soft(await style(page, ".ic-row .sd-sub", ["font-size", "color"])).toEqual({ "font-size": "12px", color: MUTED });
+  expect.soft(await style(page, ".ic-actions", ["margin-top", "column-gap"])).toEqual({ "margin-top": "18px", "column-gap": "10px" });
+  expect.soft(await style(page, ".ic-actions .one-btn", [...BTN_KEYS, "background-color", "color"], 1)).toEqual({ ...BTN, "background-color": WHITE, color: INK });
+  expect.soft(await style(page, ".ic-note", ["margin-top", "border-radius", "padding-top", "padding-left", "background-color", "column-gap"])).toEqual({ "margin-top": "16px", "border-radius": "14px", "padding-top": "12px", "padding-left": "14px", "background-color": "rgb(251, 241, 221)", "column-gap": "12px" });
+  expect.soft(await style(page, ".ic-note .one-notice-icon", ["width", "height", "background-color"])).toEqual({ width: "22px", height: "22px", "background-color": "rgb(183, 121, 31)" });
+  expect.soft(await style(page, ".ic-note b", ["font-size", "font-weight"])).toEqual({ "font-size": "14px", "font-weight": "600" });
+  await page.screenshot({ path: "docs/shots/28-built.png", fullPage: true });
+});

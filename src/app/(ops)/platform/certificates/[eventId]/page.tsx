@@ -4,14 +4,16 @@ import { issueRoster, type IssueRow } from "@/server/certificates";
 import { HttpError } from "@/server/http";
 import { requirePageAdmin } from "@/server/page-auth";
 import { DataTable, PersonCell } from "@/components/admin/data-table";
-import { PageHead } from "../../../events/ui";
 import { emailLinkAction, issueAction, issueSpeakersAction, renameAction, renameSpeakerAction, revokeAction } from "../actions";
 import { IssueForm, ReasonForm } from "../forms";
 
 export const metadata = { title: { absolute: "Issue certificates · DOS Club One" } };
 
-const STATE: Record<IssueRow["state"], string> = {
-  issued: "Issued", revoked: "Revoked", ready: "Ready to issue", no_member: "Has not signed in to One", no_name: "Has not confirmed a name", under_40: "Under 40 minutes",
+// Board 28: every student with their time, result and what the certificate will be.
+const RESULT: Record<string, [string, string]> = { present: ["Present", "one-badge-ok"], partial: ["Partial", "one-badge-warn"], absent: ["Absent", "one-badge-danger"], not_synced: ["Not synced", "one-badge-muted"] };
+const CERT: Record<IssueRow["state"], [string, string] | null> = {
+  issued: ["Issued", "one-badge-ok"], revoked: ["Revoked", "one-badge-danger"], ready: ["Will issue", "one-badge-ok"],
+  no_member: ["Not signed in to One", "one-badge-warn"], no_name: ["Name not confirmed", "one-badge-warn"], under_40: null,
 };
 
 export default async function IssuePage({ params }: { params: Promise<{ eventId: string }> }) {
@@ -21,37 +23,47 @@ export default async function IssuePage({ params }: { params: Promise<{ eventId:
   const id = Number(eventId);
   let r;
   try { r = await issueRoster(me, id); } catch (e) { if (e instanceof HttpError && e.status === 404) notFound(); throw e; }
-  const shown = r.rows.filter((x) => x.eligible || x.certificate);
+  const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
   return (
-    <>
-      <PageHead title={`Issue certificates · EP ${r.event.episode_number ?? "–"}`} sub={`${r.event.title ?? ""} · certificate title: ${r.event.certificate_title ?? "not set"}`}>
-        <Link className="one-btn one-btn-ghost" href={`/platform/certificates/${id}/preview`} target="_blank">Preview one</Link>
-        <IssueForm action={issueAction.bind(null, id)} ready={r.ready} disabled={!!r.blocker} />
-      </PageHead>
-      {r.blocker && <div role="alert" className="one-error">{r.blocker}</div>}
-      <p className="one-muted">Students with 40 minutes or more in the call. Time is counted to the second.</p>
-      <div className="m-gap">
-        <DataTable
-          caption="Attendees" base={`/platform/certificates/${id}`} q={{}} rows={shown} getKey={(x) => x.registration_id} empty="Nobody has 40 minutes or more yet."
-          columns={[
-            { header: "Student", width: "2fr", render: (x) => <PersonCell name={x.student_name} sub={x.email} /> },
-            { header: "Time in call", render: (x) => `${Math.floor(x.seconds / 60)}:${String(Math.floor(x.seconds % 60)).padStart(2, "0")}` },
-            { header: "Result", render: (x) => x.result },
-            { header: "Certificate", width: "1.4fr", render: (x) => STATE[x.state] },
-            {
-              header: "Actions", width: "2.2fr",
-              render: (x) => x.member_id && (x.state === "issued" || x.state === "ready" || x.state === "revoked") ? (
-                <details>
-                  <summary>Change name or revoke</summary>
-                  <ReasonForm action={renameAction.bind(null, id, x.member_id)} label="Change name" fields={[{ name: "name", label: "Name on certificates", placeholder: "Full name" }, { name: "reason", label: "Reason" }]} />
-                  {x.certificate?.status === "ISSUED" && <ReasonForm danger action={revokeAction.bind(null, id, x.certificate.certificateId)} label="Revoke" fields={[{ name: "reason", label: "Reason" }]} />}
-                </details>
-              ) : null,
-            },
-          ]}
-        />
+    <div className="pe-page ic-page">
+      <h1>Issue certificates</h1>
+      <div className="one-sub">{`EP ${r.event.episode_number ?? "–"} · ${r.event.title ?? ""} · ${r.event.report_received ? "Zoom report received" : "Zoom report not received yet"}`}</div>
+      <div className="ic-gap" />
+      {r.blocker && <div role="alert" className="one-error" style={{ marginBottom: 12 }}>{r.blocker}</div>}
+      <div className="sd-table pe-table">
+        <div className="ic-row sd-th"><div>Student</div><div>Time in call</div><div>Result</div><div>Certificate</div><div /></div>
+        {r.rows.length === 0 && <div className="sd-empty">Nobody is registered for this event yet.</div>}
+        {r.rows.map((x) => {
+          const [rt, rc] = RESULT[x.result] ?? RESULT.not_synced!;
+          const cert = CERT[x.state];
+          return (
+            <div className="ic-row" key={x.registration_id}>
+              <div>{x.student_name ?? x.email}</div>
+              <div title={mmss(x.seconds)}>{Math.floor(x.seconds / 60)} min</div>
+              <div><span className={`one-badge ${rc}`}>{rt}</span></div>
+              <div>{cert ? <span className={`one-badge ${cert[1]}`}>{cert[0]}</span> : <span className="sd-sub">None</span>}</div>
+              <div>
+                {x.member_id && (x.state === "issued" || x.state === "ready" || x.state === "revoked") && (
+                  <details>
+                    <summary>Change name or revoke</summary>
+                    <ReasonForm action={renameAction.bind(null, id, x.member_id)} label="Change name" fields={[{ name: "name", label: "Name on certificates", placeholder: "Full name" }, { name: "reason", label: "Reason" }]} />
+                    {x.certificate?.status === "ISSUED" && <ReasonForm danger action={revokeAction.bind(null, id, x.certificate.certificateId)} label="Revoke" fields={[{ name: "reason", label: "Reason" }]} />}
+                  </details>
+                )}
+              </div>
+            </div>
+          );
+        })}
       </div>
-      <section className="m-gap" aria-labelledby="sp-h">
+      <div className="ic-actions">
+        <IssueForm action={issueAction.bind(null, id)} ready={r.ready} disabled={!!r.blocker} />
+        <Link className="one-btn one-btn-ghost" href={`/platform/certificates/${id}/preview`} target="_blank">Preview one</Link>
+      </div>
+      <div className="one-notice one-notice-warn ic-note">
+        <div className="one-notice-icon" aria-hidden>!</div>
+        <div><b>Time is counted to the second</b><span>29 min 59 sec is Partial. Overlapping joins on two devices count once and raise a review flag.</span></div>
+      </div>
+      <section className="ic-speakers" aria-labelledby="sp-h">
         <h2 id="sp-h">Speaker recognition certificates</h2>
         <p className="one-muted">One for each speaker linked to this event. Speakers have no One account: email each speaker a private link, from which they download the PDF or PNG.</p>
         <div className="m-gap"><IssueForm action={issueSpeakersAction.bind(null, id)} ready={r.speakersReady} disabled={!!r.blocker} noun="recognition certificate" /></div>
@@ -85,6 +97,6 @@ export default async function IssuePage({ params }: { params: Promise<{ eventId:
           />
         </div>
       </section>
-    </>
+    </div>
   );
 }
