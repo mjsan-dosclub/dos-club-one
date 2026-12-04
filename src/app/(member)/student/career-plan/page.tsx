@@ -1,16 +1,21 @@
 import { roleOptions } from "@/server/ontology/queries";
 import { getProfile, skillCatalog } from "@/server/profile";
 import { requireStudentPage } from "@/server/student/session";
+import { listSessions } from "@/server/student-sessions";
+import { db } from "@/lib/db";
 import { CareerPlan } from "./career-plan";
 
 export const metadata = { title: "Career plan" };
 
 export default async function CareerPlanPage() {
   const me = await requireStudentPage();
-  const [profile, roles, catalog] = await Promise.all([getProfile(me.studentId), roleOptions(), skillCatalog()]);
+  const [profile, roles, catalog, levels, sessions] = await Promise.all([
+    getProfile(me.studentId), roleOptions(), skillCatalog(), db.ontLevel.findMany({ orderBy: { n: "asc" }, select: { n: true, name: true } }),
+    listSessions(me.userId).catch(() => []),
+  ]);
+  // Recommended sessions: the next two upcoming sessions (OQ-130: the board gives no rule).
+  const next = sessions.filter((s) => s.upcoming).reverse().slice(0, 2).map((s) => ({ id: s.id, episode: s.episode_number, title: s.title }));
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "1.25rem" }}>
-      <CareerPlan profile={profile} roles={roles} catalog={catalog.map((c) => ({ code: c.code, name: c.name, category: c.subcategory.category.name, description: c.description }))} />
-    </div>
+    <CareerPlan profile={profile} roles={roles} levels={levels} sessions={next} catalog={catalog.map((c) => ({ code: c.code, name: c.name, category: c.subcategory.category.name, description: c.description }))} />
   );
 }

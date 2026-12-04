@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 // DSC-17: the member Skills pages (My record, My profile, Career plan, Internships) against boards 44 to 47 (computed styles at 1280px) and the screenshots for docs/shots.
 const TEST_DB = process.env.TEST_DATABASE_URL ?? "postgresql://dos:dos-local-only@127.0.0.1:54329/dos_test";
-const token = () => execSync("npx tsx e2e/ui-notifications-fixture.ts", { env: { ...process.env, DATABASE_URL: TEST_DB }, encoding: "utf8" }).match(/TOKEN:(\S+)/)![1]!;
+const token = () => execSync("npx tsx e2e/ui-skills-fixture.ts", { env: { ...process.env, DATABASE_URL: TEST_DB }, encoding: "utf8" }).match(/TOKEN:(\S+)/)![1]!;
 type Px = Record<string, string>;
 const style = (page: Page, selector: string, props: string[], nth = 0): Promise<Px> =>
   page.evaluate(([sel, ps, i]) => {
@@ -62,11 +62,42 @@ test("DSC-17 My profile matches board 45 at 1280px", async ({ page }) => {
   await page.screenshot({ path: "docs/shots/45-built.png", fullPage: true });
 });
 
-test("DSC-17 Career plan and Internships match boards 46 and 47 at 1280px", async ({ page }) => {
+test("DSC-17 Career plan matches board 46 at 1280px", async ({ page }) => {
   await page.goto("/student/career-plan");
   await head(page, "Pick a target role. We show what to learn next.");
+  expect.soft(await style(page, ".cp-cols", ["column-gap"])).toEqual({ "column-gap": "20px" });
+  expect.soft(await style(page, ".cp-col", ["row-gap"])).toEqual({ "row-gap": "20px" });
+  expect.soft(await style(page, ".cp-card", ["padding-top", "padding-left", "border-radius", "border-top-color"])).toEqual(CARD("24px"));
+  expect.soft(await style(page, ".cp-role-box", ["border-radius", "padding-top", "padding-left", "margin-top", "font-size", "border-top-color"])).toEqual({ "border-radius": "12px", "padding-top": "12px", "padding-left": "14px", "margin-top": "8px", "font-size": "14px", "border-top-color": BORDER });
+  expect.soft(await style(page, ".cp-change", ["color"])).toEqual({ color: MUTED });
+  expect.soft(await style(page, ".cp-meter", ["margin-top"])).toEqual({ "margin-top": "14px" });
+  expect.soft(await style(page, ".cp-meter-sub", ["font-size", "color", "margin-top"])).toEqual({ "font-size": "13px", color: MUTED, "margin-top": "6px" });
+  expect.soft(await style(page, ".cp-gap", ["padding-top", "padding-bottom", "border-top-color", "column-gap"])).toEqual({ "padding-top": "11px", "padding-bottom": "11px", "border-top-color": BORDER, "column-gap": "12px" });
+  expect.soft(await style(page, ".cp-gap-name", ["font-size"])).toEqual({ "font-size": "14px" });
+  expect.soft(await style(page, ".cp-gap-sub", ["font-size", "color"])).toEqual({ "font-size": "12px", color: MUTED });
+  expect.soft(await style(page, ".cp-gap .one-btn", [...BTN_KEYS, "background-color", "color"])).toEqual({ ...BTN, "background-color": WHITE, color: INK });
+  expect.soft(await style(page, ".cp-steps li", ["padding-top", "column-gap", "font-size"])).toEqual({ "padding-top": "10px", "column-gap": "12px", "font-size": "13.5px" });
+  expect.soft(await style(page, ".cp-dot", ["width", "height", "border-radius", "font-size", "background-color"])).toEqual({ width: "24px", height: "24px", "border-radius": "50%", "font-size": "12px", "background-color": BORDER });
+  expect.soft(await style(page, ".cp-sessions", ["margin-top", "font-size", "line-height"])).toEqual({ "margin-top": "8px", "font-size": "13.5px", "line-height": "22.95px" });
   await page.screenshot({ path: "docs/shots/46-built.png", fullPage: true });
+});
+
+test("DSC-17 Internships matches board 47 at 1280px", async ({ page }) => {
   await page.goto("/student/internships");
   await head(page, "Your internship program with DOS Club.");
+  await expect(page.getByTestId("my-program")).toContainText("Mentor: Sample Mentor");
+  await expect(page.getByTestId("my-program")).toContainText("Week 6 of 12");
+  expect.soft(await style(page, ".ip-cols", ["column-gap"])).toEqual({ "column-gap": "20px" });
+  expect.soft(await style(page, ".ip-cols > .one-card", ["padding-top", "padding-left", "border-radius"])).toEqual({ "padding-top": "24px", "padding-left": "24px", "border-radius": "18px" });
+  expect.soft(await style(page, ".ip-title", ["font-size", "font-weight", "margin-top", "margin-bottom"])).toEqual({ "font-size": "20px", "font-weight": "600", "margin-top": "6px", "margin-bottom": "6px" });
+  expect.soft(await style(page, ".ip-meter", ["margin-top", "margin-bottom"])).toEqual({ "margin-top": "12px", "margin-bottom": "12px" });
+  expect.soft(await style(page, ".ip-sub-t", ["font-size", "font-weight", "margin-top", "margin-bottom"])).toEqual({ "font-size": "15px", "font-weight": "600", "margin-top": "16px", "margin-bottom": "6px" });
+  expect.soft(await style(page, ".ip-row", ["padding-top", "border-top-color", "font-size"])).toEqual({ "padding-top": "10px", "border-top-color": BORDER, "font-size": "13.5px" });
+  expect.soft(await style(page, ".ip-row .one-badge-ok", ["color", "background-color"])).toEqual({ color: GREEN, "background-color": GREEN_TINT });
+  expect.soft(await style(page, ".ip-row .one-badge-info", ["color", "background-color"])).toEqual({ color: "rgb(21, 147, 195)", "background-color": "rgb(227, 243, 250)" });
+  expect.soft(await style(page, ".ip-submit", ["margin-top"])).toEqual({ "margin-top": "12px" });
+  expect.soft(await style(page, ".ip-submit .one-btn", [...BTN_KEYS, "background-color", "color"])).toEqual({ ...BTN, "background-color": GREEN, color: WHITE });
+  expect.soft(await style(page, ".ip-cols > .one-card:nth-child(2)", ["padding-top", "padding-left"])).toEqual({ "padding-top": "22px", "padding-left": "22px" });
+  await expect(page.getByRole("button", { name: "Submit week 6 report" })).toBeVisible();
   await page.screenshot({ path: "docs/shots/47-built.png", fullPage: true });
 });

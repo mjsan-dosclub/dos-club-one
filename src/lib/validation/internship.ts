@@ -11,6 +11,7 @@ const txt = (min: number, max: number, label: string) => z.preprocess((v) => cle
 export const programSchema = z
   .object({
     companyName: txt(2, 160, "Company name"),
+    mentorName: txt(2, 120, "Mentor name"),
     title: txt(3, 160, "Program title"),
     description: z.preprocess((v) => String(v ?? "").trim(), z.string().min(20, "Describe the internship (20+ characters)").max(5000)),
     country: txt(2, 80, "Country"),

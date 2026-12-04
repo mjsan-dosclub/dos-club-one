@@ -43,6 +43,7 @@ export function ProgramDetailView({ data, editable }: { data: ProgramDetail; edi
         </div>
         <dl className="kv" data-testid="program-facts">
           <dt>Company</dt><dd>{p.companyName}</dd>
+          <dt>Mentor</dt><dd>{p.mentorName || "Not set"}</dd>
           <dt>Location</dt><dd>{[p.city, p.country].filter(Boolean).join(", ")} · {MODE_LABEL[p.workMode as keyof typeof MODE_LABEL]}</dd>
           <dt>Resources</dt><dd>{p.seats} ({active.length} assigned, {seatsLeft} seat(s) left)</dd>
           <dt>Duration</dt><dd>{p.durationValue} {p.durationUnit === "WEEKS" ? "week(s)" : "day(s)"} · {p.weeks} weekly report(s)</dd>
@@ -110,7 +111,7 @@ export function ProgramDetailView({ data, editable }: { data: ProgramDetail; edi
         <Modal open wide onOpenChange={(o) => !o && setEditing(false)} title="Edit program">
           <ProgramForm
             programId={p.id}
-            initial={{ companyName: p.companyName, title: p.title, description: p.description, country: p.country, city: p.city ?? "", workMode: p.workMode, seats: String(p.seats), durationValue: String(p.durationValue), durationUnit: p.durationUnit, startDate: p.startDate ?? "", status: p.status }}
+            initial={{ companyName: p.companyName, mentorName: p.mentorName, title: p.title, description: p.description, country: p.country, city: p.city ?? "", workMode: p.workMode, seats: String(p.seats), durationValue: String(p.durationValue), durationUnit: p.durationUnit, startDate: p.startDate ?? "", status: p.status }}
             onCancel={() => setEditing(false)}
             onDone={() => {
               setEditing(false);

@@ -646,6 +646,7 @@ model InternshipProgram {
   id            String                 @id @default(uuid())
   code          String                 @unique // INT-YYYY-NNN
   companyName   String
+  mentorName    String                 @default("") // DC-171: the client contact who mentors the interns
   title         String
   description   String
   country       String

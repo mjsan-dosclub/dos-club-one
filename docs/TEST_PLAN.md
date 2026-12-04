@@ -204,6 +204,8 @@
 | INT-07 | Week maths | Weeks = ceil(days ÷ 7); due = start + 7 × week; end date | U |
 | INT-08 | Attendance % | (submitted + accepted) ÷ weeks due (early submissions count); revision/missing don't; no start date → no % | U |
 | INT-09 | Browser: admin creates a program, assigns a student; student uploads a weekly report; admin accepts it | Works end to end; attendance shows 100 % | E |
+| INT-11 | Mentor on a program (DC-171) | Creating a program without a mentor name is refused with a field error; the saved name is shown to the student on Internships | I |
+| INT-12 | Current internship week (board 47) | currentWeek is 0 before the start or with no start date, counts 7-day weeks on the India date, never passes the last week | U |
 | INT-10 | Assign picker without partner priority (DC-141) | Assign picker lists students by name with their chapter, no partner flag or filter; any student can be assigned; the roster shows the chapter | I |
 
 ## 6e. Attendance (ATT). ATT-1.
@@ -479,4 +481,4 @@
 | DSC-14 | Attendance design | Computed styles of the built /events/:id/attendance (tiles, tabs, table, pills), the Adjust, Sync and Import dialogs and the Needs review, Duplicates and Audit history tabs equal boards 27 to 27d at 1280px; screenshots docs/shots/27-built.png, 27b-built.png, 27c-*-built.png, 27d-*-built.png; e2e/ui-events.spec.ts | E |
 | DSC-15 | Super Admin sign-in design | Computed styles of the built /ops/sign-in and its Unknown account state equal board 22 at 1280px; screenshots docs/shots/22-built.png, 22-error-built.png; e2e/ui-events.spec.ts | E |
 | DSC-16 | Issue certificates design | Computed styles of the built /platform/certificates/:id equal board 28 at 1280px; screenshot docs/shots/28-built.png; e2e/ui-events.spec.ts | E |
-| DSC-17 | Skills design (member) | Computed styles of the built /student, /student/profile, /student/career-plan and /student/internships (heading, sub line, pill menu, banner, cards, rows, pills, buttons) equal boards 44 to 47 at 1280px; screenshots docs/shots/44-built.png to 47-built.png; e2e/ui-skills.spec.ts | E |
+| DSC-17 | Skills design (member) | Computed styles of the built /student, /student/profile, /student/career-plan (role box, gaps, roadmap, sessions) and /student/internships (assignment card, weekly rows, pills, submit button) equal boards 44 to 47 at 1280px, with a fixture student who has a target role and a week-6 internship (e2e/ui-skills-fixture.ts); screenshots docs/shots/44-built.png to 47-built.png; e2e/ui-skills.spec.ts | E |

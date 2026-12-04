@@ -20,6 +20,7 @@ test("INT-09 / CP-01 admin creates a program and assigns a student; student plan
   await ap.getByRole("button", { name: "+ New program" }).click();
   const dlg = ap.getByRole("dialog", { name: "New internship program" });
   await dlg.getByLabel("Company (client) name").fill("Nordlicht Analytics GmbH");
+  await dlg.getByLabel("Mentor name").fill("Anna Weber");
   await dlg.getByLabel("Program title").fill("Data Analyst Intern (E2E)");
   await dlg.getByLabel("Description").fill("Build weekly dashboards and clean sales data with the Berlin analytics team.");
   await dlg.getByLabel("Country").fill("Germany");

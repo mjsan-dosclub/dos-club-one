@@ -5,8 +5,8 @@ import { api } from "@/components/api";
 import { Field } from "@/components/field";
 import { MODES, MODE_LABEL, PROGRAM_STATUSES, PROGRAM_STATUS_LABEL } from "@/lib/validation/internship";
 
-export type ProgramValues = { companyName: string; title: string; description: string; country: string; city: string; workMode: string; seats: string; durationValue: string; durationUnit: string; startDate: string; status: string };
-export const EMPTY_PROGRAM: ProgramValues = { companyName: "", title: "", description: "", country: "", city: "", workMode: "", seats: "", durationValue: "", durationUnit: "WEEKS", startDate: "", status: "DRAFT" };
+export type ProgramValues = { companyName: string; mentorName: string; title: string; description: string; country: string; city: string; workMode: string; seats: string; durationValue: string; durationUnit: string; startDate: string; status: string };
+export const EMPTY_PROGRAM: ProgramValues = { companyName: "", mentorName: "", title: "", description: "", country: "", city: "", workMode: "", seats: "", durationValue: "", durationUnit: "WEEKS", startDate: "", status: "DRAFT" };
 
 /** Create / edit an internship program (INT-1). */
 export function ProgramForm({ initial, programId, onDone, onCancel }: { initial: ProgramValues; programId?: string; onDone: (id: string) => void; onCancel: () => void }) {
@@ -33,6 +33,7 @@ export function ProgramForm({ initial, programId, onDone, onCancel }: { initial:
     <form onSubmit={submit} noValidate style={{ display: "grid", gap: "0.85rem", gridTemplateColumns: "repeat(auto-fit, minmax(15rem, 1fr))" }}>
       {err && <div className="banner" role="alert" style={{ background: "var(--danger-wash)", gridColumn: "1 / -1" }}>⚠ {err}</div>}
       <Field id="p-company" label="Company (client) name" required error={errors.companyName}><input id="p-company" className="input" value={v.companyName} onChange={set("companyName")} maxLength={160} /></Field>
+      <Field id="p-mentor" label="Mentor name" required error={errors.mentorName} hint="The client's coordinator, or the client."><input id="p-mentor" className="input" value={v.mentorName} onChange={set("mentorName")} maxLength={120} /></Field>
       <Field id="p-title" label="Program title" required error={errors.title} hint="e.g. Data Analyst Intern"><input id="p-title" className="input" value={v.title} onChange={set("title")} maxLength={160} /></Field>
       <div style={{ gridColumn: "1 / -1" }}>
         <Field id="p-desc" label="Description" required error={errors.description} hint="What the interns will do, the team, the tools and what is expected each week.">

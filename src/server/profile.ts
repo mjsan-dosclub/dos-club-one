@@ -61,7 +61,7 @@ export async function getProfile(studentId: string) {
       id: true, studentCode: true, fullName: true, email: true, phone: true, deletedAt: true, gender: true, dateOfBirth: true, city: true, state: true,
       linkedinUrl: true, githubUrl: true, portfolioUrl: true, graduationYear: true,
       chapter: { select: { name: true } }, degree: { select: { name: true } }, department: { select: { name: true } },
-      targetRole: { select: { id: true, name: true, isActive: true, levelMin: true, levelMax: true, category: { select: { name: true } }, skills: { where: { skill: { isActive: true } }, select: { level: true, skill: { select: { code: true, name: true } } } }, roadmapSteps: { orderBy: { sort: "asc" }, select: { levelLabel: true, whatYouDo: true, next: true } } } },
+      targetRole: { select: { id: true, name: true, isActive: true, levelMin: true, levelMax: true, category: { select: { name: true } }, skills: { where: { skill: { isActive: true } }, select: { level: true, skill: { select: { code: true, name: true } } } }, roadmapSteps: { orderBy: { sort: "asc" }, select: { levelNum: true, levelLabel: true, whatYouDo: true, next: true } } } },
       skills: { select: { skillCode: true, selfLevel: true, verifiedLevel: true, verifiedAt: true, skill: { select: { name: true, isActive: true } } } },
       projects: { orderBy: { createdAt: "desc" } },
       profile: true,

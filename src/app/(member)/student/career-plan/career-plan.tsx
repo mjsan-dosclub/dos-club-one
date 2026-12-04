@@ -2,56 +2,94 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { GapTable } from "@/components/skills/gap-table";
+import Link from "next/link";
+import { DialogCard } from "@/components/admin/dialog-card";
 import { RolePicker } from "@/components/skills/role-picker";
 import { SkillPicker } from "@/components/skills/skill-picker";
 import type { RoleOption } from "@/lib/role-search";
-import { LevelBar, Meter, ReadinessChip } from "@/components/skills/level-bar";
+import { LevelBar, Meter } from "@/components/skills/level-bar";
 import type { Profile } from "@/server/profile";
 import { useSave } from "../profile/profile-editor";
 import type { Catalog } from "../profile/list-section";
 
-// Career plan (CP-1): target role, skill gap, other framework skills and the role roadmap. Separate from profile completeness.
-export function CareerPlan({ profile, roles, catalog }: { profile: Profile; roles: RoleOption[]; catalog: Catalog }) {
+type Level = { n: number; name: string };
+type NextSession = { id: number; episode: number | null; title: string | null };
+
+// Career plan (board 46): target role, skill gaps with Update, the role roadmap and recommended sessions; the other framework skills stay below.
+export function CareerPlan({ profile, roles, catalog, levels, sessions }: { profile: Profile; roles: RoleOption[]; catalog: Catalog; levels: Level[]; sessions: NextSession[] }) {
   const router = useRouter();
   const refresh = () => router.refresh();
   const g = profile.gap;
-  const pct = g.total ? Math.round((g.met / g.total) * 100) : 0;
+  const pct = Math.round(g.share * 100);
+  const gaps = g.rows.filter((r) => r.gap > 0);
+  const lvl = (n: number) => levels.find((l) => l.n === n)?.name ?? `L${n}`;
+  const t = profile.targetRole;
+  const avg = g.rows.length ? Math.round(g.rows.reduce((n, r) => n + r.current, 0) / g.rows.length) : 0;
   return (
-    <div className="m-career">
-      <div className="m-career-main">
-      <section className="glass card" aria-labelledby="cp-role-h" style={{ display: "grid", gap: "0.9rem" }}>
-        <div className="one-eyebrow" id="cp-role-h">Target role</div>
-        <TargetRole profile={profile} roles={roles} onSaved={refresh} />
-        {profile.targetRole && (
-          <div style={{ display: "flex", gap: "1rem", alignItems: "center", flexWrap: "wrap" }} data-testid="cp-summary">
-            <ReadinessChip readiness={g.readiness} />
-            <span className="hint">{g.met} of {g.total} required skills met</span>
-            <div style={{ flex: "1 1 12rem", maxWidth: "20rem" }}><Meter value={pct} label="Required skills met" /></div>
-          </div>
-        )}
-      </section>
-
-      <section className="glass-strong card" aria-labelledby="cp-gap-h" style={{ display: "grid", gap: "0.9rem" }}>
-        <h2 id="cp-gap-h" style={{ fontSize: "1.15rem", fontWeight: 600 }}>Skill gaps</h2>
-        <GapTable key={JSON.stringify(profile.ratings)} profile={profile} mode="student" saveUrl="/api/student/me/skills" onSaved={refresh} />
+    <>
+      <div className="m-cols cp-cols">
+        <div className="cp-col">
+          <section className="one-card cp-card" aria-labelledby="cp-role-h">
+            <span className="one-eyebrow" id="cp-role-h">Target role</span>
+            <TargetRole profile={profile} roles={roles} onSaved={refresh} />
+            {t && (
+              <>
+                <div className="cp-meter" data-testid="cp-summary"><Meter value={pct} label="Required skills met" /></div>
+                <div className="one-sub cp-meter-sub">{pct}% ready. {gaps.length} {gaps.length === 1 ? "skill" : "skills"} to close.</div>
+              </>
+            )}
+          </section>
+          <section className="one-card cp-card" aria-labelledby="cp-gap-h">
+            <h2 id="cp-gap-h" className="m-sec-t">Skill gaps</h2>
+            {!t && <p className="one-sub cp-empty">Choose a target role to see which skills to close.</p>}
+            {t && gaps.length === 0 && <p className="one-sub cp-empty">No gaps. You meet every required skill.</p>}
+            {gaps.map((r) => <GapRow key={r.code} row={r} lvl={lvl} levels={levels} onSaved={refresh} />)}
+          </section>
+        </div>
+        <div className="cp-col">
+          {t && t.roadmap.length > 0 && (
+            <section className="one-card" aria-labelledby="cp-road-h">
+              <h2 id="cp-road-h" className="m-sec-t">Roadmap</h2>
+              <ol className="cp-steps" data-testid="cp-roadmap">
+                {t.roadmap.map((r, i) => (
+                  <li key={i}><span className={`cp-dot${r.levelNum <= avg ? " cp-dot-on" : ""}`}>{i + 1}</span><span>{r.whatYouDo}</span></li>
+                ))}
+              </ol>
+            </section>
+          )}
+          <section className="one-card">
+            <span className="one-eyebrow">Recommended sessions</span>
+            {sessions.length === 0 ? <div className="cp-sessions one-muted">No upcoming sessions yet.</div> : (
+              <div className="cp-sessions">{sessions.map((s) => <div key={s.id}><Link href={`/sessions/${s.id}`}>EP {s.episode ?? "–"} · {s.title ?? "Untitled"}</Link></div>)}</div>
+            )}
+          </section>
+        </div>
+      </div>
+      <section className="one-card cp-other">
         <OtherSkills profile={profile} catalog={catalog} onSaved={refresh} />
       </section>
-      </div>
+    </>
+  );
+}
 
-      {profile.targetRole && profile.targetRole.roadmap.length > 0 && (
-        <section className="glass card" aria-labelledby="cp-road-h" style={{ display: "grid", gap: "0.8rem" }}>
-          <h2 id="cp-road-h" style={{ fontSize: "1.15rem", fontWeight: 600 }}>Roadmap for {profile.targetRole.name}</h2>
-          <ol style={{ display: "grid", gap: "0.6rem", paddingLeft: "1.2rem" }} data-testid="cp-roadmap">
-            {profile.targetRole.roadmap.map((r, i) => (
-              <li key={i}>
-                <strong>{r.levelLabel}</strong>: {r.whatYouDo}
-                {r.next && <div className="hint">Next: {r.next}</div>}
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
+function GapRow({ row, lvl, levels, onSaved }: { row: Profile["gap"]["rows"][number]; lvl: (n: number) => string; levels: Level[]; onSaved: () => void }) {
+  const save = useSave();
+  const [open, setOpen] = useState(false);
+  const [level, setLevel] = useState(row.current);
+  return (
+    <div className="cp-gap">
+      <div className="cp-gap-name">{row.name}<div className="cp-gap-sub">Needed: {lvl(row.required)} · You: {row.current > 0 ? lvl(row.current) : "None"}</div></div>
+      <button type="button" className="one-btn one-btn-ghost" onClick={() => setOpen(true)}>Update</button>
+      <DialogCard open={open} onOpenChange={setOpen} title={`Update ${row.name}`} sub={`The role needs ${lvl(row.required)}. Choose the level you have today.`}>
+        <div className="ap-field"><label htmlFor={`lv-${row.code}`}>Your level</label>
+          <select id={`lv-${row.code}`} className="cf-input" value={level} onChange={(e) => setLevel(Number(e.target.value))}>
+            {[0, 1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{n === 0 ? "None yet" : lvl(n)}</option>)}
+          </select></div>
+        <div className="dc-btns cp-dlg-btns">
+          <button type="button" className="one-btn" onClick={async () => { if ((await save("/api/student/me/skills", { ratings: [{ code: row.code, level }] }, "Skill saved")).ok) { setOpen(false); onSaved(); } }}>Save level</button>
+          <button type="button" className="one-btn one-btn-ghost" onClick={() => setOpen(false)}>Cancel</button>
+        </div>
+      </DialogCard>
     </div>
   );
 }
@@ -59,22 +97,24 @@ export function CareerPlan({ profile, roles, catalog }: { profile: Profile; role
 function TargetRole({ profile, roles, onSaved }: { profile: Profile; roles: RoleOption[]; onSaved: () => void }) {
   const save = useSave();
   const [roleId, setRoleId] = useState(profile.targetRole?.id ?? "");
+  const [open, setOpen] = useState(false);
   const t = profile.targetRole;
   // A retired target role isn't in the active list; keep it so its chip shows a name.
   const options = t && !roles.some((r) => r.id === t.id) ? [...roles, { id: t.id, name: t.name, category: t.category, levelMin: t.levelMin, levelMax: t.levelMax }] : roles;
   return (
-    <div style={{ display: "grid", gap: "0.4rem" }}>
-      {/* Search box on its own line; its hint would otherwise push the button out of line (UX-3). */}
-      <RolePicker id="role" label="Target role (the job you're aiming for)" single roles={options} selected={roleId ? [roleId] : []} onChange={(ids) => setRoleId(ids[0] ?? "")} hint="Search with job words, e.g. developer, tester, data, cloud. Pick one, then save." />
-      <div>
-        <button type="button" className="btn btn-primary" disabled={roleId === (profile.targetRole?.id ?? "")} onClick={async () => { if ((await save("/api/student/me/target-role", { roleId: roleId || null }, "Target role saved")).ok) onSaved(); }}>
-          Save role
-        </button>
-      </div>
-      {profile.targetRole && (
-        <p className="hint">{profile.targetRole.category} · levels L{profile.targetRole.levelMin}–L{profile.targetRole.levelMax}{profile.targetRole.roadmap[0] && <> · First step: {profile.targetRole.roadmap[0].whatYouDo}</>}</p>
+    <>
+      <button type="button" className="cp-role-box" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span>{t ? t.name : "No target role yet"}</span><span className="cp-change">{t ? "Change" : "Choose"} &#9662;</span>
+      </button>
+      {open && (
+        <div className="cp-picker">
+          <RolePicker id="role" label="Target role (the job you're aiming for)" single roles={options} selected={roleId ? [roleId] : []} onChange={(ids) => setRoleId(ids[0] ?? "")} hint="Search with job words, e.g. developer, tester, data, cloud. Pick one." />
+          <div>
+            <button type="button" className="one-btn" disabled={roleId === (t?.id ?? "")} onClick={async () => { if ((await save("/api/student/me/target-role", { roleId: roleId || null }, "Target role saved")).ok) { setOpen(false); onSaved(); } }}>Save role</button>
+          </div>
+        </div>
       )}
-    </div>
+    </>
   );
 }
 

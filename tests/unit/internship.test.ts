@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dueDate, endDate, totalWeeks, weekGrid } from "@/lib/internship";
+import { currentWeek, dueDate, endDate, totalWeeks, weekGrid } from "@/lib/internship";
 
 const start = new Date("2026-09-01T00:00:00Z");
 
@@ -24,5 +24,17 @@ describe("Internship week maths (INT-2)", () => {
     expect(g).toMatchObject({ attended: 2, elapsed: 3, pct: 67 });
     expect(weekGrid(null, 4, [], now)).toMatchObject({ elapsed: 0, pct: null });
     expect(weekGrid(start, 4, [], new Date("2026-09-02T00:00:00Z")).cells.every((c) => c.state === "upcoming")).toBe(true);
+  });
+});
+
+describe("currentWeek (board 47)", () => {
+  const start = new Date("2026-09-01T00:00:00Z");
+  it("INT-12 is 0 with no start date or before the start, then counts 7-day weeks, never past the last", () => {
+    expect(currentWeek(null, 12, "2026-09-10")).toBe(0);
+    expect(currentWeek(start, 12, "2026-08-31")).toBe(0);
+    expect(currentWeek(start, 12, "2026-09-01")).toBe(1);
+    expect(currentWeek(start, 12, "2026-09-07")).toBe(1);
+    expect(currentWeek(start, 12, "2026-09-08")).toBe(2);
+    expect(currentWeek(start, 12, "2027-03-01")).toBe(12);
   });
 });

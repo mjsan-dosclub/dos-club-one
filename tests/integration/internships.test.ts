@@ -16,7 +16,7 @@ import { bulkStudents, call, resetData, studentCookie, seedMasters, signedIn } f
 const DAY = 86_400_000;
 const isoDaysAgo = (n: number) => new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()) - n * DAY).toISOString().slice(0, 10);
 const program = (over: Record<string, unknown> = {}) => ({
-  companyName: "Nordlicht Analytics GmbH", title: "Data Analyst Intern", description: "Build weekly dashboards and clean sales data with the Berlin analytics team.",
+  companyName: "Nordlicht Analytics GmbH", mentorName: "Anna Weber", title: "Data Analyst Intern", description: "Build weekly dashboards and clean sales data with the Berlin analytics team.",
   country: "Germany", city: "Berlin", workMode: "REMOTE", seats: 2, durationValue: 4, durationUnit: "WEEKS", startDate: isoDaysAgo(15), status: "ONGOING", ...over,
 });
 const pdf = (bytes = 2000) => Buffer.concat([Buffer.from("%PDF-1.7\n"), Buffer.alloc(bytes, 32)]);
@@ -49,7 +49,7 @@ describe("International internships (INT-1..3)", () => {
     editor = await signedIn("ADMIN");
   });
 
-  it("INT-01 create a program: code INT-YYYY-NNN, validation, Viewer read-only", async () => {
+  it("INT-01 / INT-11 create a program (mentor required): code INT-YYYY-NNN, validation, Viewer read-only", async () => {
     const id = await newProgram();
     const p = await db.internshipProgram.findUniqueOrThrow({ where: { id } });
     expect(p.code).toBe(`INT-${new Date().getUTCFullYear()}-001`);
@@ -61,6 +61,11 @@ describe("International internships (INT-1..3)", () => {
     expect(Object.keys(bad.json.fields as object)).toEqual(expect.arrayContaining(["seats", "description", "workMode"]));
     expect((await call(createPOST, { body: program({ startDate: null }), cookie: editor.cookie })).status).toBe(400); // ongoing needs a start date
     expect((await call(createPOST, { body: program({ durationValue: 120, durationUnit: "WEEKS" }), cookie: editor.cookie })).status).toBe(400); // > 2 years
+
+    const noMentor = await call(createPOST, { body: program({ mentorName: "" }), cookie: editor.cookie }); // DC-171: a mentor is required
+    expect(noMentor.status).toBe(400);
+    expect(Object.keys(noMentor.json.fields as object)).toContain("mentorName");
+    expect(p.mentorName).toBe("Anna Weber");
 
     const viewer = await signedIn("VIEWER");
     expect((await call(createPOST, { body: program(), cookie: viewer.cookie })).status).toBe(403);
@@ -108,9 +113,10 @@ describe("International internships (INT-1..3)", () => {
     await call(assignPOST, { body: { studentIds: [ids[0]] }, cookie: editor.cookie, params: { id: draft } });
     await call(assignPOST, { body: { studentIds: [ids[1]] }, cookie: editor.cookie, params: { id: other } });
     const c0 = await studentCookie(ids[0]!);
-    const mine = (await call(myGET, { cookie: c0 })).json.programs as { program: { title: string; weeks: number }; openWeeks: number[] }[];
+    const mine = (await call(myGET, { cookie: c0 })).json.programs as { program: { title: string; weeks: number; mentorName: string }; openWeeks: number[] }[];
     expect(mine.map((p) => p.program.title)).toEqual(["Data Analyst Intern"]);
     expect(mine[0]!.program.weeks).toBe(4);
+    expect(mine[0]!.program.mentorName).toBe("Anna Weber");
     expect(mine[0]!.openWeeks).toEqual([1, 2, 3]); // started 15 days ago
 
     // Another student's assignment can't be used, and withdrawn programs disappear

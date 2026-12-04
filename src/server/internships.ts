@@ -1,7 +1,8 @@
 import "server-only";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { DAY_MS, dueDate, endDate, totalWeeks, weekGrid } from "@/lib/internship";
+import { currentWeek, DAY_MS, dueDate, endDate, totalWeeks, weekGrid } from "@/lib/internship";
+import { todayInIndia } from "@/lib/chapter";
 import { programSchema } from "@/lib/validation/internship";
 import { audit, auditMany } from "./audit";
 import type { SessionAdmin } from "./auth/session";
@@ -89,13 +90,14 @@ export async function getProgram(id: string) {
   const now = new Date();
   return {
     program: {
-      id: p.id, code: p.code, companyName: p.companyName, title: p.title, description: p.description, country: p.country, city: p.city, workMode: p.workMode,
+      id: p.id, code: p.code, companyName: p.companyName, mentorName: p.mentorName, title: p.title, description: p.description, country: p.country, city: p.city, workMode: p.workMode,
       seats: p.seats, durationValue: p.durationValue, durationUnit: p.durationUnit, status: p.status, weeks,
       startDate: p.startDate?.toISOString().slice(0, 10) ?? null, endDate: p.startDate ? endDate(p.startDate, p.durationValue, p.durationUnit).toISOString().slice(0, 10) : null,
     },
     assignments: p.assignments.map((a) => ({
       id: a.id, status: a.status, assignedAt: a.assignedAt.toISOString(),
       student: { id: a.student.id, studentCode: a.student.studentCode, fullName: a.student.fullName, email: a.student.email, chapter: a.student.chapter?.name ?? "", activated: !!a.student.portalUser },
+      currentWeek: currentWeek(p.startDate, weeks, todayInIndia(now)),
       grid: weekGrid(p.startDate, weeks, a.reports, now),
       reports: a.reports.map((r) => ({ ...r, submittedAt: r.submittedAt.toISOString(), reviewedAt: r.reviewedAt?.toISOString() ?? null })),
     })),
@@ -153,10 +155,11 @@ export async function studentPrograms(studentId: string) {
     return {
       assignmentId: a.id,
       program: {
-        code: p.code, companyName: p.companyName, title: p.title, description: p.description, country: p.country, city: p.city, workMode: p.workMode, status: p.status,
+        code: p.code, companyName: p.companyName, mentorName: p.mentorName, title: p.title, description: p.description, country: p.country, city: p.city, workMode: p.workMode, status: p.status,
         durationValue: p.durationValue, durationUnit: p.durationUnit, weeks, startDate: p.startDate?.toISOString().slice(0, 10) ?? null,
         endDate: p.startDate ? endDate(p.startDate, p.durationValue, p.durationUnit).toISOString().slice(0, 10) : null,
       },
+      currentWeek: currentWeek(p.startDate, weeks, todayInIndia(now)),
       grid: weekGrid(p.startDate, weeks, a.reports, now),
       reports: a.reports.map((r) => ({ ...r, submittedAt: r.submittedAt.toISOString() })),
       openWeeks: p.startDate ? Array.from({ length: weeks }, (_, i) => i + 1).filter((w) => p.startDate!.getTime() + (w - 1) * 7 * DAY_MS <= now.getTime()) : [],

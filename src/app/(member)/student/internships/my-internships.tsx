@@ -3,22 +3,24 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { api, downloadGet } from "@/components/api";
+import { DialogCard } from "@/components/admin/dialog-card";
 import { EmptyState } from "@/components/states";
 import { useToast } from "@/components/toast";
-import { AttendanceMeter, WEEK_STATE, WeekChip, WeekLegend } from "@/components/internship/week-grid";
-import { MODE_LABEL } from "@/lib/validation/internship";
 import type { StudentProgram } from "@/server/internships";
 
 const kb = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
+const weekday = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
+const PILL: Record<string, [string, string]> = {
+  accepted: ["Reviewed", "one-badge-info"], submitted: ["Submitted", "one-badge-ok"], revision: ["Needs revision", "one-badge-danger"], missing: ["Missing", "one-badge-danger"],
+};
 
+/** Internships (board 47): the current assignment with its weekly reports, and what happens when it finishes. */
 export function MyInternships({ programs, accept, maxMb }: { programs: StudentProgram[]; accept: string; maxMb: number }) {
   if (programs.length === 0)
     return <EmptyState title="No internship assigned yet" body="When the DOS Club team assigns you to an international internship, it appears here with its details and weekly report upload." />;
   return (
-    <div style={{ display: "grid", gap: "1.25rem" }}>
-      {programs.map((p) => (
-        <Program key={p.assignmentId} p={p} accept={accept} maxMb={maxMb} />
-      ))}
+    <div className="ip-stack">
+      {programs.map((p) => <Program key={p.assignmentId} p={p} accept={accept} maxMb={maxMb} />)}
     </div>
   );
 }
@@ -26,72 +28,48 @@ export function MyInternships({ programs, accept, maxMb }: { programs: StudentPr
 function Program({ p, accept, maxMb }: { p: StudentProgram; accept: string; maxMb: number }) {
   const g = p.program;
   const [week, setWeek] = useState<number | null>(null);
+  const now = p.currentWeek;
+  const shown = p.grid.cells.filter((c) => c.weekNo <= Math.max(now, 1) && g.startDate).reverse();
+  const canUpload = (n: number) => p.openWeeks.includes(n) && p.reports.find((r) => r.weekNo === n)?.status !== "ACCEPTED";
+  const target = shown.find((c) => c.weekNo === now && canUpload(c.weekNo)) ?? shown.find((c) => canUpload(c.weekNo));
   return (
-    <article className="glass card" style={{ display: "grid", gap: "1rem" }} aria-labelledby={`ip-${p.assignmentId}`} data-testid="my-program">
-      <div style={{ display: "flex", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap" }}>
-        <div>
-          <span className="chip mono">{g.code}</span>
-          <h2 id={`ip-${p.assignmentId}`} className="display" style={{ fontSize: "1.3rem", fontWeight: 600, marginTop: "0.35rem" }}>{g.title}</h2>
-          <div className="hint">{g.companyName} · {[g.city, g.country].filter(Boolean).join(", ")} · {MODE_LABEL[g.workMode as keyof typeof MODE_LABEL]}</div>
-          <div className="hint">
-            {g.durationValue} {g.durationUnit === "WEEKS" ? "week(s)" : "day(s)"} · {g.weeks} weekly report(s){g.startDate ? ` · ${g.startDate} → ${g.endDate}` : " · start date to be announced"}
-          </div>
-        </div>
-        <AttendanceMeter pct={p.grid.pct} attended={p.grid.attended} elapsed={p.grid.elapsed} weeks={g.weeks} />
-      </div>
-      <details>
-        <summary style={{ cursor: "pointer", fontWeight: 600 }}>About this internship</summary>
-        <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.55, marginTop: "0.5rem" }}>{g.description}</p>
-      </details>
-
-      <section aria-label="Weekly reports" style={{ display: "grid", gap: "0.6rem" }}>
-        <h3 style={{ fontWeight: 600 }}>Weekly work reports</h3>
-        <WeekLegend />
-        {!g.startDate && <div className="banner" style={{ background: "var(--accent-wash)" }}>Uploads open once your coordinator sets the start date.</div>}
-        <ul style={{ listStyle: "none", padding: 0, display: "grid", gap: "0.5rem" }}>
-          {p.grid.cells.map((c) => {
-            const r = p.reports.find((x) => x.weekNo === c.weekNo);
-            const open = p.openWeeks.includes(c.weekNo);
-            const canUpload = open && r?.status !== "ACCEPTED";
-            return (
-              <li key={c.weekNo} className="glass-strong" style={{ padding: "0.7rem 0.9rem", borderRadius: "var(--r-xl)", display: "grid", gap: "0.5rem" }} data-testid={`my-week-${c.weekNo}`}>
-                <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap" }}>
-                  <WeekChip cell={c} />
-                  <span className="hint">{WEEK_STATE[c.state].label}{c.due ? ` · due ${c.due}` : ""}</span>
-                  {r && (
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-sm"
-                      onClick={async () => {
-                        await downloadGet(`/api/student/me/internship-reports/${r.id}`, r.fileName);
-                      }}
-                    >
-                      {r.fileName} ({kb(r.sizeBytes)})
-                    </button>
-                  )}
-                  <div style={{ flex: 1 }} />
-                  {canUpload && week !== c.weekNo && (
-                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => setWeek(c.weekNo)}>
-                      {r ? "Replace report" : "Upload report"}
-                    </button>
-                  )}
-                </div>
-                {r?.reviewNote && (
-                  <div className="banner" style={{ background: r.status === "NEEDS_REVISION" ? "var(--danger-wash)" : "var(--primary-wash)" }} data-testid="review-feedback">
-                    <strong>Coordinator feedback:</strong> {r.reviewNote}
-                  </div>
-                )}
-                {week === c.weekNo && <UploadForm assignmentId={p.assignmentId} weekNo={c.weekNo} accept={accept} maxMb={maxMb} onClose={() => setWeek(null)} />}
-              </li>
-            );
-          })}
-        </ul>
+    <div className="m-cols ip-cols" data-testid="my-program">
+      <section className="one-card" aria-labelledby={`ip-${p.assignmentId}`}>
+        <span className="one-eyebrow">Current assignment</span>
+        <h2 id={`ip-${p.assignmentId}`} className="ip-title">{g.title} · {g.companyName}</h2>
+        <div className="one-sub">{g.startDate ? (now > 0 ? `Week ${now} of ${g.weeks}` : `Starts ${g.startDate}`) : "Start date to be announced"} · Mentor: {g.mentorName || "Not set"}</div>
+        <div className="ip-meter"><div className="meter" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={g.weeks ? Math.round((now / g.weeks) * 100) : 0} aria-label="Progress"><span style={{ width: `${g.weeks ? Math.round((now / g.weeks) * 100) : 0}%` }} /></div></div>
+        <h3 className="ip-sub-t">Weekly reports</h3>
+        {!g.startDate && <div className="ip-row"><span>Uploads open once your coordinator sets the start date.</span></div>}
+        {shown.map((c) => {
+          const r = p.reports.find((x) => x.weekNo === c.weekNo);
+          const [pt, pc] = c.state === "upcoming" ? [c.due ? `Due ${weekday(c.due)}` : "Upcoming", "one-badge-warn"] : PILL[c.state]!;
+          return (
+            <div key={c.weekNo} data-testid={`my-week-${c.weekNo}`}>
+              <div className="ip-row">
+                <span>Week {c.weekNo}</span>
+                <span className="ip-row-r">
+                  {r && <button type="button" className="ip-link" onClick={() => downloadGet(`/api/student/me/internship-reports/${r.id}`, r.fileName)}>{r.fileName} ({kb(r.sizeBytes)})</button>}
+                  {canUpload(c.weekNo) && c !== target && <button type="button" className="one-btn one-btn-ghost" onClick={() => setWeek(c.weekNo)}>{r ? "Replace" : "Upload"}</button>}
+                  <span className={`one-badge ${pc}`}>{pt}</span>
+                </span>
+              </div>
+              {r?.reviewNote && <div className="ip-feedback" data-testid="review-feedback"><strong>Coordinator feedback:</strong> {r.reviewNote}</div>}
+            </div>
+          );
+        })}
+        {target && <div className="ip-submit"><button type="button" className="one-btn" onClick={() => setWeek(target.weekNo)}>Submit week {target.weekNo} report</button></div>}
       </section>
-    </article>
+      <section className="one-card">
+        <span className="one-eyebrow">When you finish</span>
+        <div className="one-sub ip-finish">A completed internship adds to your profile and suggests the skills it used.</div>
+      </section>
+      {week !== null && <UploadDialog assignmentId={p.assignmentId} weekNo={week} accept={accept} maxMb={maxMb} onClose={() => setWeek(null)} />}
+    </div>
   );
 }
 
-function UploadForm({ assignmentId, weekNo, accept, maxMb, onClose }: { assignmentId: string; weekNo: number; accept: string; maxMb: number; onClose: () => void }) {
+function UploadDialog({ assignmentId, weekNo, accept, maxMb, onClose }: { assignmentId: string; weekNo: number; accept: string; maxMb: number; onClose: () => void }) {
   const router = useRouter();
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -118,21 +96,16 @@ function UploadForm({ assignmentId, weekNo, accept, maxMb, onClose }: { assignme
   }
 
   return (
-    <form onSubmit={submit} noValidate style={{ display: "grid", gap: "0.6rem" }} aria-label={`Upload week ${weekNo} report`}>
-      {err && <div className="banner" role="alert" style={{ background: "var(--danger-wash)" }}>⚠ {err}</div>}
-      <div className="field">
-        <label className="label" htmlFor={`rf-${weekNo}`}>Week {weekNo} report file</label>
-        <input id={`rf-${weekNo}`} ref={fileRef} type="file" className="input" accept={accept} />
-        <span className="hint">PDF, Word, Excel, PowerPoint, CSV, TXT, RTF or OpenDocument · up to {maxMb} MB · no ZIP / compressed files.</span>
-      </div>
-      <div className="field">
-        <label className="label" htmlFor={`rn-${weekNo}`}>Note for your coordinator (optional)</label>
-        <textarea id={`rn-${weekNo}`} className="textarea" rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
-      </div>
-      <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem" }}>
-        <button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button>
-        <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Uploading…" : "Submit report"}</button>
-      </div>
-    </form>
+    <DialogCard open onOpenChange={(o) => !o && onClose()} title={`Week ${weekNo} report`} sub={`PDF, Word, Excel, PowerPoint, CSV, TXT, RTF or OpenDocument · up to ${maxMb} MB · no ZIP or compressed files.`}>
+      <form onSubmit={submit} noValidate aria-label={`Upload week ${weekNo} report`} className="ip-form">
+        {err && <div role="alert" className="one-error">{err}</div>}
+        <div className="ap-field"><label htmlFor={`rf-${weekNo}`}>Report file<span className="cf-req" aria-hidden="true"> *</span></label><input id={`rf-${weekNo}`} ref={fileRef} type="file" className="cf-input" accept={accept} /></div>
+        <div className="ap-field"><label htmlFor={`rn-${weekNo}`}>Note for your coordinator<span className="ip-opt"> optional</span></label><textarea id={`rn-${weekNo}`} className="cf-input" rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} /></div>
+        <div className="dc-btns">
+          <button type="submit" className="one-btn" disabled={busy}>{busy ? "Uploading…" : "Submit report"}</button>
+          <button type="button" className="one-btn one-btn-ghost" onClick={onClose}>Cancel</button>
+        </div>
+      </form>
+    </DialogCard>
   );
 }

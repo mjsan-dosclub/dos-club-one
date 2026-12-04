@@ -48,3 +48,10 @@ export function weekGrid(start: Date | null, weeks: number, reports: ReportLite[
   const counted = Math.max(elapsed, attended); // early submissions count too
   return { cells, attended, elapsed, pct: counted ? Math.round((attended / counted) * 100) : null };
 }
+
+/** The week a program is in on an India date ("YYYY-MM-DD"): 0 before the start or with no start date, never past the last week. */
+export function currentWeek(start: Date | null, weeks: number, today: string) {
+  if (!start) return 0;
+  const days = Math.floor((Date.parse(`${today}T00:00:00Z`) - start.getTime()) / DAY_MS);
+  return days < 0 ? 0 : Math.min(weeks, Math.floor(days / 7) + 1);
+}
