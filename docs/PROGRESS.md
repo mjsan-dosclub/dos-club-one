@@ -203,3 +203,4 @@
 - DC-160: renewal design started (both flows); boards 94-98 drawn as proposal; open OQ-112..116; design only
 - DC-161: owner answers OQ-113..116; renewal boards 94-100 updated (ID card review, Billing, Subscription nav, calculated amount); open OQ-117..120
 - DC-162: new rate card (Rs 1000, 2500, 5000, corporate 25,000, no GST, gateway charge); boards 94, 98, 99, 100, 56, 57 updated, board 101 Billing settings drawn; RENEWAL-BUILD.md updated; open OQ-121..126
+- DC-163: owner answers OQ-121..126 (3% charge, locked passing year, corporate payment only, global rate card, GSTIN receipt); boards 56, 57, 94, 99, 101 updated; open OQ-127
