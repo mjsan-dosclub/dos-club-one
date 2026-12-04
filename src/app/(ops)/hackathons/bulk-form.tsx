@@ -121,12 +121,12 @@ export function BulkForm() {
                 <div className="bk-btns"><button className="one-btn" type="button" onClick={() => input.current?.click()}>Choose file</button><button className="one-btn one-btn-ghost" type="button" onClick={template}>Download template</button></div>
               </div>
               {problem && (
-                <section className="one-card bk-card" role="alert"><div className="one-eyebrow">{problem.eyebrow}</div><h3 className="bk-bad">{problem.title}</h3><p>{problem.help}</p>
+                <section className="one-card bk-card bk-prob" role="alert"><div className="one-eyebrow">{problem.eyebrow}</div><h3 className="bk-bad">{problem.title}</h3><p>{problem.help}</p>
                   <div className="bk-btns"><button className="one-btn one-btn-ghost" type="button" onClick={problem.template ? template : () => input.current?.click()}>{problem.template ? "Download template" : "Choose another file"}</button></div></section>)}
               <section className="one-card bk-card"><div className="one-eyebrow">Column guide</div>
                 <p className="bk-guide"><b>Required:</b> <span className="one-mono">{REQUIRED_COLUMNS.join(", ")}</span></p>
                 <p className="bk-guide"><b>Optional:</b> <span className="one-mono">{OPTIONAL_COLUMNS.join(", ")}</span></p>
-                <p>Format: Online, In person or Hybrid. Dates: YYYY-MM-DD. Registration status: Open, Upcoming, Closed or Ended.</p></section>
+                <p className="bk-hint">Format: Online, In person or Hybrid. Dates: YYYY-MM-DD. Registration status: Open, Upcoming, Closed or Ended.</p></section>
             </div>
             <section className="one-card bk-card"><div className="one-eyebrow">What happens next</div>
               {["You see every row checked before anything is saved.", "Rows go to the review queue. Nothing is published until approved.", "An event whose official URL is already listed is skipped.", "Rows with a problem are not imported. You can download them, fix them and upload again.", "The import is written to the Audit log."].map((t) => <div key={t} className="bk-li"><span aria-hidden="true">✓</span><span>{t}</span></div>)}</section>
