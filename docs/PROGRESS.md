@@ -168,3 +168,4 @@
 - DC-137: Institutions page removed from Masters (cards, redirect, 404, nav, Help, tests); table and API kept. OQ-91 asks about removing them.
 - DC-138: institutions removal plan written (docs/INSTITUTIONS_REMOVAL_PLAN.md); no code.
 - DC-139: proposed answers to the institutions removal questions added to the plan; awaiting owner.
+- DC-140: owner answers recorded; removal plan revised (Student.chapterId, drop institutions). Not started.

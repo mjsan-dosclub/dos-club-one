@@ -39,11 +39,19 @@ One branch, three migrations, each run by the owner with `prod:migrate`. Nothing
 - No guess when a name does not match a chapter.
 - No drop of the table before the owner has read the backfill report.
 
-## 6. Proposed answers (from the code and docs; the owner confirms or changes each one)
-1. **Legacy T-Portal still on the same tables?** I cannot see this from the code. [read] SCOPE.md line 50 says this app's code base is T-Portal and it is merged into One, so there should be one app. The owner confirms that no separate T-Portal deployment still connects to this database (check the Vercel projects and the Supabase connection list). If one does, option B waits.
-2. **College with no chapter at upload.** Proposed: the upload takes the chapter of the college admin who is signed in, so no college name has to be matched and no chapter is created by the upload. A super admin upload must choose the chapter first.
-3. **Students with no chapter (B2C passed-out).** Proposed: they stay on the common DOS Club chapter and keep the free-text college that `Member.college` already holds. [read: prisma/schema.prisma:763, 768]
-4. **`students` table future.** [read: prisma/schema.prisma:759] The `Student` row is the Skills record, made on first need from a member, and the member already has `chapterId`. Proposed: do not add `chapterId` to `Student`. Reads go Student, then Member, then Chapter. Step 1 of section 3 shrinks to making `institutionId` optional. The backfill then only has to cover students that have no member. The owner or I count those with a read-only query before step 4.
-5. **Reports and Insights.** Proposed: yes, same column titles, chapter name in place of the institution name.
+## 6. Owner answers (5 Dec 2026, chat) and what follows
+1. **T-Portal is not involved.** DOS Club One is a new application and T-Portal was only a sample project. So no old app depends on `students` or `institutions`, and nothing has to stay for it. Option B is open.
+2. **Upload only into an existing chapter.** A chapter is created first, one at a time. Only then can students be uploaded into it. The upload never creates a chapter and never matches a college name.
+3. **B2C students go to the DOS Club (common) chapter by default.** A Super Admin cannot delete that chapter. A Super Admin can update it so it can receive notifications. [read] Delete already refuses the common chapter (`collegeChapter` only finds COLLEGE chapters, src/server/chapters.ts:128, 180). [read] Update is also limited to COLLEGE chapters (src/server/chapters.ts:137), so the "update it to receive notification" part is not built yet. See task C below.
+4. **Students are mapped to a chapter id. An institution id belongs to a different project.** So `Student` gets `chapterId`, and `institutionId` goes away entirely. (This replaces my earlier proposal to read the chapter through the member.)
+5. **Reports:** not worked on yet, so there is nothing to decide now. When Reports and Insights are built, they use the chapter name. No change to existing screens is needed for this answer.
 
-If these are accepted, option B changes as follows: no new column, a smaller backfill, and the contract step waits for the read-only count in answer 4 to be zero or mapped by hand.
+### Revised plan for option B
+Order of work, each step its own small commit and test, one branch:
+- **A. Expand.** Add optional `Student.chapterId` (foreign key, index). Make `Student.institutionId` optional. Owner runs `prod:migrate`.
+- **B. Backfill.** A script with a dry run first. A student with a member gets that member's chapter. A student with no member goes to the DOS Club chapter. It prints the counts of each and writes only with `--yes`. Because the old students were sample data, the owner may prefer to delete them: say so and the backfill is skipped.
+- **C. Common chapter edit.** Allow a Super Admin to update the DOS Club chapter's notification address only (name, seats and dates stay fixed), and keep delete and suspend blocked. Needs a test and a screen check against board 39.
+- **D. Switch the code.** Student list, edit form, upload, Passport header, member profile and Insights read and write `chapterId`. The upload takes the chapter from the page it is started on. Seeds and fixtures use chapters.
+- **E. Contract.** Make `chapterId` required, drop `institutionId`, then drop the `institutions` table. Remove the generated model, the masters entry, the import and template, and the institutions branch in `server/masters.ts`. Owner runs `prod:migrate`.
+
+Nothing runs against a live database from this session.
