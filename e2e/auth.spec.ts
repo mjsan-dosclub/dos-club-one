@@ -4,8 +4,8 @@ import { creds, freshCode, passwordStep, secrets, statePath } from "./util";
 test.describe("Auth (E2E)", () => {
   test("AUTH-09 opening /students without a session redirects to sign-in", async ({ page }) => {
     await page.goto("/students");
-    await expect(page).toHaveURL(/\/login$/);
-    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    await expect(page).toHaveURL(/\/ops\/sign-in$/); // /login is retired and sends admins here (DC-015)
+    await expect(page.getByText("Super Admin sign-in")).toBeVisible();
   });
 
   test("AUTH-14 /signup and /register don't exist", async ({ page }) => {
@@ -22,7 +22,7 @@ test.describe("Auth (E2E)", () => {
     await expect(page).toHaveURL(/\/login\/totp$/);
     await page.getByLabel(/6-digit code/).fill("000000");
     await page.getByRole("button", { name: "Verify" }).click();
-    await expect(page.locator("#totp-code-error")).toContainText("didn't work");
+    await expect(page.getByRole("alert").filter({ hasText: "That code is not right" })).toBeVisible();
     await page.getByLabel(/6-digit code/).fill(await freshCode(secrets().ADMIN!));
     await page.getByRole("button", { name: "Verify" }).click();
     await expect(page).toHaveURL(/\/$/);

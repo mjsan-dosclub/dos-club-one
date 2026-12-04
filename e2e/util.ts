@@ -31,12 +31,19 @@ export async function freshCode(secret: string) {
   }
 }
 
+/**
+ * Password step of the admin sign-in. The sign-in pages are /ops/sign-in (Super Admin allow-list of real addresses only)
+ * and /college/sign-in; the fixture admins are on neither, so the e2e posts the same request the form sends, without a portal,
+ * which is the path the server still serves for non-college roles. The browser then follows the page the server names
+ * (/enrol-2fa on first sign-in, /login/totp afterwards), so the two-step pages are still driven through the UI.
+ */
 export async function passwordStep(page: Page, role: Role) {
   const c = creds()[role];
-  await page.goto("/login");
-  await page.getByLabel("Email").fill(c.email);
-  await page.getByLabel("Password").fill(c.password);
-  await page.getByRole("button", { name: "Continue" }).click();
+  const origin = new URL(page.url() === "about:blank" ? (process.env.E2E_ORIGIN ?? "http://localhost:3100") : page.url()).origin;
+  const res = await page.request.post(`${origin}/api/auth/login`, { data: { email: c.email, password: c.password }, headers: { origin } });
+  expect(res.status(), "password step").toBe(200);
+  const { next } = (await res.json()) as { next: string };
+  await page.goto(next);
 }
 
 export async function enrolViaUi(page: Page, role: Role) {
@@ -45,12 +52,12 @@ export async function enrolViaUi(page: Page, role: Role) {
   const key = await manualKey(page);
   expect(key).toMatch(/^[A-Z2-7]{16,}$/);
   saveSecret(role, key);
-  await page.getByLabel("6-digit code").fill(await freshCode(key));
-  await page.getByRole("button", { name: "Verify and turn on" }).click();
+  await page.getByLabel("Enter the 6-digit code to confirm").fill(await freshCode(key));
+  await page.getByRole("button", { name: "Confirm and continue" }).click();
   await expect(page.getByTestId("recovery-codes").locator("li")).toHaveCount(10);
-  await page.getByLabel("I have saved my recovery codes").check();
-  await page.getByRole("button", { name: "Continue to the portal" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await page.getByLabel("I have saved these codes").check();
+  await page.getByRole("button", { name: "Finish" }).click();
+  await expect(page).toHaveURL(/\/(chapters)?$/); // Super Admin lands on Chapters, the others on the home page
 }
 
 /** The authenticator key loads after the page renders (shows "…" first); wait for the real Base32 key. */

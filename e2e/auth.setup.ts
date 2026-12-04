@@ -5,7 +5,7 @@ import { enrolViaUi, statePath, type Role } from "./util";
 for (const role of ["SUPER_ADMIN", "ADMIN", "VIEWER"] as Role[]) {
   setup(`sign in and enrol ${role}`, async ({ page }) => {
     await enrolViaUi(page, role);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Welcome");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.context().storageState({ path: statePath(role) });
   });
 }

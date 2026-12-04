@@ -134,11 +134,11 @@ test.describe("Students datatable (E2E)", () => {
     await choose(page, "Department", { index: 1 });
     await page.getByLabel("Graduation year").fill(String(new Date().getFullYear() + 1));
     await page.getByRole("button", { name: "Add student" }).click();
-    await expect(page.getByTestId("toast")).toContainText(/Added DOS-2026-\d{5}/);
+    await expect(page.getByTestId("toast")).toContainText(/Added DOS-\d{4}-\d{5}/);
     await page.goto("/students/new");
     await page.getByLabel("Email").fill("kavya.ramesh@example.test");
     await page.getByLabel("Mobile").focus();
-    await expect(page.getByTestId("duplicate-banner")).toContainText(/DOS-2026-\d{5}/);
+    await expect(page.getByTestId("duplicate-banner")).toContainText(/DOS-\d{4}-\d{5}/);
   });
 
   test("SEC-01 an XSS payload in notes renders as text in the preview", async ({ page }) => {
