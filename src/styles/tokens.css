@@ -26,6 +26,7 @@
   /* Glass: alpha variants of --surface / --dos-deep only (no new hues) */
   --glass: rgb(255 255 255 / 0.62);
   --glass-strong: rgb(255 255 255 / 0.86);
+  --glass-header: rgb(255 255 255 / 0.92); /* public header, board 59 */
   --glass-border: rgb(255 255 255 / 0.7);
   --shadow-glass: 0 8px 32px rgb(12 51 70 / 0.08);
   --shadow-pop: 0 18px 50px rgb(12 51 70 / 0.18);

@@ -1538,3 +1538,25 @@ textarea.cf-input { line-height: normal; resize: vertical; }
 .cp-other { margin-top: 20px; padding: 24px; }
 .cp-dlg-btns { margin-top: 12px; }
 @media (max-width: 860px) { .cp-cols { grid-template-columns: 1fr; } }
+
+/* Public verify page (board 59) */
+.one-card.vf-card { width: 560px; max-width: 100%; padding: 34px; align-self: flex-start; }
+.vf-top { display: flex; justify-content: space-between; align-items: center; }
+.vf-brand { display: flex; align-items: center; gap: 10px; }
+.vf-dos { width: 26px; height: 26px; border-radius: 50%; background: var(--one-gradient); color: var(--surface); font-weight: 700; font-size: 9px; display: flex; align-items: center; justify-content: center; letter-spacing: -0.03em; }
+.vf-word { line-height: 1.05; font-weight: 700; font-size: 15px; color: var(--text); }
+.vf-word span { background: var(--one-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.vf-id { font-family: var(--font-code); font-size: 12px; color: var(--text-muted); margin-top: 22px; }
+.vf-name { font-size: 30px; font-weight: 600; margin: 6px 0 2px; }
+.vf-sub { font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+.vf-rule { margin: 18px 0; border-top: 1px solid var(--one-border); }
+.vf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.vf-val { font-weight: 600; margin-top: 2px; }
+.vf-speaker { margin-top: 18px; background: var(--bg); border-radius: 12px; padding: 14px 16px; }
+.vf-spk-eyebrow { font-family: var(--font-code); font-size: 11px; letter-spacing: 0.08em; color: var(--text-muted); }
+.vf-speaker .vf-spk-name { margin-top: 4px; }
+.vf-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 48px; background: var(--glass-header); border-bottom: 1px solid var(--one-border); }
+.vf-dos.vf-dos-lg { width: 32px; height: 32px; font-size: 11px; }
+.vf-nav { display: flex; gap: 26px; font-family: var(--font-code); font-size: 12px; letter-spacing: 0.08em; color: var(--text); }
+.vf-signin { background: var(--surface); color: var(--text); border: 1px solid var(--one-border); font-family: var(--font-code); font-size: 12.5px; font-weight: 500; letter-spacing: 0.02em; border-radius: 999px; padding: 11px 20px; text-decoration: none; }
+.one-app-main.vf-main { padding: 0; display: flex; } /* board 59: the card sits straight under the header */
