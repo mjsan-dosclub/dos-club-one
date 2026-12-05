@@ -45,7 +45,8 @@ describe("email module (AWS SES over SMTP; DC-157)", () => {
     fail(554); expect(await sendEmail(msg, { env, ...open })).toEqual({ ok: false, provider: "ses", reason: "rejected", status: 554 });
     fail(535); expect(await sendEmail(msg, { env, ...open })).toEqual({ ok: false, provider: "ses", reason: "rejected", status: 535 });
     fail(undefined); expect(await sendEmail(msg, { env, ...open })).toEqual({ ok: false, provider: "ses", reason: "unavailable" });
-    reply = async () => ({ response: "250 queued" }); expect(await sendEmail(msg, { env, ...open })).toMatchObject({ ok: false, reason: "unavailable" }); // accepted but no id: not treated as sent
+    reply = async () => ({ response: "250 queued" }); expect(await sendEmail(msg, { env, ...open })).toMatchObject({ ok: true, id: "unknown" }); // accepted without an id in the reply: it is sent (the test email page said "Not sent" for a delivered email)
+    reply = async () => ({ response: "250 2.0.0 OK 1765000000 abcdef12345 - gsmtp" }); expect(await sendEmail(msg, { env, ...open })).toMatchObject({ ok: true }); // another server's wording
     reply = async () => ({ response: "250 Ok 0100018abcdef-1234-5678-9abc-000000" });
   });
 

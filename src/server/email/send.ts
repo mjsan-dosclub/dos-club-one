@@ -14,7 +14,7 @@ export type Provider = "ses";
 export type SendResult =
   | { ok: true; provider: Provider; id: string }
   | { ok: false; provider?: Provider; reason: "not_configured" | "invalid_message" | "rejected" | "rate_limited" | "unavailable" | "suppressed"; status?: number };
-export type Transport = { sendMail(o: { from: string; to: string; subject: string; text: string; html: string; headers?: Record<string, string> }): Promise<{ response?: string }> };
+export type Transport = { sendMail(o: { from: string; to: string; subject: string; text: string; html: string; headers?: Record<string, string> }): Promise<{ response?: string; messageId?: string }> };
 export type EmailDeps = { env?: EmailEnv; transport?: Transport; suppressed?: (email: string) => Promise<boolean> };
 
 const hasBreak = (s: string) => /[\r\n]/.test(s);
@@ -27,7 +27,7 @@ async function isSuppressed(email: string): Promise<boolean> {
 }
 
 /** SES answers "250 Ok <message id>"; that id is what its bounce notification carries. */
-export const sesMessageId = (response: string | undefined): string | null => /\bOk\s+([A-Za-z0-9._-]{8,})/.exec(response ?? "")?.[1] ?? null;
+export const sesMessageId = (response: string | undefined): string | null => /\bOk\s+([A-Za-z0-9._-]{8,})/i.exec(response ?? "")?.[1] ?? null;
 
 function classify(e: unknown): { reason: "rejected" | "rate_limited" | "unavailable"; status?: number } {
   const code = typeof e === "object" && e && "responseCode" in e ? Number((e as { responseCode: unknown }).responseCode) : NaN;
@@ -59,8 +59,8 @@ export async function sendEmail(msg: EmailMessage, deps: EmailDeps = {}): Promis
       html: msg.html,
       ...(env.SES_CONFIGURATION_SET ? { headers: { "X-SES-CONFIGURATION-SET": env.SES_CONFIGURATION_SET } } : {}),
     });
-    const id = sesMessageId(info.response);
-    return id ? { ok: true, provider: "ses", id } : { ok: false, provider: "ses", reason: "unavailable" };
+    // The server accepted the message, so it is sent. The id only lets a later bounce notice find the message; a reply without one (another SMTP server, or a different wording) must not turn a sent email into "not sent".
+    return { ok: true, provider: "ses", id: sesMessageId(info.response) ?? info.messageId ?? "unknown" };
   } catch (e) {
     return { ok: false, provider: "ses", ...classify(e) };
   }
