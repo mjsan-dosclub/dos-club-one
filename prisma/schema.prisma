@@ -735,6 +735,7 @@ model Member {
   status                     MemberStatus             @default(INVITED)
   activatedAt                DateTime?
   deactivatedAt              DateTime?
+  expiresOn                  DateTime?                @db.Date // a student not kept at their college's renewal (board 96, DC-203): access ends on this day, the chapter link stays until they renew themselves
   // First-time registration (canvas 02-FirstTime). `registeredAt` null = still has to register. Chapter/college link comes in M2.
   mobile                     String?
   yearOfStudy                String?

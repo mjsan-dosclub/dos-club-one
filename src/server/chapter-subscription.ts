@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { todayInIndia } from "@/lib/chapter";
+import { liveMember, todayInIndia } from "@/lib/chapter";
 import { audit } from "./audit";
 import type { SessionAdmin } from "./auth/session";
 import { loadRows } from "./college-students";
@@ -32,8 +32,9 @@ export async function subscriptionView(actor: SessionAdmin, today = todayInIndia
   const pending = await pendingOf(ch.id);
   if (pending) {
     const all = await loadRows(ch.id, ch.startsOn, now);
+    const live = new Set((await db.member.findMany({ where: { chapterId: ch.id, ...liveMember(today) }, select: { id: true } })).map((m) => m.id));
     const rows: KeepRow[] = all
-      .filter((r) => r.status !== "deactivated")
+      .filter((r) => r.status !== "deactivated" && live.has(r.id))
       .map((r) => ({ id: r.id, name: r.name, email: r.email, year: r.year, attended: r.attended, held: r.held, percent: r.percent, certificates: r.certificates, skills: r.skills }))
       .sort((a, b) => (b.attended ?? -1) - (a.attended ?? -1) || a.name.localeCompare(b.name));
     const saved = pending.keeps.map((k) => k.memberId).filter((id) => rows.some((r) => r.id === id));
@@ -47,7 +48,7 @@ export async function subscriptionView(actor: SessionAdmin, today = todayInIndia
   const endsOn = day(ch.endsOn);
   // A renewal that is the chapter's current term and not inside the next renewal window counts as done.
   if (last && day(last.termEnd) === endsOn && endsOn > addDays(today, RENEWAL_SOON_DAYS)) {
-    const kept = await db.member.count({ where: { chapterId: ch.id, status: { not: "DEACTIVATED" } } });
+    const kept = await db.member.count({ where: { chapterId: ch.id, ...liveMember(today) } });
     return { state: last._count.keeps > 0 ? "renewed" : "nothing", chapterName: ch.name, renewed: { until: endsOn, kept } };
   }
   const bs = await db.billingSettings.findUnique({ where: { id: 1 }, select: { contactEmail: true } });
@@ -58,7 +59,7 @@ const idsSchema = z.array(z.string().min(1).max(64)).max(1000);
 
 async function checkedIds(chapterId: string, raw: unknown) {
   const ids = [...new Set(idsSchema.parse(raw))];
-  const found = await db.member.count({ where: { id: { in: ids }, chapterId, status: { not: "DEACTIVATED" } } });
+  const found = await db.member.count({ where: { id: { in: ids }, chapterId, ...liveMember(todayInIndia()) } });
   if (found !== ids.length) throw new HttpError(404, "Student not found");
   return ids;
 }
@@ -86,10 +87,10 @@ export async function confirmRenewal(actor: SessionAdmin, raw: unknown, meta: Me
     const pending = await tx.chapterRenewal.findFirst({ where: { chapterId: ch.id, status: "PENDING" }, orderBy: { createdAt: "desc" } });
     if (!pending) throw new HttpError(404, "No renewal is waiting for your choice");
     if (ids.length !== pending.seats) throw new HttpError(422, `Choose exactly ${pending.seats} students to keep`);
-    const leaving = await tx.member.findMany({ where: { chapterId: ch.id, status: { not: "DEACTIVATED" }, id: { notIn: ids } }, select: { id: true } });
+    const leaving = await tx.member.findMany({ where: { chapterId: ch.id, ...liveMember(todayInIndia()), id: { notIn: ids } }, select: { id: true } });
     await tx.chapterRenewalKeep.deleteMany({ where: { renewalId: pending.id } });
     await tx.chapterRenewalKeep.createMany({ data: ids.map((memberId) => ({ renewalId: pending.id, memberId })) });
-    if (leaving.length) await tx.member.updateMany({ where: { id: { in: leaving.map((m) => m.id) } }, data: { chapterId: null } });
+    if (leaving.length) await tx.member.updateMany({ where: { id: { in: leaving.map((m) => m.id) } }, data: { expiresOn: pending.termStart } }); // they keep access until the new term starts (DC-203)
     await tx.chapter.update({ where: { id: ch.id }, data: { endsOn: pending.termEnd, seats: pending.seats, paymentRef: pending.reference, accessUntil: null } });
     await tx.chapterRenewal.update({ where: { id: pending.id }, data: { status: "CONFIRMED", confirmedAt: new Date() } });
     await audit(tx, { actorId: actor.id, action: "chapter.renewal.confirm", entity: "chapter", entityId: ch.id, before: { endsOn: day(ch.endsOn), seats: ch.seats }, after: { endsOn: day(pending.termEnd), seats: pending.seats, kept: ids.length, left: leaving.length }, ip: meta.ip, userAgent: meta.userAgent });

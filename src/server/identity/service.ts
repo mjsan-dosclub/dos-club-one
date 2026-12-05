@@ -56,9 +56,9 @@ export async function signInWithProfile(profile: ProviderProfile, inviteToken?: 
     if (invite && invite.memberId === outcome.memberId) await tx.invite.update({ where: { id: invite.id }, data: { usedAt: now } });
     await tx.member.updateMany({ where: { id: outcome.memberId, status: "INVITED" }, data: { status: "ACTIVE", activatedAt: now } });
   });
-  const mem = await db.member.findUnique({ where: { id: outcome.memberId }, select: { registeredAt: true, courseStartYear: true, passOutYear: true, degreeId: true, departmentId: true, chapter: true } });
+  const mem = await db.member.findUnique({ where: { id: outcome.memberId }, select: { registeredAt: true, courseStartYear: true, passOutYear: true, degreeId: true, departmentId: true, expiresOn: true, chapter: true } });
   const registered = !!mem && profileComplete(mem);
-  const chapterBlock = chapterBlockOf(mem?.chapter ?? null, now);
+  const chapterBlock = chapterBlockOf(mem?.chapter ?? null, now, mem?.expiresOn ?? null);
   if (chapterBlock) return { outcome, registered, chapterBlock };
   if (await hasOtherActiveSession(outcome.memberId, ctx.currentSessionToken, now)) return { outcome, takeoverTicket: createTakeoverTicket(outcome.memberId, now), registered };
   const sessionToken = await createMemberSession(outcome.memberId, ctx);

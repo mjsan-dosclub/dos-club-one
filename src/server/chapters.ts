@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
 import { filterChapters } from "@/lib/chapter-list";
 import { toCsv } from "@/lib/csv-export";
-import { chapterStatus, termEnd, todayInIndia, type ChapterStatus } from "@/lib/chapter";
+import { chapterStatus, liveMember, termEnd, todayInIndia, type ChapterStatus } from "@/lib/chapter";
 import { createChapterSchema, updateChapterSchema, updateCommonChapterSchema } from "@/lib/validation/chapter";
 import { audit } from "./audit";
 import { hashPassword } from "./auth/password";
@@ -37,7 +37,7 @@ export type ChapterRow = {
 
 /** Seats used = members of the chapter who are not deactivated. A member with no chapter belongs to the common chapter. */
 async function seatsUsedByChapter(): Promise<Map<string, number>> {
-  const rows = await db.member.groupBy({ by: ["chapterId"], where: { status: { not: "DEACTIVATED" } }, _count: { _all: true } });
+  const rows = await db.member.groupBy({ by: ["chapterId"], where: liveMember(todayInIndia()), _count: { _all: true } });
   const m = new Map<string, number>();
   for (const r of rows) {
     const key = r.chapterId ?? "common";

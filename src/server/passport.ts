@@ -12,11 +12,12 @@ import { listSessions, type SessionRow } from "./student-sessions";
 
 const ymd = (d: Date | null | undefined) => (d ? d.toISOString().slice(0, 10) : null);
 
-type MemberForStatus = { status: "INVITED" | "ACTIVE" | "DEACTIVATED"; chapter: { kind: "COLLEGE" | "COMMON"; startsOn: Date; endsOn: Date; seats: number | null; suspendedAt: Date | null; deletedAt: Date | null } | null };
+type MemberForStatus = { status: "INVITED" | "ACTIVE" | "DEACTIVATED"; expiresOn?: Date | null; chapter: { kind: "COLLEGE" | "COMMON"; startsOn: Date; endsOn: Date; seats: number | null; suspendedAt: Date | null; deletedAt: Date | null } | null };
 
 /** Active, Deactivated or Expired, read live each time. Deactivated: the member (or their chapter) was switched off. Expired: the chapter term has ended. */
 export function passportStatusOf(m: MemberForStatus, now = new Date()): PassportStatus {
   if (m.status === "DEACTIVATED" || m.chapter?.deletedAt || m.chapter?.suspendedAt) return "deactivated";
+  if (m.expiresOn && todayInIndia(now) >= ymd(m.expiresOn)!) return "expired";
   if (!m.chapter) return "active";
   const a = studentAccess({ kind: m.chapter.kind, startsOn: ymd(m.chapter.startsOn)!, endsOn: ymd(m.chapter.endsOn)!, seats: m.chapter.seats, suspended: false }, todayInIndia(now));
   return a.ok ? "active" : "expired";

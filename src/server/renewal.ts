@@ -47,7 +47,10 @@ export async function reportRenewal(id: string, result: "PAID" | "NOT_PAID" | "C
   const row = await db.membershipRenewal.findUnique({ where: { id } });
   if (!row) throw new HttpError(404, "Unknown renewal.");
   if (row.status === "PAID") return row;
-  return db.membershipRenewal.update({ where: { id }, data: { status: result, reference: paymentRef ?? row.reference, paidAt: result === "PAID" ? now : null } });
+  const updated = await db.membershipRenewal.update({ where: { id }, data: { status: result, reference: paymentRef ?? row.reference, paidAt: result === "PAID" ? now : null } });
+  // A student who was not kept at their college renewal (DC-203) and now pays for their own membership leaves the chapter and is active again.
+  if (result === "PAID") await db.member.updateMany({ where: { id: row.memberId, expiresOn: { not: null } }, data: { expiresOn: null, chapterId: null } });
+  return updated;
 }
 
 /** What the waiting page polls: only the member's own renewal. */

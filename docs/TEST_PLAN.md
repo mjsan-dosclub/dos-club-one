@@ -542,5 +542,7 @@
 | REN-25 | Extend term and Allow access | Both need a reason and are logged; Allow access past the grace makes the chapter Exception until the date, then it stops by itself. | I |
 | REN-26 | Suspend with reason and the list | Suspend is logged with the reason and refused twice (409); the list filters and counts by status; Super Admin only. | I |
 | REN-27 | Pending renewal | Fewer seats than students records a PENDING renewal and leaves the chapter alone; a second one is refused (409); the admin sees the choose state with the numbers; best attendance is pre-selected. | I |
-| REN-28 | Choose and confirm | Save and change the choice (own students only, never above the seats); confirm needs exactly the seat count, applies term and seats, clears the chapter of students not kept, is logged; nothing pending is 404; other chapters untouched. | I |
+| REN-28 | Choose and confirm | Save and change the choice (own students only, never above the seats); confirm needs exactly the seat count, applies term and seats, sets the expiry date of students not kept to the new term start, is logged; nothing pending is 404; other chapters untouched. | I |
 | REN-29 | No choice needed | A renewal with enough seats is applied at once and the page says No choice needed. | I |
+| REN-30 | Not kept: expiry | A student not kept keeps access until the new term start, is then blocked as expired, and stops using a seat and counting in the kept total. | I |
+| REN-31 | Not kept: pays again | A PAID individual membership clears the expiry date and the chapter link. | I |

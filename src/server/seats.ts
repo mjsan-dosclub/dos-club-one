@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { toCsv } from "@/lib/csv-export";
-import { canEnrol, chapterStatus, todayInIndia, type ChapterStatus } from "@/lib/chapter";
+import { canEnrol, chapterStatus, liveMember, todayInIndia, type ChapterStatus } from "@/lib/chapter";
 import { checkCsvUpload, parseStudentCsv } from "@/lib/csv";
 import { addStudentSchema, newEmailSchema } from "@/lib/validation/seat";
 import { audit } from "./audit";
@@ -32,7 +32,7 @@ export async function scope(actor: SessionAdmin, opts: { readOnly?: boolean } = 
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
 export const like = (c: { kind: "COLLEGE" | "COMMON"; startsOn: Date; endsOn: Date; seats: number | null; suspendedAt?: Date | null; accessUntil?: Date | null }) => ({ kind: c.kind, startsOn: day(c.startsOn), endsOn: day(c.endsOn), seats: c.seats, suspended: !!c.suspendedAt, accessUntil: c.accessUntil ? day(c.accessUntil) : null });
-export const used = (tx: Pick<typeof db, "member">, chapterId: string) => tx.member.count({ where: { chapterId, status: { not: "DEACTIVATED" } } });
+export const used = (tx: Pick<typeof db, "member">, chapterId: string) => tx.member.count({ where: { chapterId, ...liveMember(todayInIndia()) } });
 const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 const originOf = (deps: SeatDeps) => deps.origin ?? process.env.APP_ORIGIN ?? "http://localhost:3000";
 
@@ -74,7 +74,7 @@ export type SeatsView = { seats: SeatRow[]; summary: { chapterName: string; seat
 export async function listSeats(actor: SessionAdmin, now = new Date()): Promise<SeatsView> {
   const ch = await scope(actor, { readOnly: true });
   const rows = await db.member.findMany({
-    where: { chapterId: ch.id, status: { not: "DEACTIVATED" } },
+    where: { chapterId: ch.id, ...liveMember(todayInIndia(now)) },
     orderBy: [{ name: "asc" }],
     include: { emailMessages: { where: { kind: "invite" }, orderBy: { createdAt: "desc" }, take: 1 } },
   });

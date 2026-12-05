@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { toCsv } from "@/lib/csv-export";
-import { addDays, chapterStatus, termEnd, todayInIndia, type ChapterStatus } from "@/lib/chapter";
+import { addDays, chapterStatus, liveMember, termEnd, todayInIndia, type ChapterStatus } from "@/lib/chapter";
 import { allowAccessSchema, extendTermSchema, recordRenewalSchema, renewalListSchema, suspendSchema } from "@/lib/validation/chapter-renewal";
 import { audit } from "./audit";
 import type { SessionAdmin } from "./auth/session";
@@ -32,7 +32,7 @@ export async function listChapterRenewals(actor: SessionAdmin, rawQuery: unknown
   const q = parseOrThrow(renewalListSchema, rawQuery);
   const [chapters, used, notices] = await Promise.all([
     db.chapter.findMany({ where: { kind: "COLLEGE", deletedAt: null }, orderBy: [{ endsOn: "asc" }, { name: "asc" }] }),
-    db.member.groupBy({ by: ["chapterId"], where: { status: { not: "DEACTIVATED" }, chapterId: { not: null } }, _count: { _all: true } }),
+    db.member.groupBy({ by: ["chapterId"], where: { ...liveMember(today), chapterId: { not: null } }, _count: { _all: true } }),
     db.chapterNotice.findMany({ select: { chapterId: true, termEnd: true, daysLeft: true, bounced: true } }),
   ]);
   const usedBy = new Map(used.map((u) => [u.chapterId!, u._count._all]));
@@ -59,7 +59,7 @@ export async function renewalForm(actor: SessionAdmin, id: string, today = today
   requireSuper(actor);
   const c = await collegeChapter(id);
   const [used, rate, history] = await Promise.all([
-    db.member.count({ where: { chapterId: id, status: { not: "DEACTIVATED" } } }),
+    db.member.count({ where: { chapterId: id, ...liveMember(today) } }),
     getRateCard(),
     db.chapterRenewal.findMany({ where: { chapterId: id }, orderBy: { createdAt: "desc" }, take: 5 }),
   ]);
@@ -83,7 +83,7 @@ export async function recordRenewal(actor: SessionAdmin, id: string, raw: unknow
   if (d.termStart !== defaultStart && !d.note) throw new HttpError(422, "Write a note when the new term does not start the day after the current one ends");
   const newEnd = termEnd(d.termStart);
   if (newEnd <= endsOn) throw new HttpError(422, "The new term must end after the current one");
-  const used = await db.member.count({ where: { chapterId: id, status: { not: "DEACTIVATED" } } });
+  const used = await db.member.count({ where: { chapterId: id, ...liveMember(todayInIndia()) } });
   if (await db.chapterRenewal.count({ where: { chapterId: id, status: "PENDING" } })) throw new HttpError(409, "A renewal is waiting for the college admin to choose students to keep. It must be confirmed first.");
   const due = d.seats * (await getRateCard()).studying;
   const flagged = d.amountReceived !== due;

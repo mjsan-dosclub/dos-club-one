@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { makeAdmin, resetData } from "../helpers";
 import { allowAccess, extendTerm, listChapterRenewals, recordRenewal, renewalForm, suspendWithReason } from "@/server/chapter-renewals";
 import { confirmRenewal, saveKeepChoice, subscriptionView } from "@/server/chapter-subscription";
+import { chapterBlockOf } from "@/server/identity/session";
+import { reportRenewal } from "@/server/renewal";
 import type { SessionAdmin } from "@/server/auth/session";
 
 const asSession = (a: { id: string; email: string; name: string; role: SessionAdmin["role"] }): SessionAdmin => ({ id: a.id, email: a.email, name: a.name, role: a.role, totpEnabled: true, canExport: false });
@@ -105,7 +107,7 @@ describe("college chapter renewals (DC-201, boards 97, 98)", () => {
     expect(v.choose!.rows).toHaveLength(4);
     expect(v.choose!.selected).toHaveLength(2); // default: the two with the best attendance
   });
-  it("REN-28 the choice is saved and changed; confirm needs exactly the seat count; confirm applies the term and seats and clears the chapter of everyone not kept; only the admin's own chapter", async () => {
+  it("REN-28 the choice is saved and changed; confirm needs exactly the seat count; confirm applies the term and seats and sets the expiry date of everyone not kept to the new term start; only the admin's own chapter", async () => {
     const c = await chapter(names[0]!, "2027-11-14");
     const other = await chapter(names[1]!, "2027-11-14");
     const ids: string[] = [];
@@ -130,9 +132,11 @@ describe("college chapter renewals (DC-201, boards 97, 98)", () => {
     const after = await db.chapter.findUniqueOrThrow({ where: { id: c.id } });
     expect(after).toMatchObject({ seats: 2, paymentRef: "NEFT 9" });
     expect(after.endsOn.toISOString().slice(0, 10)).toBe("2028-11-13");
-    const members = await db.member.findMany({ where: { id: { in: ids } }, select: { id: true, chapterId: true, status: true } });
-    expect(members.filter((m) => m.chapterId === c.id).map((m) => m.id).sort()).toEqual([ids[2]!, ids[3]!].sort());
-    expect(members.every((m) => m.status === "ACTIVE")).toBe(true); // not kept: still members, outside the chapter
+    const members = await db.member.findMany({ where: { id: { in: ids } }, select: { id: true, chapterId: true, status: true, expiresOn: true } });
+    expect(members.every((m) => m.chapterId === c.id && m.status === "ACTIVE")).toBe(true); // nobody leaves yet: not kept students stay until the new term starts
+    const iso = (d: Date | null) => d?.toISOString().slice(0, 10) ?? null;
+    expect(members.filter((m) => iso(m.expiresOn) === "2027-11-15").map((m) => m.id).sort()).toEqual([ids[0]!, ids[1]!].sort());
+    expect(members.filter((m) => m.expiresOn === null).map((m) => m.id).sort()).toEqual([ids[2]!, ids[3]!].sort());
     expect((await db.member.findUniqueOrThrow({ where: { id: foreign.id } })).chapterId).toBe(other.id);
     expect(await db.chapterRenewal.findFirstOrThrow({ where: { chapterId: c.id } })).toMatchObject({ status: "CONFIRMED" });
     expect(await db.auditLog.count({ where: { action: "chapter.renewal.confirm", entityId: c.id } })).toBe(1);
@@ -150,5 +154,32 @@ describe("college chapter renewals (DC-201, boards 97, 98)", () => {
     const v = await subscriptionView(college, "2027-11-20");
     expect(v.state).toBe("nothing");
     expect(v.renewed).toMatchObject({ until: "2028-11-13" });
+  });
+
+  it("REN-30 a student who was not kept keeps access until the new term starts, then is blocked as expired and stops using a seat", async () => {
+    const c = await chapter(names[0]!, "2027-11-14");
+    const ids: string[] = [];
+    for (let i = 0; i < 3; i++) ids.push((await member(`e${i}`, c.id)).id);
+    const link = await makeAdmin("COLLEGE_ADMIN");
+    await db.chapterAdmin.create({ data: { adminUserId: link.admin.id, chapterId: c.id } });
+    const college = asSession(link.admin);
+    await recordRenewal(su, c.id, { termStart: "2027-11-15", seats: "2", amountReceived: "2000", paidOn: "2027-11-01", reference: "NEFT 7", note: "" });
+    await confirmRenewal(college, [ids[0]!, ids[1]!]);
+    const gone = await db.member.findUniqueOrThrow({ where: { id: ids[2]! }, include: { chapter: true } });
+    const kept = await db.member.findUniqueOrThrow({ where: { id: ids[0]! }, include: { chapter: true } });
+    const at = (iso: string) => new Date(`${iso}T06:00:00Z`);
+    expect(chapterBlockOf(gone.chapter, at("2027-11-14"), gone.expiresOn)).toBeNull();
+    expect(chapterBlockOf(gone.chapter, at("2027-11-15"), gone.expiresOn)).toMatchObject({ reason: "expired", on: "2027-11-15" });
+    expect(chapterBlockOf(kept.chapter, at("2027-11-15"), kept.expiresOn)).toBeNull();
+    expect((await subscriptionView(college, "2027-11-14")).renewed?.kept).toBe(3); // still counted before the date
+    expect((await subscriptionView(college, "2027-11-15")).renewed?.kept).toBe(2);
+  });
+  it("REN-31 paying for an individual membership after expiring clears the expiry and the chapter link", async () => {
+    const c = await chapter(names[0]!, "2028-11-13");
+    const m = await member("p0", c.id);
+    await db.member.update({ where: { id: m.id }, data: { expiresOn: new Date("2027-11-15") } });
+    const r = await db.membershipRenewal.create({ data: { memberId: m.id, termStart: new Date("2027-11-15"), termEnd: new Date("2028-11-13"), tier: "STUDYING", price: 1000, gatewayCharge: 30, total: 1030, status: "NOT_PAID" } });
+    await reportRenewal(r.id, "PAID", "PAY-1");
+    expect(await db.member.findUniqueOrThrow({ where: { id: m.id } })).toMatchObject({ expiresOn: null, chapterId: null });
   });
 });

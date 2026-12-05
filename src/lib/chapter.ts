@@ -44,6 +44,8 @@ export function canEnrol(c: ChapterLike, seatsUsed: number, today: string): Enro
 }
 
 /** Today's calendar date in India (YYYY-MM-DD): every screen and status uses India time. */
+/** A member who takes a seat today: not deactivated, and not a student whose expiry date (not kept at the college's renewal, DC-203) has come. */
+export const liveMember = (today: string) => ({ status: { not: "DEACTIVATED" as const }, OR: [{ expiresOn: null }, { expiresOn: { gt: new Date(`${today}T00:00:00Z`) } }] });
 export const todayInIndia = (now = new Date()) => now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 
 export type StudentAccess = { ok: true; grace?: { daysLeft: number } } | { ok: false; reason: "not_started" | "expired" | "suspended"; on?: string };
