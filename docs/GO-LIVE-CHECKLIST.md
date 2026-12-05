@@ -32,7 +32,7 @@ Owner runs section A. Nothing here is a secret: never paste keys or passwords in
 - [ ] OQ-177 degree levels for the master's claim. OQ-178 price row labels and the Contact support button. OQ-179 should ended states block other pages.
 - [ ] OQ-180 reason length and the View panel for decided claims. OQ-181, OQ-182, OQ-183 (two GSTIN fields).
 - [ ] OQ-184 receipt number format, OQ-185 receipt for the joining payment row (both DC-198). OQ-186 is closed by DC-199.
-- [ ] OQ-187 to OQ-189, OQ-190 (how students are pre-selected on board 96), OQ-191, OQ-192.
+- [ ] OQ-187 to OQ-189, OQ-192. (OQ-190 and OQ-191 are answered by DC-204.)
 - [ ] OQ-168 second table on board 39.
 
 ## E. Older work still open
