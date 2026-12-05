@@ -47,7 +47,8 @@ describe("billing settings (DC-197, board 101)", () => {
     await saveBillingSettings(su, { ...GOOD, gatewayEnabled: false });
     expect((await getRateCard()).gatewayPercent).toBe(0);
     const h = await paymentHistory(su);
-    expect(h.total).toBe(1);
-    expect(h.rows[0]).toMatchObject({ payer: "Bil Payer", type: "Studying", price: 1000, charge: 30, total: 1030 });
+    const mine = h.rows.filter((r) => r.payer === "Bil Payer"); // other files and e2e runs leave their own paid rows
+    expect(mine).toHaveLength(1); // the CONFIRMING one is not listed
+    expect(mine[0]).toMatchObject({ payer: "Bil Payer", type: "Studying", price: 1000, charge: 30, total: 1030 });
   });
 });
