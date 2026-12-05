@@ -858,22 +858,22 @@ enum ChapterKind {
 /// A college chapter (seats bought offline, 52-week term) or the one common DOS Club chapter (id "common", always on).
 /// Status (not started, active, grace, expired) is computed from the dates in src/lib/chapter.ts, never stored.
 model Chapter {
-  id           String         @id @default(uuid())
-  kind         ChapterKind    @default(COLLEGE)
+  id           String           @id @default(uuid())
+  kind         ChapterKind      @default(COLLEGE)
   name         String
   website      String?
   seats        Int? // null for the common chapter
-  startsOn     DateTime       @db.Date
-  endsOn       DateTime       @db.Date // start + 52 weeks, stored so a term never shifts later
+  startsOn     DateTime         @db.Date
+  endsOn       DateTime         @db.Date // start + 52 weeks, stored so a term never shifts later
   paymentRef   String? // offline payment reference
   adminName    String?
   adminEmail   String?
   extraEmail   String? // receives chapter notices only, cannot sign in
   createdBy    String? // AdminUser id of the Super Admin
-  createdAt    DateTime       @default(now())
+  createdAt    DateTime         @default(now())
   suspendedAt  DateTime? // set while a Super Admin has suspended the chapter (DC-025); students and the college admin are blocked
   deletedAt    DateTime? // soft delete into the Recycle bin (DC-025); only an empty chapter can be deleted
-  accessUntil  DateTime? @db.Date // "Allow access for a limited time" (board 98): after the grace, access continues until this day
+  accessUntil  DateTime?        @db.Date // "Allow access for a limited time" (board 98): after the grace, access continues until this day
   renewals     ChapterRenewal[]
   notices      ChapterNotice[]
   members      Member[]
@@ -887,23 +887,45 @@ model Chapter {
 
 /// An offline renewal recorded by a Super Admin (board 98). Amount due = seats x the studying price; a different amount received needs a note and is flagged.
 model ChapterRenewal {
-  id             String   @id @default(uuid())
+  id             String               @id @default(uuid())
   chapterId      String
-  chapter        Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
-  termStart      DateTime @db.Date
-  termEnd        DateTime @db.Date
+  chapter        Chapter              @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  termStart      DateTime             @db.Date
+  termEnd        DateTime             @db.Date
   seats          Int
   amountDue      Int
   amountReceived Int
-  paidOn         DateTime @db.Date
+  paidOn         DateTime             @db.Date
   reference      String
   note           String?
-  flagged        Boolean  @default(false)
+  flagged        Boolean              @default(false)
   recordedBy     String // AdminUser id
-  createdAt      DateTime @default(now())
+  createdAt      DateTime             @default(now())
+  status         ChapterRenewalStatus @default(CONFIRMED) // PENDING while the college admin still has to choose which students to keep (board 96); the chapter's term and seats change only at confirm (DC-202)
+  confirmedAt    DateTime?
+  keeps          ChapterRenewalKeep[]
 
   @@index([chapterId, createdAt])
   @@map("chapter_renewals")
+  @@schema("one")
+}
+
+enum ChapterRenewalStatus {
+  PENDING
+  CONFIRMED
+
+  @@schema("one")
+}
+
+/// The students the college admin has chosen to keep for a pending renewal (board 96). The choice can be saved and changed until confirm.
+model ChapterRenewalKeep {
+  id        String         @id @default(uuid())
+  renewalId String
+  renewal   ChapterRenewal @relation(fields: [renewalId], references: [id], onDelete: Cascade)
+  memberId  String
+
+  @@unique([renewalId, memberId])
+  @@map("chapter_renewal_keeps")
   @@schema("one")
 }
 

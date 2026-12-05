@@ -44,7 +44,7 @@ export type CollegeRow = {
 
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : null);
 
-async function loadRows(chapterId: string, startsOn: Date, now: number) {
+export async function loadRows(chapterId: string, startsOn: Date, now: number) {
   const members = await db.member.findMany({
     where: { chapterId }, orderBy: [{ name: "asc" }],
     include: { emailMessages: { where: { kind: "invite" }, orderBy: { createdAt: "desc" }, take: 1 } },

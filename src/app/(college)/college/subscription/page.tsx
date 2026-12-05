@@ -1,10 +1,16 @@
+import Link from "next/link";
+import { subscriptionView } from "@/server/chapter-subscription";
 import { requireCollegeAdmin } from "@/server/page-auth";
+import { KeepView } from "./keep-view";
 
 export const metadata = { title: { absolute: "Subscription · DOS Club One" } };
 
-// Board 96 (DC-160). Step 1 of docs/RENEWAL-BUILD.md: the page and its heading, showing the Waiting state, which is the only state that can be told today. Renewal records, Choose students to keep, Nothing to choose and Renewed come with the renewal tables (step 6).
+const dayYear = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+// Board 96 (DC-160, DC-202): Choose students to keep, Waiting, Nothing to choose and Renewed. Loading and Could not load are loading.tsx and error.tsx.
 export default async function SubscriptionPage() {
-  await requireCollegeAdmin();
+  const me = await requireCollegeAdmin();
+  const v = await subscriptionView(me);
   return (
     <div className="cs-page">
       <div className="cs-head">
@@ -14,11 +20,31 @@ export default async function SubscriptionPage() {
         </div>
       </div>
       <div className="cs-gap" />
-      <div className="one-card cs-state">
-        <div className="one-eyebrow">Waiting</div>
-        <div>Waiting for DOS Club</div>
-        <p>Your renewal is not recorded yet. Colleges pay offline. We will email you when it is.</p>
-      </div>
+      {v.state === "choose" && <KeepView data={v.choose!} />}
+      {v.state === "waiting" && (
+        <div className="one-card cs-state">
+          <div className="one-eyebrow">Waiting</div>
+          <div>Waiting for DOS Club</div>
+          <p>Your renewal is not recorded yet. Colleges pay offline. We will email you when it is.</p>
+          {v.contactEmail && <div className="cs-state-btn"><a className="one-btn one-btn-ghost" href={`mailto:${v.contactEmail}`}>Contact DOS Club</a></div>}
+        </div>
+      )}
+      {v.state === "nothing" && (
+        <div className="one-card cs-state">
+          <div className="one-eyebrow">Nothing to choose</div>
+          <div>No choice needed</div>
+          <p>Your renewal has at least as many seats as students.</p>
+          <div className="cs-state-btn"><Link className="one-btn one-btn-ghost" href="/college">Back to Overview</Link></div>
+        </div>
+      )}
+      {v.state === "renewed" && (
+        <div className="one-card cs-state">
+          <div className="one-eyebrow">Renewed</div>
+          <div>Renewed until {dayYear(v.renewed!.until)}</div>
+          <p>{v.renewed!.kept} students keep access.</p>
+          <div className="cs-state-btn"><Link className="one-btn one-btn-ghost" href="/college/students">Go to Students</Link></div>
+        </div>
+      )}
     </div>
   );
 }

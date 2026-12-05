@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { db } from "@/lib/db";
 import { makeAdmin, resetData } from "../helpers";
 import { allowAccess, extendTerm, listChapterRenewals, recordRenewal, renewalForm, suspendWithReason } from "@/server/chapter-renewals";
+import { confirmRenewal, saveKeepChoice, subscriptionView } from "@/server/chapter-subscription";
 import type { SessionAdmin } from "@/server/auth/session";
 
 const asSession = (a: { id: string; email: string; name: string; role: SessionAdmin["role"] }): SessionAdmin => ({ id: a.id, email: a.email, name: a.name, role: a.role, totpEnabled: true, canExport: false });
@@ -42,14 +43,14 @@ describe("college chapter renewals (DC-201, boards 97, 98)", () => {
     expect(all.counts.exception).toBeGreaterThanOrEqual(1);
     expect(mine((await listChapterRenewals(su, { status: "all", search: "grace" }, TODAY)).rows)).toHaveLength(1);
   });
-  it("REN-25 recording a renewal: term from the day after the end (52 weeks), amount due from the rate card, a different amount or a different start needs a note, fewer seats than students is refused; it is logged", async () => {
+  it("REN-25 recording a renewal: term from the day after the end (52 weeks), amount due from the rate card, a different amount or a different start needs a note, it is logged", async () => {
     const c = await chapter(names[0]!, "2027-11-14", { accessUntil: new Date("2027-12-31") });
     for (let i = 0; i < 3; i++) await member(`s${i}`, c.id);
     const form = await renewalForm(su, c.id, TODAY);
     expect(form).toMatchObject({ defaultStart: "2027-11-15", defaultEnd: "2028-11-13", seatsUsed: 3, studyingPrice: 1000 });
     const good = { termStart: "2027-11-15", seats: "50", amountReceived: "50,000", paidOn: "2027-11-01", reference: "NEFT 123", note: "" };
     await expect(recordRenewal(admin, c.id, good)).rejects.toMatchObject({ status: 403 });
-    for (const bad of [{ seats: "2" }, { amountReceived: "49000" }, { termStart: "2027-12-01" }, { reference: " " }, { paidOn: "2027-13-01" }, { seats: "0" }]) {
+    for (const bad of [{ amountReceived: "49000" }, { termStart: "2027-12-01" }, { reference: " " }, { paidOn: "2027-13-01" }, { seats: "0" }]) {
       await expect(recordRenewal(su, c.id, { ...good, ...bad })).rejects.toMatchObject({ status: expect.any(Number) });
     }
     expect(await db.chapterRenewal.count({ where: { chapterId: c.id } })).toBe(0);
@@ -82,5 +83,72 @@ describe("college chapter renewals (DC-201, boards 97, 98)", () => {
     for (const f of [() => extendTerm(admin, c.id, {}), () => allowAccess(admin, c.id, {}), () => suspendWithReason(admin, c.id, {})]) await expect(f()).rejects.toMatchObject({ status: 403 });
     const log = await db.auditLog.findMany({ where: { entity: "chapter", entityId: c.id }, orderBy: { id: "asc" } });
     expect(log.map((l) => [l.action, l.reason])).toEqual([["chapter.term.extend", "Sessions cancelled for three weeks"], ["chapter.access.allow", "Invoice under discussion"], ["chapter.suspend", "Cheque bounced"]]);
+  });
+
+  it("REN-27 fewer seats than students records a PENDING renewal: the chapter does not change, a second one is refused, the admin sees the choose state", async () => {
+    const c = await chapter(names[0]!, "2027-11-14");
+    const ids: string[] = [];
+    for (let i = 0; i < 4; i++) ids.push((await member(`k${i}`, c.id)).id);
+    const link = await makeAdmin("COLLEGE_ADMIN");
+    await db.chapterAdmin.create({ data: { adminUserId: link.admin.id, chapterId: c.id } });
+    const college = asSession(link.admin);
+    expect((await subscriptionView(college, TODAY)).state).toBe("waiting");
+    await recordRenewal(su, c.id, { termStart: "2027-11-15", seats: "2", amountReceived: "2000", paidOn: "2027-11-01", reference: "NEFT 9", note: "" });
+    const still = await db.chapter.findUniqueOrThrow({ where: { id: c.id } });
+    expect(still).toMatchObject({ seats: 75 });
+    expect(still.endsOn.toISOString().slice(0, 10)).toBe("2027-11-14");
+    expect(await db.chapterRenewal.findFirstOrThrow({ where: { chapterId: c.id } })).toMatchObject({ status: "PENDING", seats: 2, confirmedAt: null });
+    await expect(recordRenewal(su, c.id, { termStart: "2027-11-15", seats: "2", amountReceived: "2000", paidOn: "2027-11-01", reference: "NEFT 10", note: "" })).rejects.toMatchObject({ status: 409 });
+    const v = await subscriptionView(college, TODAY);
+    expect(v.state).toBe("choose");
+    expect(v.choose).toMatchObject({ toKeep: 2, students: 4, losing: 2, seatsNow: 75, seatsAfter: 2, newStart: "2027-11-15", newEnd: "2028-11-13", currentEnd: "2027-11-14" });
+    expect(v.choose!.rows).toHaveLength(4);
+    expect(v.choose!.selected).toHaveLength(2); // default: the two with the best attendance
+  });
+  it("REN-28 the choice is saved and changed; confirm needs exactly the seat count; confirm applies the term and seats and clears the chapter of everyone not kept; only the admin's own chapter", async () => {
+    const c = await chapter(names[0]!, "2027-11-14");
+    const other = await chapter(names[1]!, "2027-11-14");
+    const ids: string[] = [];
+    for (let i = 0; i < 4; i++) ids.push((await member(`k${i}`, c.id)).id);
+    const foreign = await member("x", other.id);
+    const link = await makeAdmin("COLLEGE_ADMIN");
+    await db.chapterAdmin.create({ data: { adminUserId: link.admin.id, chapterId: c.id } });
+    const college = asSession(link.admin);
+    await expect(saveKeepChoice(college, ids.slice(0, 1))).rejects.toMatchObject({ status: 404 }); // nothing pending yet
+    await recordRenewal(su, c.id, { termStart: "2027-11-15", seats: "2", amountReceived: "2000", paidOn: "2027-11-01", reference: "NEFT 9", note: "" });
+    await expect(saveKeepChoice(su, ids.slice(0, 2))).rejects.toMatchObject({ status: 403 });
+    await expect(saveKeepChoice(college, [ids[0]!, foreign.id])).rejects.toMatchObject({ status: 404 });
+    await expect(saveKeepChoice(college, ids.slice(0, 3))).rejects.toMatchObject({ status: 422 }); // more than the seats
+    await saveKeepChoice(college, [ids[0]!]);
+    expect((await subscriptionView(college, TODAY)).choose!.selected).toEqual([ids[0]]);
+    await saveKeepChoice(college, [ids[2]!, ids[3]!]);
+    expect((await subscriptionView(college, TODAY)).choose!.selected.sort()).toEqual([ids[2]!, ids[3]!].sort());
+    await expect(confirmRenewal(college, [ids[2]!])).rejects.toMatchObject({ status: 422 });
+    await expect(confirmRenewal(college, [ids[2]!, foreign.id])).rejects.toMatchObject({ status: 404 });
+    expect(await db.chapterRenewal.count({ where: { chapterId: c.id, status: "PENDING" } })).toBe(1);
+    await confirmRenewal(college, [ids[2]!, ids[3]!]);
+    const after = await db.chapter.findUniqueOrThrow({ where: { id: c.id } });
+    expect(after).toMatchObject({ seats: 2, paymentRef: "NEFT 9" });
+    expect(after.endsOn.toISOString().slice(0, 10)).toBe("2028-11-13");
+    const members = await db.member.findMany({ where: { id: { in: ids } }, select: { id: true, chapterId: true, status: true } });
+    expect(members.filter((m) => m.chapterId === c.id).map((m) => m.id).sort()).toEqual([ids[2]!, ids[3]!].sort());
+    expect(members.every((m) => m.status === "ACTIVE")).toBe(true); // not kept: still members, outside the chapter
+    expect((await db.member.findUniqueOrThrow({ where: { id: foreign.id } })).chapterId).toBe(other.id);
+    expect(await db.chapterRenewal.findFirstOrThrow({ where: { chapterId: c.id } })).toMatchObject({ status: "CONFIRMED" });
+    expect(await db.auditLog.count({ where: { action: "chapter.renewal.confirm", entityId: c.id } })).toBe(1);
+    await expect(confirmRenewal(college, [ids[2]!, ids[3]!])).rejects.toMatchObject({ status: 404 }); // nothing pending any more
+    expect((await subscriptionView(college, "2027-11-20")).state).toBe("renewed");
+  });
+  it("REN-29 a renewal with enough seats is applied at once and the admin sees No choice needed; far from the end and without a renewal the page says Waiting only inside 60 days", async () => {
+    const c = await chapter(names[0]!, "2027-11-14");
+    await member("n0", c.id);
+    const link = await makeAdmin("COLLEGE_ADMIN");
+    await db.chapterAdmin.create({ data: { adminUserId: link.admin.id, chapterId: c.id } });
+    const college = asSession(link.admin);
+    await recordRenewal(su, c.id, { termStart: "2027-11-15", seats: "5", amountReceived: "5000", paidOn: "2027-11-01", reference: "NEFT 1", note: "" });
+    expect(await db.chapterRenewal.findFirstOrThrow({ where: { chapterId: c.id } })).toMatchObject({ status: "CONFIRMED" });
+    const v = await subscriptionView(college, "2027-11-20");
+    expect(v.state).toBe("nothing");
+    expect(v.renewed).toMatchObject({ until: "2028-11-13" });
   });
 });

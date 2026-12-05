@@ -8,7 +8,7 @@ import { PageHead, parseQuery } from "../events/ui";
 export const metadata = { title: { absolute: "Chapter renewals · DOS Club One" } };
 
 const TABS = [["soon", "Ending in 60 days"], ["grace", "Grace"], ["expired", "Expired"], ["suspended", "Suspended"], ["exception", "Exception"], ["all", "All"]] as const;
-const DONE: Record<string, string> = { renewed: "Renewal recorded.", extended: "Term extended.", allowed: "Access allowed.", suspended: "Chapter suspended." };
+const DONE: Record<string, string> = { renewed: "Renewal recorded.", pending: "Renewal recorded. It takes effect when the college admin chooses the students to keep and confirms.", extended: "Term extended.", allowed: "Access allowed.", suspended: "Chapter suspended." };
 const dayYear = (iso: string) => `${formatDay(new Date(`${iso}T00:00:00Z`))} ${iso.slice(0, 4)}`;
 const PILL: Record<string, string> = { active: "one-badge-ok", grace: "one-badge-warn", expired: "one-badge-muted", suspended: "one-badge-danger", exception: "one-badge-info", not_started: "one-badge-muted", always_on: "one-badge-info" };
 

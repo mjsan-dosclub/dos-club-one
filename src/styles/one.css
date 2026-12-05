@@ -1975,3 +1975,30 @@ p.bl-sub { margin-top: 6px; }
 .cr-note { font-size: 12.5px; color: var(--text-muted); margin-top: -6px; }
 .cr-actions { margin-top: 16px; display: flex; gap: 10px; justify-content: flex-end; }
 .cr-err { margin-top: 12px; }
+
+/* Board 96 Subscription: Choose students to keep (DC-202). Values copied from the board; the table, chips and boxes reuse the .cs-* Students styles. */
+.cs-row-keep { grid-template-columns: 28px 2.3fr 0.8fr 1.3fr 1fr 0.8fr; }
+.sb-steps { display: flex; gap: 28px; align-items: center; padding: 18px 18px 24px; }
+.sb-step { display: flex; gap: 10px; align-items: center; }
+.sb-dot { width: 26px; height: 26px; border-radius: 50%; background: var(--surface); color: var(--text-muted); border: 1.5px solid var(--one-tick-off); display: flex; align-items: center; justify-content: center; font-size: 12px; font-family: var(--font-code); box-sizing: border-box; }
+.sb-dot-on { background: var(--dos-primary-dark); color: var(--surface); border-color: var(--dos-primary-dark); }
+.sb-step-t { font-size: 13.5px; font-weight: 500; color: var(--text); }
+.sb-step-now { font-weight: 600; }
+.sb-step-off { color: var(--text-muted); }
+.sb-dash { color: var(--one-tick-off); }
+.sb-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 22px; align-items: start; }
+.sb-gap14 { height: 14px; }
+.sb-title { font-size: 17px; font-weight: 600; }
+.sb-desc { color: var(--text-muted); font-size: 13.5px; line-height: 1.5; margin-top: 6px; }
+.sb-filters { margin-top: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.sb-name { font-weight: 700; }
+.sb-email { font-size: 12px; color: var(--text-muted); }
+.sb-sum { padding: 24px; }
+.sb-line { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--one-border); font-size: 13.5px; }
+.sb-k { color: var(--text-muted); }
+.sb-v { font-weight: 500; text-align: right; }
+.sb-btns { margin-top: 14px; display: flex; gap: 10px; }
+.sb-btns .one-btn { padding: 11px 20px; min-height: 0; line-height: normal; }
+.sb-btns .one-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.sb-hint { margin-top: 10px; color: var(--text-muted); font-size: 12.5px; line-height: 1.5; }
+.sb-ok { margin-top: 12px; color: var(--dos-primary-dark); font-size: 12.5px; font-weight: 600; }
