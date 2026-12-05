@@ -270,3 +270,5 @@
 - Board 101 Billing settings (DC-197, BIL-03 to BIL-05, DSC-33): /billing-settings with rate card, gateway switch and percent, GST card, receipt details, payment history; 3 new columns (owner runs prod:migrate). Playwright 2 passing; shot docs/shots/101-built.png. Differences: computed styles asserted, no side-by-side board render; Receipt shows None; corporate rows missing (OQ-182). OQ-182, OQ-183 open.
 
 - Board 99 Billing (DC-198, BIL-06 to BIL-08, DSC-34): /billing with membership card, payment history, receipt PDF, Billing tab for own members only, renewal-not-open card. Playwright 2 passing; shot docs/shots/99-built.png. Differences: computed styles asserted, no side-by-side board render; the joining payment row is missing (OQ-185); receipt number format mine (OQ-184). OSF 56/57 price display still to do.
+
+- OSF 56/57 and the renewal payment page: brief for the OSF repo written (docs/OSF_RENEWAL_BRIEF.md). Needs three One endpoints, proposed in OQ-186, not built until approved. Step 4 otherwise done; step 5 next.
