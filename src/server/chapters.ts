@@ -51,7 +51,7 @@ function toRow(c: Awaited<ReturnType<typeof db.chapter.findMany>>[number], used:
   const endsOn = day(c.endsOn);
   return {
     id: c.id, kind: c.kind, name: c.name, seats: c.seats, seatsUsed: used.get(c.id) ?? 0, startsOn, endsOn,
-    status: chapterStatus({ kind: c.kind, startsOn, endsOn, seats: c.seats, suspended: !!c.suspendedAt }, today),
+    status: chapterStatus({ kind: c.kind, startsOn, endsOn, seats: c.seats, suspended: !!c.suspendedAt, accessUntil: c.accessUntil ? day(c.accessUntil) : null }, today),
     suspended: !!c.suspendedAt, website: c.website, extraEmail: c.extraEmail,
     adminName: c.adminName, adminEmail: c.adminEmail, paymentRef: c.paymentRef,
   };

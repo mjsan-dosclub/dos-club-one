@@ -15,13 +15,13 @@ const TICKET_MS = 5 * 60 * 1000;
 export type ResolvedMemberSession = { memberId: string; name: string; email: string };
 export type ChapterBlock = { reason: "not_started" | "expired" | "suspended"; on?: string; chapterName: string };
 
-type ChapterRow = { name: string; kind: "COLLEGE" | "COMMON"; startsOn: Date; endsOn: Date; seats: number | null; suspendedAt: Date | null } | null;
+type ChapterRow = { name: string; kind: "COLLEGE" | "COMMON"; startsOn: Date; endsOn: Date; seats: number | null; suspendedAt: Date | null; accessUntil?: Date | null } | null;
 const d = (x: Date) => x.toISOString().slice(0, 10);
 
 /** Canvas 06: a student of a chapter that has not started, has ended (after the 7-day grace) or is suspended may not use the app. Grace still may. */
 export function chapterBlockOf(ch: ChapterRow, now: Date): ChapterBlock | null {
   if (!ch) return null; // no chapter = the common chapter, always on
-  const a: StudentAccess = studentAccess({ kind: ch.kind, startsOn: d(ch.startsOn), endsOn: d(ch.endsOn), seats: ch.seats, suspended: !!ch.suspendedAt }, todayInIndia(now));
+  const a: StudentAccess = studentAccess({ kind: ch.kind, startsOn: d(ch.startsOn), endsOn: d(ch.endsOn), seats: ch.seats, suspended: !!ch.suspendedAt, accessUntil: ch.accessUntil ? d(ch.accessUntil) : null }, todayInIndia(now));
   return a.ok ? null : { reason: a.reason, on: a.on, chapterName: ch.name };
 }
 type Ctx = { ip?: string | null; userAgent?: string | null; now?: Date };

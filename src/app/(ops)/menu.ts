@@ -38,9 +38,9 @@ export const MODULES: Module[] = [
     id: "platform",
     label: "Platform",
     home: "/chapters",
-    prefixes: ["/chapters", "/renewal-reviews", "/platform", "/masters"],
+    prefixes: ["/chapters", "/renewal-reviews", "/chapter-renewals", "/platform", "/masters"],
     groups: [
-      { title: "Chapters", items: [{ label: "Chapters", href: "/chapters" }, { label: "Renewal reviews", href: "/renewal-reviews" }] },
+      { title: "Chapters", items: [{ label: "Chapters", href: "/chapters" }, { label: "Renewal reviews", href: "/renewal-reviews" }, { label: "Chapter renewals", href: "/chapter-renewals" }] },
       { title: "Certificates", items: [{ label: "Issue certificates", href: "/platform/certificates" }] },
       { title: "Email", items: [{ label: "Blocked addresses", href: "/platform/email-suppressions" }] },
       { title: "Masters", items: [{ label: "Masters", href: "/masters" }] },

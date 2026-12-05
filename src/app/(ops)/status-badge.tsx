@@ -13,6 +13,8 @@ export function StatusBadge({ status }: { status: ChapterStatus }) {
       return <span className="one-badge one-badge-danger">Expired</span>;
     case "suspended":
       return <span className="one-badge one-badge-danger">Suspended</span>;
+    case "exception":
+      return <span className="one-badge one-badge-warn">Exception</span>;
     case "always_on":
       return <span className="one-badge one-badge-info">Always on</span>;
   }

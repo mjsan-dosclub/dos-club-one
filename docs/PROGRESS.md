@@ -275,3 +275,5 @@
 - OQ-186 approved (DC-199): the three OSF read endpoints are built (OSP-01 to OSP-03). The OSF team can start once the owner deploys One. Step 5 next.
 
 - Backfill script restored (DC-200, STB-01): scripts/backfill-student-chapter.ts in plain SQL, test passes. Owner runs it before prod:migrate if any live student has no chapter.
+
+- Step 5 Chapter renewals (boards 97, 98; DC-201): list, CSV, four actions built. Tests CH28, REN-24..26, DSC-34, DSC-35 pass; shots docs/shots/97-built.png, 98-built.png. Differences seen: date fields show the native picker; search box shows the typed text in ink; "Until" pill sits in the email column. Board has no extra differences I can see.

@@ -67,4 +67,16 @@ describe("suspended chapters and what a student may do (canvas 06, DC-025)", () 
     expect(studentAccess(c(true), "2027-06-01")).toEqual({ ok: false, reason: "suspended" });
     expect(studentAccess({ kind: "COMMON", startsOn: "2026-01-01", endsOn: "2026-01-01", seats: null }, "2030-01-01")).toEqual({ ok: true });
   });
+  it("CH28 allow access for a limited time (board 98): after the grace, access continues until the chosen day, then stops by itself; suspended still wins", () => {
+    const c = (accessUntil: string | null, suspended = false) => ({ ...college("2027-01-01"), accessUntil, suspended });
+    expect(chapterStatus(c("2028-01-15"), "2027-12-31")).toEqual({ kind: "active" });
+    expect(chapterStatus(c("2028-01-15"), "2028-01-03")).toEqual({ kind: "grace", daysLeft: 4 });
+    expect(chapterStatus(c("2028-01-15"), "2028-01-08")).toEqual({ kind: "exception", until: "2028-01-15" });
+    expect(chapterStatus(c("2028-01-15"), "2028-01-15")).toEqual({ kind: "exception", until: "2028-01-15" });
+    expect(chapterStatus(c("2028-01-15"), "2028-01-16")).toEqual({ kind: "expired" });
+    expect(studentAccess(c("2028-01-15"), "2028-01-10")).toEqual({ ok: true });
+    expect(studentAccess(c("2028-01-15"), "2028-01-16")).toEqual({ ok: false, reason: "expired", on: "2027-12-31" });
+    expect(chapterStatus(c("2028-01-15", true), "2028-01-10")).toEqual({ kind: "suspended" });
+    expect(chapterStatus(c(null), "2028-01-10")).toEqual({ kind: "expired" });
+  });
 });

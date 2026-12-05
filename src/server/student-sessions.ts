@@ -139,9 +139,9 @@ export async function getSession(memberId: string, episodeId: number, now = Date
 }
 
 /** The chapter ended but the 7-day grace still lets the student in (canvas 06 "Grace period"): when it ended, how many days are left, and the last day. */
-export function graceOf(c: { kind: "COLLEGE" | "COMMON"; startsOn: Date; endsOn: Date; seats: number | null; suspendedAt: Date | null; adminEmail?: string | null; name?: string }, now = Date.now()) {
+export function graceOf(c: { kind: "COLLEGE" | "COMMON"; startsOn: Date; endsOn: Date; seats: number | null; suspendedAt: Date | null; accessUntil?: Date | null; adminEmail?: string | null; name?: string }, now = Date.now()) {
   const ymd = (d: Date) => d.toISOString().slice(0, 10);
-  const a = studentAccess({ kind: c.kind, startsOn: ymd(c.startsOn), endsOn: ymd(c.endsOn), seats: c.seats, suspended: !!c.suspendedAt }, todayInIndia(new Date(now)));
+  const a = studentAccess({ kind: c.kind, startsOn: ymd(c.startsOn), endsOn: ymd(c.endsOn), seats: c.seats, suspended: !!c.suspendedAt, accessUntil: c.accessUntil ? ymd(c.accessUntil) : null }, todayInIndia(new Date(now)));
   return a.ok && a.grace ? { endedOn: ymd(c.endsOn), daysLeft: a.grace.daysLeft, until: addDays(ymd(c.endsOn), GRACE_DAYS), adminEmail: c.adminEmail ?? null } : null;
 }
 

@@ -31,7 +31,7 @@ export async function scope(actor: SessionAdmin, opts: { readOnly?: boolean } = 
 }
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
-export const like = (c: { kind: "COLLEGE" | "COMMON"; startsOn: Date; endsOn: Date; seats: number | null; suspendedAt?: Date | null }) => ({ kind: c.kind, startsOn: day(c.startsOn), endsOn: day(c.endsOn), seats: c.seats, suspended: !!c.suspendedAt });
+export const like = (c: { kind: "COLLEGE" | "COMMON"; startsOn: Date; endsOn: Date; seats: number | null; suspendedAt?: Date | null; accessUntil?: Date | null }) => ({ kind: c.kind, startsOn: day(c.startsOn), endsOn: day(c.endsOn), seats: c.seats, suspended: !!c.suspendedAt, accessUntil: c.accessUntil ? day(c.accessUntil) : null });
 export const used = (tx: Pick<typeof db, "member">, chapterId: string) => tx.member.count({ where: { chapterId, status: { not: "DEACTIVATED" } } });
 const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 const originOf = (deps: SeatDeps) => deps.origin ?? process.env.APP_ORIGIN ?? "http://localhost:3000";

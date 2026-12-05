@@ -499,6 +499,8 @@
 | DSC-31 | Payment return and ended states (board 95) | Continue opens the OSF page in a new tab and this page waits; paid report refreshes it into Renewed by itself; Not paid and Cancelled cards; Grace, Seat not kept and Membership ended cards. | E |
 | DSC-32 | Renewal reviews (board 100) | Computed styles at 1280px; filters and counts; review panel with ID card; Not approved needs a reason; decisions move the row and counts; View shows a decided claim; the card route refuses anyone not signed in. | E |
 | DSC-33 | Billing settings (board 101) | Computed styles at 1280px; rate card, gateway and GST cards, receipt details, payment history; a missing field is refused; a good save shows Saved; GST fields wake when GST is on. | E |
+| DSC-34 | Chapter renewals list (board 97) | Computed styles at 1280px: header, search, filter chips, table, status pills, notice ticks, bounced banner; empty state; CSV export. | E |
+| DSC-35 | Renewal actions (board 98) | Computed styles at 1280px for the four cards; a missing reference is refused; suspend with a reason; a good renewal flips Grace to Active and shows the flash. | E |
 | DSC-34 | Billing (board 99) | Computed styles at 1280px; Billing tab only for own members and the page sends college members Home; not-open card; history; receipt downloads for a paid row. | E |
 | REN-01 | Renewal tier | Passing year after this calendar year is studying; this year or last is under 1 year; earlier is over 1 year (DC-165 examples). | U |
 | REN-02 | Renewal tier, calendar | The cut-off moves on 1 January (IST), never on an academic or financial year. | U |
@@ -535,3 +537,6 @@
 | REN-21 | Renew page data | Renew with quote, waiting, renewed, grace, ended, seat not kept, not for a college student with a seat. | I |
 | REN-22 | Renewal reviews access | Only Super Admin lists, opens, sees the ID card or decides; the list filters by status and search and counts each; studying price comes from the rate card. | I |
 | REN-23 | Claim decisions | Approve and Not approved are logged with the actor; Not approved needs a reason; a decided claim cannot be decided again (409); unknown claim 404. | I |
+| REN-24 | Record renewal | New term starts the day after the old one ends (52 weeks); amount due = seats x studying price; a different amount needs a note and is flagged; logged. | I |
+| REN-25 | Extend term and Allow access | Both need a reason and are logged; Allow access past the grace makes the chapter Exception until the date, then it stops by itself. | I |
+| REN-26 | Suspend with reason and the list | Suspend is logged with the reason and refused twice (409); the list filters and counts by status; Super Admin only. | I |

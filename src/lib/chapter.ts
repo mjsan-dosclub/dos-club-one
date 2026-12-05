@@ -4,8 +4,8 @@
 export const TERM_DAYS = 52 * 7; // last active day = start + 364 days
 export const GRACE_DAYS = 7;
 
-export type ChapterLike = { kind: "COLLEGE" | "COMMON"; startsOn: string; endsOn: string; seats: number | null; suspended?: boolean };
-export type ChapterStatus = { kind: "not_started" } | { kind: "active" } | { kind: "grace"; daysLeft: number } | { kind: "expired" } | { kind: "always_on" } | { kind: "suspended" };
+export type ChapterLike = { kind: "COLLEGE" | "COMMON"; startsOn: string; endsOn: string; seats: number | null; suspended?: boolean; accessUntil?: string | null };
+export type ChapterStatus = { kind: "not_started" } | { kind: "active" } | { kind: "grace"; daysLeft: number } | { kind: "expired" } | { kind: "always_on" } | { kind: "suspended" } | { kind: "exception"; until: string };
 
 const DAY = 86_400_000;
 const toMs = (d: string) => Date.parse(`${d}T00:00:00Z`);
@@ -21,6 +21,8 @@ export function chapterStatus(c: ChapterLike, today: string): ChapterStatus {
   if (today <= c.endsOn) return { kind: "active" };
   const graceEnd = addDays(c.endsOn, GRACE_DAYS);
   if (today <= graceEnd) return { kind: "grace", daysLeft: Math.round((toMs(graceEnd) - toMs(today)) / DAY) };
+  // Board 98 "Allow access for a limited time": after the grace, access continues until the chosen day, then stops by itself.
+  if (c.accessUntil && today <= c.accessUntil) return { kind: "exception", until: c.accessUntil };
   return { kind: "expired" };
 }
 
@@ -52,6 +54,8 @@ export function studentAccess(c: ChapterLike, today: string): StudentAccess {
   switch (s.kind) {
     case "always_on":
     case "active":
+      return { ok: true };
+    case "exception":
       return { ok: true };
     case "grace":
       return { ok: true, grace: { daysLeft: s.daysLeft } };

@@ -91,6 +91,7 @@
   --one-amber-line: rgb(183 121 31 / 0.2);
   --one-header-bg: rgb(255 255 255 / 0.95);
   --one-switch-off: #C9D6DD;
+  --one-tick-off: #B8C7CF; /* board 97: notice not yet sent */
   --one-check-off: #B8C7CF;
   --one-unread-bg: #F2F9FD;
   --one-drop-bg: #F6FBF6;

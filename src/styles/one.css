@@ -1928,3 +1928,50 @@ p.bl-sub { margin-top: 6px; }
 .bl-foot { padding: 12px 18px; font-size: 13px; color: var(--text-muted); background: var(--surface); }
 .bl-skel { max-width: 420px; margin-top: 20px; }
 .bl-bar { height: 10px; border-radius: 8px; background: var(--one-chip); margin-top: 8px; animation: rv-pulse 1.4s infinite; }
+
+/* Board 97 Chapter renewals and board 98 Renewal actions (DC-201). Values copied from the boards. */
+.cr-btn.one-btn { padding: 11px 20px; min-height: 0; line-height: normal; text-decoration: none; display: inline-block; font-size: 12.5px; }
+.cr-filters { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+.cr-search-in { border: 1px solid var(--one-border); background: var(--surface); border-radius: 999px; padding: 10px 16px; font: inherit; font-size: 13.5px; min-width: 260px; color: var(--text); }
+.cr-chip { padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; background: var(--surface); color: var(--text-muted); border: 1px solid var(--one-border); text-decoration: none; }
+.cr-chip-on { font-weight: 600; background: var(--one-green-tint); color: var(--dos-primary-dark); border-color: var(--dos-primary-dark); }
+.cr-table { background: var(--surface); border: 1px solid var(--one-border); border-radius: 16px; overflow: hidden; box-shadow: var(--one-shadow-card); }
+.cr-th, .cr-row { display: grid; grid-template-columns: 2.2fr 1fr 1.1fr 1fr 1.7fr 1fr; gap: 12px; padding: 12px 18px; align-items: center; }
+.cr-th { background: var(--bg); border-bottom: 1px solid var(--one-border); font-family: var(--font-code); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+.cr-row { border-bottom: 1px solid var(--one-border); font-size: 13.5px; background: var(--surface); }
+.cr-row > div, .cr-th > div { min-width: 0; }
+.cr-name { font-weight: 700; }
+.cr-tick { margin-right: 8px; color: var(--one-tick-off); font-size: 12.5px; }
+.cr-tick-on { color: var(--dos-primary-dark); }
+.cr-foot { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; font-size: 13px; color: var(--text-muted); }
+.cr-gap { height: 18px; }
+.cr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.cr-warn { display: flex; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--one-red-tint); border: 1px solid var(--one-red-line); }
+.cr-i { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--one-red); color: var(--surface); font-weight: 700; display: grid; place-items: center; font-size: 13px; }
+.cr-warn-t { font-size: 14px; font-weight: 600; }
+.cr-warn-d { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+.cr-card { background: var(--surface); border: 1px solid var(--one-border); border-radius: 18px; padding: 26px; box-shadow: var(--one-shadow-card); }
+.cr-state { padding: 18px; }
+.cr-eyebrow { font-family: var(--font-code); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+.cr-state-title { font-size: 15px; font-weight: 600; margin-top: 8px; }
+.cr-bad { color: var(--one-red); }
+.cr-sub { color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+.cr-state-btn { margin-top: 12px; }
+.cr-skel { background: var(--surface); border: 1px solid var(--one-border); border-radius: 18px; padding: 18px; }
+.cr-bar { height: 10px; border-radius: 8px; background: var(--one-chip); margin-top: 8px; animation: rep-pulse 1.4s infinite; }
+.cr-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; align-items: start; }
+.cr-col { display: grid; gap: 22px; }
+.cr-card-t { font-size: 18px; font-weight: 600; }
+.cr-card-d { margin-top: 6px; color: var(--text-muted); font-size: 13.5px; line-height: 1.5; }
+.cr-fields { margin-top: 14px; display: grid; gap: 14px; }
+.cr-field { display: block; width: 100%; }
+.cr-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.cr-req { color: var(--one-red); }
+.cr-in { width: 100%; box-sizing: border-box; border: 1px solid var(--one-border); background: var(--surface); border-radius: 12px; padding: 12px 14px; font: inherit; font-size: 14px; color: var(--text); }
+.cr-hint { display: block; color: var(--text-muted); font-size: 12px; margin-top: 5px; }
+.cr-due { background: var(--bg); border-radius: 12px; padding: 12px 14px; font-size: 13.5px; display: flex; justify-content: space-between; }
+.cr-muted { color: var(--text-muted); }
+.cr-strong { font-weight: 600; }
+.cr-note { font-size: 12.5px; color: var(--text-muted); margin-top: -6px; }
+.cr-actions { margin-top: 16px; display: flex; gap: 10px; justify-content: flex-end; }
+.cr-err { margin-top: 12px; }
