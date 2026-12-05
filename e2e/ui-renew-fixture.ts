@@ -9,6 +9,7 @@ async function main() {
   const db = scriptClient(TEST_DB);
   const email = "ui-renew@example.test";
   await db.member.deleteMany({ where: { email } });
+  await db.chapter.deleteMany({ where: { name: "Fx Billing College" } });
   const left = Number(process.env.FX_LEFT ?? 30);
   const degree = await db.degree.findFirstOrThrow();
   const department = await db.department.findFirstOrThrow();
@@ -17,7 +18,15 @@ async function main() {
   });
   const claim = process.env.FX_CLAIM ?? "none";
   if (claim !== "none") {
-    await db.mastersClaim.create({ data: { memberId: m.id, degreeLevel: "Master's", fileName: "meena-id-card.jpg", mime: "image/jpeg", sizeBytes: 3, status: claim === "approved" ? "APPROVED" : claim === "rejected" ? "NOT_APPROVED" : "UNDER_REVIEW", reason: claim === "rejected" ? "the photo is not readable" : null, data: { create: { bytes: Buffer.from([0xff, 0xd8, 0xff]) } } } });
+    await db.mastersClaim.create({ data: { memberId: m.id, degreeLevel: "Master's", reviewedAt: claim === "approved" ? new Date(Date.now() - 2 * 86_400_000) : null, fileName: "meena-id-card.jpg", mime: "image/jpeg", sizeBytes: 3, status: claim === "approved" ? "APPROVED" : claim === "rejected" ? "NOT_APPROVED" : "UNDER_REVIEW", reason: claim === "rejected" ? "the photo is not readable" : null, data: { create: { bytes: Buffer.from([0xff, 0xd8, 0xff]) } } } });
+  }
+  if (process.env.FX_HISTORY) {
+    const mk = (status: "PAID" | "CONFIRMING" | "NOT_PAID", ago: number, start: number) => db.membershipRenewal.create({ data: { memberId: m.id, termStart: new Date(day(start)), termEnd: new Date(day(start + 364)), tier: "STUDYING", price: 1000, gatewayCharge: 30, total: 1030, status, paidAt: status === "PAID" ? new Date(Date.now() - ago * 86_400_000) : null, createdAt: new Date(Date.now() - ago * 86_400_000) } });
+    await mk("NOT_PAID", 4, left + 1); await mk("CONFIRMING", 3, left + 1); await mk("PAID", 2, left - 363 - 364);
+  }
+  if (process.env.FX_COLLEGE) {
+    const ch = await db.chapter.create({ data: { kind: "COLLEGE", name: "Fx Billing College", seats: 10, startsOn: new Date(day(-100)), endsOn: new Date(day(200)) } });
+    await db.member.update({ where: { id: m.id }, data: { chapterId: ch.id } });
   }
   const token = randomBytes(32).toString("base64url");
   const now = new Date();

@@ -499,6 +499,7 @@
 | DSC-31 | Payment return and ended states (board 95) | Continue opens the OSF page in a new tab and this page waits; paid report refreshes it into Renewed by itself; Not paid and Cancelled cards; Grace, Seat not kept and Membership ended cards. | E |
 | DSC-32 | Renewal reviews (board 100) | Computed styles at 1280px; filters and counts; review panel with ID card; Not approved needs a reason; decisions move the row and counts; View shows a decided claim; the card route refuses anyone not signed in. | E |
 | DSC-33 | Billing settings (board 101) | Computed styles at 1280px; rate card, gateway and GST cards, receipt details, payment history; a missing field is refused; a good save shows Saved; GST fields wake when GST is on. | E |
+| DSC-34 | Billing (board 99) | Computed styles at 1280px; Billing tab only for own members and the page sends college members Home; not-open card; history; receipt downloads for a paid row. | E |
 | REN-01 | Renewal tier | Passing year after this calendar year is studying; this year or last is under 1 year; earlier is over 1 year (DC-165 examples). | U |
 | REN-02 | Renewal tier, calendar | The cut-off moves on 1 January (IST), never on an academic or financial year. | U |
 | REN-03 | Master's claim price | Under review or approved prices Rs 1000; refused or none does not lower the price. | U |
@@ -514,6 +515,9 @@
 | BIL-03 | Billing settings access | Only Super Admin reads, saves or sees payment history. | I |
 | BIL-04 | Billing settings save | Prices accept commas; only changed fields go in the audit log; missing or bad values (price, percent, name, email, GSTIN, GST on without GSTIN or rate) are refused and change nothing. | I |
 | BIL-05 | Gateway switch and history | Switch off gives a 0 percent charge; past payments keep their own prices; history lists paid renewals only. | I |
+| BIL-06 | Billing for own members only | A college-paid member gets no Billing data; an own member gets term, due date, price, gateway percent and whether renewal is open. | I |
+| BIL-07 | Billing history and opening date | Renewal opens 30 days before the due date; every payment is listed with its status; the current term follows a paid renewal. | I |
+| BIL-08 | Receipt PDF | A PDF for a paid renewal of the member's own; unpaid or another member's is 404; a college member 403. | I |
 | REN-11 | Start renewal | A renewal for the next term is made at the rate card price; a second click reuses it. | I |
 | REN-12 | Master's gate on start | Start is refused while the claim is under review or not approved; approved prices Rs 1000. | I |
 | REN-13 | Payment report | Paid once, extends the term, later reports do not undo it; unknown reference 404. | I |

@@ -28,11 +28,12 @@ export default async function MemberLayout({ children }: { children: ReactNode }
     countOpenNudges(me.memberId).catch(() => 0),
   ]);
   const grace = m?.chapter ? graceOf(m.chapter) : null;
+  const own = !m?.chapter || m.chapter.kind === "COMMON";
   return (
     <div className="one-shell">
       <AppHeader
         name={me.name}
-        nav={<MemberNav items={ITEMS} />}
+        nav={<MemberNav items={own ? [...ITEMS, { href: "/billing", label: "Billing" }] : ITEMS} />} // Billing only for members who joined on their own (DC-162)
         bell={<BellMenu items={items.map((n) => ({ id: n.id, title: n.title, body: n.body, href: n.href }))} total={total} />}
         user={<UserMenu name={me.name} initials={initials(me.name)} />}
       />

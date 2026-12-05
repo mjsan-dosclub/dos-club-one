@@ -1901,3 +1901,30 @@ textarea.cf-input { line-height: normal; resize: vertical; }
 .bs-state-btn { margin-top: 12px; }
 .bs-skel { max-width: 420px; }
 .bs-bar { height: 10px; border-radius: 8px; background: var(--one-chip); margin-top: 8px; animation: rv-pulse 1.4s infinite; }
+
+/* Billing, board 99 (DC-198). Values copied from the board. */
+.bl-btn.one-btn { padding: 11px 20px; min-height: 0; line-height: normal; text-decoration: none; display: inline-block; }
+.bl-sub { color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+p.bl-sub { margin-top: 6px; }
+.bl-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 22px; align-items: start; margin-top: 20px; }
+.bl-card { background: var(--surface); border: 1px solid var(--one-border); border-radius: 18px; padding: 24px; box-shadow: var(--one-shadow-card); }
+.bl-head { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 8px; }
+.bl-title { font-size: 20px; font-weight: 600; }
+.bl-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--one-border); font-size: 13.5px; }
+.bl-row > span:first-child { color: var(--text-muted); }
+.bl-row > span:last-child { font-weight: 500; text-align: right; }
+.bl-btns { margin-top: 14px; display: flex; gap: 10px; }
+.bl-note { margin-top: 10px; color: var(--text-muted); font-size: 12.5px; line-height: 1.5; }
+.bl-block { margin-top: 14px; }
+.bl-state-title { font-size: 15px; font-weight: 600; margin-top: 8px; color: var(--text); }
+.bl-bad { color: var(--one-red); }
+.bl-state { max-width: 420px; padding: 18px; }
+.bl-table { background: var(--surface); border: 1px solid var(--one-border); border-radius: 16px; overflow: hidden; }
+.bl-tt { padding: 18px 18px 12px; font-size: 17px; font-weight: 600; }
+.bl-th, .bl-hrow { display: grid; grid-template-columns: 1.1fr 1.8fr 1fr 0.9fr 0.9fr; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--one-border); align-items: center; font-size: 13.5px; }
+.bl-th { background: var(--bg); font-family: var(--font-code); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+.bl-hrow > div, .bl-th > div { min-width: 0; }
+.bl-muted { color: var(--text-muted); }
+.bl-foot { padding: 12px 18px; font-size: 13px; color: var(--text-muted); background: var(--surface); }
+.bl-skel { max-width: 420px; margin-top: 20px; }
+.bl-bar { height: 10px; border-radius: 8px; background: var(--one-chip); margin-top: 8px; animation: rv-pulse 1.4s infinite; }
