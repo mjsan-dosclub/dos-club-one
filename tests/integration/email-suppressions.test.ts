@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { db } from "@/lib/db";
 import { makeAdmin, resetData } from "../helpers";
 import { generateKeyPairSync, createSign } from "node:crypto";
-import { listEmailTests, listSuppressions, removeSuppression, sendTestEmail, TEST_SUBJECT, TEST_TEXT } from "@/server/email-suppressions";
+import { deleteEmailTest, listEmailTests, listSuppressions, removeSuppression, sendTestEmail, TEST_SUBJECT, TEST_TEXT } from "@/server/email-suppressions";
 import { handleSesHook } from "@/server/email/bounces";
 import { snsStringToSign, type SnsMessage } from "@/server/email/sns";
 import type { EmailMessage, SendResult } from "@/server/email/send";
@@ -95,5 +95,17 @@ describe("Email delivery test (DC-159)", () => {
     await expect(sendTestEmail(as((await makeAdmin("ADMIN")).admin, "ADMIN"), "a@example.test", { mail: ok("x") })).rejects.toMatchObject({ status: 403 });
     for (let i = 0; i < 10; i++) await sendTestEmail(sa, `t${i}@example.test`, { mail: ok(`m-${i}`) });
     await expect(sendTestEmail(sa, "late@example.test", { mail: ok("m-late") })).rejects.toMatchObject({ status: 429 });
+  });
+
+  it("SUP-07 a Super Admin can delete a test record; it is logged; an unknown record is 404; a college or other admin cannot; the blocked list is untouched", async () => {
+    const a = await sendTestEmail(sa, "a@example.test", { mail: ok("ses-del-a") });
+    const b = await sendTestEmail(sa, "b@example.test", { mail: ok("ses-del-b") });
+    await db.emailSuppression.create({ data: { emailKey: "a@example.test", reason: "BOUNCE", bounceType: "Permanent" } });
+    await expect(deleteEmailTest(as((await makeAdmin("ADMIN")).admin, "ADMIN"), a.id, {})).rejects.toMatchObject({ status: 403 });
+    await deleteEmailTest(sa, a.id, {});
+    expect((await listEmailTests(sa)).map((r) => r.id)).toEqual([b.id]);
+    await expect(deleteEmailTest(sa, a.id, {})).rejects.toMatchObject({ status: 404 });
+    expect(await db.auditLog.count({ where: { action: "email.test.delete", entityId: a.id } })).toBe(1);
+    expect(await db.emailSuppression.count({ where: { emailKey: "a@example.test" } })).toBe(1); // blocking is a separate thing and stays
   });
 });

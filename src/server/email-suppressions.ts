@@ -49,6 +49,17 @@ export async function removeSuppression(actor: SessionAdmin, id: string, meta: {
 }
 
 // ---- Email delivery test ----
+/** Removes one test record from the page. It does not touch the blocked list. Logged. */
+export async function deleteEmailTest(actor: SessionAdmin, id: string, meta: { ip?: string; userAgent?: string | null }) {
+  requireSuperAdmin(actor);
+  const row = await db.emailTest.findUnique({ where: { id } });
+  if (!row) throw new HttpError(404, "That test record is not there any more");
+  await db.$transaction(async (tx) => {
+    await tx.emailTest.delete({ where: { id } });
+    await audit(tx, { actorId: actor.id, action: "email.test.delete", entity: "email_test", entityId: id, before: { to: row.toEmail, status: row.status }, ip: meta.ip, userAgent: meta.userAgent });
+  });
+}
+
 export const TEST_SUBJECT = "DOS Club One: email delivery test";
 export const TEST_TEXT = "This is a test email from DOS Club One to check that our email reaches your inbox. If you can read it, delivery works. No action is needed.";
 export const TEST_HTML = `<p>${TEST_TEXT}</p>`;

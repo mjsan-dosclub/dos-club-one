@@ -1282,7 +1282,7 @@ button.one-badge[role="switch"] { border: 0; cursor: pointer; }
 .cs-page a.one-btn { text-decoration: none; }
 .sup-row { grid-template-columns: 2.2fr 1.1fr 1fr 1fr 2.4fr; }
 .sup-test { max-width: 640px; }
-.sup-test-row { grid-template-columns: 2fr 1.2fr 1.4fr 3fr; }
+.sup-test-row { grid-template-columns: 2fr 1.2fr 1.4fr 3fr 1.4fr; }
 .sup-msg { border: 1px solid var(--one-border); border-radius: 12px; background: var(--bg); padding: 12px 14px; font-size: 13px; line-height: 1.5; }
 .sup-msg b { display: block; margin-bottom: 4px; font-weight: 600; }
 .sup-h2 { margin: 0; font-size: 17px; font-weight: 600; }

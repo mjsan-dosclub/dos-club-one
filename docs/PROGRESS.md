@@ -283,3 +283,5 @@
 - Not kept students expire at the new term start (DC-203, OQ-193): members.expiresOn, access block, Passport Expired, seat count, paid renewal clears it. REN-28 updated, REN-30, REN-31 pass.
 
 - Renewal reminders (DC-206, OQ-187): daily job inside /api/cron/nudges sends the 30, 14, 7, 1 and 0 day emails with the owner's template, records the notices (ticks on board 97) and flags bounces. REM-01..04 and SNB-REM pass.
+
+- Email test records can be deleted (DC-207, SUP-07): Delete button per row on /platform/email-suppressions.

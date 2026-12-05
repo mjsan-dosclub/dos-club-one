@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatClock, formatDay } from "@/lib/format-time";
 import { listEmailTests, listSuppressions, PAGE_STEP, TEST_SUBJECT, TEST_TEXT } from "@/server/email-suppressions";
 import { requirePageAdmin } from "@/server/page-auth";
+import { DeleteTestButton } from "./delete-test-button";
 import { RemoveButton } from "./remove-button";
 import { TestForm } from "./test-form";
 
@@ -38,7 +39,7 @@ export default async function EmailSuppressionsPage({ searchParams }: { searchPa
       </div>
       <TestForm subject={TEST_SUBJECT} body={TEST_TEXT} />
       <div className="ops-table" role="table" aria-label="Recent test emails" style={{ marginTop: 16 }}>
-        <div className="seat-row sup-test-row ops-head" role="row"><div role="columnheader">Test sent to</div><div role="columnheader">Result</div><div role="columnheader">Sent at</div><div role="columnheader">Note</div></div>
+        <div className="seat-row sup-test-row ops-head" role="row"><div role="columnheader">Test sent to</div><div role="columnheader">Result</div><div role="columnheader">Sent at</div><div role="columnheader">Note</div><div role="columnheader">Action</div></div>
         {tests.length === 0 && <div className="ops-empty" role="row">No test emails yet.</div>}
         {tests.map((t) => {
           const d = new Date(t.createdAt);
@@ -48,6 +49,7 @@ export default async function EmailSuppressionsPage({ searchParams }: { searchPa
               <div role="cell"><span className={`one-badge ${TEST_LABEL[t.status][1]}`}>{TEST_LABEL[t.status][0]}</span></div>
               <div role="cell">{formatDay(d)} {formatClock(d)}</div>
               <div role="cell">{t.detail ?? (t.status === "SENT" ? "Amazon SES accepted it. Refresh to see if it was delivered." : "")}</div>
+              <div role="cell"><DeleteTestButton id={t.id} /></div>
             </div>
           );
         })}
