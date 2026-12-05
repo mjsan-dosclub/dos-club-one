@@ -518,6 +518,9 @@
 | BIL-06 | Billing for own members only | A college-paid member gets no Billing data; an own member gets term, due date, price, gateway percent and whether renewal is open. | I |
 | BIL-07 | Billing history and opening date | Renewal opens 30 days before the due date; every payment is listed with its status; the current term follows a paid renewal. | I |
 | BIL-08 | Receipt PDF | A PDF for a paid renewal of the member's own; unpaid or another member's is 404; a college member 403. | I |
+| OSP-01 | OSF price endpoints: access and rate card | Only the OSF server (right key) may ask; the rate card and gateway switch come from the billing settings. | I |
+| OSP-02 | OSF quote | Tier decided by One from the India date (also at the India new year); price, charge, total; bad or out-of-range year is 422. | I |
+| OSP-03 | OSF renewal amount | Amount by reference with no personal data; unknown or malformed ref is 404; the caller is rate limited. | I |
 | REN-11 | Start renewal | A renewal for the next term is made at the rate card price; a second click reuses it. | I |
 | REN-12 | Master's gate on start | Start is refused while the claim is under review or not approved; approved prices Rs 1000. | I |
 | REN-13 | Payment report | Paid once, extends the term, later reports do not undo it; unknown reference 404. | I |

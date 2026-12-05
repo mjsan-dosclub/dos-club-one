@@ -1,0 +1,55 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { db } from "@/lib/db";
+import { pricingAnswer, quoteAnswer, renewalPayAnswer } from "@/server/osf-pricing";
+import { resetData } from "../helpers";
+
+const KEY = "k".repeat(48);
+const NOW = new Date("2027-12-01T06:00:00Z"); // 1 Dec 2027 IST
+const req = (path: string, key: string | null = KEY, ip = "203.0.113.7") => new Request(`http://localhost${path}`, { headers: { ...(key ? { "x-osf-key": key } : {}), "x-visitor-ip": ip } });
+
+beforeEach(async () => {
+  await resetData();
+  vi.stubEnv("OSF_CHECK_KEY", KEY);
+  await db.billingSettings.update({ where: { id: 1 }, data: { studyingPrice: 1000, passedUnderOnePrice: 2500, passedOverOnePrice: 5000, gatewayPercent: 3, gatewayEnabled: true } });
+});
+afterEach(() => { vi.unstubAllEnvs(); });
+
+describe("prices for the OSF site (DC-199, OQ-186)", () => {
+  it("OSP-01 only the OSF server may ask; the rate card is returned from the billing settings", async () => {
+    for (const bad of [null, "x".repeat(48)]) {
+      expect((await pricingAnswer(req("/api/pricing", bad), NOW)).status).toBe(401);
+      expect((await quoteAnswer(req("/api/pricing/quote?passOutYear=2030", bad), NOW)).status).toBe(401);
+      expect((await renewalPayAnswer(req("/api/renewal/pay/x", bad), "x", NOW)).status).toBe(401);
+    }
+    const ok = await pricingAnswer(req("/api/pricing"), NOW);
+    expect(ok.status).toBe(200);
+    expect(ok.headers.get("cache-control")).toBe("no-store");
+    expect(await ok.json()).toEqual({ studying: 1000, passedUnderOne: 2500, passedOverOne: 5000, gatewayPercent: 3, gatewayEnabled: true });
+    await db.billingSettings.update({ where: { id: 1 }, data: { studyingPrice: 1200, gatewayEnabled: false } });
+    expect(await (await pricingAnswer(req("/api/pricing"), NOW)).json()).toMatchObject({ studying: 1200, gatewayEnabled: false });
+  });
+  it("OSP-02 the quote decides the tier from the India date; a bad or out-of-range year is a 422", async () => {
+    const q = async (y: string) => (await quoteAnswer(req(`/api/pricing/quote?passOutYear=${y}`), NOW)).json();
+    expect(await q("2030")).toEqual({ tier: "STUDYING", price: 1000, gatewayCharge: 30, total: 1030, gatewayPercent: 3 });
+    expect(await q("2027")).toMatchObject({ tier: "UNDER_1Y", price: 2500, gatewayCharge: 75, total: 2575 });
+    expect(await q("2026")).toMatchObject({ tier: "UNDER_1Y" });
+    expect(await q("2025")).toMatchObject({ tier: "OVER_1Y", price: 5000, total: 5150 });
+    const newYearIst = new Date("2027-12-31T20:00:00Z"); // 1 Jan 2028 in India, still 2027 in UTC
+    expect(await (await quoteAnswer(req("/api/pricing/quote?passOutYear=2026"), newYearIst)).json()).toMatchObject({ tier: "OVER_1Y" });
+    for (const bad of ["", "abc", "20300", "2021", "2033", "2027.5"]) expect((await quoteAnswer(req(`/api/pricing/quote?passOutYear=${bad}`), NOW)).status).toBe(422);
+  });
+  it("OSP-03 the renewal amount is read by reference with no personal data; unknown or malformed is 404; the caller is rate limited", async () => {
+    const m = await db.member.create({ data: { name: "Osp Payer", email: "osp-a@example.test", emailKey: "osp-a@example.test", status: "ACTIVE" } });
+    const r = await db.membershipRenewal.create({ data: { memberId: m.id, termStart: new Date("2027-12-15"), termEnd: new Date("2028-12-13"), tier: "STUDYING", price: 1000, gatewayCharge: 30, total: 1030 } });
+    const res = await renewalPayAnswer(req(`/api/renewal/pay/${r.id}`), r.id, NOW);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ status: "CONFIRMING", price: 1000, gatewayCharge: 30, total: 1030, gatewayPercent: 3 });
+    await db.membershipRenewal.update({ where: { id: r.id }, data: { status: "PAID" } });
+    expect(await (await renewalPayAnswer(req("/x"), r.id, NOW)).json()).toMatchObject({ status: "PAID" });
+    for (const bad of ["nope", "00000000-0000-4000-8000-000000000000"]) expect((await renewalPayAnswer(req("/x"), bad, NOW)).status).toBe(404);
+    let last = 200;
+    for (let i = 0; i < 70 && last === 200; i++) last = (await renewalPayAnswer(req("/x", KEY, "198.51.100.9"), r.id, NOW)).status;
+    expect(last).toBe(429);
+    await db.member.deleteMany({ where: { emailKey: "osp-a@example.test" } });
+  });
+});

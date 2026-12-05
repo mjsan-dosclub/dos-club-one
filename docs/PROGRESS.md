@@ -272,3 +272,4 @@
 - Board 99 Billing (DC-198, BIL-06 to BIL-08, DSC-34): /billing with membership card, payment history, receipt PDF, Billing tab for own members only, renewal-not-open card. Playwright 2 passing; shot docs/shots/99-built.png. Differences: computed styles asserted, no side-by-side board render; the joining payment row is missing (OQ-185); receipt number format mine (OQ-184). OSF 56/57 price display still to do.
 
 - OSF 56/57 and the renewal payment page: brief for the OSF repo written (docs/OSF_RENEWAL_BRIEF.md). Needs three One endpoints, proposed in OQ-186, not built until approved. Step 4 otherwise done; step 5 next.
+- OQ-186 approved (DC-199): the three OSF read endpoints are built (OSP-01 to OSP-03). The OSF team can start once the owner deploys One. Step 5 next.

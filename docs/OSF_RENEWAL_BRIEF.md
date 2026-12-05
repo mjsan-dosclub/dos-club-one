@@ -1,7 +1,7 @@
 # Brief for the OSF repo: prices on Join and Pay, and the renewal payment page (the site is live, read carefully)
 
 Boards: 56 (OSF Join: three prices by study status), 57 (OSF Pay: price plus gateway charge), 95 (the One page that waits while the student pays on OSF).
-The three One endpoints named below are **proposed (OQ-186) and are not built yet**. Do not start Part A to C until the One side confirms they are deployed. Part D (the signed report) can be built now: its endpoint is already live in One.
+The three One endpoints named below are built (DC-199) and go live when the owner deploys One. Do not call them in production until the One side confirms the deploy. Each answers `401 {"error":"Not allowed"}` without the right `X-OSF-Key`, and `429` with `Retry-After: 60` after 60 calls a minute from one visitor. Part D (the signed report) is already live.
 
 ## Ground rules
 - Do NOT change, rename or remove any existing OSF page, route, API, env var or database table. Only ADD, behind a feature flag, and deploy outside peak registration time with a one-click rollback.
@@ -13,7 +13,7 @@ The three One endpoints named below are **proposed (OQ-186) and are not built ye
 - Prices are in Rs and are **without GST**. GST is off. Show no GST line.
 
 ## A. Join page (board 56): the three prices
-**Call:** `GET https://one.descienceosclub.com/api/pricing` (proposed)
+**Call:** `GET https://one.descienceosclub.com/api/pricing`
 ```json
 { "studying": 1000, "passedUnderOne": 2500, "passedOverOne": 5000, "gatewayPercent": 3, "gatewayEnabled": true }
 ```
@@ -26,7 +26,7 @@ The three One endpoints named below are **proposed (OQ-186) and are not built ye
 - Send `yearOfPassing` with the registration exactly as the existing flow sends the other fields. One stores it once and never changes it.
 
 ## B. The price for this visitor (boards 56 and 57)
-**Call, after the visitor enters Year of passing and again on the server when payment starts:** `GET https://one.descienceosclub.com/api/pricing/quote?passOutYear=2027` (proposed)
+**Call, after the visitor enters Year of passing and again on the server when payment starts:** `GET https://one.descienceosclub.com/api/pricing/quote?passOutYear=2027`
 ```json
 { "tier": "STUDYING", "price": 1000, "gatewayCharge": 30, "total": 1030, "gatewayPercent": 3 }
 ```
@@ -41,7 +41,7 @@ The three One endpoints named below are **proposed (OQ-186) and are not built ye
 ## D. Renewal payment page (opened by One, new tab)
 One opens `RENEWAL_PAY_URL` with `?ref=<renewal id>` (a UUID) in a new tab. The student's One page waits. OSF's job is the payment and the report.
 
-1. **Read the amount.** `GET https://one.descienceosclub.com/api/renewal/pay/<ref>` (proposed, key required)
+1. **Read the amount.** `GET https://one.descienceosclub.com/api/renewal/pay/<ref>`
 ```json
 { "status": "CONFIRMING", "price": 1000, "gatewayCharge": 30, "total": 1030, "gatewayPercent": 3 }
 ```
@@ -68,7 +68,7 @@ One opens `RENEWAL_PAY_URL` with `?ref=<renewal id>` (a UUID) in a new tab. The 
 ```bash
 # the report endpoint is live: an unsigned report must be refused (401), or 503 if One has no secret yet
 curl -s -o /dev/null -w "%{http_code}\n" -X POST https://one.descienceosclub.com/api/webhooks/renewal -H 'content-type: application/json' -d '{"ref":"00000000-0000-4000-8000-000000000000","result":"PAID"}'
-# after One confirms the proposed endpoints: expected 404 (unknown ref), and 200 for a pricing call with the key
+# once One is deployed: expected 404 (unknown ref); a pricing call with the key gives 200, without it 401
 curl -s -o /dev/null -w "%{http_code}\n" https://one.descienceosclub.com/api/renewal/pay/00000000-0000-4000-8000-000000000000 -H "X-OSF-Key: $OSF_CHECK_KEY"
 ```
 
