@@ -546,3 +546,8 @@
 | REN-29 | No choice needed | A renewal with enough seats is applied at once and the page says No choice needed. | I |
 | REN-30 | Not kept: expiry | A student not kept keeps access until the new term start, is then blocked as expired, and stops using a seat and counting in the kept total. | I |
 | REN-31 | Not kept: pays again | A PAID individual membership clears the expiry date and the chapter link. | I |
+| REM-01 | Reminder schedule | Sends on 30, 14, 7, 1 and 0 days (a missed day catches up), once per day count; to admin, extra address and team copy; records the notice. | I |
+| REM-02 | Reminder catch-up | A missed day sends the latest day count passed; an older one is not sent after a newer one. | I |
+| REM-03 | Reminder exclusions | No reminder for suspended, deleted or common chapters or while a renewal waits for the college admin; a renewed term gets new reminders. | I |
+| REM-04 | Reminder failures | A failed send is retried, a blocked address is recorded as bounced and not retried, no admin address sends nothing. | I |
+| SNB-REM | Reminder bounce | A bounce notice flags the reminder with that message id only. | I |

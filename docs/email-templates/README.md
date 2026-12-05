@@ -1,7 +1,7 @@
 # Email templates (owner's design, from the shared artifact "DOS Club ONE emails")
 Reference copies of the owner's 10 templates (tpl-N.html and tpl-N.txt). The logo image is replaced by the text LOGO in these files; the real emails
 link the hosted logo `/brand/dos-club-logo.png` (many mail apps, Gmail included, do not show embedded `data:` images). Names and numbers are samples.
-All emails are sent through the email module (Resend primary, Sender fallback, DC-017) and written in the same look as these templates.
+All emails are sent through the email module (Amazon SES over SMTP, DC-157) and written in the same look as these templates.
 
 ## What exists (10)
 | # | Name | When | Status |
@@ -11,9 +11,9 @@ All emails are sent through the email module (Resend primary, Sender fallback, D
 | 2 | Approved | Student, after approval | On hold: conflicts with DC-011 (invite only) |
 | 3 | Approval request | To college admin | On hold: same conflict |
 | 4 | Not approved | Student, declined | On hold: same conflict |
-| 5 | Renewal 30 days | College admin and additional email | Reuse (needs a daily job) |
-| 6 | Renewal 7 days | College admin and additional email | Reuse (needs a daily job) |
-| 7 | Renewal ended | Day the term ends, grace starts | Reuse (needs a daily job) |
+| 5 | Renewal 30 days | College admin and additional email | Built (DC-206): one template for 30, 14, 7, 1 and 0 days, sent by the daily job |
+| 6 | Renewal 7 days | College admin and additional email | Built, same template (DC-206) |
+| 7 | Renewal ended | Day the term ends, grace starts | Built, same template (DC-206) |
 | 8 | Payment failed | Individual | Reuse (payment milestone) |
 | 9 | Certificate | After a session | Reuse (M3) |
 

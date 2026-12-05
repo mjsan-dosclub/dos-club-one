@@ -99,4 +99,12 @@ describe("SES bounces and complaints through SNS (DC-157, OQ-111)", () => {
     expect((await hook(sns({ notificationType: "Delivery", mail: { messageId: "ses-msg-1" } }))).status).toBe(200);
     expect((await db.emailMessage.findFirstOrThrow()).status).toBe("SENT");
   });
+
+  it("SNB-REM a bounce flags the renewal reminder that carries that message id, and only that one", async () => {
+    const ch = await db.chapter.findFirstOrThrow({ where: { name: "C" } });
+    await db.chapterNotice.createMany({ data: [{ chapterId: ch.id, termEnd: ch.endsOn, daysLeft: 30, providerMessageId: "ses-rem-1" }, { chapterId: ch.id, termEnd: ch.endsOn, daysLeft: 14, providerMessageId: "ses-rem-2" }] });
+    expect((await hook(sns(bounce("ses-rem-1", "admin@example.test")))).status).toBe(200);
+    const rows = await db.chapterNotice.findMany({ where: { chapterId: ch.id }, orderBy: { daysLeft: "desc" } });
+    expect(rows.map((r) => r.bounced)).toEqual([true, false]);
+  });
 });

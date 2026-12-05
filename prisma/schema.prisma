@@ -932,13 +932,14 @@ model ChapterRenewalKeep {
 
 /// One reminder email to the college admin for one term and one day count (30, 14, 7, 1, 0): the ticks on board 97. `bounced` marks a returned message.
 model ChapterNotice {
-  id        String   @id @default(uuid())
-  chapterId String
-  chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
-  termEnd   DateTime @db.Date
-  daysLeft  Int
-  sentAt    DateTime @default(now())
-  bounced   Boolean  @default(false)
+  id                String   @id @default(uuid())
+  chapterId         String
+  chapter           Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  termEnd           DateTime @db.Date
+  daysLeft          Int
+  sentAt            DateTime @default(now())
+  bounced           Boolean  @default(false)
+  providerMessageId String?  @unique // the SES id of the email to the college admin, so a bounce notice can find this reminder (DC-206)
 
   @@unique([chapterId, termEnd, daysLeft])
   @@map("chapter_notices")

@@ -83,6 +83,7 @@ async function record(messageId: string | null, addresses: string[], bounceType:
   if (suppress) {
     for (const a of addresses) await db.emailSuppression.upsert({ where: { emailKey: normaliseEmail(a) }, update: {}, create: { emailKey: normaliseEmail(a), reason: suppress, bounceType } });
   }
+  if (messageId && bounceType !== "Complaint") await db.chapterNotice.updateMany({ where: { providerMessageId: messageId }, data: { bounced: true } }); // the renewal reminder on board 97 (DC-206)
   const msg = messageId ? await db.emailMessage.findUnique({ where: { providerMessageId: messageId } }) : null;
   if (!msg || msg.status === "BOUNCED") return;
   await db.$transaction(async (tx) => {

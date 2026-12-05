@@ -22,7 +22,7 @@ Owner runs section A. Nothing here is a secret: never paste keys or passwords in
 - [ ] Verified locally on a throwaway copy on 6 Dec 2026 for the Super Admin to college admin to student path [ran]; the live payment page and the webhook against the real payment site are [unverified].
 
 ## C. Not built yet (decide: build before go-live, or accept)
-- [ ] Reminder emails to the college admin at 30, 14, 7 and 1 days, and the bounce flag. Nothing writes `chapter_notices`, so the ticks on board 97 stay empty (OQ-187).
+- [x] Reminder emails at 30, 14, 7, 1 and 0 days and the bounce flag are built (DC-206). They need `CRON_SECRET` set and the daily cron running, the SES bounce topic set, and the Billing settings contact email filled for the team copy. Wording is still unreviewed (OQ-195).
 - [ ] Email to the college admin when a renewal is recorded or waits for their choice. The Waiting card promises it (OQ-192).
 - [ ] Corporate payments in Payment history (OQ-182).
 - [ ] Delete the ID card when a membership expires (OQ-181).
@@ -32,7 +32,7 @@ Owner runs section A. Nothing here is a secret: never paste keys or passwords in
 - [ ] OQ-177 degree levels for the master's claim. OQ-178 price row labels and the Contact support button. OQ-179 should ended states block other pages.
 - [ ] OQ-180 reason length and the View panel for decided claims. OQ-181, OQ-182, OQ-183 (two GSTIN fields).
 - [ ] OQ-184 receipt number format, OQ-185 receipt for the joining payment row (both DC-198). OQ-186 is closed by DC-199.
-- [ ] OQ-187 to OQ-189, OQ-192. (OQ-190 and OQ-191 are answered by DC-204.)
+- [ ] OQ-187 to OQ-189, OQ-192, OQ-195. (OQ-187 is answered by DC-206. OQ-190 and OQ-191 are answered by DC-204.)
 - [ ] OQ-168 second table on board 39.
 
 ## E. Older work still open

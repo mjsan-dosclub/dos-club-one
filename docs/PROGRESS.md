@@ -281,3 +281,5 @@
 - Step 6 College Subscription (board 96; DC-202): Choose students to keep, Save, Confirm, Waiting, No choice needed, Renewed built; Super Admin Record renewal now saves a PENDING renewal when seats are fewer than students. Tests REN-27..29, DSC-36 pass; shots docs/shots/96-built.png, 96b-built.png. Differences seen: the Skills added header wraps onto two lines at this width; the table lists the fixture's 6 students, not 62; the fifth step state 'Other states' row of the board is shown as separate page states, not four cards.
 
 - Not kept students expire at the new term start (DC-203, OQ-193): members.expiresOn, access block, Passport Expired, seat count, paid renewal clears it. REN-28 updated, REN-30, REN-31 pass.
+
+- Renewal reminders (DC-206, OQ-187): daily job inside /api/cron/nudges sends the 30, 14, 7, 1 and 0 day emails with the owner's template, records the notices (ticks on board 97) and flags bounces. REM-01..04 and SNB-REM pass.
