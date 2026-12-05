@@ -273,3 +273,5 @@
 
 - OSF 56/57 and the renewal payment page: brief for the OSF repo written (docs/OSF_RENEWAL_BRIEF.md). Needs three One endpoints, proposed in OQ-186, not built until approved. Step 4 otherwise done; step 5 next.
 - OQ-186 approved (DC-199): the three OSF read endpoints are built (OSP-01 to OSP-03). The OSF team can start once the owner deploys One. Step 5 next.
+
+- Backfill script restored (DC-200, STB-01): scripts/backfill-student-chapter.ts in plain SQL, test passes. Owner runs it before prod:migrate if any live student has no chapter.

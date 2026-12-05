@@ -515,6 +515,7 @@
 | BIL-03 | Billing settings access | Only Super Admin reads, saves or sees payment history. | I |
 | BIL-04 | Billing settings save | Prices accept commas; only changed fields go in the audit log; missing or bad values (price, percent, name, email, GSTIN, GST on without GSTIN or rate) are refused and change nothing. | I |
 | BIL-05 | Gateway switch and history | Switch off gives a 0 percent charge; past payments keep their own prices; history lists paid renewals only. | I |
+| STB-01 | Student chapter backfill script | Without --yes it only counts; with --yes students take their member's chapter or DOS Club; existing chapters stay; safe to repeat. The test relaxes the NOT NULL column for its own run and restores it. | I |
 | BIL-06 | Billing for own members only | A college-paid member gets no Billing data; an own member gets term, due date, price, gateway percent and whether renewal is open. | I |
 | BIL-07 | Billing history and opening date | Renewal opens 30 days before the due date; every payment is listed with its status; the current term follows a paid renewal. | I |
 | BIL-08 | Receipt PDF | A PDF for a paid renewal of the member's own; unpaid or another member's is 404; a college member 403. | I |

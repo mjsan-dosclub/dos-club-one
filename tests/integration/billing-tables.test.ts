@@ -20,10 +20,10 @@ describe("renewal and billing tables (schema one, DC-191)", () => {
     const claim = await db.mastersClaim.create({ data: { memberId: m.id, degreeLevel: "Master's", fileName: "id.jpg", mime: "image/jpeg", sizeBytes: 3, data: { create: { bytes: Buffer.from([1, 2, 3]) } } } });
     expect(claim.status).toBe("UNDER_REVIEW");
     await db.membershipRenewal.create({ data: { memberId: m.id, termStart: new Date("2027-12-15"), termEnd: new Date("2028-12-13"), tier: "MASTERS", price: 1000, gatewayCharge: 30, total: 1030 } });
-    expect((await db.membershipRenewal.findFirstOrThrow()).status).toBe("CONFIRMING");
+    expect((await db.membershipRenewal.findFirstOrThrow({ where: { memberId: m.id } })).status).toBe("CONFIRMING");
     await db.member.delete({ where: { id: m.id } });
-    expect(await db.mastersClaim.count()).toBe(0);
-    expect(await db.mastersClaimData.count()).toBe(0);
-    expect(await db.membershipRenewal.count()).toBe(0);
+    expect(await db.mastersClaim.count({ where: { memberId: m.id } })).toBe(0); // scoped: other test files and e2e runs leave their own rows
+    expect(await db.mastersClaimData.count({ where: { claimId: claim.id } })).toBe(0);
+    expect(await db.membershipRenewal.count({ where: { memberId: m.id } })).toBe(0);
   });
 });
