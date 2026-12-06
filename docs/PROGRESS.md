@@ -285,3 +285,4 @@
 - Renewal reminders (DC-206, OQ-187): daily job inside /api/cron/nudges sends the 30, 14, 7, 1 and 0 day emails with the owner's template, records the notices (ticks on board 97) and flags bounces. REM-01..04 and SNB-REM pass.
 
 - Email test records can be deleted (DC-207, SUP-07): Delete button per row on /platform/email-suppressions.
+- College admin gets an email when a renewal is recorded, or when they must choose students to keep (DC-208, REN-32; wording OQ-196).

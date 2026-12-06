@@ -8,6 +8,7 @@ Owner runs section A. Nothing here is a secret: never paste keys or passwords in
 - [ ] Backfill: if any live student has no chapter, run `scripts/backfill-student-chapter.ts` against the live database first (it counts only without `--yes`). The migration `20261205220000` refuses to run until every student has a chapter. [read]
 - [ ] `npm run prod:migrate`. I do not know which migrations production already has. The newest ones are `20261205200000` to `20261205220000` and `20261206100000` to `20261206170000`; check what is pending with `prisma migrate status` against production first. [unverified]
 - [ ] Set the environment variables on Vercel: `RENEWAL_PAY_URL`, `RENEWAL_WEBHOOK_SECRET`, and the SES email settings. **[you fill: values]** [read]
+- [ ] SES delivery and bounce notices (needed for "Delivered" on the email test, the blocked list and bounced reminders): create or pick the SNS topic in ap-south-1; set `SES_SNS_TOPIC_ARN` on Vercel to its ARN and redeploy; then subscribe `https://one.descienceosclub.com/api/webhooks/ses` (HTTPS, raw delivery off) and check it says Confirmed; then point the SES sending identity (or Configuration Set) Delivery, Bounce and Complaint feedback at that topic. Found 6 Dec 2026: no subscription existed. [read]
 - [ ] Billing settings (Super Admin): fill the legal name, address and contact email for receipts. The Contact DOS Club button on the college Subscription page stays hidden until the contact email is set (OQ-191).
 - [ ] Deploy One, then tell the OSF team to start boards 56 and 57 from `docs/OSF_RENEWAL_BRIEF.md` (the three read endpoints are built).
 - [ ] Rate card: confirm the studying price (Rs 1000) and the other prices in Billing settings.
@@ -23,7 +24,7 @@ Owner runs section A. Nothing here is a secret: never paste keys or passwords in
 
 ## C. Not built yet (decide: build before go-live, or accept)
 - [x] Reminder emails at 30, 14, 7, 1 and 0 days and the bounce flag are built (DC-206). They need `CRON_SECRET` set and the daily cron running, the SES bounce topic set, and the Billing settings contact email filled for the team copy. Wording is still unreviewed (OQ-195).
-- [ ] Email to the college admin when a renewal is recorded or waits for their choice. The Waiting card promises it (OQ-192).
+- [x] Email to the college admin when a renewal is recorded or waits for their choice is built (DC-208). Wording is unreviewed (OQ-196).
 - [ ] Corporate payments in Payment history (OQ-182).
 - [ ] Delete the ID card when a membership expires (OQ-181).
 - [ ] Real email sending is untested end to end. [unverified]
@@ -32,7 +33,7 @@ Owner runs section A. Nothing here is a secret: never paste keys or passwords in
 - [ ] OQ-177 degree levels for the master's claim. OQ-178 price row labels and the Contact support button. OQ-179 should ended states block other pages.
 - [ ] OQ-180 reason length and the View panel for decided claims. OQ-181, OQ-182, OQ-183 (two GSTIN fields).
 - [ ] OQ-184 receipt number format, OQ-185 receipt for the joining payment row (both DC-198). OQ-186 is closed by DC-199.
-- [ ] OQ-187 to OQ-189, OQ-192, OQ-195. (OQ-187 is answered by DC-206. OQ-190 and OQ-191 are answered by DC-204.)
+- [ ] OQ-187 to OQ-189, OQ-195, OQ-196. (OQ-192 is answered by DC-208.) (OQ-187 is answered by DC-206. OQ-190 and OQ-191 are answered by DC-204.)
 - [ ] OQ-168 second table on board 39.
 
 ## E. Older work still open

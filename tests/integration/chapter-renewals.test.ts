@@ -6,6 +6,7 @@ import { confirmRenewal, saveKeepChoice, subscriptionView } from "@/server/chapt
 import { chapterBlockOf } from "@/server/identity/session";
 import { reportRenewal } from "@/server/renewal";
 import type { SessionAdmin } from "@/server/auth/session";
+import type { EmailMessage, SendResult } from "@/server/email/send";
 
 const asSession = (a: { id: string; email: string; name: string; role: SessionAdmin["role"] }): SessionAdmin => ({ id: a.id, email: a.email, name: a.name, role: a.role, totpEnabled: true, canExport: false });
 const TODAY = "2027-11-01";
@@ -181,5 +182,37 @@ describe("college chapter renewals (DC-201, boards 97, 98)", () => {
     const r = await db.membershipRenewal.create({ data: { memberId: m.id, termStart: new Date("2027-11-15"), termEnd: new Date("2028-11-13"), tier: "STUDYING", price: 1000, gatewayCharge: 30, total: 1030, status: "NOT_PAID" } });
     await reportRenewal(r.id, "PAID", "PAY-1");
     expect(await db.member.findUniqueOrThrow({ where: { id: m.id } })).toMatchObject({ expiresOn: null, chapterId: null });
+  });
+});
+
+describe("renewal email to the college admin (DC-208, OQ-192)", () => {
+  const sent: EmailMessage[] = [];
+  const mail = async (m: EmailMessage): Promise<SendResult> => { sent.push(m); return { ok: true, provider: "ses", id: "ses-x" }; };
+  const form = { termStart: "2027-11-15", amountReceived: "", paidOn: "2027-11-01", reference: "NEFT 1", note: "" };
+  beforeEach(() => { sent.length = 0; });
+
+  it("REN-32 recording a renewal emails the admin (and the extra address): a plain notice when every student fits, a choose-students notice when seats are fewer; a failed send does not undo the renewal; none for no address", async () => {
+    const a = await chapter(names[0]!, "2027-11-14", { adminName: "Dr. Rao", adminEmail: "rao@admin.example.test", extraEmail: "extra@admin.example.test" });
+    await member("e1", a.id);
+    await recordRenewal(su, a.id, { ...form, seats: "5", amountReceived: "5000" }, {}, { mail, origin: "https://one.example.test" });
+    expect(sent.map((m) => m.to.email).sort()).toEqual(["extra@admin.example.test", "rao@admin.example.test"]);
+    expect(sent[0]!.subject).toContain("your renewal is recorded");
+    expect(sent[0]!.text).toContain("https://one.example.test/college/subscription");
+    expect(sent[0]!.text).not.toContain("choose");
+    sent.length = 0;
+    const b = await chapter(names[1]!, "2027-11-14", { adminName: "Dr. Rao", adminEmail: "rao2@admin.example.test" });
+    for (let i = 0; i < 4; i++) await member(`w${i}`, b.id);
+    await recordRenewal(su, b.id, { ...form, seats: "2", amountReceived: "2000" }, {}, { mail, origin: "https://one.example.test" });
+    expect(sent).toHaveLength(1);
+    expect(sent[0]!.subject).toContain("choose the students to keep");
+    expect(sent[0]!.text).toContain("4 students");
+    sent.length = 0;
+    const c = await chapter(names[2]!, "2027-11-14", { adminEmail: "rao3@admin.example.test" });
+    const failing = async (): Promise<SendResult> => { throw new Error("smtp down"); };
+    await recordRenewal(su, c.id, { ...form, seats: "5", amountReceived: "5000" }, {}, { mail: failing });
+    expect(await db.chapterRenewal.count({ where: { chapterId: c.id } })).toBe(1);
+    const d = await chapter(names[3]!, "2027-11-14");
+    await recordRenewal(su, d.id, { ...form, seats: "5", amountReceived: "5000" }, {}, { mail });
+    expect(sent).toHaveLength(0);
   });
 });

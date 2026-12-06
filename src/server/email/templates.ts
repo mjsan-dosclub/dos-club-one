@@ -144,6 +144,22 @@ export function renewalReminder(p: { adminName: string; chapterName: string; end
   });
 }
 
+/** To the college admin when the DOS Club team records an offline renewal (DC-208, OQ-192). `waiting`: fewer seats than students, so the admin must choose who to keep. */
+export function renewalRecorded(p: { adminName: string; chapterName: string; termStart: string; termEnd: string; seats: number; students: number; waiting: boolean; subscriptionUrl: string }): Email {
+  const rows = [{ label: "Chapter", value: p.chapterName }, { label: "New term", value: `${p.termStart} to ${p.termEnd}` }, { label: "Seats", value: String(p.seats) }];
+  return p.waiting
+    ? make(`${p.chapterName}: choose the students to keep`, `Your renewal has ${p.seats} seats for ${p.students} students.`, {
+        eyebrow: "Your choice is needed", title: `Hello ${p.adminName}`,
+        lead: `We have recorded the renewal of ${p.chapterName} for ${p.seats} seats, and ${p.students} students are on your list. Please choose which ${p.seats} to keep and confirm. Nothing changes until you confirm.`,
+        rows, cta: { label: "Choose students", url: p.subscriptionUrl }, notes: ["Students you do not keep keep their access until the new term starts."],
+      })
+    : make(`${p.chapterName}: your renewal is recorded`, `Access now runs to ${p.termEnd}.`, {
+        eyebrow: "Renewal recorded", title: `Hello ${p.adminName}`,
+        lead: `We have recorded the renewal of ${p.chapterName}. Access continues with ${p.seats} seats and every student stays. No choice is needed.`,
+        rows, cta: { label: "Open Subscription", url: p.subscriptionUrl }, notes: ["If anything here looks wrong, reply to this email and the DOS Club team will check."],
+      });
+}
+
 export function chapterStarted(p: { firstName: string; chapterName: string; signInUrl: string }): Email {
   return make(`${p.chapterName} has started on DOS Club ONE`, "Your seat is open. Sign in to join your first session.", {
     eyebrow: "Your chapter has started", title: `Hello ${p.firstName}`,
@@ -219,4 +235,4 @@ export function speakerThankYou(p: { name: string; title: string; domainLabel?: 
   });
 }
 
-export const ALL = { studentInvite, paidWelcome, renewalReminder, approvalRequest, approvalResult, paymentFailed, certificateIssued };
+export const ALL = { studentInvite, paidWelcome, renewalReminder, renewalRecorded, approvalRequest, approvalResult, paymentFailed, certificateIssued };
