@@ -7,7 +7,7 @@ import { audit } from "./audit";
 import { hit } from "./auth/rate-limit";
 import { randomToken, sha256Hex } from "./auth/crypto";
 import { sendEmail, type EmailMessage, type SendResult } from "./email/send";
-import { emailAssets, speakerCertificate } from "./email/templates";
+import { certificateIssued, emailAssets, speakerCertificate } from "./email/templates";
 import { runtimeFlags, zoomMayRegister, type RuntimeFlags } from "./runtime-flags";
 import { HttpError } from "./http";
 import { attendanceOf } from "./student-sessions";
@@ -90,8 +90,21 @@ export async function issueRoster(actor: SessionAdmin, episodeId: number) {
   return { event: { id: e.id, episode_number: e.episode_number, title: e.title, certificate_title: e.certificate_title, event_date: day(e.event_date), is_test: e.is_test, report_received: e.attendance_syncs?.report_complete === true }, blocker, rows, ready: rows.filter((r) => r.state === "ready").length, speakers, speakersReady: speakers.filter((x) => x.state === "ready").length };
 }
 
+/** Tells the student their certificate is ready (DC-209). Same guard as the speaker link: off the live site, or for a test event, only addresses on the test list. A failed send never undoes the certificate. */
+async function emailCertificateIssued(m: { name: string; email: string }, c: { certificateId: string; recipientName: string; certificateTitle: string; sessionDate: Date }, isTest: boolean, deps: LinkDeps) {
+  try {
+    if (!zoomMayRegister(deps.flags ?? runtimeFlags(), { email: m.email, isTest })) return;
+    const origin = (deps.origin ?? process.env.APP_ORIGIN ?? "").replace(/\/$/, "");
+    emailAssets.logoUrl = origin.startsWith("https://") ? `${origin}/brand/dos-club-logo.png` : undefined;
+    const mail = certificateIssued({ firstName: c.recipientName.split(" ")[0] ?? c.recipientName, episodeTitle: c.certificateTitle, sessionDate: sessionDateLong(c.sessionDate.toISOString().slice(0, 10)), certificateUrl: `${origin}/certificates`, verifyUrl: verifyUrl(c.certificateId) });
+    await (deps.mail ?? sendEmail)({ to: { email: m.email, name: c.recipientName }, subject: mail.subject, text: mail.text, html: mail.html });
+  } catch {
+    // the certificate is issued; the student still finds it under Certificates
+  }
+}
+
 /** Issues one certificate to every ready student. Safe to repeat: students who already have one are skipped. */
-export async function issueCertificates(actor: SessionAdmin, episodeId: number, meta: Meta = {}) {
+export async function issueCertificates(actor: SessionAdmin, episodeId: number, meta: Meta = {}, deps: LinkDeps = {}) {
   requireSuper(actor);
   const roster = await issueRoster(actor, episodeId);
   if (roster.blocker) throw new HttpError(409, roster.blocker);
@@ -106,7 +119,8 @@ export async function issueCertificates(actor: SessionAdmin, episodeId: number, 
             data: { certificateId: newCertificateId(), memberId: m.id, episodeId, episodeNumber: ev.episode_number!, recipientName: m.certificateName!, certificateTitle: ev.certificate_title!, sessionDate: new Date(`${ev.event_date}T00:00:00Z`), seconds: Math.floor(r.seconds), issuedBy: actor.id },
           });
           await audit(tx, { actorId: actor.id, action: "certificate.issue", entity: "certificate", entityId: c.id, after: { episode: ev.episode_number, memberId: m.id }, ...meta });
-        });
+          return c;
+        }).then((c) => emailCertificateIssued(m, c, ev.is_test, deps));
         issued++;
         break;
       } catch (e) {

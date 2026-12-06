@@ -286,3 +286,4 @@
 
 - Email test records can be deleted (DC-207, SUP-07): Delete button per row on /platform/email-suppressions.
 - College admin gets an email when a renewal is recorded, or when they must choose students to keep (DC-208, REN-32; wording OQ-196).
+- Certificate issued and payment failed emails are sent (DC-209, CRI30, CRI31, REN-33); approval and paid welcome emails have no trigger yet (OQ-197).

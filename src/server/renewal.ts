@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { addDays, termEnd, todayInIndia } from "@/lib/chapter";
 import { canContinueToPayment, renewalQuote, type MastersStatus, type RateCard } from "@/lib/renewal";
 import { HttpError } from "./http";
+import { sendEmail, type EmailMessage, type SendResult } from "./email/send";
+import { emailAssets, paymentFailed } from "./email/templates";
 
 // A student renews on the Open Source Friday payment page in a new tab; this page waits and learns the result (DC-193, owner answer to OQ-174).
 // The renewal row is the reference: One makes it before the student leaves, the payment site reports the result for that reference.
@@ -43,14 +45,29 @@ export async function startRenewal(memberId: string, now = new Date()): Promise<
 }
 
 /** The payment site reports the result for a reference. Safe to repeat: a paid renewal stays paid. */
-export async function reportRenewal(id: string, result: "PAID" | "NOT_PAID" | "CANCELLED", paymentRef?: string, now = new Date()) {
+export async function reportRenewal(id: string, result: "PAID" | "NOT_PAID" | "CANCELLED", paymentRef?: string, now = new Date(), deps: { mail?: (m: EmailMessage) => Promise<SendResult>; origin?: string } = {}) {
   const row = await db.membershipRenewal.findUnique({ where: { id } });
   if (!row) throw new HttpError(404, "Unknown renewal.");
   if (row.status === "PAID") return row;
   const updated = await db.membershipRenewal.update({ where: { id }, data: { status: result, reference: paymentRef ?? row.reference, paidAt: result === "PAID" ? now : null } });
   // A student who was not kept at their college renewal (DC-203) and now pays for their own membership leaves the chapter and is active again.
   if (result === "PAID") await db.member.updateMany({ where: { id: row.memberId, expiresOn: { not: null } }, data: { expiresOn: null, chapterId: null } });
+  if (result === "NOT_PAID" && row.status !== "NOT_PAID") await emailPaymentFailed(row.memberId, deps); // once per failure (DC-209)
   return updated;
+}
+
+/** Tells the student the payment did not go through, with a link to try again. A failed send never changes the renewal. */
+async function emailPaymentFailed(memberId: string, deps: { mail?: (m: EmailMessage) => Promise<SendResult>; origin?: string }) {
+  try {
+    const m = await db.member.findUnique({ where: { id: memberId }, select: { name: true, email: true } });
+    if (!m) return;
+    const origin = (deps.origin ?? process.env.APP_ORIGIN ?? "").replace(/\/$/, "");
+    emailAssets.logoUrl = origin.startsWith("https://") ? `${origin}/brand/dos-club-logo.png` : undefined;
+    const mail = paymentFailed({ firstName: m.name.split(" ")[0] ?? m.name, retryUrl: `${origin}/renew` });
+    await (deps.mail ?? sendEmail)({ to: { email: m.email, name: m.name }, subject: mail.subject, text: mail.text, html: mail.html });
+  } catch {
+    // the student still sees the result on the renew page
+  }
 }
 
 /** What the waiting page polls: only the member's own renewal. */

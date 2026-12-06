@@ -4,6 +4,7 @@ import { resetData } from "../helpers";
 import { handleRenewalHook, sign } from "@/server/renewal-webhook";
 import { beginRenewal, submitMastersClaim, withdrawMastersClaim } from "@/server/renewal-claim";
 import { renewalView } from "@/server/renewal-view";
+import type { EmailMessage, SendResult } from "@/server/email/send";
 import { memberLastDay, renewalPayUrl, renewalStatus, reportRenewal, startRenewal } from "@/server/renewal";
 
 const NOW = new Date("2027-12-01T06:00:00Z"); // 1 Dec 2027 IST
@@ -127,5 +128,27 @@ describe("renewal start, report and status (DC-193)", () => {
     expect((await renewalView(b, NOW)).state).toBe("seat_not_kept");
     await db.member.update({ where: { id: b }, data: { chapterId: null } });
     await db.chapter.delete({ where: { id: college.id } });
+  });
+});
+
+describe("payment failed email (DC-209)", () => {
+  it("REN-33 a payment the site reports as not paid emails the student once with a link to try again; a paid or cancelled one sends nothing", async () => {
+    const sent: EmailMessage[] = [];
+    const mail = async (m: EmailMessage): Promise<SendResult> => { sent.push(m); return { ok: true, provider: "ses", id: "ses-p" }; };
+    const deps = { mail, origin: "https://one.example.test" };
+    const { id } = await startRenewal(a, NOW);
+    await reportRenewal(id, "NOT_PAID", undefined, NOW, deps);
+    await reportRenewal(id, "NOT_PAID", undefined, NOW, deps);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]!.to.email).toBe("ren-a@example.test");
+    expect(sent[0]!.subject).toContain("payment did not go through");
+    expect(sent[0]!.text).toContain("https://one.example.test/renew");
+    const second = await startRenewal(a, NOW);
+    await reportRenewal(second.id, "CANCELLED", undefined, NOW, deps);
+    await reportRenewal(second.id, "PAID", "pay_1", NOW, deps);
+    expect(sent).toHaveLength(1);
+    const third = await startRenewal(b, NOW);
+    await reportRenewal(third.id, "NOT_PAID", undefined, NOW, { mail: async () => { throw new Error("smtp down"); }, origin: "https://one.example.test" });
+    expect((await db.membershipRenewal.findUniqueOrThrow({ where: { id: third.id } })).status).toBe("NOT_PAID");
   });
 });

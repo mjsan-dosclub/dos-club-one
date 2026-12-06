@@ -474,6 +474,9 @@
 | SUP-06 | Delivery test limits | Super Admin only; at most 10 an hour | I |
 | SUP-07 | Delete a test record | Super Admin only; one record, with confirmation; logged (`email.test.delete`); unknown is 404; the blocked list is not touched. | I |
 | REN-32 | Renewal email to the college admin | Recorded renewal emails the admin and the extra address: plain notice when students fit, choose-students notice (with Subscription link and student count) when seats are fewer; failed send does not undo the renewal; no address, no email. | I |
+| REN-33 | Payment failed email | A renewal reported not paid emails the student once with a link to /renew; paid or cancelled sends nothing; a failed send keeps the NOT_PAID result. | I |
+| CRI30 | Certificate issued email | Each student issued a certificate is emailed once (link to Certificates, verify address); a repeat issue sends nothing; a failed send does not stop the issue. | I |
+| CRI31 | Certificate email guard | Test event, or off the live site, emails only addresses on the test list. | I |
 | DSC-09 | Blocked addresses screen | Renders for a Super Admin with the delivery test form, empty states and a screenshot docs/shots/email-suppressions-built.png (no canvas board exists, DC-159) | E |
 | DSC-08 | College import design | Computed styles of the built import equal board 85 at 1280px for steps 1, 2 and 3; screenshots docs/shots/85-built.png, 85-step2-built.png, 85-step3-built.png; the six imported students appear on Seats and invites | E |
 | DSC-10 | Super Admin Dashboard design | Computed styles of the built /events equal board 23 at 1280px (head, buttons, banner, five tiles, Upcoming workshops table, Recently registered); screenshot docs/shots/23-built.png; e2e/ui-events.spec.ts | E |

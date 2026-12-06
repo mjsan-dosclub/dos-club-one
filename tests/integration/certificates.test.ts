@@ -5,6 +5,7 @@ import { normaliseEmail } from "@/server/identity/resolve";
 import { changeCertificateName, confirmCertificateName, getOwnCertificate, certificateForLink, emailSpeakerCertificateLink, getSpeakerCertificate, issueCertificates, issueRoster, issueSpeakerCertificates, renameSpeakerCertificate, listMemberCertificates, previewFace, revokeCertificate, verifyCertificate } from "@/server/certificates";
 import { renderCertificatePdf, renderCertificatePng } from "@/server/certificate/render";
 import type { SessionAdmin } from "@/server/auth/session";
+import type { EmailMessage, SendResult } from "@/server/email/send";
 
 const asSession = (a: { id: string; email: string; name: string; role: SessionAdmin["role"] }): SessionAdmin => ({ id: a.id, email: a.email, name: a.name, role: a.role, totpEnabled: true, canExport: false });
 let su: SessionAdmin;
@@ -272,5 +273,38 @@ describe("speaker's private link", () => {
     let last = "";
     for (let i = 0; i < 61; i++) last = (await certificateForLink("B".repeat(43), "9.9.8.9")).state;
     expect(last).toBe("limited");
+  });
+});
+
+describe("certificate issued email (DC-209)", () => {
+  const sent: EmailMessage[] = [];
+  const mail = async (m: EmailMessage): Promise<SendResult> => { sent.push(m); return { ok: true, provider: "ses", id: "ses-c" }; };
+  const live = { environment: "production" as const, production: true, zoomTestAllowlist: [] };
+  beforeEach(() => { sent.length = 0; });
+
+  it("CRI30 each student who gets a certificate is emailed once; a repeat issue sends nothing; a failed send does not stop the issue", async () => {
+    await attendee(1, 2700);
+    await attendee(2, 2700);
+    await db.osfEpisodes.update({ where: { id: ep }, data: { is_test: false } });
+    const failing = async (): Promise<SendResult> => { throw new Error("smtp down"); };
+    expect((await issueCertificates(su, ep, {}, { mail: failing, origin: "https://one.example.test", flags: live })).issued).toBe(2);
+    await db.certificate.deleteMany();
+    expect((await issueCertificates(su, ep, {}, { mail, origin: "https://one.example.test", flags: live })).issued).toBe(2);
+    expect(sent.map((m) => m.to.email).sort()).toEqual(["s1@example.test", "s2@example.test"]);
+    expect(sent[0]!.subject).toContain("Docs as Code: a live walkthrough");
+    expect(sent[0]!.text).toContain("https://one.example.test/certificates");
+    expect(sent[0]!.text).toContain("https://osf.descienceosclub.com/verify/OSF-");
+    sent.length = 0;
+    expect((await issueCertificates(su, ep, {}, { mail, origin: "https://one.example.test", flags: live })).issued).toBe(0);
+    expect(sent).toHaveLength(0);
+  });
+  it("CRI31 nobody is emailed from a test event, or off the live site unless the address is on the test list", async () => {
+    await attendee(1, 2700);
+    await attendee(2, 2700);
+    await db.osfEpisodes.update({ where: { id: ep }, data: { is_test: true } });
+    await issueCertificates(su, ep, {}, { mail, origin: "https://one.example.test", flags: live }).catch(() => undefined);
+    await db.osfEpisodes.update({ where: { id: ep }, data: { is_test: false } });
+    await issueCertificates(su, ep, {}, { mail, origin: "https://one.example.test", flags: { environment: "development", production: false, zoomTestAllowlist: ["s2@example.test"] } });
+    expect(sent.map((m) => m.to.email)).toEqual(["s2@example.test"]);
   });
 });
