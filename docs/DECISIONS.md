@@ -463,3 +463,8 @@ Owner asked for canvas 01's floating speakers with their images, keeping the cur
 - TODO(QUESTION) OQ-220 Mobile app form: native app (iOS and Android), installable PWA, or a responsive website? Decides the artifacts (screen size, navigation, push, offline).
 - TODO(QUESTION) OQ-221 Which student screens go in the first mobile release (for example Home, Events, Certificates, Passport, Skills, Hackathons, Notifications, Profile, Renewal and Billing)?
 - TODO(QUESTION) OQ-222 Mobile sign-in: the same sign-in as the web? Any biometric or app lock?
+- DC-229 (2026-12-07) Owner answers OQ-220..222: native app in Flutter plus an installable PWA for students short of storage; all student screens are designed first, then development is planned; sign-in is the same as the web, with an extra phone app lock (fingerprint, face or passcode). Mobile boards M01..M34 drawn on a new canvas (docs/MOBILE-DESIGN.md), brand = DOS Club logo + "One". Design only; no src changes. OQ-220..222 closed.
+- TODO(QUESTION) OQ-223 App lock: how long before it locks (board shows 1 minute, other choices right away and 5 minutes), and after how many failed tries must the student sign in again (board says 5)?
+- TODO(QUESTION) OQ-224 PWA: which features may be missing in the light version (for example push on iPhone, app lock, offline copies)? Board M33 says same account and screens.
+- TODO(QUESTION) OQ-225 Mobile-only screens drawn as proposals: Settings (M32), My profile (M30, LinkedIn and GitHub required), Install (M33), Push previews (M34). Approve or change.
+- TODO(QUESTION) OQ-226 Which screens work offline (the board says certificates and Passport opened before)?
