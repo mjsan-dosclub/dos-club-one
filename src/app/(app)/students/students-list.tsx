@@ -229,7 +229,7 @@ export function StudentsList({ options, initialHidden }: { options: MasterOption
             <div key={r.id} className="sl-row" role="row" data-testid="student-row" style={{ gridTemplateColumns: template }}>
               <div><Check checked={selected.has(r.id)} onChange={() => toggle(r.id)} label={`Select ${r.fullName}`} /></div>
               {hasCode && <div><span className="sl-code">{r.studentCode}</span></div>}
-              <div className="sl-name">{r.fullName}</div>
+              <div><Link className="sl-name" href={`/students/${r.studentCode}`}>{r.fullName}</Link></div>
               {rest.map((c) => (
                 <div key={c.key}>
                   {c.key === "email" ? <span className="sl-mut">{r.email}</span>

@@ -1,4 +1,7 @@
+import { headers } from "next/headers";
 import Link from "next/link";
+import { getStudentPreview } from "@/server/student-admin";
+import { StudentPreview } from "./student-preview";
 import { notFound } from "next/navigation";
 import { formatDay } from "@/lib/format-time";
 import { getChapter } from "@/server/chapters";
@@ -32,8 +35,14 @@ export default async function ChapterPage({ params, searchParams }: { params: Pr
   let st, stError: string | null = null;
   try { st = await listChapterStudents(id, q, me); } catch { stError = "Check the filters and try again."; }
   const exportQuery = new URLSearchParams(Object.entries(q).filter((e): e is [string, string] => !!e[1] && e[0] !== "page")).toString();
+  const pvHref = (sid?: string) => {
+    const p = new URLSearchParams(Object.entries({ ...q, preview: sid }).filter((e): e is [string, string] => !!e[1]));
+    return `/chapters/${id}${p.size ? `?${p}` : ""}`;
+  };
+  const h = await headers();
+  const preview = q.preview ? await getStudentPreview(q.preview, me, { ip: h.get("x-forwarded-for")?.split(",")[0]?.trim(), userAgent: h.get("user-agent") }) : null;
   const columns: Column<ChapterStudent>[] = [
-    { header: "Student", width: "2.2fr", sort: { asc: "name", desc: "name_desc" }, render: (m) => <PersonCell name={m.name} href={m.studentId ? `/students/${m.studentId}/profile` : `/members/${m.id}`} sub={m.email} /> },
+    { header: "Student", width: "2.2fr", sort: { asc: "name", desc: "name_desc" }, render: (m) => <PersonCell name={m.name} href={m.studentId ? pvHref(m.studentId) : `/members/${m.id}`} sub={m.email} /> },
     { header: "College / year", width: "1.8fr", render: (m) => (<>{m.college ?? "—"}<div className="one-muted dt-sub">{m.yearOfStudy ?? ""}</div></>) },
     { header: "Mobile", width: "1.2fr", render: (m) => m.mobile ?? "—" },
     { header: "Added", width: "1.1fr", sort: { asc: "joined", desc: "joined_desc" }, render: (m) => `${formatDay(new Date(m.createdAt))} ${new Date(m.createdAt).getUTCFullYear()}` },
@@ -71,8 +80,13 @@ export default async function ChapterPage({ params, searchParams }: { params: Pr
       {stError && <div role="alert" className="one-error">{stError}</div>}
       {st && (
         <>
-          <DataTable columns={columns} rows={st.data} getKey={(m) => m.id} startIndex={(st.page - 1) * st.page_size} caption="Students" empty="No students yet." base={`/chapters/${id}`} q={q} sort={q.sort ?? "name"} />
-          <Pager page={st} base={`/chapters/${id}`} q={q} />
+          <div className={preview ? "pv-split" : undefined}>
+            <div>
+              <DataTable columns={columns} rows={st.data} getKey={(m) => m.id} startIndex={(st.page - 1) * st.page_size} caption="Students" empty="No students yet." base={`/chapters/${id}`} q={q} sort={q.sort ?? "name"} rowClass={(m) => (preview && m.studentId === preview.id ? "pv-on" : undefined)} />
+              <Pager page={st} base={`/chapters/${id}`} q={{ ...q, preview: undefined }} />
+            </div>
+            {preview && <StudentPreview s={preview} closeHref={pvHref(undefined)} />}
+          </div>
         </>
       )}
     </>

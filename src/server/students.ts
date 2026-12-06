@@ -323,7 +323,7 @@ export async function bulkUpdateStatus(sel: Selection, statusId: string, reason:
   return { updated, skipped: requested - updated };
 }
 
-export async function bulkSoftDelete(sel: Selection, confirmText: string | undefined, actor: SessionAdmin, meta: Meta) {
+export async function bulkSoftDelete(sel: Selection, confirmText: string | undefined, actor: SessionAdmin, meta: Meta, reason?: string) {
   const ids = await resolveSelection(sel);
   if (ids.length > TYPE_DELETE_THRESHOLD && confirmText !== "DELETE") {
     throw new HttpError(400, `Type DELETE to confirm deleting ${ids.length} students`);
@@ -332,7 +332,7 @@ export async function bulkSoftDelete(sel: Selection, confirmText: string | undef
   await db.$transaction(
     async (tx) => {
       await tx.student.updateMany({ where: { id: { in: ids }, deletedAt: null }, data: { deletedAt, deletedById: actor.id } });
-      await auditMany(tx, ids.map((id) => ({ actorId: actor.id, action: "student.soft_delete", entity: "student", entityId: id, after: { deletedAt }, ip: meta.ip, userAgent: meta.userAgent })));
+      await auditMany(tx, ids.map((id) => ({ actorId: actor.id, action: "student.soft_delete", entity: "student", entityId: id, after: { deletedAt }, reason: reason?.trim().slice(0, 500) || null, ip: meta.ip, userAgent: meta.userAgent })));
     },
     { timeout: 60_000 },
   );

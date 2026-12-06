@@ -13,7 +13,8 @@ function SortLink({ label, asc, desc, base, q, current }: { label: ReactNode; as
   return <Link href={`${base}?${p.toString()}`} className="dt-sort" aria-label={`Sort by ${typeof label === "string" ? label : "this column"}`}>{label} <span aria-hidden="true">{arrow}</span></Link>;
 }
 
-export function DataTable<T>({ columns, rows, getKey, startIndex = 0, caption, empty, base, q, sort, serial = true }: {
+export function DataTable<T>({ columns, rows, getKey, startIndex = 0, caption, empty, base, q, sort, serial = true, rowClass }: {
+  rowClass?: (row: T) => string | undefined;
   columns: Column<T>[]; rows: T[]; getKey: (row: T) => string | number; startIndex?: number; caption: string; empty: string; base: string; q: Query; sort?: string; serial?: boolean;
 }) {
   const template = `${serial ? "52px " : ""}${columns.map((c) => c.width ?? "1fr").join(" ")}`;
@@ -27,7 +28,7 @@ export function DataTable<T>({ columns, rows, getKey, startIndex = 0, caption, e
       </div>
       {rows.length === 0 && <div className="dt-empty" role="row">{empty}</div>}
       {rows.map((r, i) => (
-        <div className="dt-row" role="row" key={getKey(r)} style={{ gridTemplateColumns: template }}>
+        <div className={`dt-row${rowClass?.(r) ? ` ${rowClass(r)}` : ""}`} role="row" key={getKey(r)} style={{ gridTemplateColumns: template }}>
           {serial && <div role="cell" className="one-muted">{startIndex + i + 1}</div>}
           {columns.map((c, j) => <div role="cell" key={j}>{c.render(r, i)}</div>)}
         </div>

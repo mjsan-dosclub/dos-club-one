@@ -90,8 +90,9 @@ describe("Guardrails", () => {
       "/certificates", "/platform/certificates", "/platform/certificates/[eventId]", "/verify/[id]", "/speaker-certificate/[token]",
       // DC-058: M4 Site settings and Domains
       "/site-settings", "/site-settings/domains", "/tips", "/tips/new", "/tips/[id]/edit", "/speakers", "/speakers/new", "/speakers/[id]/edit", "/pitches", "/pitches/trash", "/pitches/[id]", "/push",
+      // DC-221: Super Admin student full profile (board 103)
       // CP-1 / INT-1..3: career plan split + international internships
-      "/student/career-plan", "/passport", "/verify/passport/[id]", "/student/internships", "/internships", "/internships/[id]",
+      "/students/[id]", "/student/career-plan", "/passport", "/verify/passport/[id]", "/student/internships", "/internships", "/internships/[id]",
     ]);
     expect(pages.filter((p) => !approved.has(p))).toEqual([]);
     const all = walk(app).map(rel).join("\n");
