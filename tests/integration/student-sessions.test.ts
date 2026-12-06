@@ -27,6 +27,7 @@ beforeEach(async () => {
   await db.invite.deleteMany();
   await db.identityLink.deleteMany();
   await db.member.deleteMany();
+  await db.student.deleteMany();
   await db.chapter.deleteMany({ where: { kind: "COLLEGE" } });
   for (const m of [db.osfAttendanceAudit, db.osfAttendanceOverrides, db.osfAttendanceParticipants, db.osfAttendanceTasks, db.osfAttendanceSyncs, db.osfZoomRegistrationJobs, db.osfEpisodeRegistrations, db.osfEpisodeSpeakers, db.osfHallOfFame, db.osfEpisodes, db.osfStudents]) await (m as unknown as { deleteMany: () => Promise<unknown> }).deleteMany();
 });
