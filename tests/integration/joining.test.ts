@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { db } from "@/lib/db";
 import { resetData } from "../helpers";
 import { handleJoiningHook, joiningSign } from "@/server/joining-webhook";
@@ -145,6 +145,23 @@ describe("the passing-out year from OSF (DC-213, OSF_JOINING_PASSOUT issue)", ()
     const form = { fullName: "Join Tester", mobile: "9000012345", yearOfStudy: "1st year", college: "Sample College", whatsappOptIn: false, consent: true, courseStartYear: 2020, passOutYear: 2024, degreeId: be.id, departmentId: cse.id };
     expect((await registerMember(m.id, form)).ok).toBe(true);
     expect((await db.member.findUniqueOrThrow({ where: { id: m.id } })).yearOfStudy).toBe("Passed out");
+  });
+
+  it("JOIN-10 a welcome email that is skipped or fails leaves a log line with the reason and the payment reference, never the address or name", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const dev: RuntimeFlags = { environment: "development", production: false, zoomTestAllowlist: [] };
+      await call(body({ paymentRef: "pay_L1", email: "join-18@example.test" }), { flags: dev });
+      await call(body({ paymentRef: "pay_L2", email: "join-19@example.test" }), { mailFn: async () => ({ ok: false, reason: "not_configured" }) });
+      await call(body({ paymentRef: "pay_L3", email: "join-20@example.test" }), { mailFn: async () => { throw new Error("boom join-20@example.test"); } });
+      const lines = warn.mock.calls.map((c) => c.join(" "));
+      expect(lines).toEqual([
+        "joining: welcome email skipped, this environment may not email this address (payment pay_L1)",
+        "joining: welcome email not sent, reason not_configured (payment pay_L2)",
+        "joining: welcome email failed with Error (payment pay_L3)",
+      ]);
+      expect(lines.join(" ")).not.toContain("example.test");
+    } finally { warn.mockRestore(); }
   });
 
   it("JOIN-07 at first sign-in the year OSF sent is kept whatever the form says; a member with no year set (a college student) still chooses it; only a Super Admin changes it, with a reason, and it is logged", async () => {

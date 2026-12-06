@@ -302,3 +302,4 @@
 - First sign-in College is locked to the chapter name for members with a chapter, enforced on the server (DC-225). Test REG (DC-066 case).
 - Students list: Export panel and state cards full width; Export panel has Close (DC-226). Check added to ADM-STU-01 spec.
 - First sign-in preselects the OSF year of study even for members made before it was stored, from the payment record (DC-227). Test JOIN-09.
+- OSF joining welcome email now logs when it is skipped, refused or fails (no personal data) so a missing email can be traced in the Vercel logs. Test JOIN-10.
