@@ -569,3 +569,4 @@
 | MENU4 | Platform menu | The menu has Students but no Upload entry (DC-217). | U |
 | JOIN-08 | Passed out has no earliest year | OSF status is stored and locked as Year of study; start year can be any year up to the passing year; a student still studying keeps the five-year window. | I |
 | OSP-07 | Quote for passed out | A passed-out visitor has no earliest year in the quote; others keep the window. | I |
+| ADM-STU-01 | Super Admin Students list (board 102) | Computed styles at 1280px for title, toolbar, filter pills, table header and rows, status pills, checkbox, selection bar, columns panel, pager; 25 rows with DOS-YYYY-NNNNN codes; no Add student or Upload; server filters and paging; no-match, loading and error states; hiding a column; export uses the visible columns. | E |

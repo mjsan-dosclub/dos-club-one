@@ -67,6 +67,7 @@ export type StudentRow = {
   email: string;
   phone: string;
   chapter: string;
+  chapterId: string | null;
   department: string;
   degree: string;
   graduationYear: number;
@@ -86,6 +87,7 @@ function toRow(s: ListRecord): StudentRow {
     email: s.email,
     phone: s.phone,
     chapter: s.chapter?.name ?? "",
+    chapterId: s.chapterId,
     department: s.department.name,
     degree: s.degree.name,
     graduationYear: s.graduationYear,
@@ -383,13 +385,15 @@ export const EXPORT_COLUMNS = [
 ] as const;
 
 /** CSV export with formula-injection escaping (P10, STU-14). Notes and DOB are never exported. */
-export async function exportStudents(sel: Selection | { mode: "query"; filter: StudentFilter }, actor: SessionAdmin, meta: Meta) {
+export async function exportStudents(sel: Selection | { mode: "query"; filter: StudentFilter }, actor: SessionAdmin, meta: Meta, only?: string[]) {
   const where = sel.mode === "query" ? buildWhere({ ...sel.filter, deleted: false }) : { id: { in: await resolveSelection(sel) } };
   const rows = (await db.student.findMany({ where, include: listInclude, orderBy: { studentCode: "asc" }, take: 20_000 })).map(toRow);
-  await audit(db, { actorId: actor.id, action: "student.export", entity: "student", after: { count: rows.length, columns: EXPORT_COLUMNS.map((c) => c[0]) }, ip: meta.ip, userAgent: meta.userAgent });
+  // Board 102: the export uses the columns on screen; Name always. Without a list, every column.
+  const cols = only?.length ? EXPORT_COLUMNS.filter(([k]) => k === "fullName" || only.includes(k)) : EXPORT_COLUMNS;
+  await audit(db, { actorId: actor.id, action: "student.export", entity: "student", after: { count: rows.length, columns: cols.map((c) => c[0]) }, ip: meta.ip, userAgent: meta.userAgent });
   return toCsv(
-    EXPORT_COLUMNS.map((c) => c[1]),
-    rows.map((r) => EXPORT_COLUMNS.map(([k]) => r[k])),
+    cols.map((c) => c[1]),
+    rows.map((r) => cols.map(([k]) => r[k])),
   );
 }
 

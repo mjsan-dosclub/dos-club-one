@@ -566,7 +566,7 @@ export function StudentPreview({ s, canEditIt }: { s: StudentDetail; canEditIt: 
   );
 }
 
-function StatusDialog({ open, onOpenChange, count, statuses, onConfirm }: { open: boolean; onOpenChange: (o: boolean) => void; count: number; statuses: { id: string; label: string }[]; onConfirm: (statusId: string, reason: string) => Promise<string | null> }) {
+export function StatusDialog({ open, onOpenChange, count, statuses, onConfirm }: { open: boolean; onOpenChange: (o: boolean) => void; count: number; statuses: { id: string; label: string }[]; onConfirm: (statusId: string, reason: string) => Promise<string | null> }) {
   const [statusId, setStatusId] = useState("");
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -609,7 +609,7 @@ function StatusDialog({ open, onOpenChange, count, statuses, onConfirm }: { open
   );
 }
 
-function DeleteDialog({ open, onOpenChange, count, onConfirm }: { open: boolean; onOpenChange: (o: boolean) => void; count: number; onConfirm: (confirmText?: string) => Promise<string | null> }) {
+export function DeleteDialog({ open, onOpenChange, count, onConfirm }: { open: boolean; onOpenChange: (o: boolean) => void; count: number; onConfirm: (confirmText?: string) => Promise<string | null> }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
