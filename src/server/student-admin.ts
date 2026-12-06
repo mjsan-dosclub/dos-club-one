@@ -92,6 +92,10 @@ const text = (v: unknown) => String(v ?? "").trim();
 export async function editStudentDetails(id: string, raw: Record<string, unknown>, actor: SessionAdmin, meta: Meta) {
   if (actor.role !== "SUPER_ADMIN") throw new HttpError(403, "Only a Super Admin can do this");
   const cur = await getStudent(id, actor);
+  const fields: Record<string, string> = {};
+  if (!text(raw.linkedinUrl)) fields.linkedinUrl = "LinkedIn is required";
+  if (!text(raw.githubUrl)) fields.githubUrl = "GitHub is required";
+  if (Object.keys(fields).length) throw new HttpError(422, "LinkedIn and GitHub are required.", { fields });
   const next = { fullName: text(raw.fullName), email: text(raw.email), phone: text(raw.phone), departmentId: text(raw.departmentId), degreeId: text(raw.degreeId), graduationYear: text(raw.graduationYear), linkedinUrl: text(raw.linkedinUrl), githubUrl: text(raw.githubUrl) };
   await updateStudent(id, { gender: cur.gender, dateOfBirth: cur.dateOfBirth, chapterId: cur.chapterId, yearOfStudy: cur.yearOfStudy, statusId: cur.statusId, city: cur.city, state: cur.state, notes: cur.notes, targetRoleId: cur.targetRoleId, ...next }, cur.version, actor, meta);
 }

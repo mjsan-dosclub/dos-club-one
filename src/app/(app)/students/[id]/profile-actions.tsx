@@ -74,8 +74,8 @@ export function ProfileActions(p: P) {
           <Field label="Department" req><select className="cr-in" value={v.departmentId} onChange={set("departmentId")}>{p.options.departments.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</select></Field>
           <Field label="Degree" req><select className="cr-in" value={v.degreeId} onChange={set("degreeId")}>{p.options.degrees.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</select></Field>
           <Field label="Grad. year" req hint="Changing it changes the price tier at the next renewal."><select className="cr-in" value={v.graduationYear} onChange={set("graduationYear")}>{years.sort().map((y) => <option key={y} value={y}>{y}</option>)}</select></Field>
-          <Field label="LinkedIn"><input className="cr-in" value={v.linkedinUrl} onChange={set("linkedinUrl")} /></Field>
-          <Field label="GitHub"><input className="cr-in" value={v.githubUrl} onChange={set("githubUrl")} /></Field>
+          <Field label="LinkedIn" req><input className="cr-in" value={v.linkedinUrl} onChange={set("linkedinUrl")} /></Field>
+          <Field label="GitHub" req><input className="cr-in" value={v.githubUrl} onChange={set("githubUrl")} /></Field>
           {error && <div className="one-error cr-err" role="alert">{error}</div>}
           <Btns pending={pending} onCancel={close} label="Save changes" />
         </form>

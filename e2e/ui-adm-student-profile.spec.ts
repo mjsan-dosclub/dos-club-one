@@ -121,13 +121,17 @@ test("ADM-STU-04 actions: edit, status, deactivate and undo, recycle bin", async
   await page.getByRole("button", { name: "Edit details" }).click();
   const dlg = page.getByRole("dialog");
   await expect(dlg.locator(".dc-title")).toHaveText("Edit details");
-  await expect(dlg.locator(".cr-label")).toContainText(["Name *", "Email *", "Phone *", "Department *", "Degree *", "Grad. year *", "LinkedIn", "GitHub"]);
+  await expect(dlg.locator(".cr-label")).toContainText(["Name *", "Email *", "Phone *", "Department *", "Degree *", "Grad. year *", "LinkedIn *", "GitHub *"]);
   await expect(dlg.locator(".cr-hint")).toHaveText("Changing it changes the price tier at the next renewal.");
   expect.soft(await style(page, ".stp-dlg", ["padding-top", "padding-left", "border-radius", "box-shadow"])).toEqual({ "padding-top": "26px", "padding-left": "26px", "border-radius": "18px", "box-shadow": expect.any(String) as unknown as string });
   expect.soft(await style(page, ".stp-dlg .dc-title", ["font-size", "font-weight"])).toEqual({ "font-size": "18px", "font-weight": "600" });
   expect.soft(await style(page, ".stp-dlg .cr-in", ["padding-top", "padding-left", "border-radius", "font-size", "border-top-color"])).toEqual({ "padding-top": "12px", "padding-left": "14px", "border-radius": "12px", "font-size": "14px", "border-top-color": BORDER });
   await page.screenshot({ path: "docs/shots/103-built-edit.png" });
   await dlg.locator(".cr-in").first().fill("Sp Student Renamed");
+  await dlg.getByRole("button", { name: "Save changes" }).click();
+  await expect(dlg.locator(".one-error")).toHaveText("LinkedIn and GitHub are required."); // required, as the board marks them
+  await dlg.locator(".cr-in").nth(6).fill("https://www.linkedin.com/in/sp-test");
+  await dlg.locator(".cr-in").nth(7).fill("https://github.com/sp-test");
   await dlg.getByRole("button", { name: "Save changes" }).click();
   await expect(page.locator(".stp-name")).toHaveText("Sp Student Renamed");
   // Change status
