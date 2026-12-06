@@ -291,3 +291,4 @@
 - OSF joining payment endpoint built: creates the member, paid membership and invitation, sends Paid welcome (DC-212, JOIN-01 to JOIN-05). OSF side can start once One is deployed.
 - Passing-out year and tier now travel with the OSF joining payment; the year is locked at first sign-in; Billing says Joining and prices the renewal on its due date; the quote checks status against the year (DC-213, JOIN-06, JOIN-07, OSP-06, BIL-09). No Playwright or screenshot for the locked field (OQ-199).
 - Students, Upload, Admin users, Audit log, Recycle bin, Account (and Home, How it works) open in the new Super Admin shell; Platform menu lists them (DC-214, OQ-200). Screenshots docs/shots/platform-*-new-shell.png; no board exists, so no board comparison.
+- DC-215: boards 102 Students list and 103 student preview and profile drawn; docs/ADM-STUDENTS-BUILD.md; open OQ-201..204
