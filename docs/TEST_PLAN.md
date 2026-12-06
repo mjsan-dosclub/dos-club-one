@@ -576,3 +576,5 @@
 | MENU5 | Students menu position | Students sits in the Chapters group right after Chapters (board 102). | U |
 | JOIN-09 | Year of study for older members | A member made before the year was stored gets the year OSF reported from the payment record, preselected and not changeable. | I |
 | JOIN-10 | Welcome email log | A welcome email that is skipped by the environment guard, refused by the sender, or throws leaves one log line with the reason and payment reference and no address or name. | I |
+| DBL-01 | Lazy database client | Importing the client without DATABASE_URL does not throw; the first use does, with the same message. | U |
+| DBL-02 | Lazy database client works | With DATABASE_URL set it is one client and queries still run. | U |
