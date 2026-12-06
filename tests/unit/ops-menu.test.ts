@@ -3,7 +3,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { MODULES, moduleFor } from "../../src/app/(ops)/menu";
 
-const hasPage = (href: string) => existsSync(path.join(process.cwd(), "src/app/(ops)", href, "page.tsx"));
+// A page is real when it lives in (ops), or in (app), whose layout puts a Super Admin in the same shell (DC-214).
+const hasPage = (href: string) => ["(ops)", "(app)"].some((g) => existsSync(path.join(process.cwd(), "src/app", g, href, "page.tsx")));
 
 describe("Super Admin menu", () => {
   it("MENU1 every menu entry opens a real page inside the Super Admin shell (no dead links)", () => {
