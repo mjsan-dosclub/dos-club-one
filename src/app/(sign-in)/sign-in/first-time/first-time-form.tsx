@@ -45,7 +45,7 @@ export function FirstTimeForm({ defaults, years, yearsOnly = false, lockedPassOu
       <div className="one-field">
         <label htmlFor="college">College<Req /></label>
         <input id="college" name="college" className="one-input" required autoComplete="organization" defaultValue={String(v.college ?? defaults.college)} aria-invalid={!!e.college} aria-describedby="college-h" />
-        <div id="college-h" className={e.college ? "one-error" : "one-help"}>{e.college ?? "Pre-filled when your college invited you."}</div>
+        <div id="college-h" className={e.college ? "one-error" : "one-help"}>{e.college ?? "Your college or organisation"}</div>
       </div>
       <div className="one-field">
         <label htmlFor="email">Email<Req /></label>
