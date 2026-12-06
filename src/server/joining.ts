@@ -72,13 +72,18 @@ export async function registerJoining(d: JoiningInput, deps: JoiningDeps = {}): 
 
   // After it is saved. A failed send never undoes the joining; a Super Admin can send the invitation again. Off the live site only addresses on the test list get email (OQ-38, DC-051).
   try {
-    if (!zoomMayRegister(deps.flags ?? runtimeFlags(), { email: d.email, isTest: false })) return;
+    if (!zoomMayRegister(deps.flags ?? runtimeFlags(), { email: d.email, isTest: false })) {
+      console.warn(`joining: welcome email skipped, this environment may not email this address (payment ${d.paymentRef})`); // no address or name in the log
+      return;
+    }
     const origin = (deps.origin ?? process.env.APP_ORIGIN ?? "").replace(/\/$/, "");
     emailAssets.logoUrl = origin.startsWith("https://") ? `${origin}/brand/dos-club-logo.png` : undefined;
     const mail = paidWelcome({ firstName: d.name.split(" ")[0] ?? d.name, inviteUrl: `${origin}/invite/${created.token}`, receiptNo: receiptNo(created.renewalId), paidOn: `${formatDay(new Date(`${d.paidOn}T00:00:00Z`))} ${d.paidOn.slice(0, 4)}`, amountRupees: d.amountRupees, expiresInDays: INVITE_DAYS });
     const res = await (deps.mail ?? sendEmail)({ to: { email: d.email, name: d.name }, subject: mail.subject, text: mail.text, html: mail.html, idempotencyKey: `paid-welcome-${d.paymentRef}` });
     if (res.ok) await db.emailMessage.create({ data: { provider: res.provider, providerMessageId: res.id, kind: "paid_welcome", memberId: created.memberId } });
-  } catch {
-    // the member and the invitation exist
+    else console.warn(`joining: welcome email not sent, reason ${res.reason} (payment ${d.paymentRef})`);
+  } catch (e) {
+    // the member and the invitation exist; log the kind of error only, an SMTP message can carry the address
+    console.warn(`joining: welcome email failed with ${e instanceof Error ? e.name : "an error"} (payment ${d.paymentRef})`);
   }
 }

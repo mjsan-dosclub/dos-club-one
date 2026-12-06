@@ -303,3 +303,4 @@
 - Students list: Export panel and state cards full width; Export panel has Close (DC-226). Check added to ADM-STU-01 spec.
 - First sign-in preselects the OSF year of study even for members made before it was stored, from the payment record (DC-227). Test JOIN-09.
 - DC-228: branch mobile-app-design created for student mobile app design artifacts; open OQ-220..222
+- OSF joining welcome email now logs when it is skipped, refused or fails (no personal data) so a missing email can be traced in the Vercel logs. Test JOIN-10.
