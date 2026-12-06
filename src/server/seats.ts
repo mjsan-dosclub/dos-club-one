@@ -43,7 +43,7 @@ async function ownMember(chapterId: string, memberId: string) {
 }
 
 /** Cancels any older unused link and issues a new one-time link. Only the hash is stored. */
-async function issueInvite(tx: Tx, memberId: string, now: Date) {
+export async function issueInvite(tx: Tx, memberId: string, now: Date) {
   await tx.invite.deleteMany({ where: { memberId, usedAt: null } });
   const token = randomToken(32);
   const inv = await tx.invite.create({ data: { memberId, tokenHash: sha256Hex(token), expiresAt: new Date(now.getTime() + INVITE_DAYS * 864e5) } });

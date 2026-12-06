@@ -1,0 +1,68 @@
+import "server-only";
+import { db } from "@/lib/db";
+import { termEnd } from "@/lib/chapter";
+import { formatDay } from "@/lib/format-time";
+import { gatewayCharge, type Tier } from "@/lib/renewal";
+import type { JoiningInput } from "@/lib/validation/joining";
+import { audit } from "./audit";
+import { sendEmail, type EmailMessage, type SendResult } from "./email/send";
+import { emailAssets, paidWelcome } from "./email/templates";
+import { HttpError } from "./http";
+import { normaliseEmail } from "./identity/resolve";
+import { receiptNo } from "./receipt-pdf";
+import { getRateCard } from "./renewal";
+import { runtimeFlags, zoomMayRegister, type RuntimeFlags } from "./runtime-flags";
+import { INVITE_DAYS, issueInvite } from "./seats";
+
+export type JoiningDeps = { mail?: (m: EmailMessage) => Promise<SendResult>; origin?: string; now?: Date; flags?: RuntimeFlags };
+
+const total = (price: number, percent: number) => Math.round((price + gatewayCharge(price, percent)) * 100) / 100;
+
+/**
+ * An individual paid on the OSF site (DC-210, DC-211): creates the member (no chapter), the paid 52 week membership, the personal invitation (14 days) and sends the Paid welcome email.
+ * Safe to repeat: the same payment id changes nothing and sends nothing. An email that already belongs to a member is refused (409). A different amount is accepted and flagged in the audit log, because the money is already taken.
+ */
+export async function registerJoining(d: JoiningInput, deps: JoiningDeps = {}): Promise<void> {
+  const now = deps.now ?? new Date();
+  const emailKey = normaliseEmail(d.email);
+  if (await db.membershipRenewal.findFirst({ where: { reference: d.paymentRef, status: "PAID" }, select: { id: true } })) return;
+  if (await db.member.findUnique({ where: { emailKey }, select: { id: true } })) throw new HttpError(409, "This email already has an account.");
+
+  const card = await getRateCard();
+  const studying = total(card.studying, card.gatewayPercent), over = total(card.passedOverOne, card.gatewayPercent), under = total(card.passedUnderOne, card.gatewayPercent);
+  const expected = d.status === "PASSED_OUT" ? [over, under] : [studying];
+  const matches = expected.includes(d.amountRupees);
+  const tier: Tier = d.status !== "PASSED_OUT" ? "STUDYING" : d.amountRupees === under && d.amountRupees !== over ? "UNDER_1Y" : "OVER_1Y";
+  const price = matches ? (tier === "STUDYING" ? card.studying : tier === "UNDER_1Y" ? card.passedUnderOne : card.passedOverOne) : d.amountRupees; // a flagged payment shows what was actually paid
+  const charge = matches ? Math.round((d.amountRupees - price) * 100) / 100 : 0;
+
+  let created: { memberId: string; renewalId: string; token: string };
+  try {
+    created = await db.$transaction(async (tx) => {
+      const m = await tx.member.create({ data: { name: d.name, email: d.email, emailKey, status: "INVITED" } });
+      const r = await tx.membershipRenewal.create({ data: { memberId: m.id, termStart: new Date(`${d.paidOn}T00:00:00Z`), termEnd: new Date(`${termEnd(d.paidOn)}T00:00:00Z`), tier, price, gatewayCharge: charge, total: d.amountRupees, status: "PAID", reference: d.paymentRef, paidAt: now } });
+      const inv = await issueInvite(tx, m.id, now);
+      await audit(tx, { actorId: null, action: "joining.paid", entity: "member", entityId: m.id, after: { paymentRef: d.paymentRef, status: d.status, tier } });
+      if (!matches) await audit(tx, { actorId: null, action: "joining.amount_flagged", entity: "member", entityId: m.id, after: { paymentRef: d.paymentRef, status: d.status, paid: d.amountRupees, expected: expected[0] } });
+      return { memberId: m.id, renewalId: r.id, token: inv.token };
+    });
+  } catch (e) {
+    if ((e as { code?: string }).code === "P2002") { // the same payment arrived twice at once, or the email was taken in between
+      if (await db.membershipRenewal.findFirst({ where: { reference: d.paymentRef, status: "PAID" }, select: { id: true } })) return;
+      throw new HttpError(409, "This email already has an account.");
+    }
+    throw e;
+  }
+
+  // After it is saved. A failed send never undoes the joining; a Super Admin can send the invitation again. Off the live site only addresses on the test list get email (OQ-38, DC-051).
+  try {
+    if (!zoomMayRegister(deps.flags ?? runtimeFlags(), { email: d.email, isTest: false })) return;
+    const origin = (deps.origin ?? process.env.APP_ORIGIN ?? "").replace(/\/$/, "");
+    emailAssets.logoUrl = origin.startsWith("https://") ? `${origin}/brand/dos-club-logo.png` : undefined;
+    const mail = paidWelcome({ firstName: d.name.split(" ")[0] ?? d.name, inviteUrl: `${origin}/invite/${created.token}`, receiptNo: receiptNo(created.renewalId), paidOn: `${formatDay(new Date(`${d.paidOn}T00:00:00Z`))} ${d.paidOn.slice(0, 4)}`, amountRupees: d.amountRupees, expiresInDays: INVITE_DAYS });
+    const res = await (deps.mail ?? sendEmail)({ to: { email: d.email, name: d.name }, subject: mail.subject, text: mail.text, html: mail.html, idempotencyKey: `paid-welcome-${d.paymentRef}` });
+    if (res.ok) await db.emailMessage.create({ data: { provider: res.provider, providerMessageId: res.id, kind: "paid_welcome", memberId: created.memberId } });
+  } catch {
+    // the member and the invitation exist
+  }
+}

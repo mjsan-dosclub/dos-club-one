@@ -1,6 +1,6 @@
 # Contract draft: an individual's joining payment from OSF to One (DC-210, OQ-198)
 
-STATUS: APPROVED in chat on 6 Dec 2026 (DC-211): every proposal in section 4 was accepted, `receiptNo` and `whatsapp` are removed from the body. Not built yet on either side; the OSF side starts only after One confirms the deploy.
+STATUS: APPROVED in chat on 6 Dec 2026 (DC-211): every proposal in section 4 was accepted, `receiptNo` and `whatsapp` are removed from the body. One side BUILT (DC-212, tests JOIN-01 to JOIN-05). The OSF side starts only after One confirms the deploy.
 
 ## 1. Why
 An individual joins on the OSF site, pays there through Razorpay, and registers in One. One needs to know a payment succeeded so it can create the member, make the personal invitation and send the Paid welcome email (template `paidWelcome`, with the claim link). Today One only hears about renewals (`/api/webhooks/renewal`), never about a new joiner.
