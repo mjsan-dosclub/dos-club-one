@@ -1,3 +1,4 @@
+import { joinedYearOfStudy } from "@/server/joining";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -28,7 +29,7 @@ export default async function FirstTimePage() {
           <div className="one-eyebrow">{yearsOnly ? "Complete your profile" : "First-time registration \u00b7 one time only"}</div>
           <div className="one-title">{yearsOnly ? "A few more details" : "Tell us about yourself"}</div>
           <div className="one-sub" style={{ marginBottom: 18 }}>{yearsOnly ? "You need these before you can use DOS Club One." : "We need this once. It appears on your certificates, so check the spelling."}</div>
-          <FirstTimeForm defaults={{ fullName: m.name, college: (m.chapter?.name ?? m.college) ?? "", email: m.email }} years={yearOptionsFor(m.chapter?.kind)} yearsOnly={yearsOnly} collegeLocked={!!m.chapter} lockedPassOutYear={m.passOutYear} lockedYearOfStudy={!m.registeredAt ? m.yearOfStudy : null} degrees={degrees} departments={departments} links={links} />
+          <FirstTimeForm defaults={{ fullName: m.name, college: (m.chapter?.name ?? m.college) ?? "", email: m.email }} years={yearOptionsFor(m.chapter?.kind)} yearsOnly={yearsOnly} collegeLocked={!!m.chapter} lockedPassOutYear={m.passOutYear} lockedYearOfStudy={!m.registeredAt ? (m.yearOfStudy ?? (await joinedYearOfStudy(me.memberId))) : null} degrees={degrees} departments={departments} links={links} />
         </div>
       </div>
     </OneShell>

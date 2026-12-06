@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { joinedYearOfStudy } from "../joining";
 import { checkYears, profileYearsSchema, registrationSchema, yearOptionsFor } from "@/lib/validation/member";
 
 export type RegisterResult = { ok: true } | { ok: false; errors: Record<string, string> };
@@ -21,7 +22,7 @@ export async function registerMember(memberId: string, input: unknown, now = new
   // A year already on the member (sent by OSF with the joining payment, DC-213) is final: it decided the price, so the form cannot change it.
   const passOutYear = mem?.passOutYear ?? d.passOutYear;
   // The year of study OSF sent with the payment is final too (DC-218): a member who joined as Passed out stays Passed out and has no year limits.
-  const yearOfStudy = mem?.yearOfStudy ?? d.yearOfStudy;
+  const yearOfStudy = mem?.yearOfStudy ?? (await joinedYearOfStudy(memberId)) ?? d.yearOfStudy;
   const yearErrors = checkYears({ courseStartYear: d.courseStartYear, passOutYear }, yearOfStudy === "Passed out", now);
   if (mem?.passOutYear != null) { delete yearErrors.passOutYear; if (mem.passOutYear < d.courseStartYear) yearErrors.passOutYear = "Passing-out year cannot be before the start year"; } // OSF already checked the stored year
   if (Object.keys(yearErrors).length) return { ok: false, errors: yearErrors };
@@ -45,7 +46,7 @@ export async function completeProfileYears(memberId: string, input: unknown, now
   const mem = await db.member.findUnique({ where: { id: memberId }, select: { passOutYear: true, yearOfStudy: true } });
   const have = mem?.passOutYear ?? null; // a stored year is final (DC-213)
   const passOutYear = have ?? parsed.data.passOutYear;
-  const yearErrors = checkYears({ courseStartYear: parsed.data.courseStartYear, passOutYear }, mem?.yearOfStudy === "Passed out", now);
+  const yearErrors = checkYears({ courseStartYear: parsed.data.courseStartYear, passOutYear }, ((mem?.yearOfStudy ?? (await joinedYearOfStudy(memberId))) === "Passed out"), now);
   if (have != null) { delete yearErrors.passOutYear; if (have < parsed.data.courseStartYear) yearErrors.passOutYear = "Passing-out year cannot be before the start year"; }
   if (Object.keys(yearErrors).length) return { ok: false, errors: yearErrors };
   const r = await db.member.updateMany({

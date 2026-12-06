@@ -574,3 +574,4 @@
 | ADM-STU-03 | Student full profile (board 103 B) | Address is the student code (the uuid redirects to it); header, five cards and their rows at 1280px; not-found state; a list row opens it; Admin and Viewer cannot open it. | E |
 | ADM-STU-04 | Student actions (board 103 C) | Edit details, Change status (with reason), Deactivate sign-in (typed DEACTIVATE 1, certificates and Passport stay) and the 30-day undo, Move to Recycle bin; every action shows in Activity. | E |
 | MENU5 | Students menu position | Students sits in the Chapters group right after Chapters (board 102). | U |
+| JOIN-09 | Year of study for older members | A member made before the year was stored gets the year OSF reported from the payment record, preselected and not changeable. | I |

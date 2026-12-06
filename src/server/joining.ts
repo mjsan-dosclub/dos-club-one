@@ -22,6 +22,13 @@ const total = (price: number, percent: number) => Math.round((price + gatewayCha
  * An individual paid on the OSF site (DC-210, DC-211): creates the member (no chapter), the paid 52 week membership, the personal invitation (14 days) and sends the Paid welcome email.
  * Safe to repeat: the same payment id changes nothing and sends nothing. An email that already belongs to a member is refused (409). A different amount is accepted and flagged in the audit log, because the money is already taken.
  */
+/** The year of study OSF reported with the joining payment, read from the payment's audit row. Covers members created before it was stored on the member (DC-227). */
+export async function joinedYearOfStudy(memberId: string): Promise<string | null> {
+  const row = await db.auditLog.findFirst({ where: { action: "joining.paid", entity: "member", entityId: memberId }, select: { after: true } });
+  const status = (row?.after as { status?: string } | null)?.status;
+  return status && status in YEAR_LABEL ? YEAR_LABEL[status as keyof typeof YEAR_LABEL] : null;
+}
+
 const YEAR_LABEL = { YEAR_1: "1st year", YEAR_2: "2nd year", YEAR_3: "3rd year", YEAR_4: "4th year", PASSED_OUT: "Passed out" } as const;
 
 export async function registerJoining(d: JoiningInput, deps: JoiningDeps = {}): Promise<void> {

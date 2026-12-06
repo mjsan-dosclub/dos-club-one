@@ -6,6 +6,7 @@ import { getRateCard } from "@/server/renewal";
 import { gatewayCharge } from "@/lib/renewal";
 import { termEnd, todayInIndia } from "@/lib/chapter";
 import { seedDegreesAndDepartments } from "../../prisma/seed-masters";
+import { joinedYearOfStudy } from "@/server/joining";
 import { registerMember } from "@/server/identity/register";
 import { changePassOutYear } from "@/server/member-years";
 import { makeAdmin } from "../helpers";
@@ -131,6 +132,19 @@ describe("the passing-out year from OSF (DC-213, OSF_JOINING_PASSOUT issue)", ()
     const stud = await db.member.create({ data: { name: "Join Student", email: "join-16@example.test", emailKey: "join-16@example.test" } });
     const r = await registerMember(stud.id, { ...form, courseStartYear: y - 9, passOutYear: y - 5 });
     expect(r).toMatchObject({ ok: false, errors: { courseStartYear: `Enter a year between ${y - 5} and ${y + 5}` } });
+  });
+
+  it("JOIN-09 a member created before the year of study was stored still gets the one OSF reported, read from the payment record, and it cannot be changed on the form", async () => {
+    await seedDegreesAndDepartments(db as unknown as Parameters<typeof seedDegreesAndDepartments>[0]);
+    const be = await db.degree.findUniqueOrThrow({ where: { nameKey: "b.e." } });
+    const cse = await db.department.findUniqueOrThrow({ where: { nameKey: "computer science and engineering" } });
+    await call(body({ paymentRef: "pay_Z3", email: "join-17@example.test", status: "PASSED_OUT", passOutYear: 2024, tier: "OVER_1Y", amountRupees: over() }));
+    const m = await db.member.findUniqueOrThrow({ where: { emailKey: "join-17@example.test" } });
+    await db.member.update({ where: { id: m.id }, data: { yearOfStudy: null } }); // as a member made before DC-218
+    expect(await joinedYearOfStudy(m.id)).toBe("Passed out");
+    const form = { fullName: "Join Tester", mobile: "9000012345", yearOfStudy: "1st year", college: "Sample College", whatsappOptIn: false, consent: true, courseStartYear: 2020, passOutYear: 2024, degreeId: be.id, departmentId: cse.id };
+    expect((await registerMember(m.id, form)).ok).toBe(true);
+    expect((await db.member.findUniqueOrThrow({ where: { id: m.id } })).yearOfStudy).toBe("Passed out");
   });
 
   it("JOIN-07 at first sign-in the year OSF sent is kept whatever the form says; a member with no year set (a college student) still chooses it; only a Super Admin changes it, with a reason, and it is logged", async () => {
