@@ -35,6 +35,13 @@ describe("students of a chapter for the Super Admin (DC-047)", () => {
     const common = await listChapterStudents("common", {}, su);
     expect(common.data.map((x) => x.name)).toEqual(["Student 5"]);
   });
+  it("CHS07 each row says which Skills student record it links to (null until the student registers), so the list can open the main student page (DC-217)", async () => {
+    const sid = "7d1c0f6e-3a55-4a49-9d0a-0d9b1d9a7e11";
+    await member("1", { status: "ACTIVE", studentId: sid });
+    await member("2");
+    const r = await listChapterStudents(college, {}, su);
+    expect(r.data.map((x) => [x.name, x.studentId])).toEqual([["Student 1", sid], ["Student 2", null]]);
+  });
   it("CHS02 search, status filter, sort and pages work", async () => {
     for (let i = 1; i <= 12; i++) await member(String(i).padStart(2, "0"), { status: i % 3 === 0 ? "ACTIVE" : "INVITED", college: i === 2 ? "Beta Institute" : "Sample College" });
     expect((await listChapterStudents(college, { search: "s05@" }, su)).data.map((x) => x.name)).toEqual(["Student 05"]);

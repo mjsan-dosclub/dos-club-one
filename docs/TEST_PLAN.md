@@ -128,7 +128,7 @@
 | UPL-14 | Leading/trailing spaces, uppercase email | Trimmed, lowercased | U |
 | UPL-15 | Empty rows at the end of the sheet | Ignored; not counted as errors | U |
 | UPL-16 | 5,000-row file | Validation < 30 s; progress shown; UI responsive | I |
-| UPL-17 | Leave the wizard at the preview step and come back | Job resumes at preview (P15) | E |
+| UPL-17 | Leave the wizard at the preview step and come back | Job resumes at preview (P15). Upload page closed by DC-217; kept for the API wizard. | M |
 | UPL-18 | XLSX with multiple sheets / merged cells | First sheet only (or sheet picker); merged cells produce a clear row error | I |
 | UPL-19 | Upload into a chosen chapter (DC-141) | An upload needs an existing, active chapter; every student lands in it; a file with the old institution column is refused | I |
 
@@ -565,3 +565,5 @@
 | REM-03 | Reminder exclusions | No reminder for suspended, deleted or common chapters or while a renewal waits for the college admin; a renewed term gets new reminders. | I |
 | REM-04 | Reminder failures | A failed send is retried, a blocked address is recorded as bounced and not retried, no admin address sends nothing. | I |
 | SNB-REM | Reminder bounce | A bounce notice flags the reminder with that message id only. | I |
+| CHS07 | Chapter student links | Each chapter student row carries its Skills student id (null before first sign-in) so the name opens the main student page. | I |
+| MENU4 | Platform menu | The menu has Students but no Upload entry (DC-217). | U |

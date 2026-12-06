@@ -124,21 +124,14 @@ test.describe("Students datatable (E2E)", () => {
     await expect(page).toHaveURL(/\/students$/);
   });
 
-  test("STU-01 / STU-02 add a student in the form; a duplicate email links to the existing record", async ({ page }) => {
+  test("STU-01 the Students page has no Add student or Upload file, and the old add and upload pages go back to the list (DC-217)", async ({ page }) => {
+    await page.goto("/students");
+    await expect(page.getByRole("link", { name: "Add student" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Upload file" })).toHaveCount(0);
     await page.goto("/students/new");
-    await page.getByLabel("Full name").fill("Kavya Ramesh");
-    await page.getByLabel("Email").fill("kavya.ramesh@example.test");
-    await page.getByLabel("Mobile").fill("90000 55501");
-    await choose(page, "Chapter", { index: 1 });
-    await choose(page, "Degree", { label: "B.E." });
-    await choose(page, "Department", { index: 1 });
-    await page.getByLabel("Graduation year").fill(String(new Date().getFullYear() + 1));
-    await page.getByRole("button", { name: "Add student" }).click();
-    await expect(page.getByTestId("toast")).toContainText(/Added DOS-\d{4}-\d{5}/);
-    await page.goto("/students/new");
-    await page.getByLabel("Email").fill("kavya.ramesh@example.test");
-    await page.getByLabel("Mobile").focus();
-    await expect(page.getByTestId("duplicate-banner")).toContainText(/DOS-\d{4}-\d{5}/);
+    await expect(page).toHaveURL(/\/students$/);
+    await page.goto("/students/upload");
+    await expect(page).toHaveURL(/\/students$/);
   });
 
   test("SEC-01 an XSS payload in notes renders as text in the preview", async ({ page }) => {

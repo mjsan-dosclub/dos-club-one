@@ -16,14 +16,6 @@ export default async function StudentsPage() {
       <PageHeader
         title="Students"
         subtitle="DOS Club student master. Search, filter and manage member records."
-        actions={
-          canEdit(admin) ? (
-            <>
-              <Link className="btn btn-secondary" href="/students/upload">Upload file</Link>
-              <Link className="btn btn-primary" href="/students/new">Add student</Link>
-            </>
-          ) : undefined
-        }
       />
       <StudentsTable options={options} role={admin.role} canExport={canExport(admin)} initialHidden={prefs.hiddenColumns ?? ["degree"]} initialPageSize={prefs.pageSize} />
     </>

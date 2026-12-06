@@ -1,18 +1,6 @@
-import { masterOptions } from "@/server/masters";
-import { roleOptions } from "@/server/ontology/queries";
-import { requirePageAdmin } from "@/server/page-auth";
-import { PageHeader } from "../../page-header";
-import { StudentForm } from "../student-form";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Add student" };
-
-export default async function NewStudentPage() {
-  await requirePageAdmin(["SUPER_ADMIN", "ADMIN"]);
-  const [options, roles] = await Promise.all([masterOptions(), roleOptions()]);
-  return (
-    <>
-      <PageHeader title="Add student" subtitle="A student code (DOS-YYYY-NNNNN) is generated when you save." />
-      <StudentForm options={options} roles={roles} />
-    </>
-  );
+// Students are invited from Chapters, so this page is closed (DC-217).
+export default function Page() {
+  redirect("/students");
 }

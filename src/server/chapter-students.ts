@@ -12,7 +12,7 @@ function requireSuperAdmin(a: SessionAdmin) {
 }
 
 export type StudentStatus = "active" | "invited" | "bounced" | "removed";
-export type ChapterStudent = { id: string; name: string; email: string; mobile: string | null; college: string | null; yearOfStudy: string | null; status: StudentStatus; registeredAt: string | null; createdAt: string };
+export type ChapterStudent = { id: string; name: string; email: string; mobile: string | null; college: string | null; yearOfStudy: string | null; status: StudentStatus; registeredAt: string | null; createdAt: string; studentId: string | null };
 
 export const studentsQuerySchema = pageSchema.extend({
   search: z.string().trim().max(150).optional(),
@@ -34,7 +34,7 @@ async function allStudents(chapterId: string, kind: "COLLEGE" | "COMMON") {
   return rows.map((m): ChapterStudent => ({
     id: m.id, name: m.name, email: m.email, mobile: m.mobile, college: m.college, yearOfStudy: m.yearOfStudy,
     status: m.status === "ACTIVE" ? "active" : m.status === "DEACTIVATED" ? "removed" : m.emailMessages[0]?.status === "BOUNCED" ? "bounced" : "invited",
-    registeredAt: m.registeredAt ? m.registeredAt.toISOString() : null, createdAt: m.createdAt.toISOString(),
+    registeredAt: m.registeredAt ? m.registeredAt.toISOString() : null, createdAt: m.createdAt.toISOString(), studentId: m.studentId,
   }));
 }
 

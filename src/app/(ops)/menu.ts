@@ -44,7 +44,7 @@ export const MODULES: Module[] = [
       { title: "Certificates", items: [{ label: "Issue certificates", href: "/platform/certificates" }] },
       { title: "Email", items: [{ label: "Blocked addresses", href: "/platform/email-suppressions" }] },
       { title: "Masters", items: [{ label: "Masters", href: "/masters" }] },
-      { title: "People", items: [{ label: "Students", href: "/students" }, { label: "Upload", href: "/students/upload" }, { label: "Admin users", href: "/admin/users" }] },
+      { title: "People", items: [{ label: "Students", href: "/students" }, { label: "Admin users", href: "/admin/users" }] },
       { title: "Records", items: [{ label: "Audit log", href: "/audit" }, { label: "Recycle bin", href: "/recycle-bin" }, { label: "Account", href: "/account" }] },
     ],
   },

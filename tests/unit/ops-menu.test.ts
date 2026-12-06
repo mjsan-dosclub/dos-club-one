@@ -28,4 +28,9 @@ describe("Super Admin menu", () => {
     expect(h.groups.flatMap((g) => g.items.map((i) => i.label))).toEqual(["Overview", "Hackathons", "Member library", "Interests", "Reports"]);
     expect(moduleFor("/hackathons/events/abc").id).toBe("hackathons");
   });
+  it("MENU4 Students has no Upload entry: students come in through Chapters and the OSF payment (DC-217)", () => {
+    const items = MODULES.flatMap((m) => m.groups.flatMap((g) => g.items.map((i) => i.href)));
+    expect(items).toContain("/students");
+    expect(items).not.toContain("/students/upload");
+  });
 });

@@ -33,7 +33,7 @@ export default async function ChapterPage({ params, searchParams }: { params: Pr
   try { st = await listChapterStudents(id, q, me); } catch { stError = "Check the filters and try again."; }
   const exportQuery = new URLSearchParams(Object.entries(q).filter((e): e is [string, string] => !!e[1] && e[0] !== "page")).toString();
   const columns: Column<ChapterStudent>[] = [
-    { header: "Student", width: "2.2fr", sort: { asc: "name", desc: "name_desc" }, render: (m) => <PersonCell name={m.name} href={`/members/${m.id}`} sub={m.email} /> },
+    { header: "Student", width: "2.2fr", sort: { asc: "name", desc: "name_desc" }, render: (m) => <PersonCell name={m.name} href={m.studentId ? `/students/${m.studentId}/profile` : `/members/${m.id}`} sub={m.email} /> },
     { header: "College / year", width: "1.8fr", render: (m) => (<>{m.college ?? "—"}<div className="one-muted dt-sub">{m.yearOfStudy ?? ""}</div></>) },
     { header: "Mobile", width: "1.2fr", render: (m) => m.mobile ?? "—" },
     { header: "Added", width: "1.1fr", sort: { asc: "joined", desc: "joined_desc" }, render: (m) => `${formatDay(new Date(m.createdAt))} ${new Date(m.createdAt).getUTCFullYear()}` },

@@ -294,15 +294,7 @@ export function StudentsTable({ options, role, canExport, initialHidden, initial
       ) : total === 0 ? (
         <EmptyState
           title={recycle ? "Recycle Bin is empty" : anyFilter ? "No students match these filters" : "No students yet"}
-          body={recycle ? "Deleted students appear here and can be restored." : anyFilter ? "Try removing a filter or searching for something else." : "Add students one by one or upload a spreadsheet."}
-          action={
-            !recycle && editor && !anyFilter ? (
-              <div style={{ display: "flex", gap: "0.5rem", justifyContent: "center" }}>
-                <Link className="btn btn-primary" href="/students/new">Add student</Link>
-                <Link className="btn btn-secondary" href="/students/upload">Upload file</Link>
-              </div>
-            ) : undefined
-          }
+          body={recycle ? "Deleted students appear here and can be restored." : anyFilter ? "Try removing a filter or searching for something else." : "Students join when their chapter invites them."}
         />
       ) : (
         <section className="glass-strong" style={{ padding: "0.5rem" }} aria-label="Students" aria-busy={loading}>

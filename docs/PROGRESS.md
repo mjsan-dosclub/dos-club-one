@@ -293,3 +293,4 @@
 - Students, Upload, Admin users, Audit log, Recycle bin, Account (and Home, How it works) open in the new Super Admin shell; Platform menu lists them (DC-214, OQ-200). Screenshots docs/shots/platform-*-new-shell.png; no board exists, so no board comparison.
 - DC-215: boards 102 Students list and 103 student preview and profile drawn; docs/ADM-STUDENTS-BUILD.md; open OQ-201..204
 - DC-216: boards 102, 103 redrawn (DOS-YYYY-NNNNN code, master statuses, bulk bar, Super Admin actions); open OQ-205, 206
+- Chapter student list links to the main student page; Add student and Upload removed from Students and the menu; /students/new and /students/upload redirect (DC-217, OQ-208). Tests CHS07, MENU4.
