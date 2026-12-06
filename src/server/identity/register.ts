@@ -15,7 +15,7 @@ export async function registerMember(memberId: string, input: unknown, now = new
   const d = parsed.data;
   if (!(await mastersExist(d.degreeId, d.departmentId))) return { ok: false, errors: { degreeId: "Select a degree from the list" } };
   // A college chapter student is studying, so Passed out is for B2C members only (DC-066); checked here, not just in the form.
-  const mem = await db.member.findUnique({ where: { id: memberId }, select: { passOutYear: true, yearOfStudy: true, chapter: { select: { kind: true } } } });
+  const mem = await db.member.findUnique({ where: { id: memberId }, select: { passOutYear: true, yearOfStudy: true, chapter: { select: { kind: true, name: true } } } });
   const kind = mem?.chapter?.kind;
   if (!yearOptionsFor(kind).includes(d.yearOfStudy)) return { ok: false, errors: { yearOfStudy: "Select your year" } };
   // A year already on the member (sent by OSF with the joining payment, DC-213) is final: it decided the price, so the form cannot change it.
@@ -28,7 +28,7 @@ export async function registerMember(memberId: string, input: unknown, now = new
   // Only an active member who has not registered yet; the condition is in the update so two tabs cannot both win.
   const r = await db.member.updateMany({
     where: { id: memberId, registeredAt: null, status: { not: "DEACTIVATED" } },
-    data: { name: d.fullName, mobile: d.mobile, yearOfStudy, courseStartYear: d.courseStartYear, passOutYear, degreeId: d.degreeId, departmentId: d.departmentId, college: d.college, whatsappOptIn: d.whatsappOptIn, consentedAt: now, registeredAt: now },
+    data: { name: d.fullName, mobile: d.mobile, yearOfStudy, courseStartYear: d.courseStartYear, passOutYear, degreeId: d.degreeId, departmentId: d.departmentId, college: mem?.chapter?.name ?? d.college, whatsappOptIn: d.whatsappOptIn, consentedAt: now, registeredAt: now },
   });
   return r.count === 1 ? { ok: true } : { ok: false, errors: { form: "Registration is already complete or not available for this account." } };
 }

@@ -4,7 +4,7 @@ import { submitProfileYears, submitRegistration, type RegisterState } from "../a
 
 const Req = () => <span className="one-req" aria-hidden="true"> *</span>;
 
-export function FirstTimeForm({ defaults, years, yearsOnly = false, lockedPassOutYear = null, lockedYearOfStudy = null, degrees, departments, links }: { lockedPassOutYear?: number | null; lockedYearOfStudy?: string | null; defaults: { fullName: string; college: string; email: string }; years: readonly string[]; yearsOnly?: boolean; degrees: { id: string; name: string }[]; departments: { id: string; name: string }[]; links: Record<string, string[]> }) {
+export function FirstTimeForm({ defaults, years, yearsOnly = false, lockedPassOutYear = null, lockedYearOfStudy = null, collegeLocked = false, degrees, departments, links }: { lockedPassOutYear?: number | null; lockedYearOfStudy?: string | null; collegeLocked?: boolean; defaults: { fullName: string; college: string; email: string }; years: readonly string[]; yearsOnly?: boolean; degrees: { id: string; name: string }[]; departments: { id: string; name: string }[]; links: Record<string, string[]> }) {
   const [state, action, pending] = useActionState<RegisterState, FormData>(yearsOnly ? submitProfileYears : submitRegistration, {});
   const e = state.errors ?? {};
   const v = state.values ?? {};
@@ -44,8 +44,8 @@ export function FirstTimeForm({ defaults, years, yearsOnly = false, lockedPassOu
       </div>
       <div className="one-field">
         <label htmlFor="college">College<Req /></label>
-        <input id="college" name="college" className="one-input" required autoComplete="organization" defaultValue={String(v.college ?? defaults.college)} aria-invalid={!!e.college} aria-describedby="college-h" />
-        <div id="college-h" className={e.college ? "one-error" : "one-help"}>{e.college ?? "Your college or organisation"}</div>
+        <input id="college" name="college" className="one-input" required autoComplete="organization" readOnly={collegeLocked} defaultValue={String(v.college ?? defaults.college)} aria-invalid={!!e.college} aria-describedby="college-h" />
+        <div id="college-h" className={e.college ? "one-error" : "one-help"}>{e.college ?? (collegeLocked ? "Pre-filled when your college invited you." : "Your college or organisation")}</div>
       </div>
       <div className="one-field">
         <label htmlFor="email">Email<Req /></label>
