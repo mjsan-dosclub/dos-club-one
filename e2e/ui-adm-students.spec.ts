@@ -122,6 +122,12 @@ test("ADM-STU-01 filters, paging, columns and export", async ({ page }) => {
   // export uses the visible columns
   await page.getByRole("button", { name: "Export", exact: true }).click();
   await expect(page.locator(".sl-state-t")).toHaveText("Export ready to download");
+  // DC-226: the panel is as wide as the table and can be closed
+  const [cardW, tableW] = await page.evaluate(() => [document.querySelector(".sl-state")!.getBoundingClientRect().width, document.querySelector(".sl-table")!.getBoundingClientRect().width]);
+  expect(Math.round(cardW)).toBe(Math.round(tableW));
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(page.locator(".sl-state")).toHaveCount(0);
+  await page.getByRole("button", { name: "Export", exact: true }).click();
   const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download CSV" }).click()]);
   const text = await (await import("node:fs/promises")).readFile((await dl.path())!, "utf8");
   expect(text.replace(/^\uFEFF/, "").split(/\r?\n/)[0]).toBe("Student code,Full name,Email,Chapter,Department,Graduation year,Status");

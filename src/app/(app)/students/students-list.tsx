@@ -165,12 +165,13 @@ export function StudentsList({ options, initialHidden }: { options: MasterOption
       </div>
 
       {exportOpen && (
-        <div className="sl-card sl-state sl-gapb" role="status">
+        <div className="sl-card sl-state sl-wide sl-gapb" role="status">
           <div className="one-eyebrow">Export</div>
           <div className="sl-state-t">Export ready to download</div>
           <div className="sl-sub">Your file has {n(total)} students and the columns you chose. The export is logged.</div>
-          <div className="sl-state-btn">
+          <div className="sl-state-btns">
             <button type="button" className="one-btn" onClick={async () => { await download(); setExportOpen(false); }}>Download CSV</button>
+            <button type="button" className="one-btn one-btn-ghost" onClick={() => setExportOpen(false)}>Close</button>
           </div>
         </div>
       )}
@@ -186,14 +187,14 @@ export function StudentsList({ options, initialHidden }: { options: MasterOption
       )}
 
       {error ? (
-        <div className="sl-card sl-state" role="alert">
+        <div className="sl-card sl-state sl-wide" role="alert">
           <div className="one-eyebrow">Could not load</div>
           <div className="sl-state-t sl-bad">We could not load the students</div>
           <div className="sl-sub">Nothing was changed. Try again.</div>
           <div className="sl-state-btn"><button type="button" className="one-btn" onClick={retry}>Try again</button></div>
         </div>
       ) : loading && !result?.data ? (
-        <div className="sl-card sl-skel" aria-busy="true" aria-label="Loading students">
+        <div className="sl-card sl-skel sl-wide" aria-busy="true" aria-label="Loading students">
           <div className="one-eyebrow">Loading</div>
           {[0, 1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="sl-skel-row">
@@ -203,14 +204,14 @@ export function StudentsList({ options, initialHidden }: { options: MasterOption
         </div>
       ) : total === 0 ? (
         anyFilter ? (
-          <div className="sl-card sl-state">
+          <div className="sl-card sl-state sl-wide">
             <div className="one-eyebrow">No match</div>
             <div className="sl-state-t">No student matches</div>
             <div className="sl-sub">Change the search or the filters.</div>
             <div className="sl-state-btn"><button type="button" className="one-btn one-btn-ghost" onClick={clearFilters}>Clear filters</button></div>
           </div>
         ) : (
-          <div className="sl-card sl-state">
+          <div className="sl-card sl-state sl-wide">
             <div className="one-eyebrow">No students yet</div>
             <div className="sl-state-t">No students yet</div>
             <div className="sl-sub">Students appear here after a chapter adds them. There is no Add student button on this page.</div>

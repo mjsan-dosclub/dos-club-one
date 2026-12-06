@@ -300,3 +300,4 @@
 - First sign-in College hint now reads "Your college or organisation" (DC-224, closes OQ-210).
 - First sign-in College hint now reads "Your college or organisation" (DC-220, closes OQ-210).
 - First sign-in College is locked to the chapter name for members with a chapter, enforced on the server (DC-225). Test REG (DC-066 case).
+- Students list: Export panel and state cards full width; Export panel has Close (DC-226). Check added to ADM-STU-01 spec.

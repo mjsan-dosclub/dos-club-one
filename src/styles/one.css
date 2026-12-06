@@ -2049,6 +2049,8 @@ p.bl-sub { margin-top: 6px; }
 .sl-sub { color: var(--text-muted); font-size: 13px; line-height: 1.5; }
 .sl-state-btn { margin-top: 12px; }
 .sl-skel { max-width: 420px; }
+.sl-wide { max-width: none; } /* DC-226: the list states fill the row, owner decision */
+.sl-state-btns { margin-top: 12px; display: flex; gap: 8px; }
 .sl-skel-row { display: flex; gap: 12px; margin-top: 12px; }
 .sl-bar-s { height: 10px; border-radius: 8px; background: var(--one-chip); margin-top: 8px; animation: rep-pulse 1.4s infinite; }
 
