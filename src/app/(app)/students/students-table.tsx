@@ -609,13 +609,13 @@ export function StatusDialog({ open, onOpenChange, count, statuses, onConfirm }:
   );
 }
 
-export function DeleteDialog({ open, onOpenChange, count, onConfirm }: { open: boolean; onOpenChange: (o: boolean) => void; count: number; onConfirm: (confirmText?: string) => Promise<string | null> }) {
+export function DeleteDialog({ open, onOpenChange, count, onConfirm, recycleWording }: { recycleWording?: boolean; open: boolean; onOpenChange: (o: boolean) => void; count: number; onConfirm: (confirmText?: string) => Promise<string | null> }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const needsType = count > 10; // FR-STU-DEL / STU-11
   return (
-    <Modal open={open} onOpenChange={onOpenChange} title={`Delete ${count.toLocaleString("en-IN")} student${count === 1 ? "" : "s"}?`} description="They move to the Recycle Bin. You can undo for 10 seconds; after that a Super Admin can restore them.">
+    <Modal open={open} onOpenChange={onOpenChange} title={recycleWording ? `Move ${count.toLocaleString("en-IN")} student${count === 1 ? "" : "s"} to the Recycle bin?` : `Delete ${count.toLocaleString("en-IN")} student${count === 1 ? "" : "s"}?`} description="They move to the Recycle Bin. You can undo for 10 seconds; after that a Super Admin can restore them.">
       <div style={{ display: "grid", gap: "1rem" }}>
         {needsType && (
           <div className="field">
@@ -637,7 +637,7 @@ export function DeleteDialog({ open, onOpenChange, count, onConfirm }: { open: b
               setBusy(false);
             }}
           >
-            {busy ? "Deleting…" : `Delete ${count.toLocaleString("en-IN")}`}
+            {busy ? (recycleWording ? "Moving…" : "Deleting…") : recycleWording ? "Move to Recycle bin" : `Delete ${count.toLocaleString("en-IN")}`}
           </button>
         </div>
       </div>

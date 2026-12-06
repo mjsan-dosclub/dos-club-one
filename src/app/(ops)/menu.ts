@@ -40,11 +40,11 @@ export const MODULES: Module[] = [
     home: "/chapters",
     prefixes: ["/chapters", "/renewal-reviews", "/chapter-renewals", "/platform", "/masters", "/students", "/admin", "/audit", "/recycle-bin", "/account"],
     groups: [
-      { title: "Chapters", items: [{ label: "Chapters", href: "/chapters" }, { label: "Renewal reviews", href: "/renewal-reviews" }, { label: "Chapter renewals", href: "/chapter-renewals" }] },
+      { title: "Chapters", items: [{ label: "Chapters", href: "/chapters" }, { label: "Students", href: "/students" }, { label: "Renewal reviews", href: "/renewal-reviews" }, { label: "Chapter renewals", href: "/chapter-renewals" }] },
       { title: "Certificates", items: [{ label: "Issue certificates", href: "/platform/certificates" }] },
       { title: "Email", items: [{ label: "Blocked addresses", href: "/platform/email-suppressions" }] },
       { title: "Masters", items: [{ label: "Masters", href: "/masters" }] },
-      { title: "People", items: [{ label: "Students", href: "/students" }, { label: "Admin users", href: "/admin/users" }] },
+      { title: "People", items: [{ label: "Admin users", href: "/admin/users" }] },
       { title: "Records", items: [{ label: "Audit log", href: "/audit" }, { label: "Recycle bin", href: "/recycle-bin" }, { label: "Account", href: "/account" }] },
     ],
   },

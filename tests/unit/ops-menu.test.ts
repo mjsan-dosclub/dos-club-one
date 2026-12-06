@@ -33,4 +33,8 @@ describe("Super Admin menu", () => {
     expect(items).toContain("/students");
     expect(items).not.toContain("/students/upload");
   });
+  it("MENU5 Students sits in the Chapters group, right after Chapters (board 102, DC-223)", () => {
+    const g = MODULES.find((m) => m.id === "platform")!.groups.find((x) => x.title === "Chapters")!;
+    expect(g.items.map((i) => i.label).slice(0, 2)).toEqual(["Chapters", "Students"]);
+  });
 });

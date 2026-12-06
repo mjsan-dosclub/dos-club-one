@@ -270,6 +270,7 @@ export function StudentsList({ options, initialHidden }: { options: MasterOption
       )}
       {deleteOpen && (
         <DeleteDialog
+          recycleWording
           open={deleteOpen}
           onOpenChange={setDeleteOpen}
           count={selected.size}

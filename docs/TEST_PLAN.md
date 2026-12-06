@@ -573,3 +573,4 @@
 | ADM-STU-02 | Student preview (board 103 A) | On a chapter's Students list a name opens the right panel (address carries ?preview=): computed styles at 1280px, the six facts, Close and Open full profile; the open row is tinted. | E |
 | ADM-STU-03 | Student full profile (board 103 B) | Address is the student code (the uuid redirects to it); header, five cards and their rows at 1280px; not-found state; a list row opens it; Admin and Viewer cannot open it. | E |
 | ADM-STU-04 | Student actions (board 103 C) | Edit details, Change status (with reason), Deactivate sign-in (typed DEACTIVATE 1, certificates and Passport stay) and the 30-day undo, Move to Recycle bin; every action shows in Activity. | E |
+| MENU5 | Students menu position | Students sits in the Chapters group right after Chapters (board 102). | U |
