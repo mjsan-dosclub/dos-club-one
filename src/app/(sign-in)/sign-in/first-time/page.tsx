@@ -12,7 +12,7 @@ export const metadata = { title: { absolute: "First-time registration · DOS Clu
 export default async function FirstTimePage() {
   const me = await resolveMemberSession((await cookies()).get(MEMBER_SESSION_COOKIE)?.value);
   if (!me) redirect(SIGN_IN_PATHS.home);
-  const m = await db.member.findUnique({ where: { id: me.memberId }, select: { name: true, courseStartYear: true, passOutYear: true, degreeId: true, departmentId: true, email: true, college: true, registeredAt: true, chapter: { select: { name: true, kind: true } } } });
+  const m = await db.member.findUnique({ where: { id: me.memberId }, select: { name: true, yearOfStudy: true, courseStartYear: true, passOutYear: true, degreeId: true, departmentId: true, email: true, college: true, registeredAt: true, chapter: { select: { name: true, kind: true } } } });
   if (!m || profileComplete(m)) redirect(SIGN_IN_PATHS.home);
   const yearsOnly = !!m.registeredAt; // registered earlier, only the two years are missing
   const [degrees, departments] = await Promise.all([
@@ -28,7 +28,7 @@ export default async function FirstTimePage() {
           <div className="one-eyebrow">{yearsOnly ? "Complete your profile" : "First-time registration \u00b7 one time only"}</div>
           <div className="one-title">{yearsOnly ? "A few more details" : "Tell us about yourself"}</div>
           <div className="one-sub" style={{ marginBottom: 18 }}>{yearsOnly ? "You need these before you can use DOS Club One." : "We need this once. It appears on your certificates, so check the spelling."}</div>
-          <FirstTimeForm defaults={{ fullName: m.name, college: (m.chapter?.kind === "COLLEGE" ? m.chapter.name : m.college) ?? "", email: m.email }} years={yearOptionsFor(m.chapter?.kind)} yearsOnly={yearsOnly} lockedPassOutYear={m.passOutYear} degrees={degrees} departments={departments} links={links} />
+          <FirstTimeForm defaults={{ fullName: m.name, college: (m.chapter?.kind === "COLLEGE" ? m.chapter.name : m.college) ?? "", email: m.email }} years={yearOptionsFor(m.chapter?.kind)} yearsOnly={yearsOnly} lockedPassOutYear={m.passOutYear} lockedYearOfStudy={!m.registeredAt ? m.yearOfStudy : null} degrees={degrees} departments={departments} links={links} />
         </div>
       </div>
     </OneShell>

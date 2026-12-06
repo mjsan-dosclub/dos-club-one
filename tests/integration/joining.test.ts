@@ -4,7 +4,7 @@ import { resetData } from "../helpers";
 import { handleJoiningHook, joiningSign } from "@/server/joining-webhook";
 import { getRateCard } from "@/server/renewal";
 import { gatewayCharge } from "@/lib/renewal";
-import { termEnd } from "@/lib/chapter";
+import { termEnd, todayInIndia } from "@/lib/chapter";
 import { seedDegreesAndDepartments } from "../../prisma/seed-masters";
 import { registerMember } from "@/server/identity/register";
 import { changePassOutYear } from "@/server/member-years";
@@ -112,6 +112,25 @@ describe("the passing-out year from OSF (DC-213, OSF_JOINING_PASSOUT issue)", ()
     expect(await db.member.count({ where: { emailKey: "join-10@example.test" } })).toBe(0);
     expect((await call(body({ paymentRef: "pay_Y4", email: "join-11@example.test", passOutYear: "2029" }))).status).toBe(200); // a 4 digit string is fine; no tier sent: guessed from the amount as before
     expect((await db.member.findUniqueOrThrow({ where: { emailKey: "join-11@example.test" } })).passOutYear).toBe(2029);
+  });
+
+  it("JOIN-08 a passed-out member has no earliest year: OSF's status is stored as the year of study and locked, the start year may be any year up to the passing year, and a student who is still studying keeps the five-year window", async () => {
+    await seedDegreesAndDepartments(db as unknown as Parameters<typeof seedDegreesAndDepartments>[0]);
+    const be = await db.degree.findUniqueOrThrow({ where: { nameKey: "b.e." } });
+    const cse = await db.department.findUniqueOrThrow({ where: { nameKey: "computer science and engineering" } });
+    expect((await call(body({ paymentRef: "pay_Z1", email: "join-14@example.test", status: "PASSED_OUT", passOutYear: 2012, tier: "OVER_1Y", amountRupees: over() }))).status).toBe(200);
+    expect((await call(body({ paymentRef: "pay_Z2", email: "join-15@example.test", status: "PASSED_OUT", passOutYear: 2040, tier: "OVER_1Y", amountRupees: over() }))).status).toBe(400);
+    const m = await db.member.findUniqueOrThrow({ where: { emailKey: "join-14@example.test" } });
+    expect(m.yearOfStudy).toBe("Passed out");
+    const form = { fullName: "Join Tester", mobile: "9000012345", yearOfStudy: "1st year", college: "Sample College", whatsappOptIn: false, consent: true, courseStartYear: 2008, passOutYear: 2012, degreeId: be.id, departmentId: cse.id };
+    expect((await registerMember(m.id, { ...form, courseStartYear: 2013 })).ok).toBe(false); // start after passing
+    expect((await registerMember(m.id, { ...form, courseStartYear: 208 })).ok).toBe(false); // not a 4-digit year
+    expect((await registerMember(m.id, form)).ok).toBe(true);
+    expect(await db.member.findUniqueOrThrow({ where: { id: m.id } })).toMatchObject({ courseStartYear: 2008, passOutYear: 2012, yearOfStudy: "Passed out" }); // the form's year of study is ignored
+    const y = Number(todayInIndia().slice(0, 4));
+    const stud = await db.member.create({ data: { name: "Join Student", email: "join-16@example.test", emailKey: "join-16@example.test" } });
+    const r = await registerMember(stud.id, { ...form, courseStartYear: y - 9, passOutYear: y - 5 });
+    expect(r).toMatchObject({ ok: false, errors: { courseStartYear: `Enter a year between ${y - 5} and ${y + 5}` } });
   });
 
   it("JOIN-07 at first sign-in the year OSF sent is kept whatever the form says; a member with no year set (a college student) still chooses it; only a Super Admin changes it, with a reason, and it is logged", async () => {

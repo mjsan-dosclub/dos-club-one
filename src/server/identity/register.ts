@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { profileYearsSchema, registrationSchema, yearOptionsFor } from "@/lib/validation/member";
+import { checkYears, profileYearsSchema, registrationSchema, yearOptionsFor } from "@/lib/validation/member";
 
 export type RegisterResult = { ok: true } | { ok: false; errors: Record<string, string> };
 
@@ -15,22 +15,26 @@ export async function registerMember(memberId: string, input: unknown, now = new
   const d = parsed.data;
   if (!(await mastersExist(d.degreeId, d.departmentId))) return { ok: false, errors: { degreeId: "Select a degree from the list" } };
   // A college chapter student is studying, so Passed out is for B2C members only (DC-066); checked here, not just in the form.
-  const mem = await db.member.findUnique({ where: { id: memberId }, select: { passOutYear: true, chapter: { select: { kind: true } } } });
+  const mem = await db.member.findUnique({ where: { id: memberId }, select: { passOutYear: true, yearOfStudy: true, chapter: { select: { kind: true } } } });
   const kind = mem?.chapter?.kind;
   if (!yearOptionsFor(kind).includes(d.yearOfStudy)) return { ok: false, errors: { yearOfStudy: "Select your year" } };
   // A year already on the member (sent by OSF with the joining payment, DC-213) is final: it decided the price, so the form cannot change it.
   const passOutYear = mem?.passOutYear ?? d.passOutYear;
-  if (passOutYear < d.courseStartYear) return { ok: false, errors: { passOutYear: "Passing-out year cannot be before the start year" } };
+  // The year of study OSF sent with the payment is final too (DC-218): a member who joined as Passed out stays Passed out and has no year limits.
+  const yearOfStudy = mem?.yearOfStudy ?? d.yearOfStudy;
+  const yearErrors = checkYears({ courseStartYear: d.courseStartYear, passOutYear }, yearOfStudy === "Passed out", now);
+  if (mem?.passOutYear != null) { delete yearErrors.passOutYear; if (mem.passOutYear < d.courseStartYear) yearErrors.passOutYear = "Passing-out year cannot be before the start year"; } // OSF already checked the stored year
+  if (Object.keys(yearErrors).length) return { ok: false, errors: yearErrors };
   // Only an active member who has not registered yet; the condition is in the update so two tabs cannot both win.
   const r = await db.member.updateMany({
     where: { id: memberId, registeredAt: null, status: { not: "DEACTIVATED" } },
-    data: { name: d.fullName, mobile: d.mobile, yearOfStudy: d.yearOfStudy, courseStartYear: d.courseStartYear, passOutYear, degreeId: d.degreeId, departmentId: d.departmentId, college: d.college, whatsappOptIn: d.whatsappOptIn, consentedAt: now, registeredAt: now },
+    data: { name: d.fullName, mobile: d.mobile, yearOfStudy, courseStartYear: d.courseStartYear, passOutYear, degreeId: d.degreeId, departmentId: d.departmentId, college: d.college, whatsappOptIn: d.whatsappOptIn, consentedAt: now, registeredAt: now },
   });
   return r.count === 1 ? { ok: true } : { ok: false, errors: { form: "Registration is already complete or not available for this account." } };
 }
 
 /** A registered student who has no years yet (DC-069): the same two mandatory fields, saved once; the gate then opens. */
-export async function completeProfileYears(memberId: string, input: unknown): Promise<RegisterResult> {
+export async function completeProfileYears(memberId: string, input: unknown, now = new Date()): Promise<RegisterResult> {
   const parsed = profileYearsSchema.safeParse(input);
   if (!parsed.success) {
     const errors: Record<string, string> = {};
@@ -38,9 +42,12 @@ export async function completeProfileYears(memberId: string, input: unknown): Pr
     return { ok: false, errors };
   }
   if (!(await mastersExist(parsed.data.degreeId, parsed.data.departmentId))) return { ok: false, errors: { degreeId: "Select a degree from the list" } };
-  const have = (await db.member.findUnique({ where: { id: memberId }, select: { passOutYear: true } }))?.passOutYear ?? null; // a stored year is final (DC-213)
+  const mem = await db.member.findUnique({ where: { id: memberId }, select: { passOutYear: true, yearOfStudy: true } });
+  const have = mem?.passOutYear ?? null; // a stored year is final (DC-213)
   const passOutYear = have ?? parsed.data.passOutYear;
-  if (passOutYear < parsed.data.courseStartYear) return { ok: false, errors: { passOutYear: "Passing-out year cannot be before the start year" } };
+  const yearErrors = checkYears({ courseStartYear: parsed.data.courseStartYear, passOutYear }, mem?.yearOfStudy === "Passed out", now);
+  if (have != null) { delete yearErrors.passOutYear; if (have < parsed.data.courseStartYear) yearErrors.passOutYear = "Passing-out year cannot be before the start year"; }
+  if (Object.keys(yearErrors).length) return { ok: false, errors: yearErrors };
   const r = await db.member.updateMany({
     where: { id: memberId, registeredAt: { not: null }, status: { not: "DEACTIVATED" }, OR: [{ courseStartYear: null }, { passOutYear: null }, { degreeId: null }, { departmentId: null }] },
     data: { courseStartYear: parsed.data.courseStartYear, passOutYear, degreeId: parsed.data.degreeId, departmentId: parsed.data.departmentId },

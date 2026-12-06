@@ -567,3 +567,5 @@
 | SNB-REM | Reminder bounce | A bounce notice flags the reminder with that message id only. | I |
 | CHS07 | Chapter student links | Each chapter student row carries its Skills student id (null before first sign-in) so the name opens the main student page. | I |
 | MENU4 | Platform menu | The menu has Students but no Upload entry (DC-217). | U |
+| JOIN-08 | Passed out has no earliest year | OSF status is stored and locked as Year of study; start year can be any year up to the passing year; a student still studying keeps the five-year window. | I |
+| OSP-07 | Quote for passed out | A passed-out visitor has no earliest year in the quote; others keep the window. | I |

@@ -4,7 +4,7 @@ import { submitProfileYears, submitRegistration, type RegisterState } from "../a
 
 const Req = () => <span className="one-req" aria-hidden="true"> *</span>;
 
-export function FirstTimeForm({ defaults, years, yearsOnly = false, lockedPassOutYear = null, degrees, departments, links }: { lockedPassOutYear?: number | null; defaults: { fullName: string; college: string; email: string }; years: readonly string[]; yearsOnly?: boolean; degrees: { id: string; name: string }[]; departments: { id: string; name: string }[]; links: Record<string, string[]> }) {
+export function FirstTimeForm({ defaults, years, yearsOnly = false, lockedPassOutYear = null, lockedYearOfStudy = null, degrees, departments, links }: { lockedPassOutYear?: number | null; lockedYearOfStudy?: string | null; defaults: { fullName: string; college: string; email: string }; years: readonly string[]; yearsOnly?: boolean; degrees: { id: string; name: string }[]; departments: { id: string; name: string }[]; links: Record<string, string[]> }) {
   const [state, action, pending] = useActionState<RegisterState, FormData>(yearsOnly ? submitProfileYears : submitRegistration, {});
   const e = state.errors ?? {};
   const v = state.values ?? {};
@@ -28,10 +28,17 @@ export function FirstTimeForm({ defaults, years, yearsOnly = false, lockedPassOu
         </div>
         <div className="one-field">
           <label htmlFor="yearOfStudy">Year of study<Req /></label>
-          <select id="yearOfStudy" name="yearOfStudy" className="one-input" required defaultValue={String(v.yearOfStudy ?? "")} aria-invalid={!!e.yearOfStudy} aria-describedby="year-h">
-            <option value="" disabled>Select year</option>
-            {years.map((y) => <option key={y} value={y}>{y}</option>)}
-          </select>
+          {lockedYearOfStudy ? (
+            <>
+              <input id="yearOfStudy" name="yearOfStudy" className="one-input" readOnly value={lockedYearOfStudy} aria-describedby="year-h" />
+              <div id="year-h" className="one-help">Taken from your payment on OSF. You cannot change it here.</div>
+            </>
+          ) : (
+            <select id="yearOfStudy" name="yearOfStudy" className="one-input" required defaultValue={String(v.yearOfStudy ?? "")} aria-invalid={!!e.yearOfStudy} aria-describedby="year-h">
+              <option value="" disabled>Select year</option>
+              {years.map((y) => <option key={y} value={y}>{y}</option>)}
+            </select>
+          )}
           {e.yearOfStudy && <div id="year-h" className="one-error">{e.yearOfStudy}</div>}
         </div>
       </div>

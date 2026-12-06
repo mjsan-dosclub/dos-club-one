@@ -294,3 +294,4 @@
 - DC-215: boards 102 Students list and 103 student preview and profile drawn; docs/ADM-STUDENTS-BUILD.md; open OQ-201..204
 - DC-216: boards 102, 103 redrawn (DOS-YYYY-NNNNN code, master statuses, bulk bar, Super Admin actions); open OQ-205, 206
 - Chapter student list links to the main student page; Add student and Upload removed from Students and the menu; /students/new and /students/upload redirect (DC-217, OQ-208). Tests CHS07, MENU4.
+- Passed-out members have no year limits at first sign-in, the OSF quote and the joining report; Year of study comes from the OSF status and is locked; the year window uses the India date (DC-218, OQ-209). Tests JOIN-08, OSP-07.

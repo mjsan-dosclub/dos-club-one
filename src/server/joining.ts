@@ -22,6 +22,8 @@ const total = (price: number, percent: number) => Math.round((price + gatewayCha
  * An individual paid on the OSF site (DC-210, DC-211): creates the member (no chapter), the paid 52 week membership, the personal invitation (14 days) and sends the Paid welcome email.
  * Safe to repeat: the same payment id changes nothing and sends nothing. An email that already belongs to a member is refused (409). A different amount is accepted and flagged in the audit log, because the money is already taken.
  */
+const YEAR_LABEL = { YEAR_1: "1st year", YEAR_2: "2nd year", YEAR_3: "3rd year", YEAR_4: "4th year", PASSED_OUT: "Passed out" } as const;
+
 export async function registerJoining(d: JoiningInput, deps: JoiningDeps = {}): Promise<void> {
   const now = deps.now ?? new Date();
   const emailKey = normaliseEmail(d.email);
@@ -30,7 +32,7 @@ export async function registerJoining(d: JoiningInput, deps: JoiningDeps = {}): 
 
   // The year OSF priced must be a year One accepts (the same window as the quote, on the India date).
   const thisYear = Number(todayInIndia(now).slice(0, 4));
-  if (d.passOutYear !== undefined && (d.passOutYear < thisYear - 5 || d.passOutYear > thisYear + 5)) throw new HttpError(400, "Invalid report.");
+  if (d.passOutYear !== undefined && (d.status === "PASSED_OUT" ? d.passOutYear < 1000 || d.passOutYear > thisYear : d.passOutYear < thisYear - 5 || d.passOutYear > thisYear + 5)) throw new HttpError(400, "Invalid report.");
 
   const card = await getRateCard();
   const studying = total(card.studying, card.gatewayPercent), over = total(card.passedOverOne, card.gatewayPercent), under = total(card.passedUnderOne, card.gatewayPercent);
@@ -46,7 +48,7 @@ export async function registerJoining(d: JoiningInput, deps: JoiningDeps = {}): 
   let created: { memberId: string; renewalId: string; token: string };
   try {
     created = await db.$transaction(async (tx) => {
-      const m = await tx.member.create({ data: { name: d.name, email: d.email, emailKey, status: "INVITED", ...(d.passOutYear !== undefined ? { passOutYear: d.passOutYear } : {}) } });
+      const m = await tx.member.create({ data: { name: d.name, email: d.email, emailKey, status: "INVITED", yearOfStudy: YEAR_LABEL[d.status], ...(d.passOutYear !== undefined ? { passOutYear: d.passOutYear } : {}) } });
       const r = await tx.membershipRenewal.create({ data: { memberId: m.id, termStart: new Date(`${d.paidOn}T00:00:00Z`), termEnd: new Date(`${termEnd(d.paidOn)}T00:00:00Z`), tier, price, gatewayCharge: charge, total: d.amountRupees, status: "PAID", reference: d.paymentRef, paidAt: now } });
       const inv = await issueInvite(tx, m.id, now);
       await audit(tx, { actorId: null, action: "joining.paid", entity: "member", entityId: m.id, after: { paymentRef: d.paymentRef, status: d.status, tier, passOutYear: d.passOutYear ?? null } });

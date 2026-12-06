@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { todayInIndia } from "@/lib/chapter";
 
 // DC-065, DC-066: 1st to 4th year. "Passed out" is for B2C (common chapter, no college chapter) only.
 export const YEAR_OPTIONS = ["1st year", "2nd year", "3rd year", "4th year", "Passed out"] as const;
@@ -6,17 +7,36 @@ export const COLLEGE_YEAR_OPTIONS = YEAR_OPTIONS.filter((y) => y !== "Passed out
 /** The year list a member may pick: college chapter students are studying, so no Passed out. Everyone else is B2C. */
 export const yearOptionsFor = (chapterKind: string | null | undefined): readonly string[] => (chapterKind === "COLLEGE" ? COLLEGE_YEAR_OPTIONS : YEAR_OPTIONS);
 
-/** Years a student may give: five years back to five years ahead of today (owner, DC-071). Moves forward every year. */
-export const yearWindow = (now = new Date()) => ({ min: now.getFullYear() - 5, max: now.getFullYear() + 5 });
+/** Years a student may give: five years back to five years ahead of today (owner, DC-071), counted on the India date (DC-218). Moves forward every year. */
+export const indiaYear = (now = new Date()) => Number(todayInIndia(now).slice(0, 4));
+export const yearWindow = (now = new Date()) => ({ min: indiaYear(now) - 5, max: indiaYear(now) + 5 });
 const masterId = z.string().trim().min(1, "Select one").max(64);
 const startYear = z.number({ message: "Enter the year you started your course" }).int("Enter a 4-digit year");
 const endYear = z.number({ message: "Enter your passing-out year" }).int("Enter a 4-digit year");
 const yearChecks = (v: { courseStartYear: number; passOutYear: number }, ctx: z.RefinementCtx) => {
-  const { min, max } = yearWindow();
-  if (v.courseStartYear < min || v.courseStartYear > max) ctx.addIssue({ code: "custom", path: ["courseStartYear"], message: `Enter a year between ${min} and ${max}` });
-  if (v.passOutYear < min || v.passOutYear > max) ctx.addIssue({ code: "custom", path: ["passOutYear"], message: `Enter a year between ${min} and ${max}` });
-  else if (v.passOutYear < v.courseStartYear) ctx.addIssue({ code: "custom", path: ["passOutYear"], message: "Passing-out year cannot be before the start year" });
+  if (v.passOutYear < v.courseStartYear) ctx.addIssue({ code: "custom", path: ["passOutYear"], message: "Passing-out year cannot be before the start year" });
 };
+
+/**
+ * The year limits (DC-071, DC-218). Someone still studying gives both years inside the five-year window. Someone who has passed out has no earliest year
+ * (a working person may have finished long ago): both must be 4-digit years, not later than this year, and the start not after the passing year.
+ * Returns an error per field, empty when fine. A passing-out year already stored for the member is final and is checked by the caller, not here.
+ */
+export function checkYears(v: { courseStartYear: number; passOutYear: number }, passedOut: boolean, now = new Date()): Record<string, string> {
+  const errors: Record<string, string> = {};
+  const year = indiaYear(now);
+  const four = (n: number) => n >= 1000 && n <= 9999;
+  if (passedOut) {
+    if (!four(v.courseStartYear) || v.courseStartYear > year) errors.courseStartYear = !four(v.courseStartYear) ? "Enter a 4-digit year" : `Enter a year not later than ${year}`;
+    if (!four(v.passOutYear) || v.passOutYear > year) errors.passOutYear = !four(v.passOutYear) ? "Enter a 4-digit year" : `Enter a year not later than ${year}`;
+  } else {
+    const { min, max } = yearWindow(now);
+    if (v.courseStartYear < min || v.courseStartYear > max) errors.courseStartYear = `Enter a year between ${min} and ${max}`;
+    if (v.passOutYear < min || v.passOutYear > max) errors.passOutYear = `Enter a year between ${min} and ${max}`;
+  }
+  if (!errors.passOutYear && v.passOutYear < v.courseStartYear) errors.passOutYear = "Passing-out year cannot be before the start year";
+  return errors;
+}
 
 /** The mandatory profile: two years (DC-069, DC-070, DC-071) and degree and department from the masters (DC-072). */
 export const profileYearsSchema = z.object({ courseStartYear: startYear, passOutYear: endYear, degreeId: masterId, departmentId: masterId }).superRefine(yearChecks);

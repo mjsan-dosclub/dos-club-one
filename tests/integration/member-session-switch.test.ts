@@ -106,7 +106,7 @@ describe("first-time registration (canvas 02-FirstTime)", () => {
     if (!refused.ok) expect(refused.errors.yearOfStudy).toBeTruthy();
     expect((await registerMember(inCollege.id, { ...form, yearOfStudy: "4th year" })).ok).toBe(true);
     const b2c = await member();
-    expect((await registerMember(b2c.id, { ...form, yearOfStudy: "Passed out" })).ok).toBe(true);
+    expect((await registerMember(b2c.id, { ...form, yearOfStudy: "Passed out", courseStartYear: 2020, passOutYear: 2024 })).ok).toBe(true);
   });
 
   it("REG registering twice is refused: it is one time only", async () => {

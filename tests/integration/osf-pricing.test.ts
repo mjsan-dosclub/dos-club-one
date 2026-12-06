@@ -68,4 +68,13 @@ describe("the quote checks the study status against the year (DC-213)", () => {
     expect((await q("passOutYear=2030&status=NOPE")).status).toBe(422);
     expect((await q("passOutYear=2024")).status).toBe(200);
   });
+
+  it("OSP-07 a passed-out visitor has no earliest year (a working person may have finished long ago); a study year and an unspecified status keep the five-year window", async () => {
+    const old = await q("passOutYear=2012&status=PASSED_OUT");
+    expect(old.status).toBe(200);
+    expect(await old.json()).toMatchObject({ tier: "OVER_1Y" });
+    expect((await q("passOutYear=2012")).status).toBe(422);
+    expect((await q("passOutYear=2012&status=YEAR_2")).status).toBe(422);
+    expect((await q("passOutYear=20X2&status=PASSED_OUT")).status).toBe(422);
+  });
 });
