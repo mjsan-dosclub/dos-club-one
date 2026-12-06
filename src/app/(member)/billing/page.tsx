@@ -27,7 +27,7 @@ export default async function BillingPage() {
           <div className="bl-head"><div className="bl-title">DOS Club individual, 52 weeks</div><span className={`one-badge ${pillClass}`}>{pill}</span></div>
           <div className="bl-row"><span>Term</span><span>{v.start && v.lastDay ? `${long(v.start)} to ${long(v.lastDay)}` : "Not started"}</span></div>
           <div className="bl-row"><span>Renewal due</span><span>{v.due ? long(v.due) : "Not set"}</span></div>
-          <div className="bl-row"><span>Renewal price</span><span>{v.price !== null ? `${rs(v.price)}, without GST` : "Not set"}</span></div>
+          <div className="bl-row"><span>{v.priceOn ? `Renewal price on ${long(v.priceOn)}` : "Renewal price"}</span><span>{v.price !== null ? `${rs(v.price)}, without GST` : "Not set"}</span></div>
           <div className="bl-row"><span>Payment gateway charge</span><span>{v.gatewayPercent > 0 ? `${v.gatewayPercent}% of the price, added on the payment page` : "None"}</span></div>
           {v.idCard && <div className="bl-row"><span>Student ID card</span><span>Approved on {long(v.idCard.approvedOn)}</span></div>}
           {v.state === "renewed" && v.renewedUntil ? (
@@ -52,7 +52,7 @@ export default async function BillingPage() {
           {v.history.map((h) => (
             <div key={h.id} className="bl-hrow" role="row">
               <div>{long(h.on)}</div>
-              <div>Renewal, 52 weeks</div>
+              <div>{h.kind === "joining" ? "Joining, 52 weeks" : "Renewal, 52 weeks"}</div>
               <div>{rs(h.price)}</div>
               <div><span className={`one-badge ${STATUS[h.status][1]}`}>{STATUS[h.status][0]}</span></div>
               <div>{h.status === "PAID" ? <a className="one-btn one-btn-ghost bl-btn" href={`/billing/receipt/${h.id}`}>Receipt</a> : <span className="bl-muted">None</span>}</div>

@@ -289,3 +289,4 @@
 - Certificate issued and payment failed emails are sent (DC-209, CRI30, CRI31, REN-33); approval and paid welcome emails have no trigger yet (OQ-197).
 - Contract draft for the OSF joining payment to One written, not built, waiting for the owner (docs/OSF_JOINING_BRIEF.md, OQ-198).
 - OSF joining payment endpoint built: creates the member, paid membership and invitation, sends Paid welcome (DC-212, JOIN-01 to JOIN-05). OSF side can start once One is deployed.
+- Passing-out year and tier now travel with the OSF joining payment; the year is locked at first sign-in; Billing says Joining and prices the renewal on its due date; the quote checks status against the year (DC-213, JOIN-06, JOIN-07, OSP-06, BIL-09). No Playwright or screenshot for the locked field (OQ-199).

@@ -9,5 +9,8 @@ export const joiningSchema = z.object({
   status: z.enum(["YEAR_1", "YEAR_2", "YEAR_3", "YEAR_4", "PASSED_OUT"]),
   amountRupees: z.number().positive().max(1_000_000),
   paidOn: z.iso.date(),
+  // The year and tier OSF priced (DC-213): optional so OSF can start sending them before One reads them. A 4 digit year as a number or as text.
+  passOutYear: z.preprocess((v) => (typeof v === "string" && /^\d{4}$/.test(v) ? Number(v) : v), z.number().int().min(1900).max(2200)).optional(),
+  tier: z.enum(["STUDYING", "UNDER_1Y", "OVER_1Y"]).optional(),
 });
 export type JoiningInput = z.infer<typeof joiningSchema>;

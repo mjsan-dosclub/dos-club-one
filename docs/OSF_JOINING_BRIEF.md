@@ -14,6 +14,7 @@ An individual joins on the OSF site, pays there through Razorpay, and registers 
   - `status`: `YEAR_1`, `YEAR_2`, `YEAR_3`, `YEAR_4` or `PASSED_OUT` (the five options on board 56).
   - `amountRupees`: what the visitor paid including any gateway charge; One checks it against the rate card (OQ below).
   - `receiptNo`, `paidOn` (`YYYY-MM-DD`, India date).
+  - `passOutYear` (optional until OSF sends it, then always: the 4 digit year typed on OSF) and `tier` (`STUDYING`, `UNDER_1Y` or `OVER_1Y`, the tier One's quote returned when the order was made). One saves the year on the member, locks it at first sign-in, and uses `tier` for the payment (DC-213). A year outside five years either side of today is refused with 400.
   - `whatsapp` (optional): only if OSF already collects it and One's profile needs it (OQ below).
 - Answers: `200 {"ok":true}` (created or already created for this `paymentRef`), `400` bad body, `401` bad or missing signature, `409` the email already belongs to a member (see OQ), `503` secret not set on One. A repeat of the same `paymentRef` is safe and sends no second email.
 - On a network error or 5xx, OSF retries up to 3 times, 2 seconds apart, and logs the `paymentRef` only (no personal data).

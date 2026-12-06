@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { termEnd } from "@/lib/chapter";
+import { termEnd, todayInIndia } from "@/lib/chapter";
 import { formatDay } from "@/lib/format-time";
 import { gatewayCharge, type Tier } from "@/lib/renewal";
 import type { JoiningInput } from "@/lib/validation/joining";
@@ -28,21 +28,28 @@ export async function registerJoining(d: JoiningInput, deps: JoiningDeps = {}): 
   if (await db.membershipRenewal.findFirst({ where: { reference: d.paymentRef, status: "PAID" }, select: { id: true } })) return;
   if (await db.member.findUnique({ where: { emailKey }, select: { id: true } })) throw new HttpError(409, "This email already has an account.");
 
+  // The year OSF priced must be a year One accepts (the same window as the quote, on the India date).
+  const thisYear = Number(todayInIndia(now).slice(0, 4));
+  if (d.passOutYear !== undefined && (d.passOutYear < thisYear - 5 || d.passOutYear > thisYear + 5)) throw new HttpError(400, "Invalid report.");
+
   const card = await getRateCard();
   const studying = total(card.studying, card.gatewayPercent), over = total(card.passedOverOne, card.gatewayPercent), under = total(card.passedUnderOne, card.gatewayPercent);
-  const expected = d.status === "PASSED_OUT" ? [over, under] : [studying];
+  // The tier OSF reports is the one One's quote gave when the order was made (DC-213). Without it (an older OSF) the tier is guessed from the amount as before.
+  const tierTotal = { STUDYING: studying, UNDER_1Y: under, OVER_1Y: over };
+  const guessed: Tier = d.status !== "PASSED_OUT" ? "STUDYING" : d.amountRupees === under && d.amountRupees !== over ? "UNDER_1Y" : "OVER_1Y";
+  const tier: Tier = d.tier ?? guessed;
+  const expected = d.tier ? [tierTotal[d.tier]] : d.status === "PASSED_OUT" ? [over, under] : [studying];
   const matches = expected.includes(d.amountRupees);
-  const tier: Tier = d.status !== "PASSED_OUT" ? "STUDYING" : d.amountRupees === under && d.amountRupees !== over ? "UNDER_1Y" : "OVER_1Y";
   const price = matches ? (tier === "STUDYING" ? card.studying : tier === "UNDER_1Y" ? card.passedUnderOne : card.passedOverOne) : d.amountRupees; // a flagged payment shows what was actually paid
   const charge = matches ? Math.round((d.amountRupees - price) * 100) / 100 : 0;
 
   let created: { memberId: string; renewalId: string; token: string };
   try {
     created = await db.$transaction(async (tx) => {
-      const m = await tx.member.create({ data: { name: d.name, email: d.email, emailKey, status: "INVITED" } });
+      const m = await tx.member.create({ data: { name: d.name, email: d.email, emailKey, status: "INVITED", ...(d.passOutYear !== undefined ? { passOutYear: d.passOutYear } : {}) } });
       const r = await tx.membershipRenewal.create({ data: { memberId: m.id, termStart: new Date(`${d.paidOn}T00:00:00Z`), termEnd: new Date(`${termEnd(d.paidOn)}T00:00:00Z`), tier, price, gatewayCharge: charge, total: d.amountRupees, status: "PAID", reference: d.paymentRef, paidAt: now } });
       const inv = await issueInvite(tx, m.id, now);
-      await audit(tx, { actorId: null, action: "joining.paid", entity: "member", entityId: m.id, after: { paymentRef: d.paymentRef, status: d.status, tier } });
+      await audit(tx, { actorId: null, action: "joining.paid", entity: "member", entityId: m.id, after: { paymentRef: d.paymentRef, status: d.status, tier, passOutYear: d.passOutYear ?? null } });
       if (!matches) await audit(tx, { actorId: null, action: "joining.amount_flagged", entity: "member", entityId: m.id, after: { paymentRef: d.paymentRef, status: d.status, paid: d.amountRupees, expected: expected[0] } });
       return { memberId: m.id, renewalId: r.id, token: inv.token };
     });

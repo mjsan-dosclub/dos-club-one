@@ -53,3 +53,19 @@ describe("prices for the OSF site (DC-199, OQ-186)", () => {
     await db.member.deleteMany({ where: { emailKey: "osp-a@example.test" } });
   });
 });
+
+describe("the quote checks the study status against the year (DC-213)", () => {
+  const q = (qs: string) => quoteAnswer(req(`/api/pricing/quote?${qs}`), NOW); // 1 Dec 2027: this year is 2027
+  it("OSP-06 a status that cannot go with the year is a 422 with a message; a matching one prices as before; no status is checked as before", async () => {
+    expect((await q("passOutYear=2024&status=PASSED_OUT")).status).toBe(200);
+    expect(await (await q("passOutYear=2024&status=PASSED_OUT")).json()).toMatchObject({ tier: "OVER_1Y", total: 5150 });
+    expect((await q("passOutYear=2030&status=YEAR_1")).status).toBe(200);
+    expect((await q("passOutYear=2027&status=YEAR_4")).status).toBe(200); // finishing this year is still a study year
+    const future = await q("passOutYear=2030&status=PASSED_OUT");
+    expect(future.status).toBe(422);
+    expect((await future.json() as { error: string }).error).toContain("2027");
+    expect((await q("passOutYear=2024&status=YEAR_2")).status).toBe(422);
+    expect((await q("passOutYear=2030&status=NOPE")).status).toBe(422);
+    expect((await q("passOutYear=2024")).status).toBe(200);
+  });
+});

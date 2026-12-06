@@ -32,6 +32,7 @@ The three One endpoints named below are built (DC-199) and go live when the owne
 ```
 - `tier` is one of `STUDYING`, `UNDER_1Y`, `OVER_1Y`. One decides it from the passing year and today's India date. **Do not work the tier out in OSF.**
 - Show "Rs {price}" with "+ {gatewayPercent}% gateway charge", and the total before the visitor pays.
+- Optional `&status=` (`YEAR_1` to `YEAR_4` or `PASSED_OUT`, the Year of study chosen on the Join form, DC-213): One answers 422 with a message when it cannot go with the year (Passed out with a year later than this year, or a study year with a year before this year). Show the message under Year of passing.
 - A year One refuses (not a 4 digit year, or outside the allowed range) gets a 422 with `{"error":"..."}`: show the message under the field.
 
 ## C. Pay window (board 57)

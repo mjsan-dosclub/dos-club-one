@@ -43,3 +43,18 @@ describe("student Billing (DC-198, board 99)", () => {
     await expect(buildReceiptPdf(college, paid.id)).rejects.toMatchObject({ status: 403 });
   });
 });
+
+describe("Billing after an OSF joining payment (DC-213)", () => {
+  it("BIL-09 the joining payment reads as joining, later ones as renewals; the renewal price is the tier on the due date", async () => {
+    await db.member.update({ where: { id: own }, data: { passOutYear: 2026 } }); // 1 Dec 2027: under 1 year today; on the due date 15 Dec 2027 it is the same year
+    const first = await db.membershipRenewal.create({ data: { memberId: own, termStart: new Date("2026-12-15"), termEnd: new Date("2027-12-14"), tier: "OVER_1Y", price: 5000, gatewayCharge: 150, total: 5150, status: "PAID", reference: "pay_B1", paidAt: new Date("2026-12-15T06:00:00Z") } });
+    await db.auditLog.create({ data: { actorId: null, action: "joining.paid", entity: "member", entityId: own, after: { paymentRef: "pay_B1" } } });
+    await pay(own, "NOT_PAID");
+    const v = await billingView(own, NOW);
+    expect(v!.history.find((h) => h.id === first.id)!.kind).toBe("joining");
+    expect(v!.history.filter((h) => h.id !== first.id).every((h) => h.kind === "renewal")).toBe(true);
+    await db.member.update({ where: { id: own }, data: { passOutYear: 2025 } }); // under 1 year in 2026; on the due date (2027) it is over 1 year
+    const later = await billingView(own, new Date("2026-12-20T06:00:00Z"));
+    expect(later).toMatchObject({ price: 5000, priceOn: "2027-12-15" });
+  });
+});

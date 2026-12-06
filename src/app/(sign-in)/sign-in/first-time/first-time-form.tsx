@@ -4,7 +4,7 @@ import { submitProfileYears, submitRegistration, type RegisterState } from "../a
 
 const Req = () => <span className="one-req" aria-hidden="true"> *</span>;
 
-export function FirstTimeForm({ defaults, years, yearsOnly = false, degrees, departments, links }: { defaults: { fullName: string; college: string; email: string }; years: readonly string[]; yearsOnly?: boolean; degrees: { id: string; name: string }[]; departments: { id: string; name: string }[]; links: Record<string, string[]> }) {
+export function FirstTimeForm({ defaults, years, yearsOnly = false, lockedPassOutYear = null, degrees, departments, links }: { lockedPassOutYear?: number | null; defaults: { fullName: string; college: string; email: string }; years: readonly string[]; yearsOnly?: boolean; degrees: { id: string; name: string }[]; departments: { id: string; name: string }[]; links: Record<string, string[]> }) {
   const [state, action, pending] = useActionState<RegisterState, FormData>(yearsOnly ? submitProfileYears : submitRegistration, {});
   const e = state.errors ?? {};
   const v = state.values ?? {};
@@ -72,7 +72,8 @@ export function FirstTimeForm({ defaults, years, yearsOnly = false, degrees, dep
         </div>
         <div className="one-field">
           <label htmlFor="passOutYear">Passing-out year<Req /></label>
-          <input id="passOutYear" name="passOutYear" className="one-input" required inputMode="numeric" maxLength={4} placeholder="e.g. 2030" defaultValue={String(v.passOutYear ?? "")} aria-invalid={!!e.passOutYear} aria-describedby="poy-h" />
+          <input id="passOutYear" name="passOutYear" className="one-input" required inputMode="numeric" maxLength={4} placeholder="e.g. 2030" readOnly={lockedPassOutYear !== null} defaultValue={lockedPassOutYear !== null ? String(lockedPassOutYear) : String(v.passOutYear ?? "")} aria-invalid={!!e.passOutYear} aria-describedby="poy-h" />
+          {lockedPassOutYear !== null && <div className="one-help">You cannot change this after you register. It decides your price.</div>}
           {e.passOutYear && <div id="poy-h" className="one-error">{e.passOutYear}</div>}
         </div>
       </div>

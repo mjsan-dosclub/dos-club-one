@@ -38,6 +38,13 @@ export async function quoteAnswer(req: Request, now = new Date()): Promise<Respo
   const year = Number(today.slice(0, 4));
   const min = year - 5, max = year + 5; // DC-071, counted on the India date
   if (!/^\d{4}$/.test(raw) || Number(raw) < min || Number(raw) > max) return reply(422, { error: `Enter a year between ${min} and ${max}` });
+  // The study status the visitor chose must fit the year (DC-213): passed out cannot be a year to come, and a study year cannot be a year gone by. Without a status nothing is checked, as before.
+  const status = new URL(req.url).searchParams.get("status");
+  if (status !== null) {
+    if (!["YEAR_1", "YEAR_2", "YEAR_3", "YEAR_4", "PASSED_OUT"].includes(status)) return reply(422, { error: "Choose your year of study" });
+    if (status === "PASSED_OUT" && Number(raw) > year) return reply(422, { error: `The year you passed out cannot be later than ${year}` });
+    if (status !== "PASSED_OUT" && Number(raw) < year) return reply(422, { error: `Enter a year of passing from ${year}, or choose Passed out` });
+  }
   const q = renewalQuote({ passOutYear: Number(raw), today, card: await getRateCard() });
   return reply(200, { tier: q.tier, price: q.price, gatewayCharge: q.gatewayCharge, total: q.total, gatewayPercent: (await getRateCard()).gatewayPercent });
 }

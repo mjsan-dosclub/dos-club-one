@@ -5,6 +5,11 @@ import { handleJoiningHook, joiningSign } from "@/server/joining-webhook";
 import { getRateCard } from "@/server/renewal";
 import { gatewayCharge } from "@/lib/renewal";
 import { termEnd } from "@/lib/chapter";
+import { seedDegreesAndDepartments } from "../../prisma/seed-masters";
+import { registerMember } from "@/server/identity/register";
+import { changePassOutYear } from "@/server/member-years";
+import { makeAdmin } from "../helpers";
+import type { SessionAdmin } from "@/server/auth/session";
 import type { EmailMessage, SendResult } from "@/server/email/send";
 
 const HOOK_KEY = "test-joining-secret";
@@ -89,5 +94,47 @@ describe("an individual's joining payment from OSF (DC-210, DC-211, board 56/57)
     await call(body({ paymentRef: "pay_J7", email: "join-7@example.test" }), { flags: dev });
     expect(sent.map((m) => m.to.email)).toEqual(["join-7@example.test"]);
     expect(await db.member.count({ where: { emailKey: { in: ["join-6@example.test", "join-7@example.test"] } } })).toBe(2);
+  });
+});
+
+describe("the passing-out year from OSF (DC-213, OSF_JOINING_PASSOUT issue)", () => {
+  const over = () => total(card.passedOverOne, card.gatewayPercent);
+  it("JOIN-06 the year and tier OSF priced are stored: the member keeps the year, the payment keeps the tier; a different amount for that tier is flagged; a year outside the range or a bad tier is refused", async () => {
+    expect((await call(body({ paymentRef: "pay_Y1", email: "join-8@example.test", status: "PASSED_OUT", passOutYear: 2024, tier: "OVER_1Y", amountRupees: over() }))).status).toBe(200);
+    const m = await db.member.findUniqueOrThrow({ where: { emailKey: "join-8@example.test" }, include: { renewals: true } });
+    expect(m.passOutYear).toBe(2024);
+    expect(m.renewals[0]!.tier).toBe("OVER_1Y");
+    expect(await db.auditLog.count({ where: { action: "joining.amount_flagged" } })).toBe(0);
+    expect((await call(body({ paymentRef: "pay_Y2", email: "join-9@example.test", status: "PASSED_OUT", passOutYear: 2025, tier: "UNDER_1Y", amountRupees: over() }))).status).toBe(200); // paid the over price for an under tier
+    expect((await db.membershipRenewal.findFirstOrThrow({ where: { reference: "pay_Y2" } })).tier).toBe("UNDER_1Y");
+    expect(await db.auditLog.count({ where: { action: "joining.amount_flagged" } })).toBe(1);
+    for (const bad of [{ passOutYear: 1999 }, { passOutYear: 2040 }, { passOutYear: "20X4" }, { tier: "GOLD" }]) expect((await call(body({ paymentRef: "pay_Y3", email: "join-10@example.test", ...bad }))).status).toBe(400);
+    expect(await db.member.count({ where: { emailKey: "join-10@example.test" } })).toBe(0);
+    expect((await call(body({ paymentRef: "pay_Y4", email: "join-11@example.test", passOutYear: "2029" }))).status).toBe(200); // a 4 digit string is fine; no tier sent: guessed from the amount as before
+    expect((await db.member.findUniqueOrThrow({ where: { emailKey: "join-11@example.test" } })).passOutYear).toBe(2029);
+  });
+
+  it("JOIN-07 at first sign-in the year OSF sent is kept whatever the form says; a member with no year set (a college student) still chooses it; only a Super Admin changes it, with a reason, and it is logged", async () => {
+    await seedDegreesAndDepartments(db as unknown as Parameters<typeof seedDegreesAndDepartments>[0]);
+    const be = await db.degree.findUniqueOrThrow({ where: { nameKey: "b.e." } });
+    const cse = await db.department.findUniqueOrThrow({ where: { nameKey: "computer science and engineering" } });
+    await call(body({ paymentRef: "pay_Y5", email: "join-12@example.test", status: "PASSED_OUT", passOutYear: 2024, tier: "OVER_1Y", amountRupees: over() }));
+    const m = await db.member.findUniqueOrThrow({ where: { emailKey: "join-12@example.test" } });
+    const y = new Date().getFullYear();
+    const form = { fullName: "Join Tester", mobile: "9000012345", yearOfStudy: "Passed out", college: "Sample College", whatsappOptIn: false, consent: true, courseStartYear: y - 4, passOutYear: y - 1, degreeId: be.id, departmentId: cse.id };
+    expect((await registerMember(m.id, form)).ok).toBe(true);
+    expect((await db.member.findUniqueOrThrow({ where: { id: m.id } })).passOutYear).toBe(2024); // the year typed on the form (2025 era) is ignored
+    const college = await db.member.create({ data: { name: "Join College", email: "join-13@example.test", emailKey: "join-13@example.test" } });
+    expect((await registerMember(college.id, { ...form, yearOfStudy: "1st year", courseStartYear: y, passOutYear: y + 4 })).ok).toBe(true);
+    expect((await db.member.findUniqueOrThrow({ where: { id: college.id } })).passOutYear).toBe(y + 4);
+    const asSu = (a: { id: string; email: string; name: string; role: SessionAdmin["role"] }): SessionAdmin => ({ id: a.id, email: a.email, name: a.name, role: a.role, totpEnabled: true, canExport: false });
+    const su = asSu((await makeAdmin("SUPER_ADMIN")).admin);
+    const plain = asSu((await makeAdmin("ADMIN")).admin);
+    await expect(changePassOutYear(plain, m.id, 2023, "Wrong year entered on OSF")).rejects.toMatchObject({ status: 403 });
+    await expect(changePassOutYear(su, m.id, 2023, "")).rejects.toMatchObject({ status: expect.any(Number) });
+    await expect(changePassOutYear(su, m.id, 1990, "Wrong year entered on OSF")).rejects.toMatchObject({ status: 422 });
+    await changePassOutYear(su, m.id, 2023, "Wrong year entered on OSF");
+    expect((await db.member.findUniqueOrThrow({ where: { id: m.id } })).passOutYear).toBe(2023);
+    expect(await db.auditLog.count({ where: { action: "member.pass_out_year_change", reason: "Wrong year entered on OSF" } })).toBe(1);
   });
 });

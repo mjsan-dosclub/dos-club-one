@@ -482,6 +482,10 @@
 | JOIN-03 | Joining: email taken | An email that already belongs to a member (any spelling) gets 409; nothing created or sent. | I |
 | JOIN-04 | Joining: amount | A different amount is accepted and flagged in the audit log without personal data; passed out gets the passed out tier. | I |
 | JOIN-05 | Joining: email failure and guard | A failed send does not undo the joining; off the live site only test list addresses are emailed. | I |
+| JOIN-06 | Joining stores the year and tier | The year and tier OSF sent are stored; a different amount for that tier is flagged; a year outside the window or a bad tier is 400; without tier the amount guess still works. | I |
+| JOIN-07 | Year is final at first sign-in | The form cannot change a year already on the member; a member with no year still chooses it; only a Super Admin changes it, with a reason, logged. | I |
+| OSP-06 | Quote checks status against the year | Passed out with a later year or a study year with an earlier year is 422 with a message; matching or no status prices as before. | I |
+| BIL-09 | Billing labels and due-date price | The joining payment reads Joining, others Renewal; the renewal price is the tier on the due date. | I |
 | DSC-09 | Blocked addresses screen | Renders for a Super Admin with the delivery test form, empty states and a screenshot docs/shots/email-suppressions-built.png (no canvas board exists, DC-159) | E |
 | DSC-08 | College import design | Computed styles of the built import equal board 85 at 1280px for steps 1, 2 and 3; screenshots docs/shots/85-built.png, 85-step2-built.png, 85-step3-built.png; the six imported students appear on Seats and invites | E |
 | DSC-10 | Super Admin Dashboard design | Computed styles of the built /events equal board 23 at 1280px (head, buttons, banner, five tiles, Upcoming workshops table, Recently registered); screenshot docs/shots/23-built.png; e2e/ui-events.spec.ts | E |
