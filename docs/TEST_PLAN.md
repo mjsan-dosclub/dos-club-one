@@ -512,6 +512,7 @@
 | DSA-01 | College admin sign-in design | Computed styles of the built /college/sign-in equal board 15 at 1280px; screenshot docs/shots/15-built.png | E |
 | DSA-02 | Two-step set-up and recovery codes design | Computed styles of /enrol-2fa (board 17) and the recovery codes step (board 18) equal the boards at 1280px; screenshots docs/shots/17-built.png, 18-built.png | E |
 | DSA-03 | Enter your 6-digit code design | Computed styles of /login/totp equal board 16 at 1280px, including the wrong-code state; screenshot docs/shots/16-built.png | E |
+| DSO-01 | Member Home design | Computed styles of the built Home equal board 08 at 1280px (title, columns, cards, chapter bar, week note); screenshot docs/shots/08-built.png | E |
 | DSC-30 | Renew your membership (board 94) | Computed styles at 1280px; year options and locked passing year; master's claim needs the ID card (JPG only) before Continue to payment is on; review states Under review, Approved, Not approved; locked prices; Home reminder with Renew now from 30 days. | E |
 | DSC-31 | Payment return and ended states (board 95) | Continue opens the OSF page in a new tab and this page waits; paid report refreshes it into Renewed by itself; Not paid and Cancelled cards; Grace, Seat not kept and Membership ended cards. | E |
 | DSC-32 | Renewal reviews (board 100) | Computed styles at 1280px; filters and counts; review panel with ID card; Not approved needs a reason; decisions move the row and counts; View shows a decided claim; the card route refuses anyone not signed in. | E |

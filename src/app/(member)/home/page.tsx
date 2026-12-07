@@ -37,7 +37,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       {h.grace && <div className="m-gap"><GraceCard chapter={h.chapter.name} endedOn={h.grace.endedOn} daysLeft={h.grace.daysLeft} until={h.grace.until} adminEmail={h.grace.adminEmail} /></div>}
       <div className="m-home">
         <div className="m-home-col">
-          <section className="one-card" aria-labelledby="next-h">
+          <section className="one-card m-next" aria-labelledby="next-h">
             <span className="one-eyebrow" id="next-h">Next session</span>
             {n ? (
               <>

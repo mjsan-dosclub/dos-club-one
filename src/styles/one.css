@@ -477,7 +477,8 @@ textarea.one-input { min-height: 0; padding: 10px 14px; line-height: 1.4; }
 .m-small p { margin-top: 4px; }
 .m-side-card { padding: 22px; }
 .m-side-card h3 { margin: 6px 0 0; }
-.m-small-note { font-size: 12px; margin-top: 6px; }
+.one-card p.m-small-note { font-size: 12px; margin-top: 6px; } /* board 08: Week 18 of 52 */
+.m-next { padding: 26px; } /* board 08: Next session card */
 .one-bar { height: 8px; border-radius: 999px; background: var(--one-chip); margin-top: 14px; overflow: hidden; }
 .one-bar > span { display: block; height: 100%; border-radius: 999px; background: var(--one-gradient); }
 @media (max-width: 900px) { .m-home { grid-template-columns: 1fr; } .m-three { grid-template-columns: 1fr; } }
