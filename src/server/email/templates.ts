@@ -36,7 +36,7 @@ export function safeUrl(u: string): string {
 }
 
 type Row = { label: string; value: string };
-type Block = { eyebrow?: string; title: string; lead: string; rows?: Row[]; benefits?: Row[]; cta?: { label: string; url: string }; notes: string[]; footnote?: string; hero?: boolean };
+type Block = { eyebrow?: string; title: string; lead: string; rows?: Row[]; benefits?: Row[]; cta?: { label: string; url: string }; notes: string[]; footnote?: string; hero?: boolean; links?: { heading: string; items: [string, string][] } };
 
 function button(label: string, url: string) {
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 8px"><tr><td align="center" bgcolor="${P.accentDark}" style="border-radius:999px;background:${P.accentDark}"><a href="${esc(url)}" style="display:inline-block;padding:15px 34px;font:600 16px/1 ${FONT};color:${P.surface};text-decoration:none;border-radius:999px">${esc(label)}</a></td></tr></table>`;
@@ -63,6 +63,7 @@ function layout(b: Block, preheader: string): string {
         <div style="font:700 27px/1.2 ${FONT};color:${P.deep};letter-spacing:-.01em">${esc(b.title)}</div>
         <div style="font:400 16px/1.6 ${FONT};color:${P.text};margin-top:12px">${esc(b.lead)}</div></td></tr>`;
   const notes = b.notes.map((n) => `<div style="font:400 13px/1.6 ${FONT};color:${P.textMuted};margin-top:8px">${esc(n)}</div>`).join("");
+  const links = b.links ? `<div style="font:600 15px/1.4 ${FONT};color:${P.deep};margin-top:22px">${esc(b.links.heading)}</div><div style="font:400 13px/2 ${FONT};margin-top:6px">${b.links.items.map(([n, u]) => `<a href="${esc(safeUrl(u))}" style="color:${P.accentDark};text-decoration:underline;white-space:nowrap">${esc(n)}</a>`).join(" &middot; ")}</div>` : "";
   const fallback = b.cta ? `<div style="font:400 12px/1.6 ${FONT};color:${P.textMuted};margin-top:10px;word-break:break-all">If the button does not work, copy this address into your browser:<br><span style="font-family:${MONO};color:${P.accentDark}">${esc(b.cta.url)}</span></div>` : "";
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(b.title)}</title></head>
 <body style="margin:0;padding:0;background:${P.bg}"><div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${P.bg}">${esc(preheader)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
@@ -74,7 +75,7 @@ function layout(b: Block, preheader: string): string {
 ${hero}
 <tr><td style="padding:${b.hero ? "30px" : "6px"} 40px 40px">
 ${b.rows ? rowsTable(b.rows) : ""}${b.benefits ? benefitsTable(b.benefits) : ""}${b.cta ? button(b.cta.label, b.cta.url) : ""}${fallback}
-<div style="border-top:1px solid ${P.bgSoft};margin-top:26px;padding-top:6px">${notes}</div>
+<div style="border-top:1px solid ${P.bgSoft};margin-top:26px;padding-top:6px">${notes}</div>${links}
 ${b.footnote ? `<div style="font:400 12px/1.6 ${FONT};color:${P.textMuted};margin-top:14px">${esc(b.footnote)}</div>` : ""}
 </td></tr></table></td></tr>
 <tr><td align="center" style="padding:22px 20px 0;font:400 12px/1.7 ${FONT};color:${P.textMuted}">DOS Club ONE &middot; Descience Open Source Club<br>Open Source Friday, Skills, Hackathons and Talent in one place.<br>We never ask for your password or payment details by email.</td></tr>
@@ -87,6 +88,7 @@ function text(b: Block, preheader: string): string {
   if (b.rows || b.benefits) parts.push("");
   if (b.cta) parts.push(`${b.cta.label}: ${b.cta.url}`, "");
   parts.push(...b.notes, "");
+  if (b.links) parts.push(b.links.heading, ...b.links.items.map(([n, u]) => `${n}: ${u}`), "");
   if (b.footnote) parts.push(b.footnote, "");
   parts.push("DOS Club ONE, Descience Open Source Club", "We never ask for your password or payment details by email.");
   void preheader;
@@ -224,14 +226,27 @@ export function speakerCertificate(p: { firstName: string; episodeTitle: string;
   });
 }
 
+const OSF_SOCIALS: [string, string][] = [
+  ["LinkedIn", "https://www.linkedin.com/company/descience-open-source-club/"],
+  ["YouTube", "https://www.youtube.com/channel/UCvF5jATxekeLcFvjLrMGjpA"],
+  ["Instagram", "https://www.instagram.com/descienceopensourceclub/"],
+  ["X", "https://x.com/descienceosclub"],
+  ["Facebook", "https://www.facebook.com/descienceosclub"],
+  ["Threads", "https://www.threads.net/@descienceosclub"],
+  ["GitHub", "https://github.com/descienceosclub"],
+];
+
+/** Wording is OSF's approved speaker thank-you (owner, 7 Dec 2026, DC-232, docs/OSF_SPEAKER_PITCH_TEMPLATE.md). The design stays One's own layout. */
 export function speakerThankYou(p: { name: string; title: string; domainLabel?: string | null; callTime?: string | null }): Email {
   const rows: Row[] = [{ label: "Your session", value: p.title }];
   if (p.domainLabel) rows.push({ label: "Domain", value: p.domainLabel });
-  if (p.callTime) rows.push({ label: "Best time to call", value: `${p.callTime} IST` });
-  return make("Thank you for your speaker pitch | Open Source Fridays", "Your idea is with our team. Here is what happens next.", {
-    hero: true, eyebrow: "Speaker enquiry received", title: `Thank you, ${p.name}.`,
-    lead: "Your idea has reached the Open Source Fridays team. Thank you for offering your time and experience to help our community learn, build and grow.",
-    rows, notes: ["We\u2019ll review your proposal and get in touch to discuss the fit and next steps. A session date is confirmed only after we speak with you.", "Have something to add? Reply to info@descienceosclub.com. There\u2019s no need to submit the form again."],
+  if (p.callTime) rows.push({ label: "Callback window", value: `${p.callTime} IST` });
+  return make("Thank you for your speaker pitch | Open Source Fridays", "Your idea is with our team. Here\u2019s what happens next.", {
+    hero: true, eyebrow: "Speaker enquiry received", title: "Your experience. A community\u2019s next step.",
+    lead: `Thank you, ${p.name}. Your idea has reached the Open Source Fridays team. Thank you for offering your time and experience to help our community learn, build and grow.`,
+    rows, notes: ["What happens next: We\u2019ll review your proposal and get in touch to discuss the fit and next steps. A session date is confirmed only after we speak with you.", "Have something to add? Reply to info@descienceosclub.com. There\u2019s no need to submit the form again."],
+    links: { heading: "Good conversations keep going. Follow DOS Club:", items: [...OSF_SOCIALS, ["Privacy policy", "https://osf.descienceosclub.com/privacy-policy"]] },
+    footnote: "An initiative of Touchmark Descience Pvt Ltd. This is an acknowledgement of your speaker enquiry, not a session confirmation. Following our social pages is optional.",
   });
 }
 
@@ -245,8 +260,8 @@ export function osfLoungeCode(p: { code: string; episode: number; expiresInMinut
   });
 }
 
-export function osfSpeakerPitchReceived(p: { name: string; pitchTitle: string }): Email {
-  return speakerThankYou({ name: p.name, title: p.pitchTitle });
+export function osfSpeakerPitchReceived(p: { name: string; pitchTitle: string; domainLabel?: string; callTime?: string }): Email {
+  return speakerThankYou({ name: p.name, title: p.pitchTitle, domainLabel: p.domainLabel, callTime: p.callTime });
 }
 
 export function osfSpeakerPitchAlert(p: { pitchTitle: string; speakerName: string; adminUrl: string }): Email {

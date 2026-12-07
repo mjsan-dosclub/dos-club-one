@@ -73,6 +73,11 @@ describe("email asked for by the OSF site (DC-231)", () => {
     expect((await single({ template: "osf_speaker_pitch_received", to: "osf-s@example.test", data: { name: "Ravi", pitchTitle: "Rust at scale" }, idempotencyKey: "pitch-0001-rcv" })).status).toBe(202);
     expect(sent[0]!.subject).toBe("Thank you for your speaker pitch | Open Source Fridays");
     expect(sent[0]!.text).toContain("Rust at scale");
+    // OSF's approved wording in One's layout (DC-232): headline, optional Domain and Callback window rows, social links, footer lines
+    expect(sent[0]!.html).not.toContain("CALLBACK WINDOW");
+    expect((await single({ template: "osf_speaker_pitch_received", to: "osf-s@example.test", data: { name: "Ravi", pitchTitle: "Rust at scale", domainLabel: "Systems", callTime: "5 PM\u20138 PM" }, idempotencyKey: "pitch-0001-rc2" })).status).toBe(202);
+    for (const part of ["A community\u2019s next step.", "Domain", "Systems", "Callback window", "5 PM\u20138 PM IST", "Reply to info@descienceosclub.com", "Good conversations keep going.", "github.com/descienceosclub", "Touchmark Descience Pvt Ltd.", "not a session confirmation", "privacy-policy"]) expect(sent[1]!.html).toContain(part);
+    sent.pop();
     expect((await single({ template: "osf_speaker_pitch_alert", to: "osf-admin@example.test", data: { pitchTitle: "Rust at scale", speakerName: "Ravi", adminUrl: "https://osf.example.test/admin/pitch/1" }, idempotencyKey: "pitch-0001-alt" })).status).toBe(202);
     expect(sent[1]!.subject).toBe("New speaker pitch: Rust at scale");
     expect(sent[1]!.html).toContain("https://osf.example.test/admin/pitch/1");

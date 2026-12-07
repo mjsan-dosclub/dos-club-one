@@ -308,3 +308,4 @@
 - One sends every OSF email (DC-231): signed POST /api/osf/email with three templates, invitation batches with one-click unsubscribe and a status call, corporate payment webhook, `corporate` price in /api/pricing, SES notices update statuses. Tests OEM-01..08, COR-01..04, SNB-OSF, OSP-01. Contract for the OSF session in docs/OSF_CENTRAL_EMAIL_BRIEF.md. Owner: deploy, prod:migrate, set the Billing contact email.
 - OSF brief section A shows `corporate` in the /api/pricing sample and says where to use it (DC-231).
 - Refused and accepted SES notices now leave one log line each with the reason or type, no topic, address or message, so a delivery status that never changes can be traced in the Vercel logs (SNB-LOG).
+- Speaker pitch thank-you email now uses OSF's approved wording (One layout kept), with optional Domain and Callback window (DC-232; OEM-04). Open: OQ-222 admin alert fields.

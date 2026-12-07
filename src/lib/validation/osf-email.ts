@@ -6,7 +6,7 @@ const name = z.string().trim().min(1).max(120);
 const text = (max: number) => z.string().trim().min(1).max(max);
 
 const lounge = z.object({ code: z.string().regex(/^\d{6}$/), episode: z.number().int().min(1).max(9999), expiresInMinutes: z.number().int().min(1).max(120) });
-const pitchReceived = z.object({ name, pitchTitle: text(200) });
+const pitchReceived = z.object({ name, pitchTitle: text(200), domainLabel: text(120).optional(), callTime: text(60).optional() });
 const pitchAlert = z.object({ pitchTitle: text(200), speakerName: name, adminUrl: z.string().url().max(500).refine((u) => u.startsWith("https://"), "https only") });
 
 export const osfTemplates = { osf_lounge_code: lounge, osf_speaker_pitch_received: pitchReceived, osf_speaker_pitch_alert: pitchAlert } as const;
