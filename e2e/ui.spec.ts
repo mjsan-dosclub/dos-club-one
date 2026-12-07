@@ -56,7 +56,7 @@ test.describe("UI / accessibility", () => {
     test.use({ storageState: statePath("SUPER_ADMIN") });
 
     test("UI-02 axe: no serious or critical violations on every main page", async ({ page }) => {
-      const pages = ["/", "/students", "/students/new", "/students/upload", "/masters/degrees", "/masters/departments", "/ontology", "/ontology/categories", "/ontology/roles", "/ontology/levels", "/recycle-bin", "/audit", "/admin/users", "/account", "/help", "/ontology/manage", "/attendance", "/insights", "/internships"];
+      const pages = ["/", "/students", "/masters/degrees", "/masters/departments", "/ontology", "/ontology/categories", "/ontology/roles", "/ontology/levels", "/recycle-bin", "/audit", "/admin/users", "/account", "/help", "/ontology/manage", "/attendance", "/insights", "/internships"];
       const problems: string[] = [];
       for (const p of pages) {
         await page.goto(p);
@@ -138,7 +138,8 @@ test.describe("UI / accessibility", () => {
       expect(result.muted).toBeGreaterThanOrEqual(4.5);
       expect(result.link).toBeGreaterThanOrEqual(4.5);
       // Primary button: white on --dos-accent-dark
-      const btn = await page.getByRole("link", { name: "Add student" }).evaluate((e) => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor]);
+      await page.goto("/admin/users"); // Add student is gone (DC-216); the Admin users page has a primary button
+      const btn = await page.locator(".btn-primary").first().evaluate((e) => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor]);
       expect(btn).toEqual(["rgb(255, 255, 255)", "rgb(13, 107, 144)"]);
     });
   });

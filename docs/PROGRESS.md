@@ -304,3 +304,4 @@
 - First sign-in preselects the OSF year of study even for members made before it was stored, from the payment record (DC-227). Test JOIN-09.
 - OSF joining welcome email now logs when it is skipped, refused or fails (no personal data) so a missing email can be traced in the Vercel logs. Test JOIN-10.
 - Database client is created on first use so a build needs no database (DC-228). Tests DBL-01, DBL-02.
+- Old e2e specs repaired (OQ-208): UX-01 and UX-09 reach the student form from a row Edit link and measure the program form as Super Admin, UI-02 no longer visits the closed Add and Upload pages, the home page lost its Add student button, the Students table got row and cell roles, Insights tables are keyboard scrollable. UI-02 still fails only on header contrast in the new shell (OQ-220). WebKit is not installed on this machine, so UX-01 and UX-09 ran in Chromium only.

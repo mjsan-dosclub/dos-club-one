@@ -221,18 +221,18 @@ export function StudentsList({ options, initialHidden }: { options: MasterOption
       ) : (
         <div className="sl-table" role="table" aria-label="Students" aria-busy={loading}>
           <div className="sl-th" role="row" style={{ gridTemplateColumns: template }}>
-            <div />
-            {hasCode && <div>Code</div>}
-            <div>Name</div>
-            {rest.map((c) => <div key={c.key}>{c.label}</div>)}
+            <div role="columnheader" aria-label="Select" />
+            {hasCode && <div role="columnheader">Code</div>}
+            <div role="columnheader">Name</div>
+            {rest.map((c) => <div key={c.key} role="columnheader">{c.label}</div>)}
           </div>
           {rows.map((r) => (
             <div key={r.id} className="sl-row" role="row" data-testid="student-row" style={{ gridTemplateColumns: template }}>
-              <div><Check checked={selected.has(r.id)} onChange={() => toggle(r.id)} label={`Select ${r.fullName}`} /></div>
-              {hasCode && <div><span className="sl-code">{r.studentCode}</span></div>}
-              <div><Link className="sl-name" href={`/students/${r.studentCode}`}>{r.fullName}</Link></div>
+              <div role="cell"><Check checked={selected.has(r.id)} onChange={() => toggle(r.id)} label={`Select ${r.fullName}`} /></div>
+              {hasCode && <div role="cell"><span className="sl-code">{r.studentCode}</span></div>}
+              <div role="cell"><Link className="sl-name" href={`/students/${r.studentCode}`}>{r.fullName}</Link></div>
               {rest.map((c) => (
-                <div key={c.key}>
+                <div key={c.key} role="cell">
                   {c.key === "email" ? <span className="sl-mut">{r.email}</span>
                     : c.key === "chapter" ? (r.chapterId ? <Link className="sl-link" href={`/chapters/${r.chapterId}`}>{r.chapter}</Link> : <span className="sl-mut">—</span>)
                     : c.key === "status" ? <span className={`one-badge ${TONE[r.statusColor ?? ""] ?? "one-badge-muted"}`}>{r.status}</span>
@@ -241,9 +241,9 @@ export function StudentsList({ options, initialHidden }: { options: MasterOption
               ))}
             </div>
           ))}
-          <div className="sl-foot">
-            <span data-testid="result-count" aria-live="polite">Showing {n((page - 1) * PAGE_SIZE + 1)} to {n(Math.min(page * PAGE_SIZE, total))} of {n(total)}</span>
-            <span className="sl-pager">
+          <div className="sl-foot" role="row">
+            <span role="cell" data-testid="result-count" aria-live="polite">Showing {n((page - 1) * PAGE_SIZE + 1)} to {n(Math.min(page * PAGE_SIZE, total))} of {n(total)}</span>
+            <span role="cell" className="sl-pager">
               <button type="button" className="one-btn one-btn-ghost" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
               <span className="sl-page">Page {n(page)} of {n(pages)}</span>
               <button type="button" className="one-btn one-btn-ghost" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button>

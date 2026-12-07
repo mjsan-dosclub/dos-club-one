@@ -128,7 +128,7 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
             <h2 id="hm-h" style={{ fontSize: "1.1rem", fontWeight: 600 }}>Skill readiness by area and chapter</h2>
             <p className="hint" style={{ margin: "0.25rem 0 0.8rem" }}>Share of required skill levels already met, for students with a target role. Darker = more ready. Cells show % and how many skill requirements were counted.</p>
             {data.heatmap.categories.length === 0 ? <p className="hint">No target roles chosen yet.</p> : (
-              <div className="table-wrap">
+              <div className="table-wrap" tabIndex={0} role="region" aria-label="Table, scrollable">
                 <table className="dtable heat" data-testid="heatmap" style={{ background: "var(--surface)" }}>
                   <thead>
                     <tr><th scope="col">Skill area</th>{data.heatmap.chapters.map((b) => (<th key={b.id} scope="col" style={{ textAlign: "center" }}>{b.name}</th>))}</tr>
@@ -194,7 +194,7 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
             {ready.length === 0 ? (
               <p className="hint" style={{ marginTop: "0.75rem" }}>No students are ready or nearly ready yet. This fills in as students rate their skills and you verify them.</p>
             ) : (
-              <div className="table-wrap" style={{ marginTop: "0.75rem", maxHeight: "50vh" }}>
+              <div className="table-wrap" tabIndex={0} role="region" aria-label="Table, scrollable" style={{ marginTop: "0.75rem", maxHeight: "50vh" }}>
                 <table className="dtable" data-testid="ready-list">
                   <thead><tr><th>Student</th><th>Code</th><th>Target role</th><th>Readiness</th><th>Skills met</th><th>Verified</th><th>Profile</th></tr></thead>
                   <tbody>
