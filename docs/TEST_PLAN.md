@@ -378,6 +378,7 @@
 | PSP-11 | Expired and deactivated | Read live each time; PDF refused for both | I |
 | PSP-12 | Check rate limit | 30 lookups a minute per address, then limited | I |
 | PSP-13 | PDF content | No Discord, no matching or reports, no minutes or marks; speaker by name and designation | I |
+| PSP-14 | Public check reads expiresOn | A student not kept at their college's renewal (expiresOn passed) shows Expired on the public check; before that day Active | I |
 | OSC-01 | Passport check JSON | Exactly status, passportId, issuedAt; no-store; malformed and unknown IDs give the same Not found | I |
 | OSC-02 | Certificate check JSON | Exact fields for valid and revoked; no minutes or account data; unknown is 404 | I |
 | OSC-03 | Malformed ID | Not found with no database write and no limit used | I |
@@ -518,6 +519,7 @@
 | DSI-03 | Access-blocked cards design | Computed styles of the Account deactivated, Chapter not active and Chapter expired cards equal board 06 at 1280px (card padding 26px by owner choice); screenshot docs/shots/06-built.png | E |
 | DSE-01 | Session detail design | Computed styles of the built session page of an attended, finished episode equal board 10 at 1280px (title, columns, recap, lounge, attendance, speaker); screenshot docs/shots/10-built.png | E |
 | DSE-02 | Signed in on another device dialog design | Computed styles of the built takeover dialog equal board 07 at 1280px; screenshot docs/shots/07-built.png | E |
+| DSK-01 | Passport check design | Computed styles of the public /verify/passport/<ID> card equal board 88 at 1280px for Active, Deactivated, Expired and Not found; screenshots docs/shots/88-built.png, 88-notfound-built.png | E |
 | DSC-30 | Renew your membership (board 94) | Computed styles at 1280px; year options and locked passing year; master's claim needs the ID card (JPG only) before Continue to payment is on; review states Under review, Approved, Not approved; locked prices; Home reminder with Renew now from 30 days. | E |
 | DSC-31 | Payment return and ended states (board 95) | Continue opens the OSF page in a new tab and this page waits; paid report refreshes it into Renewed by itself; Not paid and Cancelled cards; Grace, Seat not kept and Membership ended cards. | E |
 | DSC-32 | Renewal reviews (board 100) | Computed styles at 1280px; filters and counts; review panel with ID card; Not approved needs a reason; decisions move the row and counts; View shows a decided claim; the card route refuses anyone not signed in. | E |

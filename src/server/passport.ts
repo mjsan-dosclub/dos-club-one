@@ -45,7 +45,7 @@ export type PassportFound = { status: PassportStatus; passportId: string; issued
 /** The read alone (no limiter): used by the JSON route, which has its own guard. */
 export async function lookupPassport(key: string, now = new Date()): Promise<PassportFound | null> {
   if (!isPassportId(key)) return null;
-  const c = await db.passportCard.findUnique({ where: { passportId: key }, include: { member: { select: { status: true, chapter: true } } } });
+  const c = await db.passportCard.findUnique({ where: { passportId: key }, include: { member: { select: { status: true, expiresOn: true, chapter: true } } } });
   return c ? { status: passportStatusOf(c.member, now), passportId: c.passportId, issuedAt: c.issuedAt.toISOString() } : null;
 }
 export async function checkPassport(id: string, ip: string, now = new Date()): Promise<PassportCheck> {

@@ -24,17 +24,17 @@ export default async function PassportCheckPage({ params }: { params: Promise<{ 
     <div className="one-shell">
       <OneHeader />
       <main className="one-app-main m-main">
-        <div style={{ textAlign: "center" }}>
+        <div className="pc-title">
           <h1>Passport check</h1>
           <p className="one-muted">Shows whether a DOS Club passport is still valid.</p>
-          <p><span className="one-badge one-badge-muted one-mono">{passportCheckUrl(decodeURIComponent(id).slice(0, 40))}</span></p>
+          <p><span className="pc-chip">{passportCheckUrl(decodeURIComponent(id).slice(0, 40))}</span></p>
         </div>
         <div className="one-card one-card-narrow" style={{ margin: "24px auto" }}>
           {v.state === "limited" && <><span className="one-badge one-badge-warn">Please wait</span><h3>Too many lookups</h3><p>Please try again in a minute.</p></>}
           {v.state === "not_found" && (
             <>
               <div className="one-eyebrow">Not found</div>
-              <h3>We could not find this passport</h3>
+              <h3 className="pc-head pc-head-nf">We could not find this passport</h3>
               <p>Check the ID or scan the QR code again. If you think this is a mistake, write to info@descienceosclub.com.</p>
               <TryAnother />
             </>
@@ -42,13 +42,13 @@ export default async function PassportCheckPage({ params }: { params: Promise<{ 
           {v.state === "found" && (
             <>
               <div className="pp-stat"><span className={`pp-dot one-badge ${COPY[v.status].badge}`} aria-hidden="true">{COPY[v.status].mark}</span><span className={`one-badge ${COPY[v.status].badge}`}>{COPY[v.status].label}</span></div>
-              <h3>{COPY[v.status].head}</h3>
-              <p className="one-muted">{COPY[v.status].text}</p>
-              <dl className="m-list m-gap">
-                <li><dt>Passport ID</dt><dd className="one-mono">{v.passportId}</dd></li>
-                <li><dt>Issued</dt><dd>{longDate(v.issuedAt)}</dd></li>
-              </dl>
-              <p className="one-help">This page shows no name and no personal data.</p>
+              <h3 className="pc-head">{COPY[v.status].head}</h3>
+              <p>{COPY[v.status].text}</p>
+              <div className="pc-facts">
+                <div><div className="one-eyebrow">Passport ID</div><div className="one-mono pc-id">{v.passportId}</div></div>
+                <div><div className="one-eyebrow">Issued</div><div className="pc-issued">{longDate(v.issuedAt)}</div></div>
+              </div>
+              <p className="one-help pc-note">This page shows no name and no personal data.</p>
             </>
           )}
         </div>

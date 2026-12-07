@@ -166,6 +166,14 @@ describe("Passport (boards 86 to 88)", () => {
     await expect(buildPassportPdf(m.id, NOW)).rejects.toMatchObject({ status: 403 });
   });
 
+  it("PSP-14 a student not kept at their college's renewal (expiresOn passed) reads Expired on the public check", async () => {
+    const m = await member({ expiresOn: new Date("2026-12-01T00:00:00Z") });
+    const card = await ensurePassportCard(m.id);
+    expect(await checkPassport(card.passportId, "10.9.9.4", NOW)).toMatchObject({ state: "found", status: "expired" });
+    await db.member.update({ where: { id: m.id }, data: { expiresOn: new Date("2026-12-20T00:00:00Z") } });
+    expect(await checkPassport(card.passportId, "10.9.9.4", NOW)).toMatchObject({ status: "active" });
+  });
+
   it("PSP-12 lookups are rate-limited", async () => {
     const m = await member();
     const card = await ensurePassportCard(m.id);
