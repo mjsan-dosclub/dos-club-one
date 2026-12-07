@@ -7,7 +7,7 @@ import { NextResponse, type NextRequest } from "next/server";
 //    always repeated on the server (requirePageAdmin / withAuth). This is only UX.
 
 const PUBLIC_PATHS = ["/login", "/login/totp", "/login/recovery", "/enrol-2fa", "/how-it-works", "/sign-in", "/sign-in/pending", "/sign-in/blocked", "/sign-in/first-time", "/sign-in/other-device", "/ops/sign-in", "/college/sign-in"];
-const PUBLIC_PREFIXES = ["/invite/", "/verify/", "/speaker-certificate/"];
+const PUBLIC_PREFIXES = ["/unsubscribe", "/invite/", "/verify/", "/speaker-certificate/"];
 // Phase 2 student pages that work before sign-in (PH2-5).
 // One's student area (DC-053): needs the student session cookie; the page re-checks everything on the server.
 // The Skills pages under /student use the same One sign-in (DC-072); the old student password pages are no longer a way in.

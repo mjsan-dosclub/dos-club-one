@@ -578,3 +578,16 @@
 | JOIN-10 | Welcome email log | A welcome email that is skipped by the environment guard, refused by the sender, or throws leaves one log line with the reason and payment reference and no address or name. | I |
 | DBL-01 | Lazy database client | Importing the client without DATABASE_URL does not throw; the first use does, with the same message. | U |
 | DBL-02 | Lazy database client works | With DATABASE_URL set it is one client and queries still run. | U |
+| OEM-01 | OSF email call refused | No secret 503, bad signature 401, unknown template, bad address or bad data 400; nothing is sent or stored. | I |
+| OEM-02 | OSF lounge code | Sent once from One's template; the same key answers 202 with the same id and sends nothing; the address is not stored. | I |
+| OEM-03 | OSF email suppressed or failed | Suppressed 422; a failed send is 503 or 502 and can be sent again with the same key. | I |
+| OEM-04 | OSF speaker pitch emails | Thank-you to the speaker, alert with an https link to the admin; a non-https link is 400. | I |
+| OEM-05 | OSF email off the live site | Not sent to an address off the test list; the call still answers 202. | I |
+| OEM-06 | OSF invitation batch | Each recipient once with a one-click unsubscribe link; repeats are duplicates; over 50 or a bad signature refused; the status call reports each recipient. | I |
+| OEM-07 | OSF unsubscribe | Stops later invitations only, never a receipt or reminder; a bounce on file is kept; a forged token does nothing. | I |
+| COR-01 | Corporate report refused | No secret 503, bad signature 401, bad body 400; nothing saved or sent. | I |
+| COR-02 | Corporate payment recorded | Saved, payer confirmed, club copied; the same report again changes nothing. | I |
+| COR-03 | Corporate amounts and failures | A differing price is flagged not refused; no contact email means payer only; a failed send keeps the record. | I |
+| COR-04 | Corporate off the live site | Only an address on the test list is emailed. | I |
+| SNB-OSF | SES notices for OSF email | Delivery, bounce and complaint notices set DELIVERED, BOUNCED and COMPLAINED on email asked for by the OSF site; a later Delivery does not undo a bounce. | I |
+| OEM-08 | Unsubscribe page | GET shows a button and changes nothing; only a POST with a valid token unsubscribes; a bad link says so. | I |

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import { pricingAnswer, quoteAnswer, renewalPayAnswer } from "@/server/osf-pricing";
 import { resetData } from "../helpers";
@@ -7,10 +7,14 @@ const KEY = "k".repeat(48);
 const NOW = new Date("2027-12-01T06:00:00Z"); // 1 Dec 2027 IST
 const req = (path: string, key: string | null = KEY, ip = "203.0.113.7") => new Request(`http://localhost${path}`, { headers: { ...(key ? { "x-osf-key": key } : {}), "x-visitor-ip": ip } });
 
+let saved: Awaited<ReturnType<typeof db.billingSettings.findUniqueOrThrow>>;
+beforeAll(async () => { saved = await db.billingSettings.findUniqueOrThrow({ where: { id: 1 } }); });
+afterAll(async () => { const { id: _id, ...rest } = saved; await db.billingSettings.update({ where: { id: 1 }, data: rest }); }); // leave the shared rate card as found
+
 beforeEach(async () => {
   await resetData();
   vi.stubEnv("OSF_CHECK_KEY", KEY);
-  await db.billingSettings.update({ where: { id: 1 }, data: { studyingPrice: 1000, passedUnderOnePrice: 2500, passedOverOnePrice: 5000, gatewayPercent: 3, gatewayEnabled: true } });
+  await db.billingSettings.update({ where: { id: 1 }, data: { studyingPrice: 1000, passedUnderOnePrice: 2500, passedOverOnePrice: 5000, corporatePrice: 10000, gatewayPercent: 3, gatewayEnabled: true } });
 });
 afterEach(() => { vi.unstubAllEnvs(); });
 
@@ -24,7 +28,7 @@ describe("prices for the OSF site (DC-199, OQ-186)", () => {
     const ok = await pricingAnswer(req("/api/pricing"), NOW);
     expect(ok.status).toBe(200);
     expect(ok.headers.get("cache-control")).toBe("no-store");
-    expect(await ok.json()).toEqual({ studying: 1000, passedUnderOne: 2500, passedOverOne: 5000, gatewayPercent: 3, gatewayEnabled: true });
+    expect(await ok.json()).toEqual({ corporate: 10000, studying: 1000, passedUnderOne: 2500, passedOverOne: 5000, gatewayPercent: 3, gatewayEnabled: true }); // corporate added for the OSF corporate page (DC-231)
     await db.billingSettings.update({ where: { id: 1 }, data: { studyingPrice: 1200, gatewayEnabled: false } });
     expect(await (await pricingAnswer(req("/api/pricing"), NOW)).json()).toMatchObject({ studying: 1200, gatewayEnabled: false });
   });

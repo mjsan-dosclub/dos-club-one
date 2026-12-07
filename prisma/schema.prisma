@@ -2031,3 +2031,66 @@ model MembershipRenewal {
   @@map("membership_renewals")
   @@schema("one")
 }
+
+// ───────────────────────── Email for the OSF site (DC-231): One sends every email ─────────────────────────
+
+enum OsfEmailStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  BOUNCED
+  COMPLAINED
+  SUPPRESSED
+  UNSUBSCRIBED
+  FAILED
+
+  @@schema("one")
+}
+
+/// One email the OSF site asked One to send, by its own idempotency key: a repeat of the key changes nothing and sends nothing twice.
+/// The recipient address is never stored here. QUEUED means claimed and being sent.
+model OsfEmail {
+  id                String         @id @default(uuid())
+  idempotencyKey    String         @unique
+  template          String
+  campaignId        String?
+  status            OsfEmailStatus @default(QUEUED)
+  providerMessageId String?        @unique
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@index([campaignId, status])
+  @@map("osf_emails")
+  @@schema("one")
+}
+
+/// One invitation campaign from the OSF admin: the admin's subject and plain-text body, sent to many recipients in batches.
+model OsfCampaign {
+  id         String   @id @default(uuid())
+  campaignId String   @unique
+  subject    String
+  body       String
+  createdAt  DateTime @default(now())
+
+  @@map("osf_campaigns")
+  @@schema("one")
+}
+
+/// A company's supporting-membership payment reported by the OSF site (the record OQ-182 asked for). Phase 2 uses it for company sign-in.
+model CorporatePayment {
+  id            String   @id @default(uuid())
+  paymentRef    String   @unique
+  company       String
+  contact       String
+  email         String
+  mobile        String
+  gstin         String?
+  price         Int
+  gatewayCharge Decimal  @db.Decimal(12, 2)
+  amountRupees  Decimal  @db.Decimal(12, 2)
+  paidOn        DateTime @db.Date
+  createdAt     DateTime @default(now())
+
+  @@map("corporate_payments")
+  @@schema("one")
+}

@@ -69,6 +69,7 @@ export async function handleSesHook(i: SesHookInput): Promise<SesHookResult> {
   const kind = ev.notificationType ?? ev.eventType;
   const messageId = typeof ev.mail?.messageId === "string" ? ev.mail.messageId : null;
   if (kind === "Delivery" && messageId) await db.emailTest.updateMany({ where: { providerMessageId: messageId, status: "SENT" }, data: { status: "DELIVERED" } });
+  if (kind === "Delivery" && messageId) await db.osfEmail.updateMany({ where: { providerMessageId: messageId, status: "SENT" }, data: { status: "DELIVERED" } }); // email asked for by the OSF site (DC-231)
   if (kind === "Bounce") {
     const bounceType = typeof ev.bounce?.bounceType === "string" ? ev.bounce.bounceType.slice(0, 40) : "Undetermined";
     await record(messageId, emails(ev.bounce?.bouncedRecipients), bounceType, bounceType === "Transient" ? null : "BOUNCE");
@@ -79,6 +80,7 @@ export async function handleSesHook(i: SesHookInput): Promise<SesHookResult> {
 }
 
 async function record(messageId: string | null, addresses: string[], bounceType: string, suppress: "BOUNCE" | "COMPLAINT" | null) {
+  if (messageId && (suppress || bounceType === "Transient")) await db.osfEmail.updateMany({ where: { providerMessageId: messageId }, data: { status: bounceType === "Complaint" ? "COMPLAINED" : "BOUNCED" } });
   if (messageId) await db.emailTest.updateMany({ where: { providerMessageId: messageId }, data: bounceType === "Complaint" ? { status: "COMPLAINT", detail: "The receiver marked it as spam." } : { status: "BOUNCED", detail: `${bounceType} bounce: the address did not accept it.` } });
   if (suppress) {
     for (const a of addresses) await db.emailSuppression.upsert({ where: { emailKey: normaliseEmail(a) }, update: {}, create: { emailKey: normaliseEmail(a), reason: suppress, bounceType } });

@@ -27,7 +27,7 @@ export async function pricingAnswer(req: Request, now = new Date()): Promise<Res
   const refused = await guard(req, "pricing", now);
   if (refused) return refused;
   const [card, s] = await Promise.all([getRateCard(), db.billingSettings.findUniqueOrThrow({ where: { id: 1 } })]);
-  return reply(200, { studying: card.studying, passedUnderOne: card.passedUnderOne, passedOverOne: card.passedOverOne, gatewayPercent: card.gatewayPercent, gatewayEnabled: s.gatewayEnabled });
+  return reply(200, { corporate: s.corporatePrice, studying: card.studying, passedUnderOne: card.passedUnderOne, passedOverOne: card.passedOverOne, gatewayPercent: card.gatewayPercent, gatewayEnabled: s.gatewayEnabled });
 }
 
 export async function quoteAnswer(req: Request, now = new Date()): Promise<Response> {

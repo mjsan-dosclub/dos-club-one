@@ -235,4 +235,42 @@ export function speakerThankYou(p: { name: string; title: string; domainLabel?: 
   });
 }
 
+// ───────── Email asked for by the OSF site (DC-231). Wording of the first three is the text OSF sent itself; the corporate and outreach wording is new and unreviewed (OQ-221). ─────────
+
+export function osfLoungeCode(p: { code: string; episode: number; expiresInMinutes: number }): Email {
+  return make(`${p.code} is your code for the Episode ${p.episode} lounge`, `Your code is ${p.code}.`, {
+    eyebrow: "Open Source Fridays", title: `Episode ${p.episode} lounge`,
+    lead: `Your code to unlock the Open Source Fridays Episode ${p.episode} lounge is ${p.code}. It expires in ${p.expiresInMinutes} minutes.`,
+    rows: [{ label: "Your code", value: p.code }], notes: ["If you didn\u2019t ask for it, ignore this email."],
+  });
+}
+
+export function osfSpeakerPitchReceived(p: { name: string; pitchTitle: string }): Email {
+  return speakerThankYou({ name: p.name, title: p.pitchTitle });
+}
+
+export function osfSpeakerPitchAlert(p: { pitchTitle: string; speakerName: string; adminUrl: string }): Email {
+  return make(`New speaker pitch: ${p.pitchTitle}`.slice(0, 200), "A new speaker pitch is waiting for review.", {
+    eyebrow: "Speaker pitch", title: `New speaker pitch: ${p.pitchTitle}`, lead: "A speaker pitch came in on the Open Source Fridays site.",
+    rows: [{ label: "Speaker", value: p.speakerName }, { label: "Pitch", value: p.pitchTitle }], cta: { label: "Review it", url: p.adminUrl }, notes: [],
+  });
+}
+
+export function corporatePaymentConfirmation(p: { company: string; contact: string; gstin?: string | undefined; price: number; gatewayCharge: number; amountRupees: number; paidOn: string; paymentRef: string; clubCopy?: boolean }): Email {
+  const rupees = (n: number) => `Rs ${n.toLocaleString("en-IN")}`;
+  const rows: Row[] = [{ label: "Company", value: p.company }];
+  if (p.gstin) rows.push({ label: "GSTIN", value: p.gstin });
+  rows.push({ label: "Price", value: rupees(p.price) }, { label: "Gateway charge", value: rupees(p.gatewayCharge) }, { label: "Total", value: rupees(p.amountRupees) }, { label: "Paid on", value: p.paidOn }, { label: "Payment reference", value: p.paymentRef });
+  return make(p.clubCopy ? `Corporate payment received: ${p.company}` : "Your DOS Club payment is confirmed", "We have received your payment.", {
+    eyebrow: "Corporate supporting membership", title: p.clubCopy ? `Payment received from ${p.company}` : `Thank you, ${p.contact}`,
+    lead: p.clubCopy ? `${p.contact} paid for a corporate supporting membership.` : "We have received your payment for a corporate supporting membership.",
+    rows, notes: ["Company sign-in, posting internships and jobs, and finding students come in the next phase."],
+  });
+}
+
+export function osfOutreachInvite(p: { subject: string; body: string; unsubscribeUrl: string }): Email {
+  const [first = "", ...rest] = p.body.split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
+  return make(p.subject, first.slice(0, 120), { title: p.subject, lead: first, notes: rest, footnote: `To stop these invitations: ${p.unsubscribeUrl}` });
+}
+
 export const ALL = { studentInvite, paidWelcome, renewalReminder, renewalRecorded, approvalRequest, approvalResult, paymentFailed, certificateIssued };

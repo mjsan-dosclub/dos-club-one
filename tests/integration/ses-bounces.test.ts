@@ -107,4 +107,17 @@ describe("SES bounces and complaints through SNS (DC-157, OQ-111)", () => {
     const rows = await db.chapterNotice.findMany({ where: { chapterId: ch.id }, orderBy: { daysLeft: "desc" } });
     expect(rows.map((r) => r.bounced)).toEqual([true, false]);
   });
+
+  it("SNB-OSF delivery, bounce and complaint notices move the status of email asked for by the OSF site (DC-231)", async () => {
+    await db.osfEmail.deleteMany();
+    for (const [k, id] of [["a", "ses-osf-a"], ["b", "ses-osf-b"], ["c", "ses-osf-c"]] as const) await db.osfEmail.create({ data: { idempotencyKey: `osf-key-000${k}`, template: "osf_lounge_code", status: "SENT", providerMessageId: id } });
+    await hook(sns({ notificationType: "Delivery", mail: { messageId: "ses-osf-a" } }));
+    await hook(sns(bounce("ses-osf-b", "x1@example.test")));
+    await hook(sns({ notificationType: "Complaint", mail: { messageId: "ses-osf-c" }, complaint: { complainedRecipients: [{ emailAddress: "x2@example.test" }] } }));
+    const st = async (k: string) => (await db.osfEmail.findUniqueOrThrow({ where: { idempotencyKey: `osf-key-000${k}` } })).status;
+    expect([await st("a"), await st("b"), await st("c")]).toEqual(["DELIVERED", "BOUNCED", "COMPLAINED"]);
+    await hook(sns({ notificationType: "Delivery", mail: { messageId: "ses-osf-b" } }));
+    expect(await st("b")).toBe("BOUNCED"); // a later Delivery does not undo a bounce
+    await db.osfEmail.deleteMany();
+  });
 });
