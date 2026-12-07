@@ -120,7 +120,7 @@
 .ops-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 10px 28px; background: var(--glass-strong); border-bottom: 1px solid var(--one-border); }
 .ops-modules { display: flex; gap: 4px; }
 .ops-module { padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--text-muted); text-decoration: none; }
-.ops-module-active { font-weight: 600; background: var(--one-green-tint); color: var(--dos-primary-dark); }
+.ops-module-active { font-weight: 600; background: var(--one-green-tint); color: var(--one-green-ink); }
 .ops-body { flex: 1; display: flex; min-height: 0; }
 .ops-aside { width: 228px; flex: none; background: var(--glass-strong); border-right: 1px solid var(--one-border); padding: 6px 14px 18px; box-sizing: border-box; }
 .ops-group { font-family: var(--font-code); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin: 16px 0 6px 12px; }
@@ -544,7 +544,7 @@ textarea.one-input { min-height: 0; padding: 10px 14px; line-height: 1.4; }
 .m-career table { width: 100%; }
 .ops-module-soon { opacity: 0.55; cursor: default; }
 .ops-right { display: flex; align-items: center; gap: 14px; }
-.ops-search { display: flex; gap: 18px; align-items: center; border: 1px solid var(--one-border); background: var(--surface); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 12.5px; color: var(--one-placeholder); cursor: pointer; }
+.ops-search { display: flex; gap: 18px; align-items: center; border: 1px solid var(--one-border); background: var(--surface); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 12.5px; color: var(--one-placeholder-ink); cursor: pointer; }
 .ops-bell { position: relative; width: 36px; height: 36px; border: 1px solid var(--one-border); border-radius: 50%; background: var(--surface); display: flex; align-items: center; justify-content: center; color: var(--text); }
 .ops-bell-n { position: absolute; top: -4px; right: -4px; background: var(--one-red); color: var(--surface); font-size: 10px; font-weight: 700; border-radius: 999px; padding: 2px 6px; }
 .ops-pal-back { position: fixed; inset: 0; z-index: 50; background: var(--one-scrim); display: flex; justify-content: center; padding-top: 12vh; }
@@ -2120,3 +2120,16 @@ p.bl-sub { margin-top: 6px; }
 .one-card p.pc-note { margin-top: 14px; font-size: 12px; line-height: 1.5; }
 .pp-stat .one-badge-danger { background: var(--one-red-tint); } /* board 88 uses the lighter red tint (board 06 the softer one) */
 .one-card .one-actions.pc-try { margin-top: 14px; } /* board 88: Try another ID */
+
+/* Email templates page (DC-234): no canvas board, built from the Super Admin list pattern. */
+.em-row { display: grid; grid-template-columns: 1.4fr 2fr 1.4fr 1.6fr; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--one-border); font-size: 13.5px; }
+.em-row:last-child { border-bottom: 0; }
+.em-links { display: flex; flex-wrap: wrap; gap: 4px; }
+.em-links .one-btn-link { color: var(--dos-accent-dark); }
+.em-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.em-subject { font-weight: 600; margin-top: 4px; }
+.em-frame { display: block; width: 100%; height: 760px; border: 1px solid var(--one-border); border-radius: 16px; background: var(--surface); }
+.em-text { margin-top: 16px; }
+.em-text summary { cursor: pointer; font-size: 13.5px; }
+.em-text pre { white-space: pre-wrap; background: var(--surface); border: 1px solid var(--one-border); border-radius: 12px; padding: 14px; font-family: var(--font-code); font-size: 12.5px; margin-top: 8px; }
+@media (max-width: 900px) { .em-row { grid-template-columns: 1fr; } .em-meta { grid-template-columns: 1fr; } }

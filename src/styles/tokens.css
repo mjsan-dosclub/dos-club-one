@@ -79,6 +79,8 @@
   --one-green-tint: #E6F3E7;
   --one-chip: #EAF0F3;
   --one-placeholder: #9AA9B1;
+  --one-placeholder-ink: #66767F; /* 4.7:1 on white: the Super Admin search box text (OQ-220, DC-234) */
+  --one-green-ink: #26752E; /* 5.0:1 on the green tint: the active Super Admin module tab (OQ-220, DC-234) */
   --one-star: #E0A100;
   --one-gradient: linear-gradient(90deg, #2F8A36, #1593C3);
   --one-grid-line: rgb(16 34 43 / 0.04);

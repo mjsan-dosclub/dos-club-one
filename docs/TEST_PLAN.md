@@ -488,6 +488,8 @@
 | OSP-06 | Quote checks status against the year | Passed out with a later year or a study year with an earlier year is 422 with a message; matching or no status prices as before. | I |
 | BIL-09 | Billing labels and due-date price | The joining payment reads Joining, others Renewal; the renewal price is the tier on the due date. | I |
 | DSC-09 | Blocked addresses screen | Renders for a Super Admin with the delivery test form, empty states and a screenshot docs/shots/email-suppressions-built.png (no canvas board exists, DC-159) | E |
+| EML-01..04 | Email catalog | Every template function has one catalog row with name, when and who; every sample renders subject, html and text with no undefined and only example addresses | U |
+| DSC-30 | Email templates screen | A Super Admin sees every template with a Preview link, a preview opens the email in a sandboxed frame with plain text, versions show as chips, an unknown id is not found, a College admin cannot open it (DC-234, no canvas board) | E |
 | DSC-08 | College import design | Computed styles of the built import equal board 85 at 1280px for steps 1, 2 and 3; screenshots docs/shots/85-built.png, 85-step2-built.png, 85-step3-built.png; the six imported students appear on Seats and invites | E |
 | DSC-10 | Super Admin Dashboard design | Computed styles of the built /events equal board 23 at 1280px (head, buttons, banner, five tiles, Upcoming workshops table, Recently registered); screenshot docs/shots/23-built.png; e2e/ui-events.spec.ts | E |
 | DSC-11 | Past events design | Computed styles of the built /events/past (list, chips, row menu) and its Filters popover equal boards 25 and 25b at 1280px; screenshots docs/shots/25-built.png, 25b-built.png; e2e/ui-events.spec.ts | E |

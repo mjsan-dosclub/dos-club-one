@@ -103,6 +103,8 @@ Paste this block into FACTS.md after F3.13 (the source is the canvas, owner-appr
 | F3.33 | Bulk upload importing skeleton (canvas board 81, owner approval 5 Dec 2026) | `#DCEFE0` |
 | F3.34 | Import preview Valid row fill (canvas board 84, owner approval 5 Dec 2026, OQ-152) | `#F2F9F3` |
 | F3.35 | Import preview summary fill (canvas board 84, owner approval 5 Dec 2026, OQ-152) | `#EAF3F7` |
+| F3.36 | Darker green for menu text on the tinted background (owner answer to OQ-220, DC-234) | `#26752E` |
+| F3.37 | Darker grey for the header search placeholder (owner answer to OQ-220, DC-234) | `#66767F` |
 
 Notes: the canvas muted text is `#5B6F7A`; FACTS F3.8 has `#5B6F79` (one digit apart), so the build uses F3.8. The canvas uses `#2F8A36` (F3.4) as the button fill with white text; F3.4 is "large/bold text only" (4.37:1), so the 12.5px button labels are below 4.5:1. The owner chose this look in the canvas.
 These also settle the open D3 item (danger and warning hues) in tokens.css.
