@@ -27,9 +27,15 @@ Every student belongs to exactly one chapter. A student who registers or upgrade
 - Attendance: 40+ min = Present + certificate; 30-39 = Present; 10-29 = Partial; under 10 or none = Absent.
 - Certificate: per session, random ID, QR, no speaker details on the certificate. Public verification page lives on the OSF website (N04) and shows the episode and speaker.
 
+## Event attendees: members only (DC-235, owner 7 Dec 2026)
+- Only people who joined as a member can take part in an event: students of a college chapter, or direct B2C members. Nobody registers without a membership, and there is no public link to join an event. The app has no external attendees, so there is no Add attendee, Import attendees, Attendee contacts list, Student activity list or Campaigns screen (canvas boards 31, 31b, 32, 33 are intentionally not built; board 34 Hall of fame is per event only).
+- Members hear about an event by push notification and the WhatsApp group. A member who RSVPs in the app is registered, and Zoom personal invitations go to registered members only.
+- Every event keeps an Attendees page (list of registered members) and Meeting attendance (collected from Zoom: joined, minutes stayed, present, partial, absent), with Zoom invitation status, CSV export and the review of Zoom guests who could not be matched. An admin can link an unmatched Zoom guest to an existing registration, combine time, mark a duplicate and adjust attendance; an admin cannot add a person who is not already a member.
+- This is complete by design, not unfinished work.
+
 ## Modules and navigation (N03, N07, N08)
 Super Admin: top bar of modules (Events, Skills, Hackathons, Platform), sidebar shows only the active module's menu, Ctrl K search, favourites; menus come from one registry.
-- Events: Run events (Dashboard, Events, Past events, Trash); People (Speakers, Attendee contacts, Student activity, Speaker pitches); Community (Tips, Hall of fame, Campaigns, Push notifications); Website (Site settings, Domains).
+- Events: Run events (Dashboard, Events, Past events, Trash); People (Speakers, Speaker pitches); Community (Tips, Push notifications); Website (Site settings, Domains).
 - Skills: Framework (Skills ontology, Announcements); Programs (Internships, Insights). Students, Upload students, Masters, offline workshop attendance are removed.
 - Hackathons: Overview, Hackathons (Approved/Scraped + manual review, Add event, Bulk upload), Member library. Interests (master list of themes, tech, format, level), Reports (review of Report and Block). HackOS Students page removed. Scraper and member library stay as they are.
 - Student Hackathons (ready at launch, not January; canvas boards 69 to 74): interest-first picks ("Aha picks"), bookmarks, push alerts for new matches, AI team match with masked members, request to join, and after accept the other member sees name, college, LinkedIn, GitHub and Discord; never phone or email. LinkedIn, GitHub and Discord are mandatory to join matching. No mentors. Details in DECISIONS DC-098, DC-099, DC-100.

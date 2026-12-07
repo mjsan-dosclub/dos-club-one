@@ -8,13 +8,12 @@ import { roster, type RosterRow } from "@/server/events";
 import { HttpError } from "@/server/http";
 import { requirePageAdmin } from "@/server/page-auth";
 import { noticeText } from "@/lib/notices";
-import { AddParticipant } from "../../add-participant";
 import { parseQuery } from "../../ui";
 import { RosterActions } from "./roster-actions";
 
 export const metadata = { title: { absolute: "Attendees · DOS Club One" } };
 
-// Board 26 (list) and 26b (Filters, Add participant and the confirmations).
+// Board 26 (list) and 26b (Filters and the confirmations).
 const FILTERS: { key: string; label: string; options?: [string, string][]; date?: boolean; placeholder?: string }[] = [
   { key: "college", label: "College", placeholder: "College contains…" },
   { key: "department", label: "Department", placeholder: "Department contains…" },
@@ -46,7 +45,6 @@ export default async function RosterPage({ params, searchParams }: { params: Pro
     if (e instanceof HttpError && e.status === 404) notFound();
     error = e instanceof HttpError ? e.publicMessage : "Check the filters and try again.";
   }
-  const policy = r?.episode.policy;
   const base = `/events/${id}/roster`;
   const href = (over: Record<string, string | undefined>) => {
     const p = new URLSearchParams(Object.entries({ ...q, ...over }).filter((e): e is [string, string] => !!e[1]));
@@ -68,7 +66,6 @@ export default async function RosterPage({ params, searchParams }: { params: Pro
         </div>
         {r && (
           <div className="pe-actions">
-            {!policy?.archived && <AddParticipant episodeId={Number(id)} />}
             <Link className="one-btn one-btn-ghost" href={href({})}>Refresh</Link>
             <a className="one-btn one-btn-ghost" href={withKind()}>Export CSV</a>
             <a className="one-btn one-btn-ghost" href={withKind("whatsapp")}>Export WhatsApp opt-ins</a>

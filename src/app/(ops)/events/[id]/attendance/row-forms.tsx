@@ -2,7 +2,6 @@
 import { useRouter } from "next/navigation";
 import { useActionState, useMemo, useState, useTransition } from "react";
 import { DialogCard } from "@/components/admin/dialog-card";
-import { AddParticipant } from "../../add-participant";
 import { adjustAction, duplicateAction, matchAction, type AttState } from "./actions";
 
 const Msg = ({ s }: { s: AttState }) => <>{s.error && <div role="alert" className="one-error">{s.error}</div>}{s.ok && <div role="status" className="cf-help">{s.ok}</div>}</>;
@@ -73,7 +72,6 @@ export function ReviewCard({ episodeId, p, registrations, others }: { episodeId:
         <div className="at-card-btns">
           <button type="button" className="one-btn one-btn-ghost" aria-expanded={panel === "link"} onClick={() => toggle("link")}>Link / combine time</button>
           {others.length > 0 && <button type="button" className="one-btn one-btn-ghost" aria-expanded={panel === "dup"} onClick={() => toggle("dup")}>Mark duplicate</button>}
-          <AddParticipant episodeId={episodeId} participant={{ id: p.id, name: p.name, email: p.email }} ghost />
         </div>
       </div>
       {panel === "link" && (
