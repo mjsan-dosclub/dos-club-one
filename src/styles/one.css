@@ -99,7 +99,9 @@
 .one-card p { color: var(--text-muted); font-size: 13px; line-height: 1.5; margin: 0; }
 /* other-device dialog (canvas 07) */
 .one-scrim { position: fixed; inset: 0; z-index: 5; background: var(--one-scrim); display: flex; align-items: center; justify-content: center; padding: 24px; }
-.one-dialog { width: min(480px, 100%); }
+.one-dialog { width: min(480px, 100%); padding: 28px; } /* board 07 */
+.one-dialog .one-sub { margin-bottom: 6px; }
+.one-dialog .one-btn { min-height: 0; padding: 11px 20px; line-height: normal; }
 .one-dialog h2 { font-size: 22px; font-weight: 600; margin: 6px 0 8px; }
 .one-device { background: var(--bg); border-radius: 12px; padding: 12px 14px; font-size: 13px; margin: 14px 0; }
 @media (max-width: 900px) {
@@ -498,10 +500,18 @@ textarea.one-input { min-height: 0; padding: 10px 14px; line-height: 1.4; }
 .one-notice-icon { display: flex; align-items: center; justify-content: center; color: var(--surface); font-size: 13px; font-weight: 700; }
 @media (max-width: 720px) { .m-tr { grid-template-columns: 1fr 1fr; } .m-th { display: none; } }
 .m-detail { display: grid; grid-template-columns: 1.5fr 1fr; gap: 22px; margin-top: 18px; align-items: start; }
+.one-card p.m-recap { margin: 8px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--text); } /* board 10 */
+.m-detail .m-home-col { gap: 18px; }
+.m-detail .one-card h3 { font-size: 14px; margin: 0; }
+.m-detail .m-lounge-badge { margin: 6px 0 12px; }
+.one-card p.m-lounge-sub { margin: 2px 0 12px; }
+.m-detail .one-actions { gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.m-detail .one-card p.m-gap { margin-top: 14px; } /* board 10: the certificate button sits 14px under the badge */
+.m-detail .one-btn { min-height: 0; padding: 11px 20px; line-height: normal; }
 .m-recap { margin: 8px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--text); }
 .m-att-min { margin: 6px 0; font-size: 22px; font-weight: 600; letter-spacing: normal; }
 .m-big { margin: 6px 0 0; font-size: 32px; letter-spacing: -0.025em; font-weight: 600; }
-.m-speaker { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+.m-speaker { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
 .m-speaker-av { width: 48px; height: 48px; font-size: 16px; }
 @media (max-width: 900px) { .m-detail { grid-template-columns: 1fr; } }
 .m-certs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 20px; }
