@@ -27,34 +27,40 @@ const emails = (r: Recipient[] | undefined) => (Array.isArray(r) ? r.map((x) => 
  * again; a temporary bounce (full mailbox) is only recorded. The invite email is marked Bounced so the admin sees it on Seats.
  * Delivery is at-least-once, so every step is safe to repeat. A Delivery notice marks a Super Admin test email Delivered. Other notice types are acknowledged (200).
  */
+/** A refused notice leaves one log line with its reason, so a status that never changes can be traced in the logs. Never the topic, an address or the message. */
+function refuse(status: number, reason: string, error: string): SesHookResult {
+  console.warn(`ses notice refused (${status}): ${reason}`);
+  return { status, body: { error } };
+}
+
 export async function handleSesHook(i: SesHookInput): Promise<SesHookResult> {
-  if (!i.topicArn) return { status: 503, body: { error: "Webhook is not configured" } };
-  if (i.rawBody.length > MAX_BODY) return { status: 413, body: { error: "Body too large" } };
+  if (!i.topicArn) return refuse(503, "SES_SNS_TOPIC_ARN is not set", "Webhook is not configured");
+  if (i.rawBody.length > MAX_BODY) return refuse(413, "the body is too large", "Body too large");
   let m: SnsMessage;
   try {
     m = JSON.parse(i.rawBody);
   } catch {
-    return { status: 400, body: { error: "Invalid JSON" } };
+    return refuse(400, "the body is not JSON", "Invalid JSON");
   }
-  if (!m || typeof m !== "object" || m.TopicArn !== i.topicArn) return { status: 403, body: { error: "Unknown topic" } };
-  if (!m.SigningCertURL || !isSnsHost(m.SigningCertURL)) return { status: 401, body: { error: "Bad signature" } };
+  if (!m || typeof m !== "object" || m.TopicArn !== i.topicArn) return refuse(403, "the notice is from another topic than SES_SNS_TOPIC_ARN", "Unknown topic");
+  if (!m.SigningCertURL || !isSnsHost(m.SigningCertURL)) return refuse(401, "the signing certificate is not an amazonaws.com address", "Bad signature");
   const doFetch = i.fetch ?? fetch;
   let cert: string;
   try {
     const r = await doFetch(m.SigningCertURL, { signal: AbortSignal.timeout(10_000) });
-    if (!r.ok) return { status: 401, body: { error: "Bad signature" } };
+    if (!r.ok) return refuse(401, "the signing certificate could not be read", "Bad signature");
     cert = await r.text();
   } catch {
-    return { status: 503, body: { error: "Could not check the signature" } }; // SNS retries
+    return refuse(503, "the signing certificate could not be fetched", "Could not check the signature"); // SNS retries
   }
-  if (!verifySnsSignature(m, cert)) return { status: 401, body: { error: "Bad signature" } };
+  if (!verifySnsSignature(m, cert)) return refuse(401, "the signature did not check out", "Bad signature");
 
   if (m.Type === "SubscriptionConfirmation") {
-    if (!m.SubscribeURL || !isSnsHost(m.SubscribeURL)) return { status: 400, body: { error: "Bad subscribe address" } };
+    if (!m.SubscribeURL || !isSnsHost(m.SubscribeURL)) return refuse(400, "the subscribe address is not an SNS address", "Bad subscribe address");
     try {
       await doFetch(m.SubscribeURL, { signal: AbortSignal.timeout(10_000) });
     } catch {
-      return { status: 503, body: { error: "Could not confirm" } };
+      return refuse(503, "the subscription could not be confirmed", "Could not confirm");
     }
     return { status: 200, body: { ok: true } };
   }
@@ -68,14 +74,19 @@ export async function handleSesHook(i: SesHookInput): Promise<SesHookResult> {
   }
   const kind = ev.notificationType ?? ev.eventType;
   const messageId = typeof ev.mail?.messageId === "string" ? ev.mail.messageId : null;
-  if (kind === "Delivery" && messageId) await db.emailTest.updateMany({ where: { providerMessageId: messageId, status: "SENT" }, data: { status: "DELIVERED" } });
-  if (kind === "Delivery" && messageId) await db.osfEmail.updateMany({ where: { providerMessageId: messageId, status: "SENT" }, data: { status: "DELIVERED" } }); // email asked for by the OSF site (DC-231)
+  let matched = 0;
+  if (kind === "Delivery" && messageId) {
+    matched += (await db.emailTest.updateMany({ where: { providerMessageId: messageId, status: "SENT" }, data: { status: "DELIVERED" } })).count;
+    matched += (await db.osfEmail.updateMany({ where: { providerMessageId: messageId, status: "SENT" }, data: { status: "DELIVERED" } })).count; // email asked for by the OSF site (DC-231)
+  }
   if (kind === "Bounce") {
     const bounceType = typeof ev.bounce?.bounceType === "string" ? ev.bounce.bounceType.slice(0, 40) : "Undetermined";
     await record(messageId, emails(ev.bounce?.bouncedRecipients), bounceType, bounceType === "Transient" ? null : "BOUNCE");
   } else if (kind === "Complaint") {
     await record(messageId, emails(ev.complaint?.complainedRecipients), "Complaint", "COMPLAINT");
   }
+  const type = typeof kind === "string" ? kind.slice(0, 30).replace(/[^A-Za-z ]/g, "") : "unknown";
+  console.info(`ses notice accepted: ${type}${kind === "Delivery" ? (matched ? `, matched ${matched}` : ", no waiting test or OSF email matched") : ""}`);
   return { status: 200, body: { ok: true } };
 }
 

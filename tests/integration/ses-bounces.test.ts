@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { generateKeyPairSync, createSign } from "node:crypto";
 import { db } from "@/lib/db";
 import { resetData } from "../helpers";
@@ -119,5 +119,28 @@ describe("SES bounces and complaints through SNS (DC-157, OQ-111)", () => {
     await hook(sns({ notificationType: "Delivery", mail: { messageId: "ses-osf-b" } }));
     expect(await st("b")).toBe("BOUNCED"); // a later Delivery does not undo a bounce
     await db.osfEmail.deleteMany();
+  });
+
+  it("SNB-LOG every refused SES notice leaves one log line with the reason, never the topic, the address or the message; an accepted notice leaves one line with its type and how many emails it matched", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    try {
+      const ok = sns(bounce("ses-msg-1", "s1@example.test"));
+      await handleSesHook({ rawBody: ok, topicArn: undefined, fetch: fetchCert });
+      await hook(sns(bounce("ses-msg-1", "s1@example.test"), { TopicArn: "arn:aws:sns:ap-south-1:999999999999:other" }));
+      await hook(sns(bounce("ses-msg-1", "s1@example.test"), { Signature: Buffer.from("nope").toString("base64") }));
+      await hook("not json");
+      expect(warn.mock.calls.map((c) => c.join(" "))).toEqual([
+        "ses notice refused (503): SES_SNS_TOPIC_ARN is not set",
+        "ses notice refused (403): the notice is from another topic than SES_SNS_TOPIC_ARN",
+        "ses notice refused (401): the signature did not check out",
+        "ses notice refused (400): the body is not JSON",
+      ]);
+      await hook(sns(bounce("ses-msg-1", "s1@example.test")));
+      await hook(sns({ notificationType: "Delivery", mail: { messageId: "nobody-has-this" } }));
+      expect(info.mock.calls.map((c) => c.join(" "))).toEqual(["ses notice accepted: Bounce", "ses notice accepted: Delivery, no waiting test or OSF email matched"]);
+      const all = [...warn.mock.calls, ...info.mock.calls].join(" ");
+      for (const secret of ["123456789012", "999999999999", "s1@example.test", "ses-msg-1"]) expect(all).not.toContain(secret);
+    } finally { warn.mockRestore(); info.mockRestore(); }
   });
 });
