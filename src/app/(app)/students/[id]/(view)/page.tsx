@@ -4,7 +4,9 @@ import { masterOptions } from "@/server/masters";
 import { requirePageAdmin } from "@/server/page-auth";
 import { getStudentProfile, isStudentCode } from "@/server/student-admin";
 import { headers } from "next/headers";
+import { getStudentActivityByEmail } from "@/server/student-activity";
 import { ProfileActions } from "../profile-actions";
+import { EventActivity } from "./event-activity";
 
 export const metadata = { title: "Student" };
 
@@ -29,6 +31,7 @@ export default async function StudentProfilePage({ params }: { params: Promise<{
   if (!isStudentCode(id)) redirect(`/students/${s.code}`);
   const o = await masterOptions([s.degreeId, s.departmentId, s.statusId]);
   const tone = TONE[s.statusColor ?? ""] ?? "one-badge-muted";
+  const activity = await getStudentActivityByEmail(s.signInEmail ?? s.email, me);
   return (
     <div className="stp">
       <section className="stp-card stp-head">
@@ -73,6 +76,8 @@ export default async function StudentProfilePage({ params }: { params: Promise<{
           <Row k="Passport ID">{s.passportId ? <span className="sl-code">{s.passportId}</span> : dash}</Row><Row k="Passport status">{s.passportStatus ?? dash}</Row>
         </Card>
       </div>
+      <div className="stp-gap" />
+      <EventActivity activity={activity} />
       <div className="stp-gap" />
       <Card title="Activity">
         {s.activity.map((a, i) => <Row key={i} k={a.date}>{a.text}</Row>)}

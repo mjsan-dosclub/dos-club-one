@@ -48,3 +48,12 @@ export async function getStudentActivity(studentId: number, actor: SessionAdmin)
     events, summary,
   };
 }
+
+/** The same activity for a chapter or B2C member, found by their verified sign-in email (any letter case). Null when they have never registered for a session. */
+export async function getStudentActivityByEmail(email: string, actor: SessionAdmin) {
+  if (actor.role !== "SUPER_ADMIN") throw new HttpError(403, "Only a Super Admin can open contact profiles");
+  const e = email.trim();
+  if (!e) return null;
+  const s = await db.osfStudents.findFirst({ where: { email: { equals: e, mode: "insensitive" } }, select: { id: true } });
+  return s ? getStudentActivity(s.id, actor) : null;
+}

@@ -2133,3 +2133,10 @@ p.bl-sub { margin-top: 6px; }
 .em-text summary { cursor: pointer; font-size: 13.5px; }
 .em-text pre { white-space: pre-wrap; background: var(--surface); border: 1px solid var(--one-border); border-radius: 12px; padding: 14px; font-family: var(--font-code); font-size: 12.5px; margin-top: 8px; }
 @media (max-width: 900px) { .em-row { grid-template-columns: 1fr; } .em-meta { grid-template-columns: 1fr; } }
+
+/* Event activity card on the student page (board 32 content in the board 103 card style). */
+.stp-ev-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: 4px; }
+.stp-ev-num { display: block; font-size: 28px; letter-spacing: -0.02em; }
+.stp-ev-row .stp-v { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.stp-ev-sub { color: var(--text-muted); font-size: 12.5px; }
+.stp-ev-note { margin: 10px 0; color: var(--text-muted); font-size: 12.5px; line-height: 1.5; }

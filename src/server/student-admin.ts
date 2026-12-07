@@ -73,7 +73,7 @@ export async function getStudentProfile(code: string, actor: SessionAdmin, meta:
   if (f.lastAttended) activity.unshift({ date: dmy(`${f.lastAttended}T00:00:00Z`)!, text: "Last attended a session" });
   await logView(actor, s.id, meta, "profile");
   return {
-    id: s.id, code: s.studentCode, name: s.fullName, email: s.email, phone: s.phone, version: s.version,
+    id: s.id, code: s.studentCode, name: s.fullName, email: s.email, signInEmail: m?.email ?? null, phone: s.phone, version: s.version,
     status: s.status.name, statusColor: s.status.color, statusId: s.statusId,
     chapterId: s.chapter.id, chapter: s.chapter.name,
     departmentId: s.departmentId, department: s.department.name, degreeId: s.degreeId, degree: s.degree.name,

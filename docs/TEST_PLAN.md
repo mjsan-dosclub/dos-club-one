@@ -529,6 +529,7 @@
 | DSC-34 | Chapter renewals list (board 97) | Computed styles at 1280px: header, search, filter chips, table, status pills, notice ticks, bounced banner; empty state; CSV export. | E |
 | DSC-35 | Renewal actions (board 98) | Computed styles at 1280px for the four cards; a missing reference is refused; suspend with a reason; a good renewal flips Grace to Active and shows the flash. | E |
 | DSC-36 | College Subscription (board 96) | Computed styles at 1280px for the stepper, choose card, filters, table, summary and warning; Confirm waits for exactly the seat count; Save my choice; Confirm shows Renewed; Waiting when nothing is recorded. | E |
+| DSC-37 | Event activity card on the student page | Shows the member's sessions with minutes, attendance and admin adjustments (found by sign-in email in any letter case), the counts, the board 32 note and the empty state; shot docs/shots/student-event-activity-built.png | E |
 | DSC-34 | Billing (board 99) | Computed styles at 1280px; Billing tab only for own members and the page sends college members Home; not-open card; history; receipt downloads for a paid row. | E |
 | REN-01 | Renewal tier | Passing year after this calendar year is studying; this year or last is under 1 year; earlier is over 1 year (DC-165 examples). | U |
 | REN-02 | Renewal tier, calendar | The cut-off moves on 1 January (IST), never on an academic or financial year. | U |

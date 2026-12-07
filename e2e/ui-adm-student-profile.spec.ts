@@ -76,7 +76,7 @@ test("ADM-STU-03 full profile matches board 103 B and is logged", async ({ page,
   expect.soft(await style(page, ".stp-actions", ["margin-top", "column-gap", "flex-wrap"])).toEqual({ "margin-top": "14px", "column-gap": "10px", "flex-wrap": "wrap" });
   expect.soft(await style(page, ".stp-actions .one-btn", ["height", "background-color", "color", ...Object.keys(BTN)], 0)).toEqual({ height: "41px", "background-color": GREEN, color: WHITE, ...BTN });
   expect.soft(await style(page, ".stp-actions .one-btn", ["background-color", "color", "border-top-color"], 1)).toEqual({ "background-color": WHITE, color: INK, "border-top-color": BORDER });
-  await expect(page.locator(".stp-card-t")).toHaveText(["Profile", "Membership", "Attendance and certificates", "Skills and Passport", "Activity"]);
+  await expect(page.locator(".stp-card-t")).toHaveText(["Profile", "Membership", "Attendance and certificates", "Skills and Passport", "Event activity", "Activity"]);
   expect.soft(await style(page, ".stp-grid", ["column-gap", "align-items"])).toEqual({ "column-gap": "22px", "align-items": "start" });
   expect.soft(await style(page, ".stp-gap", ["height"])).toEqual({ height: "18px" });
   expect.soft(await style(page, ".stp-grid .stp-card", ["padding-top", "border-radius", "box-shadow"])).toEqual({ "padding-top": "24px", "border-radius": "18px", "box-shadow": SHADOW });
@@ -157,8 +157,8 @@ test("ADM-STU-04 actions: edit, status, deactivate and undo, recycle bin", async
   await page.getByRole("button", { name: "Reactivate sign-in" }).click();
   await expect(page.locator(".stp-row", { hasText: "Sign-in account" }).locator(".stp-v")).toHaveText("Active");
   // every action is in the activity list
-  await expect(page.locator(".stp-card", { hasText: "Activity" })).toContainText("Details edited by Super Admin");
-  await expect(page.locator(".stp-card", { hasText: "Activity" })).toContainText("Sign-in deactivated");
+  await expect(page.locator(".stp-card", { has: page.getByText("Activity", { exact: true }) })).toContainText("Details edited by Super Admin");
+  await expect(page.locator(".stp-card", { has: page.getByText("Activity", { exact: true }) })).toContainText("Sign-in deactivated");
   // Move to Recycle bin
   await page.getByRole("button", { name: "Move to Recycle bin" }).click();
   const rb = page.getByRole("dialog");
