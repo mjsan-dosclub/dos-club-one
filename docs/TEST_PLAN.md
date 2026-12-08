@@ -606,3 +606,4 @@
 | SNB-OSF | SES notices for OSF email | Delivery, bounce and complaint notices set DELIVERED, BOUNCED and COMPLAINED on email asked for by the OSF site; a later Delivery does not undo a bounce. | I |
 | OEM-08 | Unsubscribe page | GET shows a button and changes nothing; only a POST with a valid token unsubscribes; a bad link says so. | I |
 | SNB-LOG | SES notice log lines | A refused SES notice (not set, other topic, bad signature, bad body) logs one line with its reason and no topic, address or message; an accepted notice logs its type and whether it matched a test or OSF email. | I |
+| SKL01 | Skills error state | Plain message and Try again, never the server error text | U |
