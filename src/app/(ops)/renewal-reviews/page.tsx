@@ -72,7 +72,7 @@ export default async function RenewalReviewsPage({ searchParams }: { searchParam
             <div className="rv-card rv-panel">
               <div className="rv-panel-title">{open.status === "UNDER_REVIEW" ? "Review" : "Student"} {open.name}</div>
               <div className="rv-sub">{open.email} &middot; {open.chapter}</div>
-              <Image className="rv-img" src={`/renewal-reviews/${open.id}/card`} alt={`Student ID card of ${open.name}`} width={400} height={170} unoptimized />
+              {open.cardKept ? <Image className="rv-img" src={`/renewal-reviews/${open.id}/card`} alt={`Student ID card of ${open.name}`} width={400} height={170} unoptimized /> : <div className="rv-img rv-gone">The ID card was deleted when the membership expired.</div>}
               <div className="rv-line"><span>Claim</span><span>{open.degreeLevel}</span></div>
               <div className="rv-line"><span>Name on profile</span><span>{open.name}</span></div>
               <div className="rv-line"><span>Sent</span><span>{dayYear(open.submittedAt)}</span></div>

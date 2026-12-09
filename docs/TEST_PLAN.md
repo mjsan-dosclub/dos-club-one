@@ -476,6 +476,8 @@
 | SUP-07 | Delete a test record | Super Admin only; one record, with confirmation; logged (`email.test.delete`); unknown is 404; the blocked list is not touched. | I |
 | REN-32 | Renewal email to the college admin | Recorded renewal emails the admin and the extra address: plain notice when students fit, choose-students notice (with Subscription link and student count) when seats are fewer; failed send does not undo the renewal; no address, no email. | I |
 | REN-33 | Payment failed email | A renewal reported not paid emails the student once with a link to /renew; paid or cancelled sends nothing; a failed send keeps the NOT_PAID result. | I |
+| REN-34 | ID card retention | The daily job deletes the card bytes once the membership and its 7 days of grace are over; the claim row and decision stay; in term, in grace or not started it is kept; safe to repeat. | I |
+| REN-35 | ID card kept across a renewal | A paid renewal moves the last day on, so the card is kept until the new term ends. | I |
 | CRI30 | Certificate issued email | Each student issued a certificate is emailed once (link to Certificates, verify address); a repeat issue sends nothing; a failed send does not stop the issue. | I |
 | CRI31 | Certificate email guard | Test event, or off the live site, emails only addresses on the test list. | I |
 | JOIN-01 | Joining webhook guards | No secret 503; bad or missing signature 401; bad body 400; nothing created, nothing sent. | I |

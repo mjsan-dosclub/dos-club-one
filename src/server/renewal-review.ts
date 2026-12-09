@@ -15,13 +15,13 @@ const requireSuper = (a: SessionAdmin) => {
   if (a.role !== "SUPER_ADMIN") throw new HttpError(403, "Only a Super Admin can review ID cards");
 };
 
-export type ReviewRow = { id: string; name: string; email: string; chapter: string; degreeLevel: string; status: "UNDER_REVIEW" | "APPROVED" | "NOT_APPROVED"; reason: string | null; submittedAt: Date; reviewedAt: Date | null };
+export type ReviewRow = { id: string; name: string; email: string; chapter: string; degreeLevel: string; status: "UNDER_REVIEW" | "APPROVED" | "NOT_APPROVED"; reason: string | null; submittedAt: Date; reviewedAt: Date | null; cardKept: boolean };
 const CHAPTER_COMMON = "DOS Club (common chapter)";
 
-const toRow = (c: { id: string; degreeLevel: string; status: ReviewRow["status"]; reason: string | null; submittedAt: Date; reviewedAt: Date | null; member: { name: string; email: string; chapter: { name: string } | null } }): ReviewRow => ({
-  id: c.id, name: c.member.name, email: c.member.email, chapter: c.member.chapter?.name ?? CHAPTER_COMMON, degreeLevel: c.degreeLevel, status: c.status, reason: c.reason, submittedAt: c.submittedAt, reviewedAt: c.reviewedAt,
+const toRow = (c: { id: string; degreeLevel: string; status: ReviewRow["status"]; reason: string | null; submittedAt: Date; reviewedAt: Date | null; data: { claimId: string } | null; member: { name: string; email: string; chapter: { name: string } | null } }): ReviewRow => ({
+  id: c.id, name: c.member.name, email: c.member.email, chapter: c.member.chapter?.name ?? CHAPTER_COMMON, degreeLevel: c.degreeLevel, status: c.status, reason: c.reason, submittedAt: c.submittedAt, reviewedAt: c.reviewedAt, cardKept: c.data !== null,
 });
-const INCLUDE = { member: { select: { name: true, email: true, chapter: { select: { name: true } } } } } as const;
+const INCLUDE = { data: { select: { claimId: true } }, member: { select: { name: true, email: true, chapter: { select: { name: true } } } } } as const;
 
 export async function listReviews(actor: SessionAdmin, rawQuery: unknown) {
   requireSuper(actor);
