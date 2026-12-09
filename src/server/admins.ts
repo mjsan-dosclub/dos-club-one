@@ -57,7 +57,7 @@ export async function updateAdmin(id: string, raw: unknown, actor: SessionAdmin,
   const d = updateAdminSchema.parse(raw);
   const before = await db.adminUser.findUnique({ where: { id } });
   if (!before) throw new HttpError(404, "Admin not found");
-  if (id === actor.id && (d.role && d.role !== before.role || d.isActive === false)) throw new HttpError(400, "You can't change your own role or deactivate yourself");
+  // DC-250: a Super Admin may change their own role or deactivate themselves; the last active Super Admin is still protected below.
   if (before.role === "SUPER_ADMIN" && ((d.role && d.role !== "SUPER_ADMIN") || d.isActive === false)) await assertOtherSuperAdmin(id);
   await db.$transaction(async (tx) => {
     await tx.adminUser.update({ where: { id }, data: d });

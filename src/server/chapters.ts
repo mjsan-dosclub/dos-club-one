@@ -190,20 +190,19 @@ export async function reactivateChapter(id: string, actor: SessionAdmin, meta: M
   });
 }
 
-/** Delete into the Recycle bin: only a chapter with no active or invited students; its college admin is deactivated until restored. Never permanent from the app. */
+/** Delete into the Recycle bin (soft delete, DC-250: students may remain); its college admin is deactivated until restored. Never permanent from the app. */
 export async function deleteChapter(id: string, actor: SessionAdmin, meta: Meta) {
   requireSuperAdmin(actor);
   const c = await collegeChapter(id);
+  // DC-250: a Super Admin may delete a chapter that still has students. It goes to the Recycle bin (soft delete); the members and student records stay as they are and are counted in the audit entry.
   const inUse = await db.member.count({ where: { chapterId: c.id, status: { not: "DEACTIVATED" } } });
-  if (inUse > 0) throw new HttpError(409, `This chapter still has ${inUse} student${inUse === 1 ? "" : "s"}. Remove or revoke them first.`);
-  const mapped = await db.student.count({ where: { chapterId: c.id } }); // DC-146 (OQ-93): students mapped to it, soft-deleted included
-  if (mapped > 0) throw new HttpError(409, `${mapped} student record${mapped === 1 ? " is" : "s are"} mapped to this chapter, so it cannot be deleted.`);
+  const mapped = await db.student.count({ where: { chapterId: c.id } });
   await db.$transaction(async (tx) => {
     await tx.chapter.update({ where: { id }, data: { deletedAt: new Date() } });
     const admins = await tx.chapterAdmin.findMany({ where: { chapterId: id }, select: { adminUserId: true } });
     await tx.adminUser.updateMany({ where: { id: { in: admins.map((a) => a.adminUserId) } }, data: { isActive: false } });
     await tx.session.deleteMany({ where: { adminId: { in: admins.map((a) => a.adminUserId) } } });
-    await audit(tx, { actorId: actor.id, action: "chapter.delete", entity: "chapter", entityId: id, before: { name: c.name }, ip: meta.ip, userAgent: meta.userAgent });
+    await audit(tx, { actorId: actor.id, action: "chapter.delete", entity: "chapter", entityId: id, before: { name: c.name, studentsInUse: inUse, studentRecords: mapped }, ip: meta.ip, userAgent: meta.userAgent });
   });
 }
 

@@ -619,3 +619,4 @@
 | PRO08 | Year order error shown with other errors | Start year not before passing-out year is reported even when degree, department or consent are also missing, on both forms | I |
 | RST01 | Reset registration | Super Admin and Admin can; Viewer and a not-registered member are refused; record and answers kept; audit row; email sent | I |
 | RST02 | Refill after reset | A failed email does not undo it; refilling updates the same student record and registers again | I |
+| ASC01 | Super Admin changes own account | Own role or deactivation allowed while another active Super Admin exists; the last one protected | I |
