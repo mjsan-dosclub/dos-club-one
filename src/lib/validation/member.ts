@@ -14,7 +14,7 @@ const masterId = z.string().trim().min(1, "Select one").max(64);
 const startYear = z.number({ message: "Enter the year you started your course" }).int("Enter a 4-digit year");
 const endYear = z.number({ message: "Enter your passing-out year" }).int("Enter a 4-digit year");
 const yearChecks = (v: { courseStartYear: number; passOutYear: number }, ctx: z.RefinementCtx) => {
-  if (v.passOutYear < v.courseStartYear) ctx.addIssue({ code: "custom", path: ["passOutYear"], message: "Passing-out year cannot be before the start year" });
+  if (v.passOutYear <= v.courseStartYear) ctx.addIssue({ code: "custom", path: ["courseStartYear"], message: "Start year must be before the passing-out year" });
 };
 
 /**
@@ -34,7 +34,7 @@ export function checkYears(v: { courseStartYear: number; passOutYear: number }, 
     if (v.courseStartYear < min || v.courseStartYear > max) errors.courseStartYear = `Enter a year between ${min} and ${max}`;
     if (v.passOutYear < min || v.passOutYear > max) errors.passOutYear = `Enter a year between ${min} and ${max}`;
   }
-  if (!errors.passOutYear && v.passOutYear < v.courseStartYear) errors.passOutYear = "Passing-out year cannot be before the start year";
+  if (!errors.passOutYear && !errors.courseStartYear && v.passOutYear <= v.courseStartYear) errors.courseStartYear = "Start year must be before the passing-out year";
   return errors;
 }
 
