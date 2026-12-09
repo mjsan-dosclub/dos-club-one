@@ -415,6 +415,8 @@ textarea.one-input { min-height: 0; padding: 10px 14px; line-height: 1.4; }
 .m-skills .glass, .m-skills .glass-strong { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; border: 1px solid var(--one-border); border-radius: 18px; box-shadow: var(--one-shadow-card); }
 .m-skills .card { padding: 24px; }
 .m-skills .hint { color: var(--text-muted); font-size: 13px; }
+.m-skills .meter { height: 8px; background: var(--one-chip); } /* boards 44, 46, 47: 8px bar, green to blue fill */
+.m-skills .meter > span { background: var(--one-gradient); }
 .m-skills .page-title { font-size: 22px; letter-spacing: -0.02em; font-weight: 600; }
 .m-skills .btn { min-height: var(--ctl-h); padding: 0 20px; border-radius: 999px; font-family: var(--font-code); font-size: 11.5px; font-weight: 500; letter-spacing: 0.03em; box-shadow: none; }
 .m-skills .btn-primary { background: var(--dos-primary-dark); border-color: var(--dos-primary-dark); color: var(--surface); }
