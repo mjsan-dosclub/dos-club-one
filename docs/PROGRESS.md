@@ -341,3 +341,4 @@
 - Reset email wording approved (OQ-232 part 2).
 - Edit chapter: Super Admin can lower seats, move a started chapter's start date and change the college admin email (DC-249, CH29 CH30 CH32); other modules still to be listed (OQ-233).
 - Locks lifted for Super Admin (DC-250): event test status, own role/deactivation, chapter delete with students; one active Super Admin still required; EVT14 CH33 CH36 ASC01.
+- Owner confirmed Edit chapter help lines (OQ-233), Reset button visible to Super Admin, Touchmark account deactivated; Admin-role button placement still open (OQ-232).
