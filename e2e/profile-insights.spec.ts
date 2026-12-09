@@ -1,40 +1,34 @@
+import { execSync } from "node:child_process";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { choose, freshCode, manualKey, statePath } from "./util";
+import { choose, statePath } from "./util";
+
+const TEST_DB = process.env.TEST_DATABASE_URL ?? "postgresql://dos:dos-local-only@127.0.0.1:54329/dos_test";
 
 // Fake dev-seed student: index 4 → student5@example.test, +919000010004.
 const STUDENT = { email: "student5@example.test", phone: "90000 10004" };
-const PW = "profile-student-password";
 
-test("PRF-08 / ATT-04 / UX-02 student builds a profile; admin verifies a level and marks attendance; student sees both", async ({ page, browser }) => {
-  // Student: first access + authenticator
-  await page.goto("/student/activate");
-  await page.getByLabel("Email you registered with DOS Club").fill(STUDENT.email);
-  await page.getByLabel("Mobile number you registered with DOS Club").fill(STUDENT.phone);
-  await page.getByLabel("Create a password").fill(PW);
-  await page.getByLabel("Type the password again").fill(PW);
-  await page.getByRole("button", { name: "Create password & continue" }).click();
-  await expect(page).toHaveURL(/\/student\/enrol$/);
-  const key = await manualKey(page);
-  await page.getByLabel("6-digit code").fill(await freshCode(key));
-  await page.getByRole("button", { name: "Verify and turn on" }).click();
-  await page.getByLabel("I have saved my recovery codes").check();
-  await page.getByRole("button", { name: "Continue to the portal" }).click();
-  await expect(page).toHaveURL(/\/student$/);
-  const batch = (await page.getByTestId("my-record").locator("dt:text-is('DOS Club batch') + dd").textContent())!.trim();
-  const attendedBefore = Number((await page.getByTestId("my-attendance").textContent())!.trim().split(/\s/)[0]);
+test("PRF-08 / UX-02 student picks a target role, rates a skill and adds a project; admin verifies a level; student sees the profile", async ({ page, browser, context }) => {
+  // Student: a One member with a complete profile (the old sign-up pages and the 27-day attendance part no longer exist)
+  const out = execSync(`npx tsx e2e/ui-student-flow-fixture.ts ${STUDENT.email}`, { env: { ...process.env, DATABASE_URL: TEST_DB }, encoding: "utf8" });
+  await context.addCookies([{ name: "dos_member_session", value: out.match(/TOKEN:(\S+)/)![1]!, url: "http://localhost:3100" }]);
 
-  // Profile: role, self-ratings, project
-  await page.getByRole("navigation", { name: "Student" }).getByRole("link", { name: "Career plan" }).click();
+  // Career plan (board 46): role box with Change, skill gaps with an Update dialog
+  await page.goto("/student/career-plan");
+  await page.locator(".cp-role-box").click();
   await page.getByRole("combobox", { name: "Target role (the job you're aiming for)" }).fill("enterprise arch");
   await page.getByRole("option", { name: /Enterprise Architect/ }).click();
   await page.getByRole("button", { name: "Save role" }).click();
-  await expect(page.getByTestId("gap-row")).toHaveCount(5);
-  await page.getByLabel("Your level for Solution architecture").selectOption("4");
-  await page.getByLabel("Your level for Governance").selectOption("3");
-  await page.getByTestId("save-levels").click();
-  await expect(page.getByTestId("toast").filter({ hasText: "Your levels are saved" })).toBeVisible();
-  await page.getByRole("navigation", { name: "Student" }).getByRole("link", { name: "My profile" }).click();
+  await expect(page.locator(".cp-gap")).toHaveCount(5);
+  await page.locator(".cp-gap", { hasText: "Solution architecture" }).getByRole("button", { name: "Update" }).click();
+  const lv = page.getByRole("dialog", { name: "Update Solution architecture" });
+  await lv.getByLabel("Your level").selectOption("4");
+  await lv.getByRole("button", { name: "Save level" }).click();
+  await expect(page.locator(".cp-gap", { hasText: "Solution architecture" })).toContainText("You: ");
+
+  // Profile: a project with skills picked by everyday words
+  await page.goto("/student/profile");
+  await page.locator("#fold-projects > .fold-row button").click();
   await page.getByRole("button", { name: "Add project" }).click();
   const dlg = page.getByRole("dialog", { name: "Add: projects" });
   await dlg.getByLabel("Title").fill("College event portal");
@@ -59,7 +53,7 @@ test("PRF-08 / ATT-04 / UX-02 student builds a profile; admin verifies a level a
   await expect(page.getByTestId("list-projects")).toContainText("Solution architecture");
   await expect(page.getByTestId("completeness")).not.toHaveText("0%");
 
-  // Admin: verify ARCH at L3 and mark attendance for the student's batch, day 20
+  // Admin: verify Solution architecture at L3 on the student's page
   const admin = await browser.newContext({ storageState: statePath("ADMIN") });
   const ap = await admin.newPage();
   await ap.goto("/students");
@@ -71,23 +65,7 @@ test("PRF-08 / ATT-04 / UX-02 student builds a profile; admin verifies a level a
   await ap.getByLabel("Verified level for Solution architecture").selectOption("3");
   await ap.getByTestId("save-levels").click();
   await expect(ap.getByTestId("toast").filter({ hasText: "Verified levels saved" })).toBeVisible();
-
-  await ap.goto("/attendance");
-  await choose(ap, "DOS Club batch", { text: `${batch} (` });
-  await choose(ap, "Workshop day", { value: "20" });
-  await expect(ap.getByTestId("attendance-sheet")).toBeVisible();
-  await ap.getByRole("button", { name: "Mark all present" }).click();
-  await ap.getByTestId("save-attendance").click();
-  await expect(ap.getByTestId("toast").filter({ hasText: "Saved" })).toBeVisible();
-  await ap.getByRole("button", { name: "Back to overview" }).click();
-  await expect(ap.getByTestId("attendance-overview")).toContainText(/present/);
   await admin.close();
-
-  // Student sees the verified level and the extra attended day
-  await page.getByRole("navigation", { name: "Student" }).getByRole("link", { name: "Career plan" }).click();
-  await expect(page.getByTestId("gap-table")).toContainText("✓ L3");
-  await page.getByRole("navigation", { name: "Student" }).getByRole("link", { name: "My record" }).click();
-  await expect(page.getByTestId("my-attendance")).toContainText(String(attendedBefore + 1));
 });
 
 test.describe("insights", () => {

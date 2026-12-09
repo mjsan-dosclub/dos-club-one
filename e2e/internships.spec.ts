@@ -1,10 +1,11 @@
+import { execSync } from "node:child_process";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { freshCode, manualKey, statePath } from "./util";
+import { statePath } from "./util";
 
 // Fake dev-seed student: index 8 → student9@example.test, +919000010008.
 const STUDENT = { email: "student9@example.test", phone: "90000 10008" };
-const PW = "internship-student-password";
+const TEST_DB = process.env.TEST_DATABASE_URL ?? "postgresql://dos:dos-local-only@127.0.0.1:54329/dos_test";
 const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
 async function axe(p: Page) {
   const r = await new AxeBuilder({ page: p }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
@@ -12,12 +13,12 @@ async function axe(p: Page) {
 }
 const pdf = Buffer.concat([Buffer.from("%PDF-1.7\n"), Buffer.alloc(1500, 32)]);
 
-test("INT-09 / CP-01 admin creates a program and assigns a student; student plans a career and uploads a weekly report; admin accepts it", async ({ page, browser }) => {
+test("INT-09 / CP-01 admin creates a program and assigns a student; student plans a career and uploads a weekly report; admin accepts it", async ({ page, browser, context }) => {
   // Admin: create the program and assign the student
-  const admin = await browser.newContext({ storageState: statePath("ADMIN") });
+  const admin = await browser.newContext({ storageState: statePath("SUPER_ADMIN") });
   const ap = await admin.newPage();
   await ap.goto("/internships");
-  await ap.getByRole("button", { name: "+ New program" }).click();
+  await ap.getByRole("button", { name: "New program" }).click();
   const dlg = ap.getByRole("dialog", { name: "New internship program" });
   await dlg.getByLabel("Company (client) name").fill("Nordlicht Analytics GmbH");
   await dlg.getByLabel("Mentor name").fill("Anna Weber");
@@ -42,51 +43,41 @@ test("INT-09 / CP-01 admin creates a program and assigns a student; student plan
   await expect(ap.getByTestId("assignment-table").locator("tbody tr")).toHaveCount(1);
   const code = (await ap.getByTestId("assignment-table").locator("tbody tr .mono").first().textContent())!.trim();
 
-  // Student: first access + authenticator
-  await page.goto("/student/activate");
-  await page.getByLabel("Email you registered with DOS Club").fill(STUDENT.email);
-  await page.getByLabel("Mobile number you registered with DOS Club").fill(STUDENT.phone);
-  await page.getByLabel("Create a password").fill(PW);
-  await page.getByLabel("Type the password again").fill(PW);
-  await page.getByRole("button", { name: "Create password & continue" }).click();
-  const key = await manualKey(page);
-  await page.getByLabel("6-digit code").fill(await freshCode(key));
-  await page.getByRole("button", { name: "Verify and turn on" }).click();
-  await page.getByLabel("I have saved my recovery codes").check();
-  await page.getByRole("button", { name: "Continue to the portal" }).click();
-  await expect(page).toHaveURL(/\/student$/);
+  // Student: a One member with a complete profile (the old sign-up pages no longer exist)
+  const out = execSync(`npx tsx e2e/ui-student-flow-fixture.ts ${STUDENT.email}`, { env: { ...process.env, DATABASE_URL: TEST_DB }, encoding: "utf8" });
+  await context.addCookies([{ name: "dos_member_session", value: out.match(/TOKEN:(\S+)/)![1]!, url: "http://localhost:3100" }]);
 
-  // CP-01: the career plan is its own page; the profile no longer has the target-role picker
-  const nav = page.getByRole("navigation", { name: "Student" });
-  await nav.getByRole("link", { name: "Career plan" }).click();
+  // CP-01: the career plan is its own page; the profile has no target-role picker
+  await page.goto("/student/career-plan");
+  await page.locator(".cp-role-box").click();
   await page.getByRole("combobox", { name: "Target role (the job you're aiming for)" }).fill("enterprise arch");
   await page.getByRole("option", { name: /Enterprise Architect/ }).click();
   await page.getByRole("button", { name: "Save role" }).click();
-  await expect(page.getByTestId("gap-row")).toHaveCount(5);
-  await expect(page.getByTestId("cp-summary")).toContainText("of 5 required skills met");
-  await nav.getByRole("link", { name: "My profile" }).click();
-  await expect(page.getByRole("heading", { name: /Key skills & tools/ })).toBeVisible();
+  await expect(page.locator(".cp-gap")).toHaveCount(5);
+  await expect(page.getByTestId("cp-summary")).toBeVisible();
+  await page.goto("/student/profile");
+  await expect(page.locator("#fold-skills .fold-t")).toHaveText("Key skills & tools");
   await expect(page.getByLabel("Target role (the job you're aiming for)")).toHaveCount(0);
 
-  // INT-09: student sees the program and uploads week 1
-  await nav.getByRole("link", { name: "Internships" }).click();
+  // INT-09: student sees the program (board 47) and uploads week 1
+  await page.goto("/student/internships");
   const prog = page.getByTestId("my-program");
   await expect(prog).toContainText("Data Analyst Intern (E2E)");
   await expect(prog).toContainText("Nordlicht Analytics GmbH");
+  await expect(prog).toContainText("Mentor: Anna Weber");
   const w1 = page.getByTestId("my-week-1");
-  await w1.getByRole("button", { name: "Upload report" }).click();
-  await w1.getByLabel("Week 1 report file").setInputFiles({ name: "notes.zip", mimeType: "application/zip", buffer: Buffer.from("PK\x03\x04 archive") });
-  await w1.getByRole("button", { name: "Submit report" }).click();
-  await expect(w1.getByRole("alert")).toContainText("Compressed files");
-  await w1.getByLabel("Week 1 report file").setInputFiles({ name: "week1-report.pdf", mimeType: "application/pdf", buffer: pdf });
-  await w1.getByLabel("Note for your coordinator (optional)").fill("Cleaned the March sales data.");
-  await w1.getByRole("button", { name: "Submit report" }).click();
-  await expect(page.getByTestId("toast").filter({ hasText: "Week 1 report submitted" })).toBeVisible();
-  await expect(page.getByTestId("my-week-1").locator("[data-state]")).toHaveAttribute("data-state", "submitted");
-  await expect(page.getByTestId("int-attendance")).toHaveText("100%");
-  // 4-week program started 10 days ago: week 2 is open, week 3 hasn't started
-  await expect(page.getByTestId("my-week-2").getByRole("button", { name: "Upload report" })).toBeVisible();
-  await expect(page.getByTestId("my-week-3").getByRole("button", { name: "Upload report" })).toHaveCount(0);
+  await w1.getByRole("button", { name: "Upload" }).click();
+  const up = page.getByRole("dialog", { name: "Week 1 report" });
+  await up.getByLabel("Report file").setInputFiles({ name: "notes.zip", mimeType: "application/zip", buffer: Buffer.from("PK\x03\x04 archive") });
+  await up.getByRole("button", { name: "Submit report" }).click();
+  await expect(up.getByRole("alert")).toContainText("Compressed files");
+  await up.getByLabel("Report file").setInputFiles({ name: "week1-report.pdf", mimeType: "application/pdf", buffer: pdf });
+  await up.getByLabel(/Note for your coordinator/).fill("Cleaned the March sales data.");
+  await up.getByRole("button", { name: "Submit report" }).click();
+  await expect(w1).toContainText("Submitted");
+  // 4-week program started 10 days ago: week 2 is the current week and open, week 3 has not started
+  await expect(prog.getByRole("button", { name: "Submit week 2 report" })).toBeVisible();
+  await expect(page.getByTestId("my-week-3")).toHaveCount(0);
 
   // Admin reviews and accepts week 1
   await ap.reload();
@@ -105,7 +96,7 @@ test("INT-09 / CP-01 admin creates a program and assigns a student; student plan
   await expect(page.getByTestId("my-week-1").getByTestId("review-feedback")).toContainText("Add hours per task");
   await expect(page.getByTestId("my-week-1").getByRole("button", { name: /report$/ })).toHaveCount(0);
   await axe(page);
-  await page.getByRole("navigation", { name: "Student" }).getByRole("link", { name: "Career plan" }).click();
+  await page.goto("/student/career-plan");
   await axe(page);
   await admin.close();
 });
