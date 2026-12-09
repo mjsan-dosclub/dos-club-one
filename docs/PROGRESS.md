@@ -346,3 +346,4 @@
 - Owner answered the open rules (DC-254); boards 1 and 2 updated on the canvas. New open items in OQ-235. Nothing built.
 - Badge icons added to canvas board 1 (DC-256). Open: OQ-236 badge rules.
 - Badge rules for streak, Curious Mind and Lead Ambassador decided (DC-257); canvas board 1 updated.
+- Friday progress, phase 1 (DC-254, DC-257): pure rules in src/lib/friday-progress.ts, per-student read model src/server/friday-progress.ts, GET /api/student/me/progress (404 unless ONE_FF_FRIDAYS=on). Tests FRD-01..08, FRG-01..06. Not built yet: the My progress page (canvas board 1), XP from onboarding, badges, leaderboards.

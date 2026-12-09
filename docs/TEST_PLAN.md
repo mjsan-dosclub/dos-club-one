@@ -620,3 +620,17 @@
 | RST01 | Reset registration | Super Admin and Admin can; Viewer and a not-registered member are refused; record and answers kept; audit row; email sent | I |
 | RST02 | Refill after reset | A failed email does not undo it; refilling updates the same student record and registers again | I |
 | ASC01 | Super Admin changes own account | Own role or deactivation allowed while another active Super Admin exists; the last one protected | I |
+| FRD-01 | Qualified rule | 40:00 qualifies, 39:59 does not, a revoked certificate does not | U |
+| FRD-02 | Nothing held yet | No rates (null, not 0), no streak, no engagement | U |
+| FRD-03 | 20 held example | 16 qualified, 2 partial, 2 missed: 90% attended, 80% qualified, streak 3, longest 4 | U |
+| FRD-04 | Upcoming Fridays | Never missed, never break a streak; a held miss does | U |
+| FRD-05 | Engagement | 100 x (0.6 qualified + 0.2 attended + 0.2 duration) over the last 12 held; provisional under 4 | U |
+| FRD-06 | Duration cap | Time beyond the session length is capped; the average counts attended sessions only | U |
+| FRD-07 | Order | The result does not depend on the order the sessions arrive in | U |
+| FRD-08 | XP and level | 50 XP per qualified Friday, level = 1 + XP / 500, next step shown | U |
+| FRG-01 | Student's own window | Sessions before the chapter start, after its end, test and archived ones are left out | I |
+| FRG-02 | Qualified, attended, missed | 40:00 qualifies, 39:59 attends only, a revoked certificate stops qualifying, missed and upcoming told apart | I |
+| FRG-03 | 52 Friday grid | Always 52 entries, padded with upcoming | I |
+| FRG-04 | Never registered | Held counts are real, nothing attended, no false zero rates | I |
+| FRG-05 | Joined late and direct members | Count from the day they joined; a direct member gets 52 weeks from joining | I |
+| FRG-06 | Access and flag | A deactivated student is refused; the feature is off unless ONE_FF_FRIDAYS is on | I |
