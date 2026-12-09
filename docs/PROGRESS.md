@@ -342,3 +342,4 @@
 - Edit chapter: Super Admin can lower seats, move a started chapter's start date and change the college admin email (DC-249, CH29 CH30 CH32); other modules still to be listed (OQ-233).
 - Locks lifted for Super Admin (DC-250): event test status, own role/deactivation, chapter delete with students; one active Super Admin still required; EVT14 CH33 CH36 ASC01.
 - Owner answered the enhancement plan questions (DC-251). Open items in OQ-234. Nothing built.
+- Enhancement screens approved by the owner on a proposal canvas (DC-253). Not built.
