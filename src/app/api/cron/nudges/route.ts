@@ -5,6 +5,7 @@ import { sendDueAnnouncements } from "@/server/announcements";
 import { notifyNewPitches, purgeReadNotifications } from "@/server/admin-notifications";
 import { sendStartReminders } from "@/server/chapter-reminder";
 import { sendRenewalReminders } from "@/server/chapter-renewal-reminders";
+import { sendFollowUpReminders } from "@/server/registration-mail";
 import { pushNudges } from "@/server/member-push";
 
 // Daily job (DC-076): refresh each subscribed student's nudges and send one browser push for the new ones; also emails students who asked to be told when their chapter starts (DC-087).
@@ -26,10 +27,11 @@ export async function GET(request: NextRequest) {
     const pushed = await pushNudges();
     const reminders = await sendStartReminders();
     const renewals = await sendRenewalReminders().catch((e) => { logError("cron.renewals", e); return { sent: 0 }; });
+    const followUps = await sendFollowUpReminders().catch((e) => { logError("cron.followups", e); return { sent: 0 }; }); // DC-244
     // Super Admin notifications: notice new speaker pitches, then remove read ones older than each admin's setting (DC-105, DC-106).
     const pitches = await notifyNewPitches().catch((e) => { logError("cron.pitches", e); return { created: 0 }; });
     const purged = await purgeReadNotifications().catch((e) => { logError("cron.purge", e); return { deleted: 0 }; });
-    return NextResponse.json({ ok: true, ...pushed, chapterReminders: reminders.sent, renewalReminders: renewals.sent, announcements: announced.sent, pitchNotices: pitches.created, purged: purged.deleted });
+    return NextResponse.json({ ok: true, ...pushed, chapterReminders: reminders.sent, renewalReminders: renewals.sent, registrationFollowUps: followUps.sent, announcements: announced.sent, pitchNotices: pitches.created, purged: purged.deleted });
   } catch (e) {
     logError("cron.nudges", e);
     return NextResponse.json({ ok: false }, { status: 500 });

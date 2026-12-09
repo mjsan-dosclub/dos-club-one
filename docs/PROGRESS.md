@@ -329,3 +329,4 @@
 - Start year equal to the passing-out year is now refused everywhere (DC-242); JOIN-08 covers it.
 - Reminder button and new-registration email built (DC-243, RGM01 RGM02 pass); wording is a draft awaiting approval (OQ-227); not yet seen in the browser.
 - Reminder and new-registration email wording approved by the owner (OQ-227 answered).
+- Automatic reminders 2 and 3 added to the daily job (DC-244, RGM03 passes); button stays for reminder 1.

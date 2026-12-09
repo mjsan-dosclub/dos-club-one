@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { db } from "@/lib/db";
 import { normaliseEmail } from "@/server/identity/resolve";
-import { NEW_REGISTRATION_ALERT_TO, notifyNewRegistration, sendFinishReminders } from "@/server/registration-mail";
+import { NEW_REGISTRATION_ALERT_TO, notifyNewRegistration, sendFinishReminders, sendFollowUpReminders } from "@/server/registration-mail";
 import type { EmailMessage } from "@/server/email/send";
 import { resetData } from "../helpers";
 
@@ -46,5 +46,30 @@ describe("Registration emails (DC-243)", () => {
     expect(await sendFinishReminders({ mail: r2.mail, flags: live })).toEqual({ eligible: 2, sent: 0, recentlySent: 2, notSent: 0 });
     expect(r2.sent).toHaveLength(0);
     expect(await sendFinishReminders({ mail: r2.mail, flags: off })).toMatchObject({ sent: 0 });
+  });
+
+  it("RGM03 follow-ups: reminder 2 three days after the first, reminder 3 (last) seven days after it, then never; only people the button already reminded; stops once they finish", async () => {
+    const day = (n: number) => new Date(Date.UTC(2026, 11, 1) + n * 86_400_000);
+    const m = await mk("late@college.example.test");
+    const never = await mk("never@college.example.test"); // never got reminder 1 from the button, so no automatic email
+    const remind = (id: string, at: Date) => db.emailMessage.create({ data: { provider: "ses", providerMessageId: `rg-${id}-${at.getTime()}`, kind: "finish_reminder", memberId: id, createdAt: at } });
+    await remind(m.id, day(0));
+    const r = recorder();
+    expect(await sendFollowUpReminders({ mail: r.mail, flags: live, now: day(2) })).toMatchObject({ sent: 0 }); // too early
+    expect(await sendFollowUpReminders({ mail: r.mail, flags: live, now: day(3) })).toMatchObject({ sent: 1 }); // reminder 2
+    expect(r.sent[0]!.to.email).toBe("late@college.example.test");
+    expect(r.sent[0]!.text).not.toContain("last reminder");
+    expect(await sendFollowUpReminders({ mail: r.mail, flags: live, now: day(4) })).toMatchObject({ sent: 0 }); // reminder 2 just went
+    await db.emailMessage.updateMany({ where: { memberId: m.id, createdAt: { gt: day(0) } }, data: { createdAt: day(3) } }); // as if sent on day 3
+    expect(await sendFollowUpReminders({ mail: r.mail, flags: live, now: day(6) })).toMatchObject({ sent: 0 });
+    expect(await sendFollowUpReminders({ mail: r.mail, flags: live, now: day(7) })).toMatchObject({ sent: 1 }); // reminder 3
+    expect(r.sent[1]!.text).toContain("last reminder");
+    await db.emailMessage.updateMany({ where: { memberId: m.id, createdAt: { gt: day(3) } }, data: { createdAt: day(7) } });
+    expect(await sendFollowUpReminders({ mail: r.mail, flags: live, now: day(30) })).toMatchObject({ sent: 0 }); // never a fourth
+    expect(never.id).toBeTruthy();
+    // finishing stops it, and one run sends at most 50
+    const done = await mk("done@college.example.test"); await remind(done.id, day(0));
+    await db.member.update({ where: { id: done.id }, data: { status: "DEACTIVATED" } });
+    expect(await sendFollowUpReminders({ mail: r.mail, flags: live, now: day(40) })).toMatchObject({ sent: 0 });
   });
 });

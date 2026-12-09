@@ -289,11 +289,11 @@ export function osfOutreachInvite(p: { subject: string; body: string; unsubscrib
 }
 
 /** Wording approved by the owner in chat, 9 Dec 2026 (DC-243, OQ-227). */
-export function finishRegistrationReminder(p: { firstName: string; signInUrl: string }): Email {
+export function finishRegistrationReminder(p: { firstName: string; signInUrl: string; last?: boolean }): Email {
   return make("Finish your DOS Club ONE registration", "A few details are still missing from your profile.", {
     eyebrow: "One step left", title: `Hello ${p.firstName}, your registration is not finished`,
     lead: "You signed in to DOS Club ONE but have not completed the first-time form. It takes about two minutes. Until then your student page stays locked.",
-    cta: { label: "Finish registration", url: p.signInUrl }, notes: [NOT_YOU],
+    cta: { label: "Finish registration", url: p.signInUrl }, notes: p.last ? ["This is the last reminder we will send.", NOT_YOU] : [NOT_YOU],
   });
 }
 

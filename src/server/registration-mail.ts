@@ -60,3 +60,35 @@ export async function sendFinishReminders(deps: MailDeps = {}): Promise<Reminder
   }
   return r;
 }
+
+export const FOLLOW_UP_DAYS = { second: 3, third: 7 } as const; // after the first reminder (owner, DC-244)
+export const FOLLOW_UP_BATCH = 50;
+const dayMs = 86_400_000;
+
+/** DC-244: the daily job. Only members Super Admin has already reminded by button get reminder 2 (3 days after the first) and reminder 3, the last (7 days after the first). Never a fourth.
+ *  A member who finished, was deactivated or is only invited is left out (same rules as the button). The job runs at 9:00 India time; one run sends at most FOLLOW_UP_BATCH. */
+export async function sendFollowUpReminders(deps: MailDeps = {}): Promise<{ sent: number }> {
+  const flags = deps.flags ?? runtimeFlags();
+  const now = deps.now ?? new Date();
+  const origin = originOf(deps);
+  setLogo(origin);
+  const ms = (await db.member.findMany({ where: { ...liveMember(todayInIndia(now)), status: "ACTIVE", studentId: null, emailMessages: { some: { kind: "finish_reminder" } } }, include: { emailMessages: { where: { kind: "finish_reminder" }, orderBy: { createdAt: "asc" }, select: { createdAt: true } } }, orderBy: { email: "asc" } })).filter((m) => !profileComplete(m));
+  let sent = 0;
+  for (const m of ms) {
+    if (sent >= FOLLOW_UP_BATCH) break;
+    const times = m.emailMessages.map((e) => e.createdAt.getTime());
+    const n = times.length;
+    if (n >= 3) continue;
+    const due = n === 1 ? now.getTime() - times[0]! >= FOLLOW_UP_DAYS.second * dayMs : now.getTime() - times[0]! >= FOLLOW_UP_DAYS.third * dayMs && now.getTime() - times[n - 1]! >= dayMs;
+    if (!due || !zoomMayRegister(flags, { email: m.email, isTest: false })) continue;
+    try {
+      const mail = finishRegistrationReminder({ firstName: m.name.split(" ")[0] || m.name, signInUrl: `${origin}/sign-in`, last: n === 2 });
+      const res = await (deps.mail ?? sendEmail)({ to: { email: m.email, name: m.name }, subject: mail.subject, text: mail.text, html: mail.html });
+      if (res.ok) { await db.emailMessage.create({ data: { provider: res.provider, providerMessageId: res.id, kind: "finish_reminder", memberId: m.id } }); sent += 1; }
+      else console.warn(`registration: follow-up not sent, reason ${res.reason}`);
+    } catch (e) {
+      console.warn(`registration: follow-up failed with ${e instanceof Error ? e.name : "an error"}`);
+    }
+  }
+  return { sent };
+}

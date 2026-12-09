@@ -615,3 +615,4 @@
 | MWS01 | Members not on the Students list | Live members with no Student record listed with a reason; linked and deactivated members left out | I |
 | RGM01 | New-registration email | Finished registration emails the DOS Club inbox with name, email, college, chapter, India time; not off the live site; failure swallowed | I |
 | RGM02 | Finish-registration reminder | Sent to signed-in unfinished members only; not twice in 24 hours; not off the live site | I |
+| RGM03 | Automatic follow-up reminders | Reminder 2 after 3 days, reminder 3 (last) after 7, never a fourth; only people the button reminded; finished or deactivated people skipped | I |
