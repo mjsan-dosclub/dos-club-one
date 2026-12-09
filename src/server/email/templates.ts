@@ -288,7 +288,7 @@ export function osfOutreachInvite(p: { subject: string; body: string; unsubscrib
   return make(p.subject, first.slice(0, 120), { title: p.subject, lead: first, notes: rest, footnote: `To stop these invitations: ${p.unsubscribeUrl}` });
 }
 
-/** DRAFT wording (DC-243): owner to approve before the Send reminder button is used (OQ-227). */
+/** Wording approved by the owner in chat, 9 Dec 2026 (DC-243, OQ-227). */
 export function finishRegistrationReminder(p: { firstName: string; signInUrl: string }): Email {
   return make("Finish your DOS Club ONE registration", "A few details are still missing from your profile.", {
     eyebrow: "One step left", title: `Hello ${p.firstName}, your registration is not finished`,
@@ -297,7 +297,7 @@ export function finishRegistrationReminder(p: { firstName: string; signInUrl: st
   });
 }
 
-/** DRAFT wording (DC-243): sent to the DOS Club inbox each time a member finishes registration (OQ-227). */
+/** Wording approved by the owner in chat, 9 Dec 2026 (DC-243): sent to the DOS Club inbox each time a member finishes registration. */
 export function newRegistrationAlert(p: { name: string; email: string; college: string; chapter: string; when: string }): Email {
   return make(`New registration: ${p.name}`.slice(0, 200), "A member finished the first-time registration.", {
     eyebrow: "New registration", title: `${p.name} finished registration`, lead: "A member completed the first-time form on DOS Club ONE.",

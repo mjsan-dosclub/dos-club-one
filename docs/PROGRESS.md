@@ -328,3 +328,4 @@
 - Super Admin /students lists members without a Student record under the table with the reason (DC-241, MWS01 passes); no board exists for it (OQ-226); built-page screenshot and computed-style test not done.
 - Start year equal to the passing-out year is now refused everywhere (DC-242); JOIN-08 covers it.
 - Reminder button and new-registration email built (DC-243, RGM01 RGM02 pass); wording is a draft awaiting approval (OQ-227); not yet seen in the browser.
+- Reminder and new-registration email wording approved by the owner (OQ-227 answered).
