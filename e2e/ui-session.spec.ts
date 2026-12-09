@@ -76,3 +76,15 @@ test("DSE-02 Signed in on another device dialog matches board 07 at 1280px", asy
   expect.soft(await style(page, ".one-dialog > p:last-child", ["font-size", "color", "margin-top"])).toEqual({ "font-size": "12px", color: MUTED, "margin-top": "14px" });
   await page.screenshot({ path: "docs/shots/07-built.png", fullPage: true });
 });
+
+test("DSE-03 Certificates card (board 11): PDF, PNG and Add to LinkedIn on one row, board button size, three cards per row", async ({ page, context }) => {
+  await context.addCookies([{ name: "dos_member_session", value: fx.token, url }]);
+  await page.goto("/certificates");
+  await expect(page.locator(".m-cert")).toHaveCount(1);
+  const tops = await page.evaluate(() => [...document.querySelectorAll(".m-cert-acts > a, .m-cert-acts summary")].map((e) => Math.round(e.getBoundingClientRect().top)));
+  expect(tops).toHaveLength(3);
+  expect(new Set(tops).size).toBe(1); // same row
+  expect.soft(await style(page, ".m-cert-acts summary", ["font-size", "font-weight", "letter-spacing", "padding-top", "padding-left", "border-radius", "background-color", "color"])).toEqual({ "font-size": "12.5px", "font-weight": "500", "letter-spacing": "0.25px", "padding-top": "11px", "padding-left": "20px", "border-radius": "999px", "background-color": GREEN, color: WHITE });
+  expect.soft(await style(page, ".m-cert-acts", ["column-gap", "margin-top"])).toEqual({ "column-gap": "8px", "margin-top": "14px" });
+  await page.screenshot({ path: "docs/shots/11-built-populated.png", fullPage: true });
+});

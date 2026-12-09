@@ -526,6 +526,11 @@ textarea.one-input { min-height: 0; padding: 10px 14px; line-height: 1.4; }
 .m-li details { margin: 0; }
 .m-li summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-code); font-size: 11.5px; font-weight: 500; letter-spacing: 0.03em; min-height: var(--ctl-h); padding: 0 20px; border-radius: 999px; background: var(--dos-primary-dark); color: var(--surface); cursor: pointer; }
 .m-li summary::-webkit-details-marker { display: none; }
+.m-cert .m-cert-acts { margin-top: 14px; gap: 8px; align-items: flex-start; } /* board 11: PDF, PNG and Add to LinkedIn on one row */
+.m-cert-acts .m-li { margin-top: 0; }
+.m-cert-acts .m-li details { margin: 0; }
+.m-cert-acts .m-li details[open] { flex-basis: 100%; }
+.m-cert-acts .m-li summary { font-size: 12.5px; letter-spacing: 0.02em; min-height: 0; padding: 11px 20px; line-height: normal; border: 1px solid var(--dos-primary-dark); }
 .m-profile { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .m-profile .profile-aside { position: sticky; top: 16px; padding: 22px; }
 .m-big { font-size: 30px; font-weight: 600; margin: 6px 0 8px; }

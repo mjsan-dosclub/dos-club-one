@@ -609,3 +609,4 @@
 | SKL01 | Skills error state | Plain message and Try again, never the server error text | U |
 | SKL02 | Student with no mobile is asked at sign-in | Redirected to the details form (no 400 or 500), saves the mobile, then Skills opens | E |
 | PRO06 | Details form collects mobile and college | Registered student without them is incomplete; bad mobile, empty college and a mobile used by another student are refused with messages; saving opens the Skills record | I |
+| DSE-03 | Certificates card matches board 11 | PDF, PNG and Add to LinkedIn on one row; board button size and gaps | E |

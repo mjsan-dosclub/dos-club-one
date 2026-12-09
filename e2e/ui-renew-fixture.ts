@@ -14,7 +14,7 @@ async function main() {
   const degree = await db.degree.findFirstOrThrow();
   const department = await db.department.findFirstOrThrow();
   const m = await db.member.create({
-    data: { degreeId: degree.id, departmentId: department.id, name: "Meena Ramesh", email, emailKey: email, status: "ACTIVE", registeredAt: new Date(), activatedAt: new Date(`${day(left - 364)}T06:00:00Z`), mobile: "+919000099001", yearOfStudy: "1st year", courseStartYear: 2026, passOutYear: Number(process.env.FX_PASS ?? 2030), certificateName: "MEENA RAMESH" },
+    data: { degreeId: degree.id, departmentId: department.id, name: "Meena Ramesh", email, emailKey: email, status: "ACTIVE", registeredAt: new Date(), activatedAt: new Date(`${day(left - 364)}T06:00:00Z`), mobile: "+919000099001", college: "Sample College", yearOfStudy: "1st year", courseStartYear: 2026, passOutYear: Number(process.env.FX_PASS ?? 2030), certificateName: "MEENA RAMESH" },
   });
   const claim = process.env.FX_CLAIM ?? "none";
   if (claim !== "none") {

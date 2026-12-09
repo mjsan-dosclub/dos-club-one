@@ -18,7 +18,7 @@ async function main() {
   await db.member.deleteMany({ where: { email } });
   const degree = await db.degree.findFirstOrThrow();
   const department = await db.department.findFirstOrThrow();
-  const member = await db.member.create({ data: { degreeId: degree.id, departmentId: department.id, courseStartYear: 2025, passOutYear: 2029, name: "Meena Ramesh", email, emailKey: email, status: "ACTIVE", activatedAt: new Date("2026-11-04"), registeredAt: new Date() } });
+  const member = await db.member.create({ data: { degreeId: degree.id, departmentId: department.id, courseStartYear: 2025, passOutYear: 2029, name: "Meena Ramesh", email, emailKey: email, status: "ACTIVE", activatedAt: new Date("2026-11-04"), registeredAt: new Date(), mobile: "9000011111", college: "Sample College" } });
   const token = randomBytes(32).toString("base64url");
   const now = new Date();
   // userAgent is the other device's: the page names it on the takeover dialog.
