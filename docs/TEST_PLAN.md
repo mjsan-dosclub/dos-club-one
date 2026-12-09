@@ -612,3 +612,4 @@
 | DSE-03 | Certificates card matches board 11 | PDF, PNG and Add to LinkedIn on one row; board button size and gaps | E |
 | PRO07 | Registration creates the Student record | First registration and the details form each leave a linked Student, so Students matches Members | I |
 | BKS01 | Backfill of Student records | Counts first, writes only with yes, skips incomplete, deactivated and linked members, reports a mobile clash by reason, repeatable | I |
+| MWS01 | Members not on the Students list | Live members with no Student record listed with a reason; linked and deactivated members left out | I |

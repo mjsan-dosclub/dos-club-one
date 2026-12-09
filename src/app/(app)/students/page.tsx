@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { masterOptions } from "@/server/masters";
 import { canExport, requirePageAdmin } from "@/server/page-auth";
+import { membersWithoutStudent } from "@/server/members-without-student";
 import { PageHead } from "../../(ops)/events/ui";
 import { PageHeader } from "../page-header";
 import { StudentsList } from "./students-list";
@@ -14,10 +15,23 @@ export default async function StudentsPage() {
   const prefs = (me?.tablePrefs ?? {}) as { hiddenColumns?: string[]; pageSize?: number };
   // Super Admin: board 102. Admin and Viewer keep the older table.
   if (admin.role === "SUPER_ADMIN") {
+    const waiting = await membersWithoutStudent();
     return (
       <>
         <PageHead title="Students" sub="Every student across all chapters. Students are added only through Chapters, so there is no Add student button." />
         <StudentsList options={options} initialHidden={(prefs.hiddenColumns ?? []).filter((k) => k !== "degree")} />
+        <section className="mws-sec" aria-labelledby="mws-h" data-testid="members-without-student">
+          <h2 id="mws-h" className="m-sec-t">Members not on this list yet ({waiting.length})</h2>
+          <p className="one-sub">These members are counted on Chapters. A student appears above once they finish registration.</p>
+          {waiting.length === 0 ? <p className="one-sub">Every member is on the list.</p> : (
+            <div className="ops-table">
+              <div className="ops-row ops-head mws-row"><div>Email</div><div>Name</div><div>Chapter</div><div>Why not listed</div><div>Joined</div></div>
+              {waiting.map((m) => (
+                <div key={m.id} className="ops-row mws-row"><div>{m.email}</div><div>{m.name}</div><div>{m.chapter}</div><div>{m.reason}</div><div>{m.joinedOn}</div></div>
+              ))}
+            </div>
+          )}
+        </section>
       </>
     );
   }
