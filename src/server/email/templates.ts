@@ -305,7 +305,7 @@ export function newRegistrationAlert(p: { name: string; email: string; college: 
   });
 }
 
-/** Sent when Super Admin or Admin resets a student's registration (DC-248). Wording drafted for the owner's approval (OQ-232). */
+/** Sent when Super Admin or Admin resets a student's registration (DC-248). Wording approved by the owner in chat, 9 Dec 2026 (OQ-232). */
 export function registrationReset(p: { firstName: string; signInUrl: string }): Email {
   return make("You can do your DOS Club ONE registration step now", "Your registration was reset so you can fill it in again.", {
     eyebrow: "Registration reset", title: `Hello ${p.firstName}, please fill in your registration again`,

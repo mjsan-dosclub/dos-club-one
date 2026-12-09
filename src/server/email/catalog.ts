@@ -48,7 +48,7 @@ export const EMAIL_CATALOG: CatalogRow[] = [
     variants: [{ label: "Sample", build: () => t.finishRegistrationReminder({ firstName: "Meena", signInUrl: `${URL}/sign-in` }) }] },
   { id: "newRegistrationAlert", fn: "newRegistrationAlert", name: "New registration alert", when: "A member finishes the first-time registration.", who: "The DOS Club inbox.",
     variants: [{ label: "Sample", build: () => t.newRegistrationAlert({ name: "Meena Sample", email: "meena@example.test", college: "Sample College of Engineering", chapter: "Sample College of Engineering", when: "9 Dec 2026, 3:30 PM" }) }] },
-  { id: "registrationReset", fn: "registrationReset", name: "Registration reset (draft wording)", when: "Super Admin or Admin resets a student's registration.", who: "That student.",
+  { id: "registrationReset", fn: "registrationReset", name: "Registration reset", when: "Super Admin or Admin resets a student's registration.", who: "That student.",
     variants: [{ label: "Sample", build: () => t.registrationReset({ firstName: "Meena", signInUrl: `${URL}/sign-in` }) }] },
   { id: "corporatePaymentConfirmation", fn: "corporatePaymentConfirmation", name: "Corporate payment confirmation", when: "A company pays for a corporate supporting membership.", who: "The company contact, and a copy to the club.",
     variants: [{ label: "To the company", build: () => t.corporatePaymentConfirmation({ company: "Sample Technologies Pvt Ltd", contact: "Ravi", gstin: "29ABCDE1234F1Z5", price: 25000, gatewayCharge: 750, amountRupees: 25750, paidOn: "5 Dec 2026", paymentRef: "pay_SAMPLE0001" }) },
