@@ -336,3 +336,4 @@
 - INT-09 still fails at the admin accessibility check on .btn-primary colour contrast (OQ-229); everything before it passes.
 - INT-09: admin colour contrast off (DC-246); now stops at the student page badge contrast (OQ-230).
 - INT-09 now stops only at the student page green button contrast (OQ-231).
+- INT-09 passes end to end (DC-246, DC-247, OQ-231 answered). PRF-16, PRF-08 and INT-09 are all green.
