@@ -1,22 +1,35 @@
 import { notFound } from "next/navigation";
 import { requireMember } from "@/server/member-auth";
 import { fridayProgressEnabled, getFridayProgress, type WeekState } from "@/server/friday-progress";
+import { syncBadges, type ShelfBadge } from "@/server/badges";
+import { BadgeIcon } from "@/components/badge-icon";
 
 export const metadata = { title: { absolute: "My progress · DOS Club One" } };
 
 // Student "My progress" (canvas board 1 of the enhancement screens, DC-253). Numbers come from the 52 Fridays read model (DC-254).
-// Badges are not on this page yet: they come with the badges phase. Not found while ONE_FF_FRIDAYS is off.
+// Badges card: derived badges are written or revoked here (idempotent). Not found while ONE_FF_FRIDAYS is off.
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const stateLabel: Record<WeekState, string> = { qualified: "qualified", attended: "attended, not qualified", missed: "missed", upcoming: "upcoming" };
+
+const GROUPS = [["learning", "Learning badges"], ["capability", "Capability badges"], ["community", "Community badges"]] as const;
+function note(b: ShelfBadge) {
+  const how = b.earned ? `Earned · ${b.how}` : null;
+  if (b.earned) return how;
+  if (!b.progress) return b.how;
+  const unit = b.key === "friday-streak-7" ? "in a row" : b.key === "curious-mind" ? "topic areas" : "qualified";
+  return `${b.progress.have} of ${b.progress.need} ${unit}`;
+}
 
 export default async function ProgressPage() {
   if (!fridayProgressEnabled()) notFound();
   const me = await requireMember();
   const p = await getFridayProgress(me.memberId);
+  const badges = await syncBadges(me.memberId, p);
   const { stats, xp } = p;
   const count = (s: WeekState) => p.weeks.filter((w) => w.state === s).length;
   const asOf = new Date(p.asOf).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata" }).replace(/\b(am|pm)\b/, (m) => m.toUpperCase());
   const nothingHeld = stats.held === 0;
+  const nextTier = badges.find((b) => !b.earned && b.progress && b.group === "learning" && !["friday-streak-7", "curious-mind"].includes(b.key));
   return (
     <div className="fp">
       <div className="fp-head">
@@ -70,6 +83,25 @@ export default async function ProgressPage() {
           <span><i className="fp-w fp-w-missed" />Missed</span>
           <span><i className="fp-w fp-w-upcoming" />Upcoming</span>
         </div>
+      </section>
+
+      <section className="one-card fpb">
+        <div className="fpb-head"><h2>Badges</h2><span>{badges.filter((b) => b.earned).length} earned · faded badges are still to earn</span></div>
+        {GROUPS.map(([g, title]) => (
+          <div key={g}>
+            <h3>{title}</h3>
+            <div className="fpb-row">
+              {badges.filter((b) => b.group === g).map((b) => (
+                <div key={b.key} className={`fpb-t${b.earned ? "" : " fpb-t-off"}`}>
+                  <BadgeIcon badge={b} />
+                  <div className="fpb-n">{b.name}</div>
+                  <div className="fpb-x">{note(b)}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+        {nextTier && <div className="fpb-next"><strong>Next:</strong> {nextTier.progress!.need - nextTier.progress!.have} more qualified {nextTier.progress!.need - nextTier.progress!.have === 1 ? "session earns" : "sessions earn"} {nextTier.name}. A qualified session is one where you earned the certificate (40 minutes or more). XP, streaks and badges show steady taking part; they are not a measure of how good your skills are.</div>}
       </section>
     </div>
   );

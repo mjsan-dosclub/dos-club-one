@@ -109,3 +109,31 @@ Paste this block into FACTS.md after F3.13 (the source is the canvas, owner-appr
 Notes: the canvas muted text is `#5B6F7A`; FACTS F3.8 has `#5B6F79` (one digit apart), so the build uses F3.8. The canvas uses `#2F8A36` (F3.4) as the button fill with white text; F3.4 is "large/bold text only" (4.37:1), so the 12.5px button labels are below 4.5:1. The owner chose this look in the canvas.
 These also settle the open D3 item (danger and warning hues) in tokens.css.
 
+
+
+Badge hues: owner approved adding these on 9 Dec 2026 (DC-256, DC-258). Used only by the badge icons on My progress.
+
+| ID | Use | Hex |
+|---|---|---|
+| F3.B1 | Badge colour | `#7F8BA0` |
+| F3.B2 | Badge colour | `#E8EAEE` |
+| F3.B3 | Badge colour | `#E3F1E4` |
+| F3.B4 | Badge colour | `#E0F1F8` |
+| F3.B5 | Badge colour | `#7A4FD8` |
+| F3.B6 | Badge colour | `#EDE6FA` |
+| F3.B7 | Badge colour | `#2A9D8F` |
+| F3.B8 | Badge colour | `#DFF2EF` |
+| F3.B9 | Badge colour | `#C28A32` |
+| F3.B10 | Badge colour | `#F6EEE1` |
+| F3.B11 | Badge colour | `#E07848` |
+| F3.B12 | Badge colour | `#FBE6DC` |
+| F3.B13 | Badge colour | `#4F7BE8` |
+| F3.B14 | Badge colour | `#E0E8FB` |
+| F3.B15 | Badge colour | `#3F63D9` |
+| F3.B16 | Badge colour | `#E6EBFB` |
+| F3.B17 | Badge colour | `#3A8BA8` |
+| F3.B18 | Badge colour | `#E4EFF4` |
+| F3.B19 | Badge colour | `#3E9170` |
+| F3.B20 | Badge colour | `#E5F1EC` |
+| F3.B21 | Badge colour | `#8A3FD8` |
+| F3.B22 | Badge colour | `#F0E6FB` |

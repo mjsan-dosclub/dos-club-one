@@ -636,3 +636,12 @@
 | FRG-06 | Access and flag | A deactivated student is refused; the feature is off unless ONE_FF_FRIDAYS is on | I |
 | DSC-40 | My progress page | At 1280px: copy, the four cards and the 52 Fridays grid from the board's numbers, computed styles, screenshot docs/shots/progress-built.png | E |
 | DSC-41 | My progress empty state | A student with no held Friday sees the empty message, a dash for engagement and 52 upcoming tiles | E |
+| BDG-01 | The 16 badges | Eight learning, four capability, four community, in the owner's order, unique keys | U |
+| BDG-02 | Friday tiers | Earned at 10, 20, 30, 40 and 52 qualified sessions, not before | U |
+| BDG-03 | Only qualified counts | Attended, missed and upcoming sessions do not count | U |
+| BDG-04 | 7-Friday Streak | 7 qualified Fridays in a row; a held miss restarts; an upcoming Friday does not break it | U |
+| BDG-05 | Curious Mind | Qualified sessions in 3 different domains; blanks and repeats do not count | U |
+| BDG-06 | Badges without a checkable rule | Not evaluated, so nobody earns them by accident | U |
+| BDG-10 | Awards are written once | Ten qualified Fridays in three domains earn two badges; a second call changes nothing | I |
+| BDG-11 | Revoke and restore | A revoked certificate revokes the badge with a reason; restoring it gives the same award back | I |
+| BDG-12 | Given badges | A Super Admin's award shows as earned; other students' awards do not leak | I |

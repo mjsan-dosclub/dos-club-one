@@ -62,6 +62,27 @@ test("DSC-40 My progress matches board 1 at 1280px with the board's numbers", as
   expect.soft(await style(page, ".fp-weeks .fp-w", ["border-radius", "width", "height"])).toMatchObject({ "border-radius": "8px" });
   expect.soft(await style(page, ".fp-legend", ["column-gap", "margin-top", "font-size"])).toEqual({ "column-gap": "22px", "margin-top": "20px", "font-size": "14px" });
   expect.soft(await style(page, ".fp-fridays", ["padding-top", "padding-left"])).toEqual({ "padding-top": "26px", "padding-left": "26px" });
+  // badges card (board 1): sixteen badges in three groups, the earned one in colour, the rest faded
+  await expect(page.locator(".fpb-head h2")).toHaveText("Badges");
+  await expect(page.locator(".fpb-head span")).toHaveText("1 earned · faded badges are still to earn");
+  await expect(page.locator(".fpb h3")).toHaveText(["Learning badges", "Capability badges", "Community badges"]);
+  await expect(page.locator(".fpb-t")).toHaveCount(16);
+  await expect(page.locator(".fpb-t:not(.fpb-t-off)")).toHaveCount(1);
+  await expect(page.locator(".fpb-t:not(.fpb-t-off)")).toContainText("Emerging Learner");
+  await expect(page.locator(".fpb-t").filter({ hasText: "Consistent Learner" })).toContainText("16 of 20 qualified");
+  await expect(page.locator(".fpb-t").filter({ hasText: "7-Friday Streak" })).toContainText("4 of 7 in a row");
+  await expect(page.locator(".fpb-t").filter({ hasText: "Curious Mind" })).toContainText("0 of 3 topic areas");
+  await expect(page.locator(".fpb-next")).toContainText("4 more qualified sessions earn Consistent Learner.");
+  expect.soft(await style(page, ".fpb", ["padding-top", "row-gap"])).toEqual({ "padding-top": "26px", "row-gap": "26px" });
+  expect.soft(await style(page, ".fpb-head h2", ["font-size", "font-weight"])).toEqual({ "font-size": "22px", "font-weight": "700" });
+  expect.soft(await style(page, ".fpb h3", ["font-size", "font-weight"])).toEqual({ "font-size": "17px", "font-weight": "700" });
+  expect.soft(await style(page, ".fpb-row", ["column-gap", "row-gap", "margin-top"])).toEqual({ "column-gap": "10px", "row-gap": "18px", "margin-top": "14px" });
+  expect.soft(await style(page, ".fpb-t", ["width", "row-gap"])).toEqual({ width: "132px", "row-gap": "6px" });
+  expect.soft(await style(page, ".fpb-n", ["font-size", "font-weight"])).toEqual({ "font-size": "14px", "font-weight": "600" });
+  expect.soft(await style(page, ".fpb-x", ["font-size", "color"])).toEqual({ "font-size": "12px", color: MUTED });
+  expect.soft(await style(page, ".bi-capability", ["width", "height", "border-top-width", "border-radius"])).toEqual({ width: "58px", height: "58px", "border-top-width": "3px", "border-radius": "16px" });
+  expect.soft(await style(page, ".bi-community", ["border-radius"])).toEqual({ "border-radius": "999px" });
+  expect.soft(await style(page, ".fpb-t-off", ["opacity"])).toEqual({ opacity: "0.5" });
   await page.screenshot({ path: "docs/shots/progress-built.png", fullPage: true });
 });
 

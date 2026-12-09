@@ -113,3 +113,19 @@
   --one-shadow-pop: 0 14px 30px rgb(16 34 43 / 0.12);
   --one-red-soft: #FBE7E4;
 }
+
+/* Badge hues (owner badge sheet, DC-256): a strong colour and a light tint for each. Used only by the badge icons. */
+:root {
+  --badge-grey: #7F8BA0;   --badge-grey-t: #E8EAEE;
+  --badge-green: #2F8A36;  --badge-green-t: #E3F1E4;
+  --badge-blue: #1593C3;   --badge-blue-t: #E0F1F8;
+  --badge-purple: #7A4FD8; --badge-purple-t: #EDE6FA;
+  --badge-teal: #2A9D8F;   --badge-teal-t: #DFF2EF;
+  --badge-gold: #C28A32;   --badge-gold-t: #F6EEE1;
+  --badge-orange: #E07848; --badge-orange-t: #FBE6DC;
+  --badge-indigo: #4F7BE8; --badge-indigo-t: #E0E8FB;
+  --badge-royal: #3F63D9;  --badge-royal-t: #E6EBFB;
+  --badge-steel: #3A8BA8;  --badge-steel-t: #E4EFF4;
+  --badge-jade: #3E9170;   --badge-jade-t: #E5F1EC;
+  --badge-violet: #8A3FD8; --badge-violet-t: #F0E6FB;
+}

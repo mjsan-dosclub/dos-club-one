@@ -2183,3 +2183,34 @@ p.bl-sub { margin-top: 6px; }
 .fp-legend .fp-w { width: 16px; height: 16px; border-radius: 5px; }
 @media (max-width: 900px) { .fp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fp-weeks { grid-template-columns: repeat(13, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .fp-stats { grid-template-columns: minmax(0, 1fr); } }
+
+/* Badges card on My progress (canvas board 1, DC-256). Hue classes only point at the --badge-* tokens. */
+.bh-grey { --bh: var(--badge-grey); --bh-t: var(--badge-grey-t); }
+.bh-green { --bh: var(--badge-green); --bh-t: var(--badge-green-t); }
+.bh-blue { --bh: var(--badge-blue); --bh-t: var(--badge-blue-t); }
+.bh-purple { --bh: var(--badge-purple); --bh-t: var(--badge-purple-t); }
+.bh-teal { --bh: var(--badge-teal); --bh-t: var(--badge-teal-t); }
+.bh-gold { --bh: var(--badge-gold); --bh-t: var(--badge-gold-t); }
+.bh-orange { --bh: var(--badge-orange); --bh-t: var(--badge-orange-t); }
+.bh-indigo { --bh: var(--badge-indigo); --bh-t: var(--badge-indigo-t); }
+.bh-royal { --bh: var(--badge-royal); --bh-t: var(--badge-royal-t); }
+.bh-steel { --bh: var(--badge-steel); --bh-t: var(--badge-steel-t); }
+.bh-jade { --bh: var(--badge-jade); --bh-t: var(--badge-jade-t); }
+.bh-violet { --bh: var(--badge-violet); --bh-t: var(--badge-violet-t); }
+.bi-t { fill: var(--bh-t); }
+.bi-c { fill: var(--bh); }
+.bi-s { stroke: var(--bh); }
+.bi-box { box-sizing: border-box; width: 58px; height: 58px; border: 3px solid var(--bh); background: var(--bh-t); display: flex; align-items: center; justify-content: center; }
+.bi-capability { border-radius: 16px; }
+.bi-community { border-radius: 999px; }
+.fpb { padding: 26px; display: flex; flex-direction: column; gap: 26px; }
+.fpb-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.fpb-head h2 { margin: 0; font-size: 22px; font-weight: 700; }
+.fpb-head span { color: var(--text-muted); font-size: 14px; }
+.fpb h3 { margin: 0; font-size: 17px; font-weight: 700; }
+.fpb-row { display: flex; flex-wrap: wrap; gap: 18px 10px; margin-top: 14px; }
+.fpb-t { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 132px; text-align: center; }
+.fpb-t-off { opacity: 0.5; }
+.fpb-n { font-weight: 600; font-size: 14px; line-height: 1.25; }
+.fpb-x { font-size: 12px; color: var(--text-muted); line-height: 1.3; }
+.fpb-next { padding: 14px 16px; border-radius: 14px; background: var(--accent-wash); font-size: 15px; line-height: 1.5; }
