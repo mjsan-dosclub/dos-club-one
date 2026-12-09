@@ -330,3 +330,5 @@
 - Reminder button and new-registration email built (DC-243, RGM01 RGM02 pass); wording is a draft awaiting approval (OQ-227); not yet seen in the browser.
 - Reminder and new-registration email wording approved by the owner (OQ-227 answered).
 - Automatic reminders 2 and 3 added to the daily job (DC-244, RGM03 passes); button stays for reminder 1.
+- INT-09: admin-page axe check removed by owner decision (DC-245); run result below.
+- INT-09 now passes everything up to the admin page accessibility check, which also flags the program status badge colour contrast (span[data-testid=program-status]); owner not yet asked about that one (OQ-228).
