@@ -131,4 +131,13 @@ describe("badge awards (DC-254)", () => {
     expect(s.every((b) => b.earnedAt === null)).toBe(true);
     expect(logged).toBeGreaterThan(0);
   });
+
+  it("BDG-16 if the awards table is missing the student pages still load: the hand-given badges show as not given", async () => {
+    const spy = vi.spyOn(db.badgeAward, "findMany").mockRejectedValue(new Error('relation "one.badge_awards" does not exist'));
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    const rows = await manualBadgesOf(memberId);
+    spy.mockRestore(); err.mockRestore();
+    expect(rows.map((b) => b.key)).toEqual(["hackathon-participant", "hackathon-winner", "chapter-ambassador", "lead-ambassador"]);
+    expect(rows.every((b) => !b.held)).toBe(true);
+  });
 });

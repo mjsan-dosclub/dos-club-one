@@ -354,3 +354,4 @@
 - Admin can confirm Hackathon Participant (DC-261): Admin's /students/<code> shows only the Hackathon badge card; the server allows an Admin only that badge. BDG-13 extended. Screens: the Admin card is not on any board (OQ-238 covers the board to draw).
 - Badges card also on the Super Admin full student profile /students/<code> (the screen the owner uses), for students with a One account.
 - Welcome badge added (DC-262): automatic for a signed-in student; 18 badges; BDG-09, BDG-01/10/11/15 and DSC-40 updated.
+- Student profile and /members/<id> no longer break when the badge table is missing in production (BDG-16); a badge change then answers with a plain message.

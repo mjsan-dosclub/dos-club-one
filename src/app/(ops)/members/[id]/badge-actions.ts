@@ -17,7 +17,8 @@ async function run(kind: "give" | "remove", memberId: string, badgeKey: string, 
     return { ok: true };
   } catch (e) {
     if (e instanceof HttpError) return { ok: false, error: e.message };
-    throw e;
+    console.error("badge change failed", e instanceof Error ? e.message : e);
+    return { ok: false, error: "Badges are not available right now. Try again later." };
   }
 }
 export async function giveBadgeAction(memberId: string, badgeKey: string, reason: string) { return run("give", memberId, badgeKey, reason); }

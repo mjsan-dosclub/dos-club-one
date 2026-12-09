@@ -86,6 +86,13 @@ export async function removeBadge(admin: Pick<PortalAdmin, "id" | "role">, membe
 
 /** What the Super Admin sees for one student: each hand-given badge and whether it is held. */
 export async function manualBadgesOf(memberId: string) {
+  try { return await manualBadgesSaved(memberId); } catch (e) { // the awards table may not exist yet: show the badges as not given, never break the student page
+    console.error("badge awards unavailable", e instanceof Error ? e.message : e);
+    return BADGES.filter((b) => b.source === "manual").map((b) => ({ ...b, held: false, since: null as string | null, entries: [] as string[] }));
+  }
+}
+
+async function manualBadgesSaved(memberId: string) {
   const rows = await db.badgeAward.findMany({ where: { memberId, scope: "manual", status: "ACTIVE" }, select: { badgeKey: true, earnedAt: true } });
   const held = new Map(rows.map((r) => [r.badgeKey, r.earnedAt.toISOString()]));
   const sid = (await db.member.findUnique({ where: { id: memberId }, select: { studentId: true } }))?.studentId;
