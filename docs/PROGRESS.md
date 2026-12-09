@@ -344,3 +344,4 @@
 - Owner answered the enhancement plan questions (DC-251). Open items in OQ-234. Nothing built.
 - Enhancement screens approved by the owner on a proposal canvas (DC-253). Not built.
 - Owner answered the open rules (DC-254); boards 1 and 2 updated on the canvas. New open items in OQ-235. Nothing built.
+- Badge icons added to canvas board 1 (DC-256). Open: OQ-236 badge rules.
