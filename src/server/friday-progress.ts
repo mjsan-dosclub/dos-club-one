@@ -2,8 +2,8 @@ import "server-only";
 import { db } from "@/lib/db";
 import { addDays, todayInIndia, memberTermEnd, type ChapterLike } from "@/lib/chapter";
 import { eventEnd, eventStart } from "@/lib/events/time";
-import { fridayStats, isQualified, levelOf, xpFromQualified, POLICY_VERSION } from "@/lib/friday-progress";
-import { evaluateDerived, type BadgeInput, type DerivedBadge } from "@/lib/badges";
+import { fridayStats, isQualified, levelOf, onboardingDone, xpFromQualified, POLICY_VERSION } from "@/lib/friday-progress";
+import { evaluateDerived, type BadgeInput, type DerivedBadge, type SkillsSignals } from "@/lib/badges";
 import { attendanceOf, contactOf, loadRegistrations } from "./student-sessions";
 import { HttpError } from "./http";
 
@@ -61,14 +61,23 @@ export async function getFridayProgress(memberId: string, now = new Date()): Pro
     };
   });
   const stats = fridayStats(opps);
+  const sk: SkillsSignals = { hasTargetRole: false, skillsRated: 0, hackathonEntries: 0 };
+  if (m.studentId) { // the Skills record, if the student has one (DC-259)
+    const [st, rated, hacks] = await Promise.all([
+      db.student.findUnique({ where: { id: m.studentId }, select: { targetRoleId: true } }),
+      db.studentSkill.count({ where: { studentId: m.studentId, selfLevel: { gt: 0 } } }),
+      db.studentAccomplishment.count({ where: { studentId: m.studentId, type: "HACKATHON" } }),
+    ]);
+    Object.assign(sk, { hasTargetRole: !!st?.targetRoleId, skillsRated: rated, hackathonEntries: hacks });
+  }
   const weeks: FridayProgress["weeks"] = opps.slice(0, FRIDAYS_IN_PROGRAMME).map((o) => ({
     episodeId: o.episodeId, date: o.date, state: !o.held ? "upcoming" : o.qualified ? "qualified" : o.attended ? "attended" : "missed",
   }));
   while (weeks.length < FRIDAYS_IN_PROGRAMME) weeks.push({ episodeId: null, date: null, state: "upcoming" });
   return {
     asOf: now.toISOString(), policyVersion: POLICY_VERSION, chapterName: m.chapter && m.chapter.kind !== "COMMON" ? m.chapter.name : null, window: { start, end, weeks: FRIDAYS_IN_PROGRAMME },
-    stats, xp: levelOf(xpFromQualified(stats.qualified)), weeks,
-    derivedBadges: evaluateDerived(opps),
+    stats, xp: levelOf(xpFromQualified(stats.qualified, onboardingDone(sk.hasTargetRole, sk.skillsRated))), weeks,
+    derivedBadges: evaluateDerived(opps, sk),
     certificatesIssued: certs.filter((c) => c.status === "ISSUED" && opps.some((o) => o.episodeId === c.episodeId)).length,
   };
 }

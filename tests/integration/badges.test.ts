@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { db } from "@/lib/db";
-import { resetData } from "../helpers";
+import { resetData, seedMasters, studentInput } from "../helpers";
+import { giveBadge, removeBadge, manualBadgesOf } from "@/server/badges";
 import { normaliseEmail } from "@/server/identity/resolve";
 import { getFridayProgress } from "@/server/friday-progress";
 import { syncBadges } from "@/server/badges";
@@ -68,5 +69,45 @@ describe("badge awards (DC-254)", () => {
     const s = await shelf();
     expect(s.find((b) => b.key === "chapter-ambassador")!.earned).toBe(true);
     expect(s.find((b) => b.key === "lead-ambassador")!.earned).toBe(false);
+  });
+
+  it("BDG-13 a Super Admin gives and removes hand-given badges with a reason, audited; Lead needs Chapter first", async () => {
+    const sa = { id: "admin-1", role: "SUPER_ADMIN" as const };
+    await expect(giveBadge({ id: "a2", role: "ADMIN" as never }, memberId, "chapter-ambassador", "Leads the chapter")).rejects.toMatchObject({ status: 403 });
+    await expect(giveBadge(sa, memberId, "emerging-learner", "no")).rejects.toMatchObject({ status: 400 });
+    await expect(giveBadge(sa, memberId, "chapter-ambassador", " ")).rejects.toMatchObject({ status: 400 });
+    await expect(giveBadge(sa, memberId, "lead-ambassador", "Leads two chapters")).rejects.toMatchObject({ status: 409 });
+    await giveBadge(sa, memberId, "chapter-ambassador", "Leads the chapter");
+    await expect(giveBadge(sa, memberId, "chapter-ambassador", "Again")).rejects.toMatchObject({ status: 409 });
+    await giveBadge(sa, memberId, "lead-ambassador", "Leads two chapters");
+    await expect(removeBadge(sa, memberId, "chapter-ambassador", "Stepped down")).rejects.toMatchObject({ status: 409 });
+    await removeBadge(sa, memberId, "lead-ambassador", "Stepped down");
+    expect((await manualBadgesOf(memberId)).filter((b) => b.held).map((b) => b.key)).toEqual(["chapter-ambassador"]);
+    await giveBadge(sa, memberId, "lead-ambassador", "Back again"); // a removed award is given back, not duplicated
+    expect(await db.badgeAward.count({ where: { memberId, badgeKey: "lead-ambassador" } })).toBe(1);
+    const log = await db.auditLog.findMany({ where: { entity: "member", entityId: memberId, action: { in: ["BADGE_GIVEN", "BADGE_REMOVED"] } }, orderBy: { createdAt: "asc" } });
+    expect(log.map((l) => l.action)).toEqual(["BADGE_GIVEN", "BADGE_GIVEN", "BADGE_REMOVED", "BADGE_GIVEN"]);
+    expect(log[0]).toMatchObject({ actorId: "admin-1", reason: "Leads the chapter" });
+  });
+
+  it("BDG-14 First Step needs a target role and 5 rated skills and adds 50 XP once; a hackathon on the Skills profile earns Participant", async () => {
+    const m = await seedMasters();
+    await db.ontRole.deleteMany({ where: { name: "Badge Test Role" } }); // left by an earlier version of this test
+    const role = await db.ontRole.findFirstOrThrow(); // the seeded ontology; this test adds nothing to it
+    const st = await db.student.create({ data: { ...studentInput(m, 77), studentCode: "BDG-77" } as never });
+    await db.member.update({ where: { id: memberId }, data: { studentId: st.id } });
+    const base = (await getFridayProgress(memberId, NOW)).xp.xp;
+    expect(earned(await shelf())).not.toContain("first-step");
+    const skills = await db.ontSkill.findMany({ take: 5 });
+    expect(skills).toHaveLength(5);
+    await db.studentSkill.createMany({ data: skills.map((k) => ({ studentId: st.id, skillCode: k.code, selfLevel: 2 })) });
+    expect(earned(await shelf())).not.toContain("first-step"); // no target role yet
+    await db.student.update({ where: { id: st.id }, data: { targetRoleId: role.id } });
+    expect(earned(await shelf())).toContain("first-step");
+    expect((await getFridayProgress(memberId, NOW)).xp.xp).toBe(base + 50);
+    expect((await getFridayProgress(memberId, NOW)).xp.xp).toBe(base + 50); // not added twice
+    expect(earned(await shelf())).not.toContain("hackathon-participant");
+    await db.studentAccomplishment.create({ data: { studentId: st.id, type: "HACKATHON", title: "Sample Hack 2026" } });
+    expect(earned(await shelf())).toContain("hackathon-participant");
   });
 });

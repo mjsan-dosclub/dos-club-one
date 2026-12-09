@@ -7,6 +7,8 @@ import { earnsCertificate } from "./certificate";
 export const POLICY_VERSION = "friday-v1";
 export const FRIDAY_XP = 50;
 export const XP_PER_LEVEL = 500;
+export const ONBOARDING_XP = 50; // once, for finishing Skills DNA onboarding (DC-259)
+export const ONBOARDING_MIN_SKILLS = 5;
 export const ENGAGEMENT_WINDOW = 12;
 export const ENGAGEMENT_MIN_SESSIONS = 4;
 
@@ -53,7 +55,8 @@ export function fridayStats(all: Opportunity[]): FridayStats {
   };
 }
 
-export const xpFromQualified = (qualified: number) => Math.max(0, qualified) * FRIDAY_XP;
+export const xpFromQualified = (qualified: number, onboardingDone = false) => Math.max(0, qualified) * FRIDAY_XP + (onboardingDone ? ONBOARDING_XP : 0);
+export const onboardingDone = (hasTargetRole: boolean, skillsRated: number) => hasTargetRole && skillsRated >= ONBOARDING_MIN_SKILLS;
 
 export function levelOf(xp: number) {
   const x = Math.max(0, Math.floor(xp));

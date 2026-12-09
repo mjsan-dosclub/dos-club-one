@@ -2,12 +2,15 @@ import "server-only";
 import { db } from "@/lib/db";
 import { BADGES, type BadgeDef } from "@/lib/badges";
 import { POLICY_VERSION } from "@/lib/friday-progress";
+import { audit } from "./audit";
+import { HttpError } from "./http";
 import type { FridayProgress } from "./friday-progress";
+import type { PortalAdmin } from "./page-auth";
 
 // Badge awards (DC-254, DC-256, DC-257). Derived badges are written when the rule is met and revoked, with a reason, when it no longer holds
 // (for example a certificate was revoked). Awards given by a Super Admin are only read here. Idempotent: the same call twice changes nothing.
 
-export type ShelfBadge = BadgeDef & { earned: boolean; earnedAt: string | null; progress: { have: number; need: number } | null };
+export type ShelfBadge = BadgeDef & { earned: boolean; earnedAt: string | null; progress: { have: number; need: number; hint?: string } | null };
 
 export async function syncBadges(memberId: string, p: FridayProgress, now = new Date()): Promise<ShelfBadge[]> {
   const scope = `window:${p.window.start}`;
@@ -21,10 +24,55 @@ export async function syncBadges(memberId: string, p: FridayProgress, now = new 
     else if (!d.earned && a?.status === "ACTIVE") byKey.set(d.key, await db.badgeAward.update({ where: { id: a.id }, data: { status: "REVOKED", revokedAt: now, revokedReason: "The rule is no longer met (a session or certificate changed)", evidence } }));
   }
   const given = new Set((await db.badgeAward.findMany({ where: { memberId, scope: "manual", status: "ACTIVE" }, select: { badgeKey: true, earnedAt: true } })).map((a) => a.badgeKey)); // given by a Super Admin
-  const progress = new Map(p.derivedBadges.map((d) => [d.key, { have: d.have, need: d.need }]));
+  const progress = new Map(p.derivedBadges.map((d) => [d.key, { have: d.have, need: d.need, hint: d.hint }]));
   return BADGES.map((b) => {
     const a = byKey.get(b.key);
     const earned = a?.status === "ACTIVE" || (b.source === "manual" && given.has(b.key));
     return { ...b, earned, earnedAt: a?.status === "ACTIVE" ? a.earnedAt.toISOString() : null, progress: progress.get(b.key) ?? null };
   });
+}
+
+// Badges a Super Admin gives or removes by hand (DC-259). A reason is required and every change is audited.
+const MANUAL = BADGES.filter((b) => b.source === "manual").map((b) => b.key);
+const reasonOf = (r: unknown) => { const t = typeof r === "string" ? r.trim() : ""; if (t.length < 3 || t.length > 300) throw new HttpError(400, "Write a short reason (3 to 300 characters)"); return t; };
+
+export async function giveBadge(admin: Pick<PortalAdmin, "id" | "role">, memberId: string, badgeKey: string, reasonRaw: unknown, meta: { ip?: string; userAgent?: string | null } = {}) {
+  if (admin.role !== "SUPER_ADMIN") throw new HttpError(403, "Not allowed");
+  if (!MANUAL.includes(badgeKey)) throw new HttpError(400, "This badge is earned by the student, not given");
+  const reason = reasonOf(reasonRaw);
+  if (!(await db.member.findUnique({ where: { id: memberId }, select: { id: true } }))) throw new HttpError(404, "Student not found");
+  const rows = await db.badgeAward.findMany({ where: { memberId, scope: "manual", status: "ACTIVE" }, select: { badgeKey: true } });
+  const held = new Set(rows.map((r) => r.badgeKey));
+  if (held.has(badgeKey)) throw new HttpError(409, "The student already has this badge");
+  if (badgeKey === "lead-ambassador" && !held.has("chapter-ambassador")) throw new HttpError(409, "Give Chapter Ambassador first");
+  await db.$transaction(async (tx) => {
+    const evidence = { givenBy: admin.id, reason };
+    await tx.badgeAward.upsert({
+      where: { memberId_badgeKey_scope: { memberId, badgeKey, scope: "manual" } },
+      create: { memberId, badgeKey, scope: "manual", policyVersion: POLICY_VERSION, evidence },
+      update: { status: "ACTIVE", earnedAt: new Date(), revokedAt: null, revokedReason: null, evidence },
+    });
+    await audit(tx, { actorId: admin.id, action: "BADGE_GIVEN", entity: "member", entityId: memberId, after: { badgeKey }, reason, ...meta });
+  });
+}
+
+export async function removeBadge(admin: Pick<PortalAdmin, "id" | "role">, memberId: string, badgeKey: string, reasonRaw: unknown, meta: { ip?: string; userAgent?: string | null } = {}) {
+  if (admin.role !== "SUPER_ADMIN") throw new HttpError(403, "Not allowed");
+  if (!MANUAL.includes(badgeKey)) throw new HttpError(400, "This badge is earned by the student, not given");
+  const reason = reasonOf(reasonRaw);
+  const rows = await db.badgeAward.findMany({ where: { memberId, scope: "manual", status: "ACTIVE" }, select: { badgeKey: true } });
+  const held = new Set(rows.map((r) => r.badgeKey));
+  if (!held.has(badgeKey)) throw new HttpError(409, "The student does not have this badge");
+  if (badgeKey === "chapter-ambassador" && held.has("lead-ambassador")) throw new HttpError(409, "Remove Lead Ambassador first");
+  await db.$transaction(async (tx) => {
+    await tx.badgeAward.update({ where: { memberId_badgeKey_scope: { memberId, badgeKey, scope: "manual" } }, data: { status: "REVOKED", revokedAt: new Date(), revokedReason: reason } });
+    await audit(tx, { actorId: admin.id, action: "BADGE_REMOVED", entity: "member", entityId: memberId, before: { badgeKey }, reason, ...meta });
+  });
+}
+
+/** What the Super Admin sees for one student: each hand-given badge and whether it is held. */
+export async function manualBadgesOf(memberId: string) {
+  const rows = await db.badgeAward.findMany({ where: { memberId, scope: "manual", status: "ACTIVE" }, select: { badgeKey: true, earnedAt: true } });
+  const held = new Map(rows.map((r) => [r.badgeKey, r.earnedAt.toISOString()]));
+  return BADGES.filter((b) => b.source === "manual").map((b) => ({ ...b, held: held.has(b.key), since: held.get(b.key) ?? null }));
 }

@@ -42,6 +42,6 @@ async function main() {
   const now = new Date();
   await db.memberSession.create({ data: { memberId: m.id, id: createHash("sha256").update(token).digest("hex"), createdAt: now, lastSeenAt: now, expiresAt: new Date(now.getTime() + 3600_000) } });
   await db.$disconnect();
-  process.stdout.write(`TOKEN:${token}\n`);
+  process.stdout.write(`TOKEN:${token}\nMEMBER:${m.id}\n`);
 }
 main();

@@ -15,8 +15,9 @@ const GROUPS = [["learning", "Learning badges"], ["capability", "Capability badg
 function note(b: ShelfBadge) {
   const how = b.earned ? `Earned · ${b.how}` : null;
   if (b.earned) return how;
+  if (b.progress?.hint) return b.progress.hint;
   if (!b.progress) return b.how;
-  const unit = b.key === "friday-streak-7" ? "in a row" : b.key === "curious-mind" ? "topic areas" : "qualified";
+  const unit = b.key === "hackathon-participant" ? "hackathon added" : b.key === "friday-streak-7" ? "in a row" : b.key === "curious-mind" ? "topic areas" : "qualified";
   return `${b.progress.have} of ${b.progress.need} ${unit}`;
 }
 
@@ -29,7 +30,7 @@ export default async function ProgressPage() {
   const count = (s: WeekState) => p.weeks.filter((w) => w.state === s).length;
   const asOf = new Date(p.asOf).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata" }).replace(/\b(am|pm)\b/, (m) => m.toUpperCase());
   const nothingHeld = stats.held === 0;
-  const nextTier = badges.find((b) => !b.earned && b.progress && b.group === "learning" && !["friday-streak-7", "curious-mind"].includes(b.key));
+  const nextTier = badges.find((b) => !b.earned && b.progress && ["emerging-learner", "consistent-learner", "committed-learner", "distinguished-learner", "fridays-champion"].includes(b.key));
   return (
     <div className="fp">
       <div className="fp-head">

@@ -5,6 +5,8 @@ import { formatDay } from "@/lib/format-time";
 import { getMemberProfile } from "@/server/chapter-students";
 import { requirePageAdmin } from "@/server/page-auth";
 import { PageHead } from "../../events/ui";
+import { manualBadgesOf } from "@/server/badges";
+import { BadgesSection } from "./badges-section";
 
 export const metadata = { title: { absolute: "Student · DOS Club One" } };
 
@@ -17,6 +19,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
   const { id } = await params;
   const m = await getMemberProfile(id, me);
   if (!m) notFound();
+  const badges = await manualBadgesOf(m.id);
   const facts: [string, string | null][] = [
     ["Email", m.email], ["Mobile", m.mobile], ["College", m.college], ["Year of study", m.yearOfStudy], ["WhatsApp updates", m.whatsappOptIn ? "Agreed" : "Not agreed"],
     ["Sign-in methods", m.providers.length ? m.providers.map((p) => p[0] + p.slice(1).toLowerCase()).join(", ") : "None yet"], ["Added", day(m.createdAt)], ["Registered", day(m.registeredAt)], ["Agreed to terms", day(m.consentedAt)],
@@ -31,6 +34,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
       <section className="one-card" style={{ maxWidth: 720 }}>
         <dl className="ops-facts">{facts.filter(([, v]) => v).map(([k, v]) => (<span key={k} style={{ display: "contents" }}><dt>{k}</dt><dd>{v}</dd></span>))}</dl>
       </section>
+      <div style={{ maxWidth: 720, marginTop: 20 }}><BadgesSection memberId={m.id} rows={badges} /></div>
     </>
   );
 }

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { BADGES, evaluateDerived, type BadgeInput } from "@/lib/badges";
+import { BADGES, evaluateDerived, type BadgeInput, type SkillsSignals } from "@/lib/badges";
+import { onboardingDone, xpFromQualified } from "@/lib/friday-progress";
 
 const opp = (n: number, kind: "q" | "p" | "m" | "u", domain: string | null = null): BadgeInput => ({
   episodeId: n, date: `2026-${String(Math.floor((n - 1) / 4) + 6).padStart(2, "0")}-${String(((n - 1) % 4) * 7 + 1).padStart(2, "0")}`, held: kind !== "u",
@@ -9,11 +10,11 @@ const run = (n: number, from = 1, domain: string | null = null) => Array.from({ 
 const get = (list: BadgeInput[], key: string) => evaluateDerived(list).find((b) => b.key === key)!;
 
 describe("badges (DC-254, DC-256, DC-257)", () => {
-  it("BDG-01 the 16 badges follow the owner's sheet: 8 learning, 4 capability, 4 community, each with a unique key and a name", () => {
-    expect(BADGES).toHaveLength(16);
-    expect(new Set(BADGES.map((b) => b.key)).size).toBe(16);
+  it("BDG-01 the 17 badges: 8 learning, 5 capability, 4 community, each with a unique key and a name", () => {
+    expect(BADGES).toHaveLength(17);
+    expect(new Set(BADGES.map((b) => b.key)).size).toBe(17);
     expect(BADGES.filter((b) => b.group === "learning").map((b) => b.name)).toEqual(["First Step", "Emerging Learner", "Consistent Learner", "Committed Learner", "Distinguished Learner", "52 Fridays Champion", "7-Friday Streak", "Curious Mind"]);
-    expect(BADGES.filter((b) => b.group === "capability").map((b) => b.name)).toEqual(["Problem Solver", "Builder", "Open Source Contributor", "Hackathon Champion"]);
+    expect(BADGES.filter((b) => b.group === "capability").map((b) => b.name)).toEqual(["Problem Solver", "Builder", "Open Source Contributor", "Hackathon Participant", "Hackathon Winner"]);
     expect(BADGES.filter((b) => b.group === "community").map((b) => b.name)).toEqual(["Team Builder", "Peer Mentor", "Chapter Ambassador", "Lead Ambassador"]);
   });
 
@@ -51,9 +52,25 @@ describe("badges (DC-254, DC-256, DC-257)", () => {
 
   it("BDG-06 badges with no rule that can be checked yet are not evaluated, so nobody can earn them by accident", () => {
     const keys = evaluateDerived(run(52)).map((b) => b.key);
-    expect(keys).not.toContain("first-step");
-    expect(keys).not.toContain("problem-solver");
-    expect(keys).not.toContain("chapter-ambassador");
-    expect(BADGES.filter((b) => b.source !== "derived").length).toBe(9);
+    for (const k of ["problem-solver", "builder", "open-source-contributor", "team-builder", "peer-mentor", "chapter-ambassador", "lead-ambassador", "hackathon-winner"]) expect(keys).not.toContain(k);
+    expect(BADGES.filter((b) => b.source === "manual").map((b) => b.key)).toEqual(["hackathon-winner", "chapter-ambassador", "lead-ambassador"]);
+  });
+
+  it("BDG-07 First Step needs a target role AND 5 rated skills; either alone is not enough", () => {
+    const f = (sk: SkillsSignals) => evaluateDerived([], sk).find((b) => b.key === "first-step")!;
+    expect(f({ hasTargetRole: true, skillsRated: 4, hackathonEntries: 0 })).toMatchObject({ earned: false, have: 4, need: 5 });
+    expect(f({ hasTargetRole: false, skillsRated: 9, hackathonEntries: 0 })).toMatchObject({ earned: false, have: 5, hint: "Choose a target role" });
+    expect(f({ hasTargetRole: true, skillsRated: 5, hackathonEntries: 0 }).earned).toBe(true);
+    expect(onboardingDone(true, 5)).toBe(true);
+    expect(onboardingDone(false, 50)).toBe(false);
+  });
+
+  it("BDG-08 Hackathon Participant is earned by entering one hackathon, no result needed; onboarding adds 50 XP once", () => {
+    const h = (n: number) => evaluateDerived([], { hasTargetRole: false, skillsRated: 0, hackathonEntries: n }).find((b) => b.key === "hackathon-participant")!;
+    expect(h(0).earned).toBe(false);
+    expect(h(1).earned).toBe(true);
+    expect(h(7)).toMatchObject({ earned: true, have: 1, need: 1 });
+    expect(xpFromQualified(16)).toBe(800);
+    expect(xpFromQualified(16, true)).toBe(850);
   });
 });

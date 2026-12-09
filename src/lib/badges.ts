@@ -1,14 +1,14 @@
-import { fridayStats, type Opportunity } from "./friday-progress";
+import { fridayStats, onboardingDone, ONBOARDING_MIN_SKILLS, type Opportunity } from "./friday-progress";
 
 // The badges (owner sheet DC-256; rules DC-254, DC-257). Pure functions, no database. Only the badges whose rule can be checked from
-// records we already hold are evaluated here ("derived"); the rest are shown locked until their record exists (see DECISIONS OQ-237).
+// records we already hold are evaluated here ("derived"); "manual" ones are given by a Super Admin (DC-259); the rest show locked until their record exists.
 
 export type BadgeGroup = "learning" | "capability" | "community";
 export type BadgeSource = "derived" | "manual" | "later";
 export type BadgeDef = { key: string; name: string; group: BadgeGroup; hue: string; source: BadgeSource; how: string };
 
 export const BADGES: BadgeDef[] = [
-  { key: "first-step", name: "First Step", group: "learning", hue: "grey", source: "later", how: "Skills DNA done" },
+  { key: "first-step", name: "First Step", group: "learning", hue: "grey", source: "derived", how: "Choose a target role and rate 5 skills" },
   { key: "emerging-learner", name: "Emerging Learner", group: "learning", hue: "green", source: "derived", how: "10 qualified" },
   { key: "consistent-learner", name: "Consistent Learner", group: "learning", hue: "blue", source: "derived", how: "20 qualified" },
   { key: "committed-learner", name: "Committed Learner", group: "learning", hue: "purple", source: "derived", how: "30 qualified" },
@@ -19,7 +19,8 @@ export const BADGES: BadgeDef[] = [
   { key: "problem-solver", name: "Problem Solver", group: "capability", hue: "royal", source: "later", how: "Needs an approved assessment" },
   { key: "builder", name: "Builder", group: "capability", hue: "steel", source: "later", how: "First reviewed project" },
   { key: "open-source-contributor", name: "Open Source Contributor", group: "capability", hue: "jade", source: "later", how: "Needs GitHub (optional)" },
-  { key: "hackathon-champion", name: "Hackathon Champion", group: "capability", hue: "gold", source: "later", how: "Checked result" },
+  { key: "hackathon-participant", name: "Hackathon Participant", group: "capability", hue: "teal", source: "derived", how: "Add a hackathon on your Skills profile" },
+  { key: "hackathon-winner", name: "Hackathon Winner", group: "capability", hue: "gold", source: "manual", how: "Given by a Super Admin after the result is checked" },
   { key: "team-builder", name: "Team Builder", group: "community", hue: "royal", source: "later", how: "First completed team project" },
   { key: "peer-mentor", name: "Peer Mentor", group: "community", hue: "jade", source: "later", how: "Approved peer session" },
   { key: "chapter-ambassador", name: "Chapter Ambassador", group: "community", hue: "violet", source: "manual", how: "Given by a Super Admin" },
@@ -27,15 +28,19 @@ export const BADGES: BadgeDef[] = [
 ];
 
 export type BadgeInput = Opportunity & { domain: string | null };
-export type DerivedBadge = { key: string; earned: boolean; have: number; need: number };
+export type DerivedBadge = { key: string; earned: boolean; have: number; need: number; hint?: string };
+export type SkillsSignals = { hasTargetRole: boolean; skillsRated: number; hackathonEntries: number };
 
 const TIERS: [string, number][] = [["emerging-learner", 10], ["consistent-learner", 20], ["committed-learner", 30], ["distinguished-learner", 40], ["fridays-champion", 52]];
 
-export function evaluateDerived(all: BadgeInput[]): DerivedBadge[] {
+export function evaluateDerived(all: BadgeInput[], sk: SkillsSignals = { hasTargetRole: false, skillsRated: 0, hackathonEntries: 0 }): DerivedBadge[] {
   const stats = fridayStats(all);
   const domains = new Set(all.filter((o) => o.held && o.qualified).map((o) => (o.domain ?? "").trim().toLowerCase()).filter(Boolean));
   const out: DerivedBadge[] = TIERS.map(([key, need]) => ({ key, earned: stats.qualified >= need, have: Math.min(stats.qualified, need), need }));
   out.push({ key: "friday-streak-7", earned: stats.longestStreak >= 7, have: Math.min(stats.longestStreak, 7), need: 7 });
   out.push({ key: "curious-mind", earned: domains.size >= 3, have: Math.min(domains.size, 3), need: 3 });
+  const rated = Math.min(sk.skillsRated, ONBOARDING_MIN_SKILLS);
+  out.push({ key: "first-step", earned: onboardingDone(sk.hasTargetRole, sk.skillsRated), have: rated, need: ONBOARDING_MIN_SKILLS, hint: rated >= ONBOARDING_MIN_SKILLS ? "Choose a target role" : `${rated} of ${ONBOARDING_MIN_SKILLS} skills rated${sk.hasTargetRole ? "" : ", pick a target role"}` });
+  out.push({ key: "hackathon-participant", earned: sk.hackathonEntries >= 1, have: Math.min(sk.hackathonEntries, 1), need: 1, hint: "Add a hackathon on your Skills profile" });
   return out;
 }

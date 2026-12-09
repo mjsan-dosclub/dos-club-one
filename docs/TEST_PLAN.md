@@ -645,3 +645,8 @@
 | BDG-10 | Awards are written once | Ten qualified Fridays in three domains earn two badges; a second call changes nothing | I |
 | BDG-11 | Revoke and restore | A revoked certificate revokes the badge with a reason; restoring it gives the same award back | I |
 | BDG-12 | Given badges | A Super Admin's award shows as earned; other students' awards do not leak | I |
+| BDG-07 | First Step rule | Needs a target role and 5 rated skills; either alone is not enough | U |
+| BDG-08 | Hackathon Participant and onboarding XP | One hackathon entry earns Participant, no result needed; onboarding adds 50 XP once | U |
+| BDG-13 | Super Admin gives and removes badges | Reason required, audited, Lead needs Chapter first, a removed award is given back not duplicated | I |
+| BDG-14 | Skills-profile badges | First Step and its 50 XP once, and Participant, from the student's Skills record | I |
+| DSC-42 | Super Admin Badges section | Give with a reason, empty reason refused, Lead blocked until Chapter, styles from the page | E |

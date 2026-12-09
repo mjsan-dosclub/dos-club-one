@@ -1,0 +1,24 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { giveBadge, removeBadge } from "@/server/badges";
+import { HttpError } from "@/server/http";
+import { requirePageAdmin } from "@/server/page-auth";
+
+// Super Admin gives or removes a hand-given badge (DC-259). The session is re-checked here; the server function checks the role again.
+export type BadgeRes = { ok: true } | { ok: false; error: string };
+async function run(kind: "give" | "remove", memberId: string, badgeKey: string, reason: string): Promise<BadgeRes> {
+  const me = await requirePageAdmin(["SUPER_ADMIN"]);
+  const h = await headers();
+  try {
+    const meta = { ip: h.get("x-forwarded-for")?.split(",")[0]?.trim(), userAgent: h.get("user-agent") };
+    await (kind === "give" ? giveBadge : removeBadge)(me, memberId, badgeKey, reason, meta);
+    revalidatePath(`/members/${memberId}`);
+    return { ok: true };
+  } catch (e) {
+    if (e instanceof HttpError) return { ok: false, error: e.message };
+    throw e;
+  }
+}
+export async function giveBadgeAction(memberId: string, badgeKey: string, reason: string) { return run("give", memberId, badgeKey, reason); }
+export async function removeBadgeAction(memberId: string, badgeKey: string, reason: string) { return run("remove", memberId, badgeKey, reason); }
