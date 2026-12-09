@@ -2150,3 +2150,36 @@ p.bl-sub { margin-top: 6px; }
 .stp-ev-row .stp-v { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .stp-ev-sub { color: var(--text-muted); font-size: 12.5px; }
 .stp-ev-note { margin: 10px 0; color: var(--text-muted); font-size: 12.5px; line-height: 1.5; }
+
+/* ── My progress (canvas board 1, DC-253). Colours come from tokens only. ── */
+.fp { display: flex; flex-direction: column; gap: 28px; }
+.fp-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.fp-sub { margin: 8px 0 0; color: var(--text-muted); font-size: 16px; }
+.fp-asof { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+.fp-empty { margin: 0; }
+.fp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.fp-lab { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; color: var(--text-muted); }
+.fp-big { display: flex; align-items: baseline; gap: 10px; margin-top: 10px; }
+.fp-num { font-size: 44px; font-weight: 700; line-height: 1; }
+.fp-of { color: var(--text-muted); }
+.fp-bar { height: 10px; border-radius: 999px; background: var(--bar-track); margin-top: 16px; overflow: hidden; }
+.fp-fill { height: 100%; background: var(--dos-accent); }
+.fp-fill-green { background: var(--dos-primary); }
+.fp-note { margin-top: 10px; font-size: 14px; color: var(--text-muted); }
+.fp-note-lo { margin-top: 22px; }
+.fp-note-lo2 { margin-top: 4px; }
+.fp-fridays { padding: 26px; }
+.fp-fh { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; }
+.fp-fh h2 { margin: 0; font-size: 22px; font-weight: 700; }
+.fp-fm { color: var(--text-muted); font-size: 14px; }
+.fp-weeks { display: grid; grid-template-columns: repeat(26, minmax(0, 1fr)); gap: 8px; margin-top: 20px; }
+.fp-w { display: block; aspect-ratio: 1 / 1; border-radius: 8px; box-sizing: border-box; }
+.fp-w-qualified { background: var(--dos-primary-dark); }
+.fp-w-attended { background: var(--dos-accent); }
+.fp-w-missed { background: var(--surface); border: 2px solid var(--one-red); }
+.fp-w-upcoming { background: var(--bg-soft); border: 1px dashed var(--stroke); }
+.fp-legend { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 20px; font-size: 14px; }
+.fp-legend span { display: flex; align-items: center; gap: 8px; }
+.fp-legend .fp-w { width: 16px; height: 16px; border-radius: 5px; }
+@media (max-width: 900px) { .fp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fp-weeks { grid-template-columns: repeat(13, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .fp-stats { grid-template-columns: minmax(0, 1fr); } }

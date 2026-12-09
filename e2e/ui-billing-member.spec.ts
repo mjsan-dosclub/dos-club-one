@@ -22,7 +22,7 @@ test("DSC-34 Billing matches board 99 at 1280px; the receipt downloads for a pai
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/billing");
   await expect(page.getByRole("heading", { level: 1, name: "Billing" })).toBeVisible();
-  await expect(page.locator(".m-nav a")).toHaveText(["Home", "Events", "Certificates", "Skills", "Hackathons", "Passport", "Billing"]);
+  await expect(page.locator(".m-nav a")).toHaveText(["Home", "Events", "Certificates", "My progress", "Skills", "Hackathons", "Passport", "Billing"]);
   expect.soft(await style(page, "h1.m-h1-lg", ["font-size", "font-weight"])).toEqual({ "font-size": "32px", "font-weight": "600" });
   await expect(page.locator("p.bl-sub")).toHaveText("Your individual membership. This page is shown only to members who joined on their own.");
   expect.soft(await style(page, ".bl-grid", ["column-gap", "margin-top"])).toEqual({ "column-gap": "22px", "margin-top": "20px" });
@@ -71,7 +71,7 @@ test("DSC-34 renewal not open yet shows the opening date; a college member has n
   await context.clearCookies();
   await signIn(context, fixture({ FX_LEFT: "100", FX_COLLEGE: "1" }));
   await page.goto("/home");
-  await expect(page.locator(".m-nav a")).toHaveText(["Home", "Events", "Certificates", "Skills", "Hackathons", "Passport"]);
+  await expect(page.locator(".m-nav a")).toHaveText(["Home", "Events", "Certificates", "My progress", "Skills", "Hackathons", "Passport"]);
   await page.goto("/billing");
   await expect(page).toHaveURL(/\/home$/);
   expect((await page.request.get("/billing/receipt/00000000-0000-4000-8000-000000000000")).status()).toBe(403);

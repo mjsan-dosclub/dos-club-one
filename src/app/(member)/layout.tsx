@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { countOpenNudges, listNudges } from "@/server/nudges";
 import { graceOf } from "@/server/student-sessions";
 import { requireMember } from "@/server/member-auth";
+import { fridayProgressEnabled } from "@/server/friday-progress";
 import { BellMenu } from "./bell-menu";
 import { MemberNav } from "./member-nav";
 import { UserMenu } from "./user-menu";
@@ -33,7 +34,7 @@ export default async function MemberLayout({ children }: { children: ReactNode }
     <div className="one-shell">
       <AppHeader
         name={me.name}
-        nav={<MemberNav items={own ? [...ITEMS, { href: "/billing", label: "Billing" }] : ITEMS} />} // Billing only for members who joined on their own (DC-162)
+        nav={<MemberNav items={[...ITEMS.slice(0, 3), ...(fridayProgressEnabled() ? [{ href: "/progress", label: "My progress" }] : []), ...ITEMS.slice(3), ...(own ? [{ href: "/billing", label: "Billing" }] : [])]} />} // Billing only for members who joined on their own (DC-162)
         bell={<BellMenu items={items.map((n) => ({ id: n.id, title: n.title, body: n.body, href: n.href }))} total={total} />}
         user={<UserMenu name={me.name} initials={initials(me.name)} />}
       />

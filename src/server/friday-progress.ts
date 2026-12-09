@@ -16,7 +16,7 @@ export const fridayProgressEnabled = (env: Record<string, string | undefined> = 
 
 export type WeekState = "qualified" | "attended" | "missed" | "upcoming";
 export type FridayProgress = {
-  asOf: string; policyVersion: string;
+  asOf: string; policyVersion: string; chapterName: string | null;
   window: { start: string; end: string; weeks: number };
   stats: ReturnType<typeof fridayStats>;
   xp: ReturnType<typeof levelOf>;
@@ -64,7 +64,7 @@ export async function getFridayProgress(memberId: string, now = new Date()): Pro
   }));
   while (weeks.length < FRIDAYS_IN_PROGRAMME) weeks.push({ episodeId: null, date: null, state: "upcoming" });
   return {
-    asOf: now.toISOString(), policyVersion: POLICY_VERSION, window: { start, end, weeks: FRIDAYS_IN_PROGRAMME },
+    asOf: now.toISOString(), policyVersion: POLICY_VERSION, chapterName: m.chapter && m.chapter.kind !== "COMMON" ? m.chapter.name : null, window: { start, end, weeks: FRIDAYS_IN_PROGRAMME },
     stats, xp: levelOf(xpFromQualified(stats.qualified)), weeks,
     certificatesIssued: certs.filter((c) => c.status === "ISSUED" && opps.some((o) => o.episodeId === c.episodeId)).length,
   };

@@ -634,3 +634,5 @@
 | FRG-04 | Never registered | Held counts are real, nothing attended, no false zero rates | I |
 | FRG-05 | Joined late and direct members | Count from the day they joined; a direct member gets 52 weeks from joining | I |
 | FRG-06 | Access and flag | A deactivated student is refused; the feature is off unless ONE_FF_FRIDAYS is on | I |
+| DSC-40 | My progress page | At 1280px: copy, the four cards and the 52 Fridays grid from the board's numbers, computed styles, screenshot docs/shots/progress-built.png | E |
+| DSC-41 | My progress empty state | A student with no held Friday sees the empty message, a dash for engagement and 52 upcoming tiles | E |
