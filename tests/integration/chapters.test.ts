@@ -189,21 +189,36 @@ describe("edit, suspend, delete and restore a chapter (DC-025)", () => {
     expect(await db.auditLog.count({ where: { action: "chapter.update", entityId: c.chapterId } })).toBe(1);
   });
 
-  it("CH29 seats can go up but never below the seats in use", async () => {
+  it("CH29 a Super Admin can set seats to any number, also below the seats in use (DC-249)", async () => {
     const { actor, c } = await created();
     const mk = (e: string, status: "ACTIVE" | "INVITED" | "DEACTIVATED") => db.member.create({ data: { name: e, email: e, emailKey: normaliseEmail(e), status, chapterId: c.chapterId } });
     await mk("a@example.test", "ACTIVE");
     await mk("b@example.test", "INVITED");
     await mk("c@example.test", "DEACTIVATED");
-    await expect(updateChapter(c.chapterId, edit({ seats: "1", startsOn: "2027-01-01" }), actor, meta)).rejects.toMatchObject({ status: 409 });
-    await expect(updateChapter(c.chapterId, edit({ seats: "2", startsOn: "2027-01-01" }), actor, meta)).resolves.toBeUndefined();
+    await expect(updateChapter(c.chapterId, edit({ seats: "1", startsOn: "2027-01-01" }), actor, meta)).resolves.toBeUndefined();
+    expect((await db.chapter.findUniqueOrThrow({ where: { id: c.chapterId } })).seats).toBe(1);
     await expect(updateChapter(c.chapterId, edit({ seats: "200", startsOn: "2027-01-01" }), actor, meta)).resolves.toBeUndefined();
   });
 
-  it("CH30 once a chapter has started its start date cannot move; the other fields still can", async () => {
+  it("CH30 a Super Admin can move the start date of a chapter that has started; the 52-week end follows (DC-249)", async () => {
     const { actor, c } = await created({ startsOn: "2020-01-01" });
-    await expect(updateChapter(c.chapterId, edit({ startsOn: "2020-02-01" }), actor, meta)).rejects.toMatchObject({ status: 409 });
-    await expect(updateChapter(c.chapterId, edit({ startsOn: "2020-01-01" }), actor, meta)).resolves.toBeUndefined();
+    await expect(updateChapter(c.chapterId, edit({ startsOn: "2020-02-01" }), actor, meta)).resolves.toBeUndefined();
+    const ch = await db.chapter.findUniqueOrThrow({ where: { id: c.chapterId } });
+    expect(ch.startsOn.toISOString().slice(0, 10)).toBe("2020-02-01");
+    expect(ch.endsOn.toISOString().slice(0, 10)).toBe("2021-01-30");
+  });
+
+  it("CH32 a Super Admin can change the college admin's email, which is also the sign-in name; an invalid or already-used email is refused (DC-249)", async () => {
+    const { actor, c } = await created();
+    const other = (await makeAdmin("ADMIN", { email: "taken@example.test" })).admin;
+    await expect(updateChapter(c.chapterId, edit({ adminEmail: "taken@example.test" }), actor, meta)).rejects.toMatchObject({ status: 409 });
+    await expect(updateChapter(c.chapterId, edit({ adminEmail: "not-an-email" }), actor, meta)).rejects.toBeTruthy();
+    await updateChapter(c.chapterId, edit({ adminEmail: "New.Admin@College.Example.Test" }), actor, meta);
+    expect((await db.adminUser.findUniqueOrThrow({ where: { id: c.adminId } })).email).toBe("new.admin@college.example.test");
+    expect((await db.chapter.findUniqueOrThrow({ where: { id: c.chapterId } })).adminEmail).toBe("new.admin@college.example.test");
+    expect(other.id).toBeTruthy();
+    await updateChapter(c.chapterId, edit(), actor, meta); // leaving the email out keeps it
+    expect((await db.adminUser.findUniqueOrThrow({ where: { id: c.adminId } })).email).toBe("new.admin@college.example.test");
   });
 
   it("CH31 only a Super Admin edits, suspends, deletes or restores; the common chapter can never be changed", async () => {

@@ -136,18 +136,21 @@ export async function updateChapter(id: string, raw: unknown, actor: SessionAdmi
   requireSuperAdmin(actor);
   const c = await collegeChapter(id);
   const d = updateChapterSchema.parse(raw);
-  const inUse = await db.member.count({ where: { chapterId: c.id, status: { not: "DEACTIVATED" } } });
-  if (d.seats < inUse) throw new HttpError(409, `Seats cannot be fewer than the ${inUse} in use.`, { fields: { seats: `${inUse} seats are in use` } });
+  // DC-249: a Super Admin is not held back here. Seats may go below the seats in use, the start date may move after the chapter has started (the 52-week end follows), and the college admin's email may change.
+  void now;
   const currentStart = day(c.startsOn);
   let endsOn = day(c.endsOn);
-  if (d.startsOn !== currentStart) {
-    if (todayInIndia(now) >= currentStart) throw new HttpError(409, "The start date can only change before the chapter starts.", { fields: { startsOn: "Only before the chapter starts" } });
-    endsOn = termEnd(d.startsOn);
+  if (d.startsOn !== currentStart) endsOn = termEnd(d.startsOn);
+  const link = d.adminEmail && d.adminEmail !== c.adminEmail ? await db.chapterAdmin.findFirst({ where: { chapterId: id }, select: { adminUserId: true } }) : null;
+  if (d.adminEmail && d.adminEmail !== c.adminEmail) {
+    const taken = await db.adminUser.findFirst({ where: { email: { equals: d.adminEmail, mode: "insensitive" }, ...(link ? { id: { not: link.adminUserId } } : {}) }, select: { id: true } });
+    if (taken) throw new HttpError(409, "An admin with this email already exists", { fields: { adminEmail: "Already exists" } });
   }
-  const before = { name: c.name, website: c.website, seats: c.seats, startsOn: currentStart, paymentRef: c.paymentRef, adminName: c.adminName, extraEmail: c.extraEmail };
-  const after = { name: d.collegeName, website: d.website ?? null, seats: d.seats, startsOn: d.startsOn, paymentRef: d.paymentRef, adminName: d.adminName, extraEmail: d.extraEmail ?? null };
+  const before = { name: c.name, website: c.website, seats: c.seats, startsOn: currentStart, paymentRef: c.paymentRef, adminName: c.adminName, adminEmail: c.adminEmail, extraEmail: c.extraEmail };
+  const after = { name: d.collegeName, website: d.website ?? null, seats: d.seats, startsOn: d.startsOn, paymentRef: d.paymentRef, adminName: d.adminName, adminEmail: d.adminEmail ?? c.adminEmail, extraEmail: d.extraEmail ?? null };
   await db.$transaction(async (tx) => {
-    await tx.chapter.update({ where: { id }, data: { name: after.name, website: after.website, seats: after.seats, startsOn: new Date(`${d.startsOn}T00:00:00Z`), endsOn: new Date(`${endsOn}T00:00:00Z`), paymentRef: after.paymentRef, adminName: after.adminName, extraEmail: after.extraEmail } });
+    await tx.chapter.update({ where: { id }, data: { name: after.name, website: after.website, seats: after.seats, startsOn: new Date(`${d.startsOn}T00:00:00Z`), endsOn: new Date(`${endsOn}T00:00:00Z`), paymentRef: after.paymentRef, adminName: after.adminName, adminEmail: after.adminEmail, extraEmail: after.extraEmail } });
+    if (link) await tx.adminUser.update({ where: { id: link.adminUserId }, data: { email: d.adminEmail! } });
     if (d.adminName !== c.adminName) await tx.adminUser.updateMany({ where: { chapterAdmin: { chapterId: id } }, data: { name: d.adminName } });
     await audit(tx, { actorId: actor.id, action: "chapter.update", entity: "chapter", entityId: id, before, after: { ...after, endsOn }, ip: meta.ip, userAgent: meta.userAgent });
   });

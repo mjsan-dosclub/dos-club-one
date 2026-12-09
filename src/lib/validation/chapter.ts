@@ -41,7 +41,7 @@ export const createChapterSchema = z.object({
 export type CreateChapterInput = z.input<typeof createChapterSchema>;
 
 /** Edit chapter (DC-025): the safe set. The college admin's email, the kind and the dates of a started chapter are not editable. */
-export const updateChapterSchema = createChapterSchema.pick({ collegeName: true, website: true, seats: true, startsOn: true, adminName: true, extraEmail: true, paymentRef: true });
+export const updateChapterSchema = createChapterSchema.pick({ collegeName: true, website: true, seats: true, startsOn: true, adminName: true, extraEmail: true, paymentRef: true }).extend({ adminEmail: createChapterSchema.shape.adminEmail.optional() });
 
 /** The DOS Club (common) chapter: only its notification address can change (DC-146). */
 export const updateCommonChapterSchema = createChapterSchema.pick({ extraEmail: true });

@@ -339,3 +339,4 @@
 - INT-09 passes end to end (DC-246, DC-247, OQ-231 answered). PRF-16, PRF-08 and INT-09 are all green.
 - Reset registration built (DC-248, RST01 RST02 pass): button on the Super Admin student profile, server allows Admin too; wording draft and Admin button placement are open (OQ-232).
 - Reset email wording approved (OQ-232 part 2).
+- Edit chapter: Super Admin can lower seats, move a started chapter's start date and change the college admin email (DC-249, CH29 CH30 CH32); other modules still to be listed (OQ-233).

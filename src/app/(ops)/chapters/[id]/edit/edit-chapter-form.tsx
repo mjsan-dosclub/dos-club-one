@@ -8,7 +8,7 @@ const Req = () => <span className="one-req" aria-hidden="true"> *</span>;
 const Opt = () => <span className="one-muted" style={{ fontWeight: 400 }}> optional</span>;
 type D = { collegeName: string; website: string; seats: string; startsOn: string; adminName: string; extraEmail: string; paymentRef: string };
 
-export function EditChapterForm({ id, seatsUsed, startLocked, defaults, adminEmail }: { id: string; seatsUsed: number; startLocked: boolean; defaults: D; adminEmail: string }) {
+export function EditChapterForm({ id, seatsUsed, defaults, adminEmail }: { id: string; seatsUsed: number; defaults: D; adminEmail: string }) {
   const [state, action, pending] = useActionState<EditState, FormData>(updateChapterAction.bind(null, id), {});
   const e = state.errors ?? {};
   const v = { ...defaults, ...(state.values ?? {}) };
@@ -29,12 +29,12 @@ export function EditChapterForm({ id, seatsUsed, startLocked, defaults, adminEma
         <div className="one-field">
           <label htmlFor="seats">Seats bought<Req /></label>
           <input id="seats" name="seats" className="one-input" required inputMode="numeric" defaultValue={v.seats} aria-invalid={!!e.seats} aria-describedby="seats-h" />
-          <div id="seats-h" className={e.seats ? "one-error" : "one-help"}>{e.seats ?? `${seatsUsed} in use. Seats can go up, never below that.`}</div>
+          <div id="seats-h" className={e.seats ? "one-error" : "one-help"}>{e.seats ?? `${seatsUsed} in use.`}</div>
         </div>
         <div className="one-field">
           <label htmlFor="startsOn">Chapter start date<Req /></label>
-          <DatePicker id="startsOn" name="startsOn" required defaultValue={v.startsOn} readOnly={startLocked} invalid={!!e.startsOn} describedBy="startsOn-h" />
-          <div id="startsOn-h" className={e.startsOn ? "one-error" : "one-help"}>{e.startsOn ?? (startLocked ? "The chapter has started, so the start date is fixed." : "Changing it moves the end date too (52 weeks).")}</div>
+          <DatePicker id="startsOn" name="startsOn" required defaultValue={v.startsOn} invalid={!!e.startsOn} describedBy="startsOn-h" />
+          <div id="startsOn-h" className={e.startsOn ? "one-error" : "one-help"}>{e.startsOn ?? "Changing it moves the end date too (52 weeks)."}</div>
         </div>
       </div>
       <div className="one-grid-2" style={{ marginTop: 16 }}>
@@ -45,8 +45,8 @@ export function EditChapterForm({ id, seatsUsed, startLocked, defaults, adminEma
         </div>
         <div className="one-field">
           <label htmlFor="adminEmail">College admin email</label>
-          <input id="adminEmail" className="one-input" readOnly value={adminEmail} aria-describedby="adminEmail-h" />
-          <div id="adminEmail-h" className="one-help">Fixed: it is the sign-in name. To change the password use Reset college admin password.</div>
+          <input id="adminEmail" name="adminEmail" type="email" className="one-input" defaultValue={adminEmail} aria-invalid={!!e.adminEmail} aria-describedby="adminEmail-h" />
+          <div id="adminEmail-h" className={e.adminEmail ? "one-error" : "one-help"}>{e.adminEmail ?? "It is the sign-in name. Changing it changes how the college admin signs in. To change the password use Reset college admin password."}</div>
         </div>
       </div>
       <div className="one-field" style={{ marginTop: 16 }}>
