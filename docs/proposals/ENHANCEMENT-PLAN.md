@@ -148,4 +148,4 @@ Proposed simple use, no new workflow:
 2. Admin: set the verified level after seeing evidence (a project, a session, a test). Only this level counts as validated.
 3. Student sees two numbers per role: "declared fit" (from self levels) and "verified fit" (from verified levels), plus the biggest gaps. The ONE-specific badge "First Step" is earned by completing step 1.
 4. Friday attendance never changes a skill level.
-Decide whether you want this simple version first. A reviewed-evidence workflow and the brief's L0 to L5 stages can follow later.
+Owner approved this simple version first (DC-252). A reviewed-evidence workflow and the brief's L0 to L5 stages can follow later.
