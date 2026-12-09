@@ -12,7 +12,18 @@ import type { PortalAdmin } from "./page-auth";
 
 export type ShelfBadge = BadgeDef & { earned: boolean; earnedAt: string | null; progress: { have: number; need: number; hint?: string } | null };
 
+// If the awards table cannot be read or written (for example the migration has not run yet), the page still opens: the badges are worked out
+// from the student's numbers without being saved, and the hand-given ones show as not given. The failure is logged.
+function unsaved(p: FridayProgress): ShelfBadge[] {
+  const by = new Map(p.derivedBadges.map((d) => [d.key, d]));
+  return BADGES.map((b) => { const d = by.get(b.key); return { ...b, earned: !!d?.earned, earnedAt: null, progress: d ? { have: d.have, need: d.need, hint: d.hint } : null }; });
+}
+
 export async function syncBadges(memberId: string, p: FridayProgress, now = new Date()): Promise<ShelfBadge[]> {
+  try { return await syncBadgesSaved(memberId, p, now); } catch (e) { console.error("badge awards unavailable, showing unsaved badges", e instanceof Error ? e.message : e); return unsaved(p); }
+}
+
+async function syncBadgesSaved(memberId: string, p: FridayProgress, now: Date): Promise<ShelfBadge[]> {
   const scope = `window:${p.window.start}`;
   const existing = await db.badgeAward.findMany({ where: { memberId, scope } });
   const byKey = new Map(existing.map((a) => [a.badgeKey, a]));

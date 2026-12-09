@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { db } from "@/lib/db";
 import { resetData, seedMasters, studentInput } from "../helpers";
 import { giveBadge, removeBadge, manualBadgesOf } from "@/server/badges";
@@ -111,5 +111,18 @@ describe("badge awards (DC-254)", () => {
     expect((await manualBadgesOf(memberId)).find((b) => b.key === "hackathon-participant")).toMatchObject({ held: false, entries: ["Sample Hack 2026"] });
     await giveBadge({ id: "admin-1", role: "SUPER_ADMIN" }, memberId, "hackathon-participant", "Checked the organiser's page");
     expect(earned(await shelf())).toContain("hackathon-participant");
+  });
+
+  it("BDG-15 if the awards table is missing the progress page still gets its badges, unsaved, and the error is logged", async () => {
+    const p = await getFridayProgress(memberId, NOW);
+    const spy = vi.spyOn(db.badgeAward, "findMany").mockRejectedValue(new Error('relation "one.badge_awards" does not exist'));
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    const s = await syncBadges(memberId, p, NOW);
+    const logged = err.mock.calls.length;
+    spy.mockRestore(); err.mockRestore();
+    expect(s).toHaveLength(17);
+    expect(earned(s)).toEqual(["curious-mind", "emerging-learner", "friday-streak-7"]);
+    expect(s.every((b) => b.earnedAt === null)).toBe(true);
+    expect(logged).toBeGreaterThan(0);
   });
 });
