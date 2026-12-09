@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import { DialogCard } from "@/components/admin/dialog-card";
-import { changeStatusAction, deactivateAction, editDetailsAction, reactivateAction, recycleAction } from "./actions";
+import { changeStatusAction, deactivateAction, editDetailsAction, reactivateAction, recycleAction, resetRegistrationAction } from "./actions";
 
 type Opt = { id: string; label: string };
 type P = {
@@ -11,7 +11,7 @@ type P = {
   statusId: string; hasAccount: boolean; deactivated: boolean; canReactivate: boolean;
   options: { departments: Opt[]; degrees: Opt[]; statuses: Opt[] };
 };
-type Which = null | "edit" | "status" | "deactivate" | "recycle";
+type Which = null | "edit" | "status" | "deactivate" | "recycle" | "reset";
 
 function Field({ label, req, hint, children }: { label: string; req?: boolean; hint?: string; children: ReactNode }) {
   return (
@@ -60,6 +60,7 @@ export function ProfileActions(p: P) {
       <div className="stp-actions">
         <button type="button" className="one-btn" onClick={() => setOpen("edit")}>Edit details</button>
         <button type="button" className="one-btn one-btn-ghost" onClick={() => setOpen("status")}>Change status</button>
+        {p.hasAccount && !p.deactivated && <button type="button" className="one-btn one-btn-ghost" onClick={() => setOpen("reset")}>Reset registration</button>}
         {p.hasAccount && !p.deactivated && <button type="button" className="one-btn one-btn-ghost" onClick={() => setOpen("deactivate")}>Deactivate sign-in</button>}
         {p.deactivated && p.canReactivate && <button type="button" className="one-btn one-btn-ghost" disabled={pending} onClick={() => go(() => reactivateAction(p.id, p.code))}>Reactivate sign-in</button>}
         <button type="button" className="one-btn one-btn-ghost" onClick={() => setOpen("recycle")}>Move to Recycle bin</button>
@@ -87,6 +88,13 @@ export function ProfileActions(p: P) {
           <Field label="Reason"><input className="cr-in" placeholder="Optional" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} /></Field>
           {error && <div className="one-error cr-err" role="alert">{error}</div>}
           <Btns pending={pending} onCancel={close} label="Change status" />
+        </form>
+      </DialogCard>
+
+      <DialogCard open={open === "reset"} onOpenChange={(o) => !o && close()} title="Reset registration" sub="The student fills the first-time form again at their next sign-in, with their earlier answers filled in. Their record, code and certificates stay. We email them that they can do the registration step now." className="stp-dlg">
+        <form className="cr-fields" noValidate onSubmit={(e) => { e.preventDefault(); go(() => resetRegistrationAction(p.id, p.code)); }}>
+          {error && <div className="one-error cr-err" role="alert">{error}</div>}
+          <Btns pending={pending} onCancel={close} label="Reset registration" />
         </form>
       </DialogCard>
 

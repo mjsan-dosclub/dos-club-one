@@ -42,7 +42,7 @@ export async function registerMember(memberId: string, input: unknown, now = new
     data: { name: d.fullName, mobile: d.mobile, yearOfStudy, courseStartYear: d.courseStartYear, passOutYear, degreeId: d.degreeId, departmentId: d.departmentId, college: mem?.chapter?.name ?? d.college, whatsappOptIn: d.whatsappOptIn, consentedAt: now, registeredAt: now },
   });
   if (r.count !== 1) return { ok: false, errors: { form: "Registration is already complete or not available for this account." } };
-  await createStudentRecord(memberId);
+  await createStudentRecord(memberId, true);
   await notifyNewRegistration(memberId); // DC-243: the DOS Club inbox hears about it; a failure never undoes registration
   return { ok: true };
 }
@@ -71,8 +71,19 @@ export async function completeProfileYears(memberId: string, input: unknown, now
 }
 
 /** The Skills record and the row on the admin Students list are made as soon as the profile is complete (DC-240), not when the student first opens Skills. A failure never undoes the registration: the Skills pages try again. */
-async function createStudentRecord(memberId: string) {
-  try { await ensureStudentForMember(memberId); } catch { /* retried when the student opens Skills */ }
+async function createStudentRecord(memberId: string, syncExisting = false) {
+  try {
+    await ensureStudentForMember(memberId);
+    if (syncExisting) await syncStudentFromMember(memberId);
+  } catch { /* retried when the student opens Skills */ }
+}
+
+/** After a reset (DC-248) the student fills the form again: the same Student record takes the new answers, so no second record and no new code. */
+async function syncStudentFromMember(memberId: string) {
+  const m = await db.member.findUnique({ where: { id: memberId } });
+  if (!m?.studentId || !m.mobile || !m.degreeId || !m.departmentId || !m.passOutYear) return;
+  const year = Number(m.yearOfStudy?.[0]);
+  await db.student.update({ where: { id: m.studentId }, data: { fullName: m.name, phone: m.mobile, degreeId: m.degreeId, departmentId: m.departmentId, graduationYear: m.passOutYear, yearOfStudy: year >= 1 && year <= 4 ? year : null } });
 }
 
 const MOBILE_TAKEN = "This mobile number is already used by another student. Ask your college admin to check it.";

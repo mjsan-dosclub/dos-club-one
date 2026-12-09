@@ -305,4 +305,13 @@ export function newRegistrationAlert(p: { name: string; email: string; college: 
   });
 }
 
+/** Sent when Super Admin or Admin resets a student's registration (DC-248). Wording drafted for the owner's approval (OQ-232). */
+export function registrationReset(p: { firstName: string; signInUrl: string }): Email {
+  return make("You can do your DOS Club ONE registration step now", "Your registration was reset so you can fill it in again.", {
+    eyebrow: "Registration reset", title: `Hello ${p.firstName}, please fill in your registration again`,
+    lead: "We reset your registration so you can correct your details. You can do the registration step now. Sign in and the form opens with your earlier answers filled in. Check each one, fix what is wrong and save.",
+    cta: { label: "Do the registration step", url: p.signInUrl }, notes: [NOT_YOU],
+  });
+}
+
 export const ALL = { studentInvite, paidWelcome, renewalReminder, renewalRecorded, approvalRequest, approvalResult, paymentFailed, certificateIssued };

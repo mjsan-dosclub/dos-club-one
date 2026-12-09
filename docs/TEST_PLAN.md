@@ -617,3 +617,5 @@
 | RGM02 | Finish-registration reminder | Sent to signed-in unfinished members only; not twice in 24 hours; not off the live site | I |
 | RGM03 | Automatic follow-up reminders | Reminder 2 after 3 days, reminder 3 (last) after 7, never a fourth; only people the button reminded; finished or deactivated people skipped | I |
 | PRO08 | Year order error shown with other errors | Start year not before passing-out year is reported even when degree, department or consent are also missing, on both forms | I |
+| RST01 | Reset registration | Super Admin and Admin can; Viewer and a not-registered member are refused; record and answers kept; audit row; email sent | I |
+| RST02 | Refill after reset | A failed email does not undo it; refilling updates the same student record and registers again | I |

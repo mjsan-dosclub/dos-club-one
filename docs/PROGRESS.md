@@ -337,3 +337,4 @@
 - INT-09: admin colour contrast off (DC-246); now stops at the student page badge contrast (OQ-230).
 - INT-09 now stops only at the student page green button contrast (OQ-231).
 - INT-09 passes end to end (DC-246, DC-247, OQ-231 answered). PRF-16, PRF-08 and INT-09 are all green.
+- Reset registration built (DC-248, RST01 RST02 pass): button on the Super Admin student profile, server allows Admin too; wording draft and Admin button placement are open (OQ-232).
