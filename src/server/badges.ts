@@ -101,3 +101,10 @@ export async function hackathonBadgeFor(studentRef: string) {
   const row = m ? (await manualBadgesOf(m.id)).find((b) => b.key === "hackathon-participant")! : null;
   return { name: st.fullName, code: st.studentCode, memberId: m?.id ?? null, row };
 }
+
+/** The hand-given badges of a student, found from the Skills record's id or code; null when the student has no One account. */
+export async function manualBadgesForStudent(studentRef: string) {
+  const st = await db.student.findFirst({ where: { OR: [{ id: studentRef }, { studentCode: studentRef }] }, select: { id: true } });
+  const m = st ? await db.member.findUnique({ where: { studentId: st.id }, select: { id: true } }) : null;
+  return m ? { memberId: m.id, rows: await manualBadgesOf(m.id) } : null;
+}

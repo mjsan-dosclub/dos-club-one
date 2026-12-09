@@ -7,7 +7,7 @@ import { headers } from "next/headers";
 import { getStudentActivityByEmail } from "@/server/student-activity";
 import { ProfileActions } from "../profile-actions";
 import { EventActivity } from "./event-activity";
-import { hackathonBadgeFor } from "@/server/badges";
+import { hackathonBadgeFor, manualBadgesForStudent } from "@/server/badges";
 import { BadgesSection } from "@/app/(ops)/members/[id]/badges-section";
 
 export const metadata = { title: "Student" };
@@ -43,6 +43,7 @@ export default async function StudentProfilePage({ params }: { params: Promise<{
   if (!isStudentCode(id)) redirect(`/students/${s.code}`);
   const o = await masterOptions([s.degreeId, s.departmentId, s.statusId]);
   const tone = TONE[s.statusColor ?? ""] ?? "one-badge-muted";
+  const badges = await manualBadgesForStudent(s.code);
   const activity = await getStudentActivityByEmail(s.signInEmail ?? s.email, me);
   return (
     <div className="stp">
@@ -90,6 +91,7 @@ export default async function StudentProfilePage({ params }: { params: Promise<{
       </div>
       <div className="stp-gap" />
       <EventActivity activity={activity} />
+      {badges && <BadgesSection memberId={badges.memberId} rows={badges.rows} />}
       <div className="stp-gap" />
       <Card title="Activity">
         {s.activity.map((a, i) => <Row key={i} k={a.date}>{a.text}</Row>)}
