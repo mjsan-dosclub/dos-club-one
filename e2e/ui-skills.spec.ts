@@ -46,6 +46,8 @@ test("DSC-17 My record matches board 44 at 1280px", async ({ page }) => {
   expect.soft(await style(page, ".m-sec-t", ["font-size", "font-weight"])).toEqual({ "font-size": "17px", "font-weight": "600" });
   expect.soft(await style(page, ".m-rows li", ["padding-top", "border-top-color", "column-gap"])).toEqual({ "padding-top": "12px", "border-top-color": BORDER, "column-gap": "12px" });
   expect.soft(await style(page, ".m-rows .one-btn", [...BTN_KEYS, "background-color", "color"])).toEqual({ ...BTN, "background-color": WHITE, color: INK });
+  await expect(page.getByText("Update my profile")).toHaveCount(0); // not on board 44 (DC-239)
+  await expect(page.getByText("Developing")).toHaveCount(0);
   await page.screenshot({ path: "docs/shots/44-built.png", fullPage: true });
 });
 

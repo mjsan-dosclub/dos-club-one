@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Meter, ReadinessChip } from "@/components/skills/level-bar";
+import { Meter } from "@/components/skills/level-bar";
 import { bannerFor } from "@/server/announcements";
 import { listNudges } from "@/server/nudges";
 import { getProfile } from "@/server/profile";
@@ -46,7 +46,7 @@ export default async function StudentHome() {
                 <div className="m-between"><strong style={{ fontSize: 20 }}>{profile.targetRole.name}</strong><span style={{ fontSize: 26, fontWeight: 600 }}>{Math.round(profile.gap.share * 100)}%</span></div>
                 <Meter value={Math.round(profile.gap.share * 100)} label="Readiness" />
                 <p className="one-muted" style={{ margin: "8px 0 0", fontSize: 13 }}>
-                  <ReadinessChip readiness={profile.gap.readiness} /> {profile.gap.met} of {profile.gap.total} required skills at the level needed.
+                  {profile.gap.met} of {profile.gap.total} required skills at the level needed.
                 </p>
                 <p style={{ marginTop: 12 }}><Link className="one-btn one-btn-ghost" href="/student/career-plan">Open career plan</Link></p>
               </>
@@ -80,7 +80,6 @@ export default async function StudentHome() {
             <div style={{ fontSize: 24, fontWeight: 600, margin: "6px 0 8px" }}>{profile.completeness}% complete</div>
             <Meter value={profile.completeness} label="Profile completeness" />
             <p className="one-muted" style={{ margin: "8px 0 0", fontSize: 13 }}>Add certifications, projects and tools to reach 100%.</p>
-            <p style={{ marginTop: 12 }}><Link className="one-btn one-btn-ghost" href="/student/profile">Update my profile</Link></p>
           </section>
           <section className="one-card" aria-labelledby="mine-h" data-testid="my-skills">
             <span className="one-eyebrow" id="mine-h">Your skills</span>
