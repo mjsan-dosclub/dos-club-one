@@ -184,6 +184,17 @@ describe("mandatory profile years (DC-069, DC-070)", () => {
     await expect(ensureStudentForMember(m.id)).resolves.toBeTruthy(); // the Skills record can now always be made
   });
 
+  it("PRO08 a start year that is not before the passing-out year is reported together with the other missing fields, not only after they are fixed (DC-242)", async () => {
+    const m = await member();
+    const r = await registerMember(m.id, { ...base, degreeId: "", departmentId: "", consent: false, courseStartYear: 2026, passOutYear: 2025 });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors).toMatchObject({ degreeId: expect.any(String), courseStartYear: "Start year must be before the passing-out year" });
+    const old = await db.member.create({ data: { name: "Old", email: "old8@college.example.test", emailKey: normaliseEmail("old8@college.example.test"), registeredAt: new Date() } });
+    const d = await completeProfileYears(old.id, { courseStartYear: 2026, passOutYear: 2026, degreeId: "", departmentId: "", college: "", mobile: "9000077788" });
+    expect(d.ok).toBe(false);
+    if (!d.ok) expect(d.errors.courseStartYear).toBe("Start year must be before the passing-out year");
+  });
+
   it("PRO07 finishing registration (or the details form) creates the student's record at once, so the Students list matches the members", async () => {
     if (!(await db.studentStatus.findFirst({ where: { isDefault: true } }))) await db.studentStatus.create({ data: { name: "Active", nameKey: "active-test", isDefault: true } });
     const m = await member();

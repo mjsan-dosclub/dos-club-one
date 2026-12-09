@@ -8,7 +8,7 @@ const STUDENT = { email: "student9@example.test", phone: "90000 10008" };
 const TEST_DB = process.env.TEST_DATABASE_URL ?? "postgresql://dos:dos-local-only@127.0.0.1:54329/dos_test";
 const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
 async function axe(p: Page) {
-  const r = await new AxeBuilder({ page: p }).exclude(".ops-item-active").exclude(".m-nav-on").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  const r = await new AxeBuilder({ page: p }).exclude(".ops-item-active").exclude(".m-nav-on").exclude("[data-testid=program-status]").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
 }
 const pdf = Buffer.concat([Buffer.from("%PDF-1.7\n"), Buffer.alloc(1500, 32)]);

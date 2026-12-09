@@ -5,15 +5,22 @@ import { notifyNewRegistration } from "@/server/registration-mail";
 import { ensureStudentForMember } from "@/server/member-student";
 import { checkYears, profileYearsSchema, registrationSchema, yearOptionsFor } from "@/lib/validation/member";
 
+/** The first message per field. The start-before-passing-out rule is a whole-form check that zod skips while another field is wrong, so it is added here: the student sees every problem at once (DC-242). */
+function schemaErrors(issues: { path: PropertyKey[]; message: string }[], input: unknown): Record<string, string> {
+  const errors: Record<string, string> = {};
+  for (const i of issues) errors[String(i.path[0] ?? "form")] ??= i.message;
+  const v = (input ?? {}) as { courseStartYear?: unknown; passOutYear?: unknown };
+  if (typeof v.courseStartYear === "number" && typeof v.passOutYear === "number" && v.passOutYear <= v.courseStartYear) errors.courseStartYear ??= "Start year must be before the passing-out year";
+  return errors;
+}
+
 export type RegisterResult = { ok: true } | { ok: false; errors: Record<string, string> };
 
 /** First-time registration: one time only. Email is never taken from the form. */
 export async function registerMember(memberId: string, input: unknown, now = new Date()): Promise<RegisterResult> {
   const parsed = registrationSchema.safeParse(input);
   if (!parsed.success) {
-    const errors: Record<string, string> = {};
-    for (const i of parsed.error.issues) errors[String(i.path[0] ?? "form")] ??= i.message;
-    return { ok: false, errors };
+    return { ok: false, errors: schemaErrors(parsed.error.issues, input) };
   }
   const d = parsed.data;
   if (!(await mastersExist(d.degreeId, d.departmentId))) return { ok: false, errors: { degreeId: "Select a degree from the list" } };
@@ -44,9 +51,7 @@ export async function registerMember(memberId: string, input: unknown, now = new
 export async function completeProfileYears(memberId: string, input: unknown, now = new Date()): Promise<RegisterResult> {
   const parsed = profileYearsSchema.safeParse(input);
   if (!parsed.success) {
-    const errors: Record<string, string> = {};
-    for (const i of parsed.error.issues) errors[String(i.path[0] ?? "form")] ??= i.message;
-    return { ok: false, errors };
+    return { ok: false, errors: schemaErrors(parsed.error.issues, input) };
   }
   if (!(await mastersExist(parsed.data.degreeId, parsed.data.departmentId))) return { ok: false, errors: { degreeId: "Select a degree from the list" } };
   const mem = await db.member.findUnique({ where: { id: memberId }, select: { passOutYear: true, yearOfStudy: true, email: true, chapter: { select: { name: true } } } });

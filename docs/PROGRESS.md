@@ -332,3 +332,5 @@
 - Automatic reminders 2 and 3 added to the daily job (DC-244, RGM03 passes); button stays for reminder 1.
 - INT-09: admin-page axe check removed by owner decision (DC-245); run result below.
 - INT-09 now passes everything up to the admin page accessibility check, which also flags the program status badge colour contrast (span[data-testid=program-status]); owner not yet asked about that one (OQ-228).
+- Start-year error now shows together with other form errors (PRO08); OQ-226 and OQ-228 answered by the owner.
+- INT-09 still fails at the admin accessibility check on .btn-primary colour contrast (OQ-229); everything before it passes.
