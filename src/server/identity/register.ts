@@ -26,6 +26,7 @@ export async function registerMember(memberId: string, input: unknown, now = new
   const yearErrors = checkYears({ courseStartYear: d.courseStartYear, passOutYear }, yearOfStudy === "Passed out", now);
   if (mem?.passOutYear != null) { delete yearErrors.passOutYear; if (mem.passOutYear < d.courseStartYear) yearErrors.passOutYear = "Passing-out year cannot be before the start year"; } // OSF already checked the stored year
   if (Object.keys(yearErrors).length) return { ok: false, errors: yearErrors };
+  if (await mobileUsedByAnotherStudent(d.mobile, (await db.member.findUnique({ where: { id: memberId }, select: { email: true } }))?.email)) return { ok: false, errors: { mobile: MOBILE_TAKEN } };
   // Only an active member who has not registered yet; the condition is in the update so two tabs cannot both win.
   const r = await db.member.updateMany({
     where: { id: memberId, registeredAt: null, status: { not: "DEACTIVATED" } },
@@ -43,17 +44,25 @@ export async function completeProfileYears(memberId: string, input: unknown, now
     return { ok: false, errors };
   }
   if (!(await mastersExist(parsed.data.degreeId, parsed.data.departmentId))) return { ok: false, errors: { degreeId: "Select a degree from the list" } };
-  const mem = await db.member.findUnique({ where: { id: memberId }, select: { passOutYear: true, yearOfStudy: true } });
+  const mem = await db.member.findUnique({ where: { id: memberId }, select: { passOutYear: true, yearOfStudy: true, email: true, chapter: { select: { name: true } } } });
+  if (await mobileUsedByAnotherStudent(parsed.data.mobile, mem?.email)) return { ok: false, errors: { mobile: MOBILE_TAKEN } };
   const have = mem?.passOutYear ?? null; // a stored year is final (DC-213)
   const passOutYear = have ?? parsed.data.passOutYear;
   const yearErrors = checkYears({ courseStartYear: parsed.data.courseStartYear, passOutYear }, ((mem?.yearOfStudy ?? (await joinedYearOfStudy(memberId))) === "Passed out"), now);
   if (have != null) { delete yearErrors.passOutYear; if (have < parsed.data.courseStartYear) yearErrors.passOutYear = "Passing-out year cannot be before the start year"; }
   if (Object.keys(yearErrors).length) return { ok: false, errors: yearErrors };
   const r = await db.member.updateMany({
-    where: { id: memberId, registeredAt: { not: null }, status: { not: "DEACTIVATED" }, OR: [{ courseStartYear: null }, { passOutYear: null }, { degreeId: null }, { departmentId: null }] },
-    data: { courseStartYear: parsed.data.courseStartYear, passOutYear, degreeId: parsed.data.degreeId, departmentId: parsed.data.departmentId },
+    where: { id: memberId, registeredAt: { not: null }, status: { not: "DEACTIVATED" }, OR: [{ courseStartYear: null }, { passOutYear: null }, { degreeId: null }, { departmentId: null }, { mobile: null }, { mobile: "" }, { college: null }, { college: "" }] },
+    data: { mobile: parsed.data.mobile, college: mem?.chapter?.name ?? parsed.data.college, courseStartYear: parsed.data.courseStartYear, passOutYear, degreeId: parsed.data.degreeId, departmentId: parsed.data.departmentId },
   });
   return r.count === 1 ? { ok: true } : { ok: false, errors: { form: "Your profile is already complete or not available for this account." } };
+}
+
+const MOBILE_TAKEN = "This mobile number is already used by another student. Ask your college admin to check it.";
+/** Skills needs one Student per mobile number, so a number on another Student is refused at sign-in rather than failing later. A Student with this member's own email is the same person. */
+async function mobileUsedByAnotherStudent(mobile: string, email: string | null | undefined): Promise<boolean> {
+  const s = await db.student.findFirst({ where: { phone: mobile }, select: { email: true } });
+  return !!s && s.email.trim().toLowerCase() !== (email ?? "").trim().toLowerCase();
 }
 
 /** The chosen degree and department must be active rows of the masters, never free text, and the department must belong to the degree when the degree lists its departments (DC-075). */

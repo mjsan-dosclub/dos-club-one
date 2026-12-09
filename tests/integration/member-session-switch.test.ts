@@ -4,6 +4,7 @@ import { normaliseEmail, type ProviderProfile } from "@/server/identity/resolve"
 import { signInWithProfile } from "@/server/identity/service";
 import { completeTakeover, describeActiveSession, readTakeoverTicket, sessionEndReason, resolveMemberSession } from "@/server/identity/session";
 import { completeProfileYears, registerMember } from "@/server/identity/register";
+import { ensureStudentForMember } from "@/server/member-student";
 import { profileComplete, YEAR_OPTIONS } from "@/lib/validation/member";
 
 const prof = (o: Partial<ProviderProfile> = {}): ProviderProfile => ({ provider: "google", providerUserId: "g-1", email: "asha@college.example.test", emailVerified: true, ...o });
@@ -154,10 +155,32 @@ describe("mandatory profile years (DC-069, DC-070)", () => {
   it("PRO02 a registered student without years is not complete; saving the two years opens the gate, and only once", async () => {
     const m = await db.member.create({ data: { name: "Old", email: "old@college.example.test", emailKey: normaliseEmail("old@college.example.test"), registeredAt: new Date() } });
     expect(profileComplete(await db.member.findUniqueOrThrow({ where: { id: m.id } }))).toBe(false);
-    expect((await completeProfileYears(m.id, { courseStartYear: 2026, degreeId: D.deg, departmentId: D.dep })).ok).toBe(false);
-    expect((await completeProfileYears(m.id, { courseStartYear: 2026, passOutYear: 2030, degreeId: D.deg, departmentId: D.dep })).ok).toBe(true);
+    const more = { mobile: "9000012345", college: "Sample College" };
+    expect((await completeProfileYears(m.id, { courseStartYear: 2026, degreeId: D.deg, departmentId: D.dep, ...more })).ok).toBe(false);
+    expect((await completeProfileYears(m.id, { courseStartYear: 2026, passOutYear: 2030, degreeId: D.deg, departmentId: D.dep, ...more })).ok).toBe(true);
     expect(profileComplete(await db.member.findUniqueOrThrow({ where: { id: m.id } }))).toBe(true);
-    expect((await completeProfileYears(m.id, { courseStartYear: 2026, passOutYear: 2030, degreeId: D.deg, departmentId: D.dep })).ok).toBe(false);
+    expect((await completeProfileYears(m.id, { courseStartYear: 2026, passOutYear: 2030, degreeId: D.deg, departmentId: D.dep, ...more })).ok).toBe(false);
+  });
+
+  it("PRO06 a registered student with years but no mobile or college is not complete; the form collects them, and a mobile used by another student is refused here, not later as a 500", async () => {
+    if (!(await db.studentStatus.findFirst({ where: { isDefault: true } }))) await db.studentStatus.create({ data: { name: "Active", nameKey: "active-test", isDefault: true } });
+    const other = await db.member.create({ data: { name: "Other", email: "other@college.example.test", emailKey: normaliseEmail("other@college.example.test"), mobile: "9000088888", college: "Sample College", registeredAt: new Date(), courseStartYear: 2026, passOutYear: 2030, degreeId: D.deg, departmentId: D.dep } });
+    await ensureStudentForMember(other.id);
+    const m = await db.member.create({ data: { name: "Old", email: "old2@college.example.test", emailKey: normaliseEmail("old2@college.example.test"), registeredAt: new Date(), courseStartYear: 2026, passOutYear: 2030, degreeId: D.deg, departmentId: D.dep } });
+    expect(profileComplete(await db.member.findUniqueOrThrow({ where: { id: m.id } }))).toBe(false);
+    const years = { courseStartYear: 2026, passOutYear: 2030, degreeId: D.deg, departmentId: D.dep, college: "Sample College" };
+    const bad = await completeProfileYears(m.id, { ...years, mobile: "12345" });
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.errors.mobile).toBeTruthy();
+    const noCollege = await completeProfileYears(m.id, { ...years, college: "", mobile: "9000099999" });
+    expect(noCollege.ok).toBe(false);
+    if (!noCollege.ok) expect(noCollege.errors.college).toBeTruthy();
+    const dup = await completeProfileYears(m.id, { ...years, mobile: "9000088888" });
+    expect(dup.ok).toBe(false);
+    if (!dup.ok) expect(dup.errors.mobile).toMatch(/already used/i);
+    expect((await completeProfileYears(m.id, { ...years, mobile: "9000099999" })).ok).toBe(true);
+    expect(profileComplete(await db.member.findUniqueOrThrow({ where: { id: m.id } }))).toBe(true);
+    await expect(ensureStudentForMember(m.id)).resolves.toBeTruthy(); // the Skills record can now always be made
   });
 
   it("PRO05 degree and department must be real, active masters", async () => {

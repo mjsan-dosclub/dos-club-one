@@ -56,7 +56,7 @@ export async function signInWithProfile(profile: ProviderProfile, inviteToken?: 
     if (invite && invite.memberId === outcome.memberId) await tx.invite.update({ where: { id: invite.id }, data: { usedAt: now } });
     await tx.member.updateMany({ where: { id: outcome.memberId, status: "INVITED" }, data: { status: "ACTIVE", activatedAt: now } });
   });
-  const mem = await db.member.findUnique({ where: { id: outcome.memberId }, select: { registeredAt: true, courseStartYear: true, passOutYear: true, degreeId: true, departmentId: true, expiresOn: true, chapter: true } });
+  const mem = await db.member.findUnique({ where: { id: outcome.memberId }, select: { registeredAt: true, mobile: true, college: true, courseStartYear: true, passOutYear: true, degreeId: true, departmentId: true, expiresOn: true, chapter: true } });
   const registered = !!mem && profileComplete(mem);
   const chapterBlock = chapterBlockOf(mem?.chapter ?? null, now, mem?.expiresOn ?? null);
   if (chapterBlock) return { outcome, registered, chapterBlock };

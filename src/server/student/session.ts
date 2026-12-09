@@ -18,7 +18,7 @@ export type StudentCtx = { req: Request; student: StudentPrincipal; ip: string; 
 async function memberPrincipal(token: string | undefined | null): Promise<StudentPrincipal | null> {
   const me = await resolveMemberSession(token);
   if (!me) return null;
-  const m = await db.member.findUnique({ where: { id: me.memberId }, select: { registeredAt: true, courseStartYear: true, passOutYear: true, degreeId: true, departmentId: true } });
+  const m = await db.member.findUnique({ where: { id: me.memberId }, select: { registeredAt: true, mobile: true, college: true, courseStartYear: true, passOutYear: true, degreeId: true, departmentId: true } });
   if (!m || !profileComplete(m)) return null;
   const studentId = await ensureStudentForMember(me.memberId);
   const st = await db.student.findUnique({ where: { id: studentId }, select: { fullName: true, email: true, deletedAt: true } });

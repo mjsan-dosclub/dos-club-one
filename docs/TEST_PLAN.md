@@ -607,3 +607,5 @@
 | OEM-08 | Unsubscribe page | GET shows a button and changes nothing; only a POST with a valid token unsubscribes; a bad link says so. | I |
 | SNB-LOG | SES notice log lines | A refused SES notice (not set, other topic, bad signature, bad body) logs one line with its reason and no topic, address or message; an accepted notice logs its type and whether it matched a test or OSF email. | I |
 | SKL01 | Skills error state | Plain message and Try again, never the server error text | U |
+| SKL02 | Student with no mobile is asked at sign-in | Redirected to the details form (no 400 or 500), saves the mobile, then Skills opens | E |
+| PRO06 | Details form collects mobile and college | Registered student without them is incomplete; bad mobile, empty college and a mobile used by another student are refused with messages; saving opens the Skills record | I |
