@@ -35,10 +35,10 @@ const earned = (s: Awaited<ReturnType<typeof shelf>>) => s.filter((b) => b.earne
 
 describe("badge awards (DC-254)", () => {
   it("BDG-10 ten qualified Fridays in a row across three domains earn Emerging Learner, the 7-Friday Streak and Curious Mind, once, and a second call changes nothing", async () => {
-    expect(earned(await shelf())).toEqual(["curious-mind", "emerging-learner", "friday-streak-7"]);
-    expect(await db.badgeAward.count()).toBe(3);
+    expect(earned(await shelf())).toEqual(["curious-mind", "emerging-learner", "friday-streak-7", "welcome"]);
+    expect(await db.badgeAward.count()).toBe(4);
     const first = await db.badgeAward.findMany({ orderBy: { badgeKey: "asc" } });
-    expect(earned(await shelf())).toEqual(["curious-mind", "emerging-learner", "friday-streak-7"]);
+    expect(earned(await shelf())).toEqual(["curious-mind", "emerging-learner", "friday-streak-7", "welcome"]);
     expect(await db.badgeAward.findMany({ orderBy: { badgeKey: "asc" } })).toEqual(first);
     expect(first[0]).toMatchObject({ memberId, scope: "window:2026-07-24", status: "ACTIVE", policyVersion: "friday-v1" });
   });
@@ -51,15 +51,15 @@ describe("badge awards (DC-254)", () => {
       update: { status, ...(status === "REVOKED" ? { revokedAt: new Date(), revokedBy: "t", revokedReason: "t" } : { revokedAt: null, revokedBy: null, revokedReason: null }) },
     });
     await cert(eps[0]!, "REVOKED");
-    expect(earned(await shelf())).toEqual(["curious-mind", "friday-streak-7"]); // 9 qualified: the streak (9 in a row) and three domains still hold
+    expect(earned(await shelf())).toEqual(["curious-mind", "friday-streak-7", "welcome"]); // 9 qualified: the streak (9 in a row) and three domains still hold
     const gone = await db.badgeAward.findFirstOrThrow({ where: { badgeKey: "emerging-learner" } });
     expect(gone).toMatchObject({ status: "REVOKED" });
     expect(gone.revokedAt).not.toBeNull();
     expect(gone.revokedReason).toMatch(/no longer met/);
     await cert(eps[0]!, "ISSUED");
-    expect(earned(await shelf())).toEqual(["curious-mind", "emerging-learner", "friday-streak-7"]);
+    expect(earned(await shelf())).toEqual(["curious-mind", "emerging-learner", "friday-streak-7", "welcome"]);
     expect(await db.badgeAward.findFirstOrThrow({ where: { badgeKey: "emerging-learner" } })).toMatchObject({ id: gone.id, status: "ACTIVE", revokedAt: null, revokedReason: null });
-    expect(await db.badgeAward.count()).toBe(3);
+    expect(await db.badgeAward.count()).toBe(4);
   });
 
   it("BDG-12 an award given by a Super Admin shows as earned; nobody else's awards leak", async () => {
@@ -126,8 +126,8 @@ describe("badge awards (DC-254)", () => {
     const s = await syncBadges(memberId, p, NOW);
     const logged = err.mock.calls.length;
     spy.mockRestore(); err.mockRestore();
-    expect(s).toHaveLength(17);
-    expect(earned(s)).toEqual(["curious-mind", "emerging-learner", "friday-streak-7"]);
+    expect(s).toHaveLength(18);
+    expect(earned(s)).toEqual(["curious-mind", "emerging-learner", "friday-streak-7", "welcome"]);
     expect(s.every((b) => b.earnedAt === null)).toBe(true);
     expect(logged).toBeGreaterThan(0);
   });

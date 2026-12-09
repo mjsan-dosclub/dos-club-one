@@ -66,11 +66,11 @@ test("DSC-40 My progress matches board 1 at 1280px with the board's numbers", as
   expect.soft(await style(page, ".fp-fridays", ["padding-top", "padding-left"])).toEqual({ "padding-top": "26px", "padding-left": "26px" });
   // badges card (board 1): seventeen badges in three groups, the earned one in colour, the rest faded
   await expect(page.locator(".fpb-head h2")).toHaveText("Badges");
-  await expect(page.locator(".fpb-head span")).toHaveText("1 earned · faded badges are still to earn");
+  await expect(page.locator(".fpb-head span")).toHaveText("2 earned · faded badges are still to earn");
   await expect(page.locator(".fpb h3")).toHaveText(["Learning badges", "Capability badges", "Community badges"]);
-  await expect(page.locator(".fpb-t")).toHaveCount(17);
-  await expect(page.locator(".fpb-t:not(.fpb-t-off)")).toHaveCount(1);
-  await expect(page.locator(".fpb-t:not(.fpb-t-off)")).toContainText("Emerging Learner");
+  await expect(page.locator(".fpb-t")).toHaveCount(18);
+  await expect(page.locator(".fpb-t:not(.fpb-t-off)")).toHaveCount(2);
+  await expect(page.locator(".fpb-t:not(.fpb-t-off)")).toContainText(["Welcome", "Emerging Learner"]);
   await expect(page.locator(".fpb-t").filter({ hasText: "Consistent Learner" })).toContainText("16 of 20 qualified");
   await expect(page.locator(".fpb-t").filter({ hasText: "7-Friday Streak" })).toContainText("4 of 7 in a row");
   await expect(page.locator(".fpb-t").filter({ hasText: "Curious Mind" })).toContainText("0 of 3 topic areas");

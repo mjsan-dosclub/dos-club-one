@@ -10,10 +10,10 @@ const run = (n: number, from = 1, domain: string | null = null) => Array.from({ 
 const get = (list: BadgeInput[], key: string) => evaluateDerived(list).find((b) => b.key === key)!;
 
 describe("badges (DC-254, DC-256, DC-257)", () => {
-  it("BDG-01 the 17 badges: 8 learning, 5 capability, 4 community, each with a unique key and a name", () => {
-    expect(BADGES).toHaveLength(17);
-    expect(new Set(BADGES.map((b) => b.key)).size).toBe(17);
-    expect(BADGES.filter((b) => b.group === "learning").map((b) => b.name)).toEqual(["First Step", "Emerging Learner", "Consistent Learner", "Committed Learner", "Distinguished Learner", "52 Fridays Champion", "7-Friday Streak", "Curious Mind"]);
+  it("BDG-01 the 18 badges: 9 learning, 5 capability, 4 community, each with a unique key and a name", () => {
+    expect(BADGES).toHaveLength(18);
+    expect(new Set(BADGES.map((b) => b.key)).size).toBe(18);
+    expect(BADGES.filter((b) => b.group === "learning").map((b) => b.name)).toEqual(["Welcome", "First Step", "Emerging Learner", "Consistent Learner", "Committed Learner", "Distinguished Learner", "52 Fridays Champion", "7-Friday Streak", "Curious Mind"]);
     expect(BADGES.filter((b) => b.group === "capability").map((b) => b.name)).toEqual(["Problem Solver", "Builder", "Open Source Contributor", "Hackathon Participant", "Hackathon Winner"]);
     expect(BADGES.filter((b) => b.group === "community").map((b) => b.name)).toEqual(["Team Builder", "Peer Mentor", "Chapter Ambassador", "Lead Ambassador"]);
   });
@@ -70,5 +70,12 @@ describe("badges (DC-254, DC-256, DC-257)", () => {
     expect(keys).not.toContain("hackathon-participant");
     expect(xpFromQualified(16)).toBe(800);
     expect(xpFromQualified(16, true)).toBe(850);
+  });
+
+  it("BDG-09 Welcome is earned by signing in to One and by nothing else", () => {
+    const w = (signedUp: boolean) => evaluateDerived([], { hasTargetRole: false, skillsRated: 0, hackathonEntries: 0, signedUp }).find((b) => b.key === "welcome")!;
+    expect(w(false)).toMatchObject({ earned: false, have: 0, need: 1 });
+    expect(w(true)).toMatchObject({ earned: true, have: 1 });
+    expect(BADGES[0]).toMatchObject({ key: "welcome", group: "learning", source: "derived" });
   });
 });

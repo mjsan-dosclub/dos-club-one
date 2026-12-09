@@ -651,3 +651,4 @@
 | BDG-14 | Skills-profile badges | First Step and its 50 XP once, and Participant, from the student's Skills record | I |
 | DSC-42 | Super Admin Badges section | Give with a reason, empty reason refused, Lead blocked until Chapter, styles from the page | E |
 | BDG-15 | Awards table missing | The progress page still gets its badges, unsaved, and the error is logged | I |
+| BDG-09 | Welcome badge | Earned by signing in to One and nothing else; the first learning badge | U |

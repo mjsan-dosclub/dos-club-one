@@ -61,7 +61,7 @@ export async function getFridayProgress(memberId: string, now = new Date()): Pro
     };
   });
   const stats = fridayStats(opps);
-  const sk: SkillsSignals = { hasTargetRole: false, skillsRated: 0, hackathonEntries: 0 };
+  const sk: SkillsSignals = { hasTargetRole: false, skillsRated: 0, hackathonEntries: 0, signedUp: m.status === "ACTIVE" && !!m.activatedAt }; // Welcome: the student has signed in (DC-262)
   if (m.studentId) { // the Skills record, if the student has one (DC-259)
     const [st, rated, hacks] = await Promise.all([
       db.student.findUnique({ where: { id: m.studentId }, select: { targetRoleId: true } }),

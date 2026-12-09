@@ -8,6 +8,7 @@ export type BadgeSource = "derived" | "manual" | "later";
 export type BadgeDef = { key: string; name: string; group: BadgeGroup; hue: string; source: BadgeSource; how: string };
 
 export const BADGES: BadgeDef[] = [
+  { key: "welcome", name: "Welcome", group: "learning", hue: "green", source: "derived", how: "Sign in to One" },
   { key: "first-step", name: "First Step", group: "learning", hue: "grey", source: "derived", how: "Choose a target role and rate 5 skills" },
   { key: "emerging-learner", name: "Emerging Learner", group: "learning", hue: "green", source: "derived", how: "10 qualified" },
   { key: "consistent-learner", name: "Consistent Learner", group: "learning", hue: "blue", source: "derived", how: "20 qualified" },
@@ -29,7 +30,7 @@ export const BADGES: BadgeDef[] = [
 
 export type BadgeInput = Opportunity & { domain: string | null };
 export type DerivedBadge = { key: string; earned: boolean; have: number; need: number; hint?: string };
-export type SkillsSignals = { hasTargetRole: boolean; skillsRated: number; hackathonEntries: number };
+export type SkillsSignals = { hasTargetRole: boolean; skillsRated: number; hackathonEntries: number; signedUp?: boolean };
 
 const TIERS: [string, number][] = [["emerging-learner", 10], ["consistent-learner", 20], ["committed-learner", 30], ["distinguished-learner", 40], ["fridays-champion", 52]];
 
@@ -41,5 +42,6 @@ export function evaluateDerived(all: BadgeInput[], sk: SkillsSignals = { hasTarg
   out.push({ key: "curious-mind", earned: domains.size >= 3, have: Math.min(domains.size, 3), need: 3 });
   const rated = Math.min(sk.skillsRated, ONBOARDING_MIN_SKILLS);
   out.push({ key: "first-step", earned: onboardingDone(sk.hasTargetRole, sk.skillsRated), have: rated, need: ONBOARDING_MIN_SKILLS, hint: rated >= ONBOARDING_MIN_SKILLS ? "Choose a target role" : `${rated} of ${ONBOARDING_MIN_SKILLS} skills rated${sk.hasTargetRole ? "" : ", pick a target role"}` });
+  out.push({ key: "welcome", earned: !!sk.signedUp, have: sk.signedUp ? 1 : 0, need: 1 });
   return out;
 }

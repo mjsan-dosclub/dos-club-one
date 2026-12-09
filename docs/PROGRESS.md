@@ -353,3 +353,4 @@
 - Hackathon Participant made a confirmed badge (DC-260, OQ-239): the student's typed hackathon shows in the Super Admin Badges section and the badge is given there; tests BDG-06, 08, 14 and DSC-42 updated. No screen difference beyond OQ-238.
 - Admin can confirm Hackathon Participant (DC-261): Admin's /students/<code> shows only the Hackathon badge card; the server allows an Admin only that badge. BDG-13 extended. Screens: the Admin card is not on any board (OQ-238 covers the board to draw).
 - Badges card also on the Super Admin full student profile /students/<code> (the screen the owner uses), for students with a One account.
+- Welcome badge added (DC-262): automatic for a signed-in student; 18 badges; BDG-09, BDG-01/10/11/15 and DSC-40 updated.
