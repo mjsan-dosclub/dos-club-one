@@ -327,3 +327,4 @@
 - Students list now matches members (DC-240): Student record made when the profile is complete; PRO07 and BKS01 pass; scripts/backfill-students.ts for members who registered before (owner runs it, counts first). Cause found: /chapters counts members, /students listed Student rows that only existed after a member opened Skills.
 - Super Admin /students lists members without a Student record under the table with the reason (DC-241, MWS01 passes); no board exists for it (OQ-226); built-page screenshot and computed-style test not done.
 - Start year equal to the passing-out year is now refused everywhere (DC-242); JOIN-08 covers it.
+- Reminder button and new-registration email built (DC-243, RGM01 RGM02 pass); wording is a draft awaiting approval (OQ-227); not yet seen in the browser.

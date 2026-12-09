@@ -4,6 +4,7 @@ import { canExport, requirePageAdmin } from "@/server/page-auth";
 import { membersWithoutStudent } from "@/server/members-without-student";
 import { PageHead } from "../../(ops)/events/ui";
 import { PageHeader } from "../page-header";
+import { SendReminders } from "./send-reminders";
 import { StudentsList } from "./students-list";
 import { StudentsTableClient as StudentsTable } from "./students-table-client";
 
@@ -23,6 +24,7 @@ export default async function StudentsPage() {
         <section className="mws-sec" aria-labelledby="mws-h" data-testid="members-without-student">
           <h2 id="mws-h" className="m-sec-t">Members not on this list yet ({waiting.length})</h2>
           <p className="one-sub">These members are counted on Chapters. A student appears above once they finish registration.</p>
+          <SendReminders eligible={waiting.filter((m) => m.reminderDue).length} />
           {waiting.length === 0 ? <p className="one-sub">Every member is on the list.</p> : (
             <div className="ops-table">
               <div className="ops-row ops-head mws-row"><div>Email</div><div>Name</div><div>Chapter</div><div>Why not listed</div><div>Joined</div></div>

@@ -177,6 +177,7 @@
 .ops-row.ev-row { grid-template-columns: 0.6fr 2.4fr 1.3fr 0.9fr 1fr 2fr; }
 .ops-row.mws-row { grid-template-columns: 2fr 1.2fr 1.6fr 2fr 1fr; }
 .mws-sec { margin-top: 32px; }
+.mws-remind { display: flex; align-items: center; gap: 12px; margin: 12px 0; }
 .ops-row.ev-roster { grid-template-columns: 2fr 1.8fr 1.2fr 1fr 1.6fr; }
 .ev-filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 16px; align-items: end; }
 .ev-pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 4px; }

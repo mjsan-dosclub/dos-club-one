@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { joinedYearOfStudy } from "../joining";
+import { notifyNewRegistration } from "@/server/registration-mail";
 import { ensureStudentForMember } from "@/server/member-student";
 import { checkYears, profileYearsSchema, registrationSchema, yearOptionsFor } from "@/lib/validation/member";
 
@@ -35,6 +36,7 @@ export async function registerMember(memberId: string, input: unknown, now = new
   });
   if (r.count !== 1) return { ok: false, errors: { form: "Registration is already complete or not available for this account." } };
   await createStudentRecord(memberId);
+  await notifyNewRegistration(memberId); // DC-243: the DOS Club inbox hears about it; a failure never undoes registration
   return { ok: true };
 }
 

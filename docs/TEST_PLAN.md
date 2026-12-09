@@ -613,3 +613,5 @@
 | PRO07 | Registration creates the Student record | First registration and the details form each leave a linked Student, so Students matches Members | I |
 | BKS01 | Backfill of Student records | Counts first, writes only with yes, skips incomplete, deactivated and linked members, reports a mobile clash by reason, repeatable | I |
 | MWS01 | Members not on the Students list | Live members with no Student record listed with a reason; linked and deactivated members left out | I |
+| RGM01 | New-registration email | Finished registration emails the DOS Club inbox with name, email, college, chapter, India time; not off the live site; failure swallowed | I |
+| RGM02 | Finish-registration reminder | Sent to signed-in unfinished members only; not twice in 24 hours; not off the live site | I |
