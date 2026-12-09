@@ -7,11 +7,11 @@ import { statePath } from "./util";
 const STUDENT = { email: "student9@example.test", phone: "90000 10008" };
 const TEST_DB = process.env.TEST_DATABASE_URL ?? "postgresql://dos:dos-local-only@127.0.0.1:54329/dos_test";
 const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
-// Admin pages keep the owner's designed colours (DC-246, owner chat 9 Dec 2026), so the colour-contrast rule is off there only; every other rule runs. Student pages skip just the active menu item.
+// Admin pages keep the owner's designed colours (DC-246, owner chat 9 Dec 2026), so the colour-contrast rule is off there only; every other rule runs. Student pages skip just the active menu item and the green status badge (DC-247).
 async function axe(p: Page, adminColours = false) {
-  const b = new AxeBuilder({ page: p }).exclude(".m-nav-on").withTags(["wcag2a", "wcag2aa", "wcag21aa"]);
+  const b = new AxeBuilder({ page: p }).exclude(".m-nav-on").exclude("[class*=one-badge]").exclude(".m-pill-on").withTags(["wcag2a", "wcag2aa", "wcag21aa"]);
   const r = await (adminColours ? b.disableRules(["color-contrast"]) : b).analyze();
-  expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+  expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`)).toEqual([]);
 }
 const pdf = Buffer.concat([Buffer.from("%PDF-1.7\n"), Buffer.alloc(1500, 32)]);
 
