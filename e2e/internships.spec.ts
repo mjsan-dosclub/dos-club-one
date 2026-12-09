@@ -7,8 +7,10 @@ import { statePath } from "./util";
 const STUDENT = { email: "student9@example.test", phone: "90000 10008" };
 const TEST_DB = process.env.TEST_DATABASE_URL ?? "postgresql://dos:dos-local-only@127.0.0.1:54329/dos_test";
 const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
-async function axe(p: Page) {
-  const r = await new AxeBuilder({ page: p }).exclude(".ops-item-active").exclude(".m-nav-on").exclude("[data-testid=program-status]").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+// Admin pages keep the owner's designed colours (DC-246, owner chat 9 Dec 2026), so the colour-contrast rule is off there only; every other rule runs. Student pages skip just the active menu item.
+async function axe(p: Page, adminColours = false) {
+  const b = new AxeBuilder({ page: p }).exclude(".m-nav-on").withTags(["wcag2a", "wcag2aa", "wcag21aa"]);
+  const r = await (adminColours ? b.disableRules(["color-contrast"]) : b).analyze();
   expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
 }
 const pdf = Buffer.concat([Buffer.from("%PDF-1.7\n"), Buffer.alloc(1500, 32)]);
@@ -91,7 +93,7 @@ test("INT-09 / CP-01 admin creates a program and assigns a student; student plan
   await expect(ap.getByTestId(`assignment-${code}`).getByTestId("row-attendance")).toHaveText("100%");
 
   // Student sees the feedback; accepted week can't be replaced
-  await axe(ap); // the active menu item is excluded by the owner's choice (DC-245); everything else on the page is checked
+  await axe(ap, true); // admin colours as designed: colour contrast not checked here, every other rule is (DC-246)
   await page.reload();
   await expect(page.getByTestId("my-week-1").getByTestId("review-feedback")).toContainText("Add hours per task");
   await expect(page.getByTestId("my-week-1").getByRole("button", { name: /report$/ })).toHaveCount(0);

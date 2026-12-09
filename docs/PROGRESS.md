@@ -334,3 +334,4 @@
 - INT-09 now passes everything up to the admin page accessibility check, which also flags the program status badge colour contrast (span[data-testid=program-status]); owner not yet asked about that one (OQ-228).
 - Start-year error now shows together with other form errors (PRO08); OQ-226 and OQ-228 answered by the owner.
 - INT-09 still fails at the admin accessibility check on .btn-primary colour contrast (OQ-229); everything before it passes.
+- INT-09: admin colour contrast off (DC-246); now stops at the student page badge contrast (OQ-230).
