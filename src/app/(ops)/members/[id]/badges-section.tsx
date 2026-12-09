@@ -5,7 +5,7 @@ import { giveBadgeAction, removeBadgeAction } from "./badge-actions";
 type Row = { key: string; name: string; held: boolean; since: string | null; how: string; entries: string[] };
 
 // One card, three hand-given badges. Give or Remove opens a reason box in the page (no browser dialogs); the reason is audited.
-export function BadgesSection({ memberId, rows }: { memberId: string; rows: Row[] }) {
+export function BadgesSection({ memberId, rows, title = "Badges", sub = "Given by a Super Admin. Every change needs a reason and is kept in the audit log." }: { memberId: string; rows: Row[]; title?: string; sub?: string }) {
   const [open, setOpen] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -17,8 +17,8 @@ export function BadgesSection({ memberId, rows }: { memberId: string; rows: Row[
   });
   return (
     <section className="one-card ops-badges" aria-labelledby="badges-h">
-      <h2 id="badges-h" className="ops-badges-h">Badges</h2>
-      <p className="ops-badges-sub">Given by a Super Admin. Every change needs a reason and is kept in the audit log.</p>
+      <h2 id="badges-h" className="ops-badges-h">{title}</h2>
+      <p className="ops-badges-sub">{sub}</p>
       {rows.map((r) => {
         const blocked = r.key === "lead-ambassador" && !r.held && !held.has("chapter-ambassador") ? "Give Chapter Ambassador first"
           : r.key === "chapter-ambassador" && r.held && held.has("lead-ambassador") ? "Remove Lead Ambassador first" : null;

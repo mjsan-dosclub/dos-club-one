@@ -47,8 +47,11 @@ async function syncBadgesSaved(memberId: string, p: FridayProgress, now: Date): 
 const MANUAL = BADGES.filter((b) => b.source === "manual").map((b) => b.key);
 const reasonOf = (r: unknown) => { const t = typeof r === "string" ? r.trim() : ""; if (t.length < 3 || t.length > 300) throw new HttpError(400, "Write a short reason (3 to 300 characters)"); return t; };
 
+// Super Admin may give any hand-given badge; an Admin only confirms Hackathon Participant (DC-261).
+const mayChange = (admin: Pick<PortalAdmin, "role">, badgeKey: string) => admin.role === "SUPER_ADMIN" || (admin.role === "ADMIN" && badgeKey === "hackathon-participant");
+
 export async function giveBadge(admin: Pick<PortalAdmin, "id" | "role">, memberId: string, badgeKey: string, reasonRaw: unknown, meta: { ip?: string; userAgent?: string | null } = {}) {
-  if (admin.role !== "SUPER_ADMIN") throw new HttpError(403, "Not allowed");
+  if (!mayChange(admin, badgeKey)) throw new HttpError(403, "Not allowed");
   if (!MANUAL.includes(badgeKey)) throw new HttpError(400, "This badge is earned by the student, not given");
   const reason = reasonOf(reasonRaw);
   if (!(await db.member.findUnique({ where: { id: memberId }, select: { id: true } }))) throw new HttpError(404, "Student not found");
@@ -68,7 +71,7 @@ export async function giveBadge(admin: Pick<PortalAdmin, "id" | "role">, memberI
 }
 
 export async function removeBadge(admin: Pick<PortalAdmin, "id" | "role">, memberId: string, badgeKey: string, reasonRaw: unknown, meta: { ip?: string; userAgent?: string | null } = {}) {
-  if (admin.role !== "SUPER_ADMIN") throw new HttpError(403, "Not allowed");
+  if (!mayChange(admin, badgeKey)) throw new HttpError(403, "Not allowed");
   if (!MANUAL.includes(badgeKey)) throw new HttpError(400, "This badge is earned by the student, not given");
   const reason = reasonOf(reasonRaw);
   const rows = await db.badgeAward.findMany({ where: { memberId, scope: "manual", status: "ACTIVE" }, select: { badgeKey: true } });
@@ -88,4 +91,13 @@ export async function manualBadgesOf(memberId: string) {
   const sid = (await db.member.findUnique({ where: { id: memberId }, select: { studentId: true } }))?.studentId;
   const entries = sid ? await db.studentAccomplishment.findMany({ where: { studentId: sid, type: "HACKATHON" }, select: { title: true }, orderBy: { createdAt: "asc" }, take: 5 }) : []; // what the student typed, so the admin can check it
   return BADGES.filter((b) => b.source === "manual").map((b) => ({ ...b, held: held.has(b.key), since: held.get(b.key) ?? null, entries: b.key === "hackathon-participant" ? entries.map((e) => e.title) : [] }));
+}
+
+/** For the Admin's student page: the student's One account (if any) and the Hackathon Participant row. Nothing else is shown to an Admin. */
+export async function hackathonBadgeFor(studentRef: string) {
+  const st = await db.student.findFirst({ where: { OR: [{ id: studentRef }, { studentCode: studentRef }], deletedAt: null }, select: { id: true, fullName: true, studentCode: true } });
+  if (!st) return null;
+  const m = await db.member.findUnique({ where: { studentId: st.id }, select: { id: true } });
+  const row = m ? (await manualBadgesOf(m.id)).find((b) => b.key === "hackathon-participant")! : null;
+  return { name: st.fullName, code: st.studentCode, memberId: m?.id ?? null, row };
 }

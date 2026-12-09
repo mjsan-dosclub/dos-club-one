@@ -7,6 +7,8 @@ import { headers } from "next/headers";
 import { getStudentActivityByEmail } from "@/server/student-activity";
 import { ProfileActions } from "../profile-actions";
 import { EventActivity } from "./event-activity";
+import { hackathonBadgeFor } from "@/server/badges";
+import { BadgesSection } from "@/app/(ops)/members/[id]/badges-section";
 
 export const metadata = { title: "Student" };
 
@@ -23,8 +25,18 @@ const ext = (u: string | null) => (u ? <a className="sl-link" href={u} target="_
 
 // Super Admin full student profile (board 103 B). Address: Students, then the student code.
 export default async function StudentProfilePage({ params }: { params: Promise<{ id: string }> }) {
-  const me = await requirePageAdmin(["SUPER_ADMIN"]);
+  const me = await requirePageAdmin(["SUPER_ADMIN", "ADMIN"]);
   const { id } = await params;
+  if (me.role === "ADMIN") { // an Admin sees only the Hackathon Participant check (DC-261), nothing else of the profile
+    const b = await hackathonBadgeFor(id);
+    if (!b) notFound();
+    return (
+      <div className="stp">
+        <section className="stp-card stp-head"><h1 className="stp-name">{b.name}</h1><div className="stp-email">{b.code}</div></section>
+        {b.row && b.memberId ? <BadgesSection memberId={b.memberId} rows={[b.row]} title="Hackathon badge" sub="Check what the student added, then confirm it. A reason is required and the change is kept in the audit log." /> : <section className="stp-card"><div className="stp-card-t">Hackathon badge</div><p className="sl-mut">This student has no One account yet, so there is nothing to confirm.</p></section>}
+      </div>
+    );
+  }
   const h = await headers();
   const s = await getStudentProfile(id, me, { ip: h.get("x-forwarded-for")?.split(",")[0]?.trim(), userAgent: h.get("user-agent") });
   if (!s) notFound();

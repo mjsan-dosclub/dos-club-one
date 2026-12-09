@@ -77,6 +77,12 @@ describe("badge awards (DC-254)", () => {
     await expect(giveBadge(sa, memberId, "emerging-learner", "no")).rejects.toMatchObject({ status: 400 });
     await expect(giveBadge(sa, memberId, "chapter-ambassador", " ")).rejects.toMatchObject({ status: 400 });
     await expect(giveBadge(sa, memberId, "lead-ambassador", "Leads two chapters")).rejects.toMatchObject({ status: 409 });
+    const ad = { id: "admin-2", role: "ADMIN" as const }; // an Admin confirms Hackathon Participant only (DC-261)
+    await expect(giveBadge(ad, memberId, "hackathon-winner", "Checked")).rejects.toMatchObject({ status: 403 });
+    await giveBadge(ad, memberId, "hackathon-participant", "Checked the organiser's page");
+    expect((await manualBadgesOf(memberId)).find((b) => b.key === "hackathon-participant")!.held).toBe(true);
+    await removeBadge(ad, memberId, "hackathon-participant", "Entered by mistake");
+    await expect(removeBadge(ad, memberId, "chapter-ambassador", "x y z")).rejects.toMatchObject({ status: 403 });
     await giveBadge(sa, memberId, "chapter-ambassador", "Leads the chapter");
     await expect(giveBadge(sa, memberId, "chapter-ambassador", "Again")).rejects.toMatchObject({ status: 409 });
     await giveBadge(sa, memberId, "lead-ambassador", "Leads two chapters");
@@ -86,8 +92,8 @@ describe("badge awards (DC-254)", () => {
     await giveBadge(sa, memberId, "lead-ambassador", "Back again"); // a removed award is given back, not duplicated
     expect(await db.badgeAward.count({ where: { memberId, badgeKey: "lead-ambassador" } })).toBe(1);
     const log = await db.auditLog.findMany({ where: { entity: "member", entityId: memberId, action: { in: ["BADGE_GIVEN", "BADGE_REMOVED"] } }, orderBy: { createdAt: "asc" } });
-    expect(log.map((l) => l.action)).toEqual(["BADGE_GIVEN", "BADGE_GIVEN", "BADGE_REMOVED", "BADGE_GIVEN"]);
-    expect(log[0]).toMatchObject({ actorId: "admin-1", reason: "Leads the chapter" });
+    expect(log.map((l) => l.action)).toEqual(["BADGE_GIVEN", "BADGE_REMOVED", "BADGE_GIVEN", "BADGE_GIVEN", "BADGE_REMOVED", "BADGE_GIVEN"]);
+    expect(log[0]).toMatchObject({ actorId: "admin-2", reason: "Checked the organiser's page" });
   });
 
   it("BDG-14 First Step needs a target role and 5 rated skills and adds 50 XP once; a typed hackathon shows to the admin and earns Participant only once confirmed", async () => {
