@@ -2,7 +2,7 @@
 import { useState, useTransition } from "react";
 import { giveBadgeAction, removeBadgeAction } from "./badge-actions";
 
-type Row = { key: string; name: string; held: boolean; since: string | null; how: string };
+type Row = { key: string; name: string; held: boolean; since: string | null; how: string; entries: string[] };
 
 // One card, three hand-given badges. Give or Remove opens a reason box in the page (no browser dialogs); the reason is audited.
 export function BadgesSection({ memberId, rows }: { memberId: string; rows: Row[] }) {
@@ -24,7 +24,7 @@ export function BadgesSection({ memberId, rows }: { memberId: string; rows: Row[
           : r.key === "chapter-ambassador" && r.held && held.has("lead-ambassador") ? "Remove Lead Ambassador first" : null;
         return (
           <div key={r.key} className="ops-badge-row">
-            <div><strong>{r.name}</strong><div className="ops-badges-sub">{r.held ? `Given on ${r.since!.slice(0, 10)}` : r.how}</div></div>
+            <div><strong>{r.name}</strong><div className="ops-badges-sub">{r.held ? `Given on ${r.since!.slice(0, 10)}` : r.how}</div>{r.key === "hackathon-participant" && <div className="ops-badges-sub">{r.entries.length ? `Student added: ${r.entries.join(", ")}` : "The student has not added a hackathon yet"}</div>}</div>
             {blocked ? <span className="ops-badges-sub">{blocked}</span> : <button type="button" className="one-btn one-btn-ghost" onClick={() => { setOpen(open === r.key ? null : r.key); setReason(""); setError(null); }}>{r.held ? "Remove" : "Give"}</button>}
             {open === r.key && (
               <div className="ops-badge-form">

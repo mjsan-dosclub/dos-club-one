@@ -90,7 +90,7 @@ describe("badge awards (DC-254)", () => {
     expect(log[0]).toMatchObject({ actorId: "admin-1", reason: "Leads the chapter" });
   });
 
-  it("BDG-14 First Step needs a target role and 5 rated skills and adds 50 XP once; a hackathon on the Skills profile earns Participant", async () => {
+  it("BDG-14 First Step needs a target role and 5 rated skills and adds 50 XP once; a typed hackathon shows to the admin and earns Participant only once confirmed", async () => {
     const m = await seedMasters();
     await db.ontRole.deleteMany({ where: { name: "Badge Test Role" } }); // left by an earlier version of this test
     const role = await db.ontRole.findFirstOrThrow(); // the seeded ontology; this test adds nothing to it
@@ -106,8 +106,10 @@ describe("badge awards (DC-254)", () => {
     expect(earned(await shelf())).toContain("first-step");
     expect((await getFridayProgress(memberId, NOW)).xp.xp).toBe(base + 50);
     expect((await getFridayProgress(memberId, NOW)).xp.xp).toBe(base + 50); // not added twice
-    expect(earned(await shelf())).not.toContain("hackathon-participant");
     await db.studentAccomplishment.create({ data: { studentId: st.id, type: "HACKATHON", title: "Sample Hack 2026" } });
+    expect(earned(await shelf())).not.toContain("hackathon-participant"); // typed by the student: not earned until confirmed
+    expect((await manualBadgesOf(memberId)).find((b) => b.key === "hackathon-participant")).toMatchObject({ held: false, entries: ["Sample Hack 2026"] });
+    await giveBadge({ id: "admin-1", role: "SUPER_ADMIN" }, memberId, "hackathon-participant", "Checked the organiser's page");
     expect(earned(await shelf())).toContain("hackathon-participant");
   });
 });

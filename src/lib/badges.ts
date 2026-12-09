@@ -19,7 +19,7 @@ export const BADGES: BadgeDef[] = [
   { key: "problem-solver", name: "Problem Solver", group: "capability", hue: "royal", source: "later", how: "Needs an approved assessment" },
   { key: "builder", name: "Builder", group: "capability", hue: "steel", source: "later", how: "First reviewed project" },
   { key: "open-source-contributor", name: "Open Source Contributor", group: "capability", hue: "jade", source: "later", how: "Needs GitHub (optional)" },
-  { key: "hackathon-participant", name: "Hackathon Participant", group: "capability", hue: "teal", source: "derived", how: "Add a hackathon on your Skills profile" },
+  { key: "hackathon-participant", name: "Hackathon Participant", group: "capability", hue: "teal", source: "manual", how: "Add a hackathon on your Skills profile; a Super Admin confirms it" },
   { key: "hackathon-winner", name: "Hackathon Winner", group: "capability", hue: "gold", source: "manual", how: "Given by a Super Admin after the result is checked" },
   { key: "team-builder", name: "Team Builder", group: "community", hue: "royal", source: "later", how: "First completed team project" },
   { key: "peer-mentor", name: "Peer Mentor", group: "community", hue: "jade", source: "later", how: "Approved peer session" },
@@ -41,6 +41,5 @@ export function evaluateDerived(all: BadgeInput[], sk: SkillsSignals = { hasTarg
   out.push({ key: "curious-mind", earned: domains.size >= 3, have: Math.min(domains.size, 3), need: 3 });
   const rated = Math.min(sk.skillsRated, ONBOARDING_MIN_SKILLS);
   out.push({ key: "first-step", earned: onboardingDone(sk.hasTargetRole, sk.skillsRated), have: rated, need: ONBOARDING_MIN_SKILLS, hint: rated >= ONBOARDING_MIN_SKILLS ? "Choose a target role" : `${rated} of ${ONBOARDING_MIN_SKILLS} skills rated${sk.hasTargetRole ? "" : ", pick a target role"}` });
-  out.push({ key: "hackathon-participant", earned: sk.hackathonEntries >= 1, have: Math.min(sk.hackathonEntries, 1), need: 1, hint: "Add a hackathon on your Skills profile" });
   return out;
 }

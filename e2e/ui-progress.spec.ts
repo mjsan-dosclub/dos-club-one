@@ -105,18 +105,18 @@ test.describe("DSC-42 Super Admin Badges section", () => {
     await page.goto(`/members/${id}`);
     const card = page.locator(".ops-badges");
     await expect(card.locator("h2")).toHaveText("Badges");
-    await expect(card.locator(".ops-badge-row")).toHaveCount(3);
-    await expect(card.locator(".ops-badge-row").nth(2)).toContainText("Give Chapter Ambassador first");
-    const row = card.locator(".ops-badge-row").nth(1); // Chapter Ambassador
+    await expect(card.locator(".ops-badge-row")).toHaveCount(4);
+    await expect(card.locator(".ops-badge-row").nth(3)).toContainText("Give Chapter Ambassador first");
+    const row = card.locator(".ops-badge-row").nth(2); // Chapter Ambassador
     await row.getByRole("button", { name: "Give" }).click();
     await row.getByRole("button", { name: "Give badge" }).click();
     await expect(row.getByRole("alert")).toContainText("short reason");
     await row.getByLabel(/Reason/).fill("Leads the Fx Progress College chapter");
     await row.getByRole("button", { name: "Give badge" }).click();
     await expect(row).toContainText("Given on");
-    await expect(card.locator(".ops-badge-row").nth(2).getByRole("button", { name: "Give" })).toBeVisible();
+    await expect(card.locator(".ops-badge-row").nth(3).getByRole("button", { name: "Give" })).toBeVisible();
     await expect(row.getByRole("button", { name: "Remove" })).toBeVisible();
     expect.soft(await style(page, ".ops-badges-h", ["font-size", "font-weight"])).toEqual({ "font-size": "18px", "font-weight": "700" });
-    expect.soft(await style(page, ".ops-badge-row", ["padding-top", "column-gap"], 1)).toEqual({ "padding-top": "14px", "column-gap": "16px" });
+    expect.soft(await style(page, ".ops-badge-row", ["padding-top", "column-gap"], 2)).toEqual({ "padding-top": "14px", "column-gap": "16px" });
   });
 });

@@ -52,8 +52,8 @@ describe("badges (DC-254, DC-256, DC-257)", () => {
 
   it("BDG-06 badges with no rule that can be checked yet are not evaluated, so nobody can earn them by accident", () => {
     const keys = evaluateDerived(run(52)).map((b) => b.key);
-    for (const k of ["problem-solver", "builder", "open-source-contributor", "team-builder", "peer-mentor", "chapter-ambassador", "lead-ambassador", "hackathon-winner"]) expect(keys).not.toContain(k);
-    expect(BADGES.filter((b) => b.source === "manual").map((b) => b.key)).toEqual(["hackathon-winner", "chapter-ambassador", "lead-ambassador"]);
+    for (const k of ["problem-solver", "builder", "open-source-contributor", "team-builder", "peer-mentor", "chapter-ambassador", "lead-ambassador", "hackathon-winner", "hackathon-participant"]) expect(keys).not.toContain(k);
+    expect(BADGES.filter((b) => b.source === "manual").map((b) => b.key)).toEqual(["hackathon-participant", "hackathon-winner", "chapter-ambassador", "lead-ambassador"]);
   });
 
   it("BDG-07 First Step needs a target role AND 5 rated skills; either alone is not enough", () => {
@@ -65,11 +65,9 @@ describe("badges (DC-254, DC-256, DC-257)", () => {
     expect(onboardingDone(false, 50)).toBe(false);
   });
 
-  it("BDG-08 Hackathon Participant is earned by entering one hackathon, no result needed; onboarding adds 50 XP once", () => {
-    const h = (n: number) => evaluateDerived([], { hasTargetRole: false, skillsRated: 0, hackathonEntries: n }).find((b) => b.key === "hackathon-participant")!;
-    expect(h(0).earned).toBe(false);
-    expect(h(1).earned).toBe(true);
-    expect(h(7)).toMatchObject({ earned: true, have: 1, need: 1 });
+  it("BDG-08 Hackathon Participant is never earned by typing an entry: a Super Admin confirms it; onboarding adds 50 XP once", () => {
+    const keys = evaluateDerived([], { hasTargetRole: true, skillsRated: 9, hackathonEntries: 7 }).map((b) => b.key);
+    expect(keys).not.toContain("hackathon-participant");
     expect(xpFromQualified(16)).toBe(800);
     expect(xpFromQualified(16, true)).toBe(850);
   });

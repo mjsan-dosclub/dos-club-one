@@ -74,5 +74,7 @@ export async function removeBadge(admin: Pick<PortalAdmin, "id" | "role">, membe
 export async function manualBadgesOf(memberId: string) {
   const rows = await db.badgeAward.findMany({ where: { memberId, scope: "manual", status: "ACTIVE" }, select: { badgeKey: true, earnedAt: true } });
   const held = new Map(rows.map((r) => [r.badgeKey, r.earnedAt.toISOString()]));
-  return BADGES.filter((b) => b.source === "manual").map((b) => ({ ...b, held: held.has(b.key), since: held.get(b.key) ?? null }));
+  const sid = (await db.member.findUnique({ where: { id: memberId }, select: { studentId: true } }))?.studentId;
+  const entries = sid ? await db.studentAccomplishment.findMany({ where: { studentId: sid, type: "HACKATHON" }, select: { title: true }, orderBy: { createdAt: "asc" }, take: 5 }) : []; // what the student typed, so the admin can check it
+  return BADGES.filter((b) => b.source === "manual").map((b) => ({ ...b, held: held.has(b.key), since: held.get(b.key) ?? null, entries: b.key === "hackathon-participant" ? entries.map((e) => e.title) : [] }));
 }
