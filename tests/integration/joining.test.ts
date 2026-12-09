@@ -175,7 +175,7 @@ describe("the passing-out year from OSF (DC-213, OSF_JOINING_PASSOUT issue)", ()
     expect((await registerMember(m.id, form)).ok).toBe(true);
     expect((await db.member.findUniqueOrThrow({ where: { id: m.id } })).passOutYear).toBe(2024); // the year typed on the form (2025 era) is ignored
     const college = await db.member.create({ data: { name: "Join College", email: "join-13@example.test", emailKey: "join-13@example.test" } });
-    expect((await registerMember(college.id, { ...form, yearOfStudy: "1st year", courseStartYear: y, passOutYear: y + 4 })).ok).toBe(true);
+    expect((await registerMember(college.id, { ...form, mobile: "9000012346", yearOfStudy: "1st year", courseStartYear: y, passOutYear: y + 4 })).ok).toBe(true);
     expect((await db.member.findUniqueOrThrow({ where: { id: college.id } })).passOutYear).toBe(y + 4);
     const asSu = (a: { id: string; email: string; name: string; role: SessionAdmin["role"] }): SessionAdmin => ({ id: a.id, email: a.email, name: a.name, role: a.role, totpEnabled: true, canExport: false });
     const su = asSu((await makeAdmin("SUPER_ADMIN")).admin);

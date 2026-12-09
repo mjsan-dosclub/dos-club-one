@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { joinedYearOfStudy } from "../joining";
+import { ensureStudentForMember } from "@/server/member-student";
 import { checkYears, profileYearsSchema, registrationSchema, yearOptionsFor } from "@/lib/validation/member";
 
 export type RegisterResult = { ok: true } | { ok: false; errors: Record<string, string> };
@@ -32,7 +33,9 @@ export async function registerMember(memberId: string, input: unknown, now = new
     where: { id: memberId, registeredAt: null, status: { not: "DEACTIVATED" } },
     data: { name: d.fullName, mobile: d.mobile, yearOfStudy, courseStartYear: d.courseStartYear, passOutYear, degreeId: d.degreeId, departmentId: d.departmentId, college: mem?.chapter?.name ?? d.college, whatsappOptIn: d.whatsappOptIn, consentedAt: now, registeredAt: now },
   });
-  return r.count === 1 ? { ok: true } : { ok: false, errors: { form: "Registration is already complete or not available for this account." } };
+  if (r.count !== 1) return { ok: false, errors: { form: "Registration is already complete or not available for this account." } };
+  await createStudentRecord(memberId);
+  return { ok: true };
 }
 
 /** A registered student who has no years yet (DC-069): the same two mandatory fields, saved once; the gate then opens. */
@@ -55,7 +58,14 @@ export async function completeProfileYears(memberId: string, input: unknown, now
     where: { id: memberId, registeredAt: { not: null }, status: { not: "DEACTIVATED" }, OR: [{ courseStartYear: null }, { passOutYear: null }, { degreeId: null }, { departmentId: null }, { mobile: null }, { mobile: "" }, { college: null }, { college: "" }] },
     data: { mobile: parsed.data.mobile, college: mem?.chapter?.name ?? parsed.data.college, courseStartYear: parsed.data.courseStartYear, passOutYear, degreeId: parsed.data.degreeId, departmentId: parsed.data.departmentId },
   });
-  return r.count === 1 ? { ok: true } : { ok: false, errors: { form: "Your profile is already complete or not available for this account." } };
+  if (r.count !== 1) return { ok: false, errors: { form: "Your profile is already complete or not available for this account." } };
+  await createStudentRecord(memberId);
+  return { ok: true };
+}
+
+/** The Skills record and the row on the admin Students list are made as soon as the profile is complete (DC-240), not when the student first opens Skills. A failure never undoes the registration: the Skills pages try again. */
+async function createStudentRecord(memberId: string) {
+  try { await ensureStudentForMember(memberId); } catch { /* retried when the student opens Skills */ }
 }
 
 const MOBILE_TAKEN = "This mobile number is already used by another student. Ask your college admin to check it.";

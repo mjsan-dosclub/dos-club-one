@@ -178,7 +178,7 @@
 | PRF-05 | Projects | Add/edit/delete own; max 10; another student's project → 404; links must be http(s); skills must be active | I |
 | PRF-06 | Links | LinkedIn/GitHub must be on their domain; portfolio any https link; blank clears | I |
 | PRF-07 | Completeness % (updated by PRF-3) | 12 sections with weights summing to 100; partial credit per rules in `src/lib/completeness.ts`; empty profile = 0 %, full = 100 % | U |
-| PRF-08 | Browser: student chooses role, rates skills, adds a project; admin verifies; student sees ✓ verified | Works end to end | E |
+| PRF-08 | Browser: student chooses role, rates skills, adds a project; admin verifies; student sees ✓ verified | Works end to end. Retired: the chapter attendance page went with the 27-Day Program (DC-083), so there is no browser test | M |
 | PRF-09 | Personal details | Gender/DOB/city/state/hometown/languages saved; implausible DOB rejected; name/email/mobile not editable by the student | I |
 | PRF-10 | Education | Class 10 / 12 / UG entries; score above the grading maximum rejected; end year before start rejected; Pass/Fail needs no score | I |
 | PRF-11 | Internships, certifications, accomplishments | Saved with dates; end before start / expiry before issue rejected; links must be http(s); skills must be active | I |
@@ -212,7 +212,7 @@
 
 | ID | Scenario | Expected | Lvl |
 |---|---|---|---|
-| ATT-04 | Browser: mark all present, mark one absent, save; overview shows counts; student home shows attended / held | Works end to end | E |
+| ATT-04 | Browser: mark all present, mark one absent, save; overview shows counts; student home shows attended / held | Works end to end. Retired: the chapter attendance page went with the 27-Day Program (DC-083), so no browser test remains | M |
 
 ## 6f. Insights (INS). INS-1.
 
@@ -610,3 +610,5 @@
 | SKL02 | Student with no mobile is asked at sign-in | Redirected to the details form (no 400 or 500), saves the mobile, then Skills opens | E |
 | PRO06 | Details form collects mobile and college | Registered student without them is incomplete; bad mobile, empty college and a mobile used by another student are refused with messages; saving opens the Skills record | I |
 | DSE-03 | Certificates card matches board 11 | PDF, PNG and Add to LinkedIn on one row; board button size and gaps | E |
+| PRO07 | Registration creates the Student record | First registration and the details form each leave a linked Student, so Students matches Members | I |
+| BKS01 | Backfill of Student records | Counts first, writes only with yes, skips incomplete, deactivated and linked members, reports a mobile clash by reason, repeatable | I |

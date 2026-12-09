@@ -28,14 +28,16 @@ describe("degrees and departments (DC-075)", () => {
     const tamil = await db.department.findUniqueOrThrow({ where: { nameKey: "tamil" } });
     const unlisted = await db.degree.upsert({ where: { nameKey: "msd-unlisted" }, create: { name: "MSD Unlisted", nameKey: "msd-unlisted", level: "UG" }, update: { isActive: true } });
     await db.member.deleteMany({ where: { emailKey: { startsWith: "msd" } } });
+    await db.student.deleteMany({ where: { phone: { in: ["9000099901", "9000099902"] } } }); // registration now makes a Student record (DC-240)
     const mk = (n: number) => db.member.create({ data: { name: "M", email: `msd${n}@college.example.test`, emailKey: normaliseEmail(`msd${n}@college.example.test`) } });
     const y = new Date().getFullYear();
-    const form = { fullName: "Asha", mobile: "9000012345", yearOfStudy: "1st year", college: "Sample College", whatsappOptIn: false, consent: true, courseStartYear: y, passOutYear: y + 4 };
+    const form = { fullName: "Asha", mobile: "9000099901", yearOfStudy: "1st year", college: "Sample College", whatsappOptIn: false, consent: true, courseStartYear: y, passOutYear: y + 4 };
     const a = await mk(1);
     expect((await registerMember(a.id, { ...form, degreeId: be.id, departmentId: tamil.id })).ok).toBe(false);
     expect((await registerMember(a.id, { ...form, degreeId: be.id, departmentId: cse.id })).ok).toBe(true);
     const b = await mk(2);
-    expect((await registerMember(b.id, { ...form, degreeId: unlisted.id, departmentId: tamil.id })).ok).toBe(true);
+    expect((await registerMember(b.id, { ...form, mobile: "9000099902", degreeId: unlisted.id, departmentId: tamil.id })).ok).toBe(true);
     await db.member.deleteMany({ where: { emailKey: { startsWith: "msd" } } });
+    await db.student.deleteMany({ where: { phone: { in: ["9000099901", "9000099902"] } } }); // registration now makes a Student record (DC-240)
   });
 });

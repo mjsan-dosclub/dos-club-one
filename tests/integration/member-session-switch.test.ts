@@ -20,6 +20,7 @@ beforeEach(async () => {
   D.deg = (await db.degree.upsert({ where: { nameKey: "sess-degree" }, create: { name: "Session Degree", nameKey: "sess-degree", level: "UG" }, update: { isActive: true } })).id;
   D.dep = (await db.department.upsert({ where: { nameKey: "computer science" }, create: { name: "Computer Science", nameKey: "computer science" }, update: { isActive: true } })).id;
   await db.$executeRawUnsafe(`TRUNCATE one.member_sessions, one.invites, one.identity_links, one.members CASCADE`);
+  await db.student.deleteMany(); // registration now makes a Student record (DC-240); start each test without leftovers
 });
 
 describe("one device at a time (canvas 07-Session, 06 'Signed in elsewhere')", () => {
@@ -108,7 +109,7 @@ describe("first-time registration (canvas 02-FirstTime)", () => {
     expect((await registerMember(inCollege.id, { ...form, yearOfStudy: "4th year" })).ok).toBe(true);
     expect((await db.member.findUniqueOrThrow({ where: { id: inCollege.id } })).college).toBe("Sample College"); // the chapter's name, not the form's text (DC-225)
     const b2c = await member();
-    expect((await registerMember(b2c.id, { ...form, yearOfStudy: "Passed out", courseStartYear: 2020, passOutYear: 2024 })).ok).toBe(true);
+    expect((await registerMember(b2c.id, { ...form, mobile: "9000055555", yearOfStudy: "Passed out", courseStartYear: 2020, passOutYear: 2024 })).ok).toBe(true);
   });
 
   it("REG registering twice is refused: it is one time only", async () => {
@@ -181,6 +182,21 @@ describe("mandatory profile years (DC-069, DC-070)", () => {
     expect((await completeProfileYears(m.id, { ...years, mobile: "9000099999" })).ok).toBe(true);
     expect(profileComplete(await db.member.findUniqueOrThrow({ where: { id: m.id } }))).toBe(true);
     await expect(ensureStudentForMember(m.id)).resolves.toBeTruthy(); // the Skills record can now always be made
+  });
+
+  it("PRO07 finishing registration (or the details form) creates the student's record at once, so the Students list matches the members", async () => {
+    if (!(await db.studentStatus.findFirst({ where: { isDefault: true } }))) await db.studentStatus.create({ data: { name: "Active", nameKey: "active-test", isDefault: true } });
+    const m = await member();
+    expect(await db.student.count()).toBe(0);
+    expect((await registerMember(m.id, { ...base, courseStartYear: 2026, passOutYear: 2030 })).ok).toBe(true);
+    const after = await db.member.findUniqueOrThrow({ where: { id: m.id } });
+    expect(after.studentId).toBeTruthy();
+    expect(await db.student.count()).toBe(1);
+    // a registered member who only lacked details gets the record when the details form is saved
+    const old = await db.member.create({ data: { name: "Old", email: "old3@college.example.test", emailKey: normaliseEmail("old3@college.example.test"), registeredAt: new Date(), courseStartYear: 2026, passOutYear: 2030, degreeId: D.deg, departmentId: D.dep } });
+    expect((await completeProfileYears(old.id, { courseStartYear: 2026, passOutYear: 2030, degreeId: D.deg, departmentId: D.dep, college: "Sample College", mobile: "9000077771" })).ok).toBe(true);
+    expect((await db.member.findUniqueOrThrow({ where: { id: old.id } })).studentId).toBeTruthy();
+    expect(await db.student.count()).toBe(2);
   });
 
   it("PRO05 degree and department must be real, active masters", async () => {
