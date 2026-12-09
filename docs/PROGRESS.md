@@ -343,3 +343,4 @@
 - Locks lifted for Super Admin (DC-250): event test status, own role/deactivation, chapter delete with students; one active Super Admin still required; EVT14 CH33 CH36 ASC01.
 - Owner answered the enhancement plan questions (DC-251). Open items in OQ-234. Nothing built.
 - Enhancement screens approved by the owner on a proposal canvas (DC-253). Not built.
+- Owner answered the open rules (DC-254); boards 1 and 2 updated on the canvas. New open items in OQ-235. Nothing built.
