@@ -72,7 +72,7 @@ test("ADM-STU-03 full profile matches board 103 B and is logged", async ({ page,
   expect.soft(await style(page, ".stp-meta-k", ["font-size", "color"])).toEqual({ "font-size": "13px", color: MUTED });
   expect.soft(await style(page, ".stp-head .one-badge", ["font-size", "padding-top", "padding-left", "border-radius", "color", "background-color"])).toEqual({ "font-size": "11px", "padding-top": "4px", "padding-left": "10px", "border-radius": "999px", color: GREEN, "background-color": "rgb(230, 243, 231)" });
   await expect(page.getByRole("link", { name: "Back to Students" })).toBeVisible();
-  await expect(page.locator(".stp-actions .one-btn")).toHaveText(["Edit details", "Change status", "Deactivate sign-in", "Move to Recycle bin"]);
+  await expect(page.locator(".stp-actions .one-btn")).toHaveText(["Edit details", "Change status", "Reset registration", "Deactivate sign-in", "Move to Recycle bin"]);
   expect.soft(await style(page, ".stp-actions", ["margin-top", "column-gap", "flex-wrap"])).toEqual({ "margin-top": "14px", "column-gap": "10px", "flex-wrap": "wrap" });
   expect.soft(await style(page, ".stp-actions .one-btn", ["height", "background-color", "color", ...Object.keys(BTN)], 0)).toEqual({ height: "41px", "background-color": GREEN, color: WHITE, ...BTN });
   expect.soft(await style(page, ".stp-actions .one-btn", ["background-color", "color", "border-top-color"], 1)).toEqual({ "background-color": WHITE, color: INK, "border-top-color": BORDER });
@@ -167,6 +167,32 @@ test("ADM-STU-04 actions: edit, status, deactivate and undo, recycle bin", async
   await expect(page).toHaveURL(/\/students$/);
   await page.goto(`/students/${f.code}`);
   await expect(page.locator(".sl-state-t")).toHaveText("We could not find this student");
+});
+
+test("ADM-STU-05 Reset registration (DC-248) matches its sibling actions on board 103 C: same button and dialog sizes", async ({ page, context }) => {
+  const f = fixture(5);
+  await login(context, f.token);
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.goto(`/students/${f.code}`);
+  const actions = page.locator(".stp-actions");
+  await expect(actions.getByRole("button")).toHaveText(["Edit details", "Change status", "Reset registration", "Deactivate sign-in", "Move to Recycle bin"]);
+  // the new button has exactly the size, type and colours of the ghost buttons beside it
+  const sib = await style(page, ".stp-actions .one-btn-ghost", ["height", "font-size", "font-weight", "letter-spacing", "border-radius", "padding-top", "padding-left", "color", "background-color", "border-top-color"], 0);
+  const mine = await style(page, ".stp-actions .one-btn-ghost", ["height", "font-size", "font-weight", "letter-spacing", "border-radius", "padding-top", "padding-left", "color", "background-color", "border-top-color"], 1);
+  expect.soft(mine).toEqual(sib);
+  expect.soft(sib).toMatchObject({ height: "41px", "font-size": "12.5px", "border-radius": "999px", color: INK, "background-color": WHITE, "border-top-color": BORDER });
+  await page.screenshot({ path: "docs/shots/103-built-reset-button.png" });
+  await actions.getByRole("button", { name: "Reset registration" }).click();
+  const dlg = page.getByRole("dialog");
+  await expect(dlg.locator(".dc-title")).toHaveText("Reset registration");
+  await expect(dlg.locator(".dc-sub")).toContainText("their record, code and certificates stay".replace(/^t/, "T").replace("their", "Their"));
+  expect.soft(await style(page, ".stp-dlg", ["padding-top", "padding-left", "border-radius"])).toEqual({ "padding-top": "26px", "padding-left": "26px", "border-radius": "18px" });
+  expect.soft(await style(page, ".stp-dlg .dc-title", ["font-size", "font-weight"])).toEqual({ "font-size": "18px", "font-weight": "600" });
+  expect.soft(await style(page, ".stp-dlg .cr-actions .one-btn", ["height", "font-size", "border-radius", "background-color", "color"], 1)).toEqual({ height: "41px", "font-size": "12.5px", "border-radius": "999px", "background-color": GREEN, color: WHITE });
+  await page.screenshot({ path: "docs/shots/103-built-reset.png" });
+  await dlg.getByRole("button", { name: "Reset registration" }).click();
+  await expect(dlg).toHaveCount(0);
+  await expect(page.locator(".stp-head .stp-name")).toBeVisible(); // still on the list: the record stays
 });
 
 test("ADM-STU-03 admin and viewer cannot open the Super Admin profile", async ({ browser }) => {

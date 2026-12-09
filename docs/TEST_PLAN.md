@@ -620,3 +620,6 @@
 | RST01 | Reset registration | Super Admin and Admin can; Viewer and a not-registered member are refused; record and answers kept; audit row; email sent | I |
 | RST02 | Refill after reset | A failed email does not undo it; refilling updates the same student record and registers again | I |
 | ASC01 | Super Admin changes own account | Own role or deactivation allowed while another active Super Admin exists; the last one protected | I |
+| ADM-STU-05 | Reset registration button and dialog | Same size, type and colours as the sibling actions and dialogs (board 103 C) | E |
+| DSC-38 | Edit chapter after DC-249 | Seats, start date and admin email editable and measured like College name; help lines as approved | E |
+| DSC-39 | Members not on this list yet | Heading, table, reasons, date format and Send reminder on the Super Admin Students page | E |

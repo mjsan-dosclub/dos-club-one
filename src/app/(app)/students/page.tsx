@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { masterOptions } from "@/server/masters";
 import { canExport, requirePageAdmin } from "@/server/page-auth";
 import { membersWithoutStudent } from "@/server/members-without-student";
-import { PageHead } from "../../(ops)/events/ui";
+import { dayText, PageHead } from "../../(ops)/events/ui";
 import { PageHeader } from "../page-header";
 import { SendReminders } from "./send-reminders";
 import { StudentsList } from "./students-list";
@@ -29,7 +29,7 @@ export default async function StudentsPage() {
             <div className="ops-table">
               <div className="ops-row ops-head mws-row"><div>Email</div><div>Name</div><div>Chapter</div><div>Why not listed</div><div>Joined</div></div>
               {waiting.map((m) => (
-                <div key={m.id} className="ops-row mws-row"><div>{m.email}</div><div>{m.name}</div><div>{m.chapter}</div><div>{m.reason}</div><div>{m.joinedOn}</div></div>
+                <div key={m.id} className="ops-row mws-row"><div>{m.email}</div><div>{m.name}</div><div>{m.chapter}</div><div>{m.reason}</div><div>{dayText(m.joinedOn)}</div></div>
               ))}
             </div>
           )}
