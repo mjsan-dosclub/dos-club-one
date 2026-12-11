@@ -777,6 +777,7 @@ model Member {
   reportsMade                MemberReport[]           @relation("reporter")
   reportsAgainst             MemberReport[]           @relation("reported")
   pushSubscriptions          MemberPushSubscription[]
+  badgeAwards                BadgeAward[]
 
   @@index([chapterId])
   @@map("members")
@@ -2029,5 +2030,88 @@ model MembershipRenewal {
 
   @@index([memberId, createdAt])
   @@map("membership_renewals")
+  @@schema("one")
+}
+
+// ───────────────────────── Email for the OSF site (DC-231): One sends every email ─────────────────────────
+
+enum OsfEmailStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  BOUNCED
+  COMPLAINED
+  SUPPRESSED
+  UNSUBSCRIBED
+  FAILED
+
+  @@schema("one")
+}
+
+/// One email the OSF site asked One to send, by its own idempotency key: a repeat of the key changes nothing and sends nothing twice.
+/// The recipient address is never stored here. QUEUED means claimed and being sent.
+model OsfEmail {
+  id                String         @id @default(uuid())
+  idempotencyKey    String         @unique
+  template          String
+  campaignId        String?
+  status            OsfEmailStatus @default(QUEUED)
+  providerMessageId String?        @unique
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@index([campaignId, status])
+  @@map("osf_emails")
+  @@schema("one")
+}
+
+/// One invitation campaign from the OSF admin: the admin's subject and plain-text body, sent to many recipients in batches.
+model OsfCampaign {
+  id         String   @id @default(uuid())
+  campaignId String   @unique
+  subject    String
+  body       String
+  createdAt  DateTime @default(now())
+
+  @@map("osf_campaigns")
+  @@schema("one")
+}
+
+/// A company's supporting-membership payment reported by the OSF site (the record OQ-182 asked for). Phase 2 uses it for company sign-in.
+model CorporatePayment {
+  id            String   @id @default(uuid())
+  paymentRef    String   @unique
+  company       String
+  contact       String
+  email         String
+  mobile        String
+  gstin         String?
+  price         Int
+  gatewayCharge Decimal  @db.Decimal(12, 2)
+  amountRupees  Decimal  @db.Decimal(12, 2)
+  paidOn        DateTime @db.Date
+  createdAt     DateTime @default(now())
+
+  @@map("corporate_payments")
+  @@schema("one")
+}
+
+/// A badge a student has earned (DC-254, DC-256). Derived badges are written by the system when the rule is met and revoked with a reason when it no longer holds.
+model BadgeAward {
+  id            String    @id @default(uuid())
+  memberId      String
+  member        Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  badgeKey      String
+  scope         String // the student's own 52-week window, "window:<start day>"
+  status        String    @default("ACTIVE") // ACTIVE | REVOKED
+  earnedAt      DateTime  @default(now())
+  revokedAt     DateTime?
+  revokedReason String?
+  evidence      Json      @default("{}")
+  policyVersion String
+
+  @@unique([memberId, badgeKey, scope])
+  @@index([memberId])
+  @@map("badge_awards")
   @@schema("one")
 }

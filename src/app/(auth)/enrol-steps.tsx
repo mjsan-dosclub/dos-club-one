@@ -45,7 +45,7 @@ export function EnrolSteps({ endpoint = "/api/auth/enrol", restartHref = "/login
   if (done) {
     const text = done.codes.join("\n");
     return (
-      <div className="one-card one-card-md">
+      <div className="one-card one-card-rc as-form">
         <div className="one-eyebrow">Two-step verification &middot; step 2 of 2</div>
         <div className="one-title">Save your recovery codes</div>
         <div className="one-sub">Each code works once if you lose your phone. Store them somewhere safe. They are shown only now.</div>
@@ -64,7 +64,7 @@ export function EnrolSteps({ endpoint = "/api/auth/enrol", restartHref = "/login
   }
 
   return (
-    <form onSubmit={confirm} noValidate className="one-card one-card-md">
+    <form onSubmit={confirm} noValidate className="one-card one-card-md as-form">
       <div className="one-eyebrow">Required for college admins and Super Admin &middot; step 1 of 2</div>
       <div className="one-title">Set up two-step verification</div>
       <div className="one-sub" style={{ marginBottom: 16 }}>You cannot use the admin pages until this is done.</div>
@@ -77,7 +77,7 @@ export function EnrolSteps({ endpoint = "/api/auth/enrol", restartHref = "/login
       </div>
       <div className="one-field" style={{ marginTop: 18 }}>
         <label htmlFor="enrol-code">Enter the 6-digit code to confirm<Req /></label>
-        <input id="enrol-code" className="one-input one-mono" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="000000" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} aria-invalid={!!error} aria-describedby="enrol-help" required />
+        <input id="enrol-code" className="one-input" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="000000" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} aria-invalid={!!error} aria-describedby="enrol-help" required />
         <div id="enrol-help" className={error ? "one-error" : "one-help"}>{error ?? "The code changes every 30 seconds."}</div>
       </div>
       <button className="one-btn one-btn-block" type="submit" style={{ marginTop: 16 }} disabled={busy || code.length !== 6 || !qr}>{busy ? "Checking…" : "Confirm and continue"}</button>

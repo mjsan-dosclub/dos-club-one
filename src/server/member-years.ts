@@ -20,7 +20,7 @@ export async function changePassOutYear(actor: SessionAdmin, memberId: string, y
   if (!Number.isInteger(year) || year < min || year > max) throw new HttpError(422, `Enter a year between ${min} and ${max}`);
   const m = await db.member.findUnique({ where: { id: memberId }, select: { passOutYear: true, courseStartYear: true } });
   if (!m) throw new HttpError(404, "Student not found");
-  if (m.courseStartYear != null && year < m.courseStartYear) throw new HttpError(422, "Passing-out year cannot be before the start year");
+  if (m.courseStartYear != null && year <= m.courseStartYear) throw new HttpError(422, "Passing-out year must be after the start year");
   await db.$transaction(async (tx) => {
     await tx.member.update({ where: { id: memberId }, data: { passOutYear: year } });
     await audit(tx, { actorId: actor.id, action: "member.pass_out_year_change", entity: "member", entityId: memberId, before: { passOutYear: m.passOutYear }, after: { passOutYear: year }, reason: why.data, ip: meta.ip, userAgent: meta.userAgent });

@@ -14,7 +14,7 @@ const masterId = z.string().trim().min(1, "Select one").max(64);
 const startYear = z.number({ message: "Enter the year you started your course" }).int("Enter a 4-digit year");
 const endYear = z.number({ message: "Enter your passing-out year" }).int("Enter a 4-digit year");
 const yearChecks = (v: { courseStartYear: number; passOutYear: number }, ctx: z.RefinementCtx) => {
-  if (v.passOutYear < v.courseStartYear) ctx.addIssue({ code: "custom", path: ["passOutYear"], message: "Passing-out year cannot be before the start year" });
+  if (v.passOutYear <= v.courseStartYear) ctx.addIssue({ code: "custom", path: ["courseStartYear"], message: "Start year must be before the passing-out year" });
 };
 
 /**
@@ -34,15 +34,15 @@ export function checkYears(v: { courseStartYear: number; passOutYear: number }, 
     if (v.courseStartYear < min || v.courseStartYear > max) errors.courseStartYear = `Enter a year between ${min} and ${max}`;
     if (v.passOutYear < min || v.passOutYear > max) errors.passOutYear = `Enter a year between ${min} and ${max}`;
   }
-  if (!errors.passOutYear && v.passOutYear < v.courseStartYear) errors.passOutYear = "Passing-out year cannot be before the start year";
+  if (!errors.passOutYear && !errors.courseStartYear && v.passOutYear <= v.courseStartYear) errors.courseStartYear = "Start year must be before the passing-out year";
   return errors;
 }
 
 /** The mandatory profile: two years (DC-069, DC-070, DC-071) and degree and department from the masters (DC-072). */
-export const profileYearsSchema = z.object({ courseStartYear: startYear, passOutYear: endYear, degreeId: masterId, departmentId: masterId }).superRefine(yearChecks);
+export const profileYearsSchema = z.object({ courseStartYear: startYear, passOutYear: endYear, degreeId: masterId, departmentId: masterId, mobile: z.string().regex(/^\d{10}$/, "Enter a 10-digit mobile number"), college: z.string().trim().min(1, "Enter your college").max(200) }).superRefine(yearChecks);
 
-/** True once the student has registered and given both years: the gate for every student page. */
-export const profileComplete = (m: { registeredAt: Date | null; courseStartYear: number | null; passOutYear: number | null; degreeId: string | null; departmentId: string | null }) => !!m.registeredAt && m.courseStartYear != null && m.passOutYear != null && !!m.degreeId && !!m.departmentId;
+/** True once the student has registered and given mobile, college and both years: the gate for every student page. */
+export const profileComplete = (m: { registeredAt: Date | null; mobile: string | null; college: string | null; courseStartYear: number | null; passOutYear: number | null; degreeId: string | null; departmentId: string | null }) => !!m.registeredAt && !!m.mobile && !!m.college && m.courseStartYear != null && m.passOutYear != null && !!m.degreeId && !!m.departmentId;
 
 /** One shared schema for the first-time registration form (canvas 02-FirstTime). Email is not here: it comes from the sign-in account. */
 export const registrationSchema = z.object({

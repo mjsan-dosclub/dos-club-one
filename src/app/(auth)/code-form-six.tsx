@@ -33,7 +33,7 @@ export function CodeFormSix({ endpoint, kind, restartHref = "/login" }: { endpoi
   const ready = kind === "totp" ? code.length === 6 : code.length >= 10;
   const msg = error ? (left !== null ? `That code is not right. ${left} attempt${left === 1 ? "" : "s"} left.` : error) : null;
   return (
-    <form onSubmit={submit} noValidate className="one-card one-card-sm">
+    <form onSubmit={submit} noValidate className="one-card one-card-sm as-form">
       <span className="one-badge one-badge-muted" style={{ marginBottom: 14 }}>Private page</span>
       <div className="one-title" style={{ marginTop: 0 }}>{kind === "totp" ? "Enter your 6-digit code" : "Use a recovery code"}</div>
       <div className="one-sub" style={{ marginTop: 4 }}>{kind === "totp" ? "Open your authenticator app and enter the current code." : "Enter one of the recovery codes you saved. Each works once."}</div>

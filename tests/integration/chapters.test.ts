@@ -189,21 +189,36 @@ describe("edit, suspend, delete and restore a chapter (DC-025)", () => {
     expect(await db.auditLog.count({ where: { action: "chapter.update", entityId: c.chapterId } })).toBe(1);
   });
 
-  it("CH29 seats can go up but never below the seats in use", async () => {
+  it("CH29 a Super Admin can set seats to any number, also below the seats in use (DC-249)", async () => {
     const { actor, c } = await created();
     const mk = (e: string, status: "ACTIVE" | "INVITED" | "DEACTIVATED") => db.member.create({ data: { name: e, email: e, emailKey: normaliseEmail(e), status, chapterId: c.chapterId } });
     await mk("a@example.test", "ACTIVE");
     await mk("b@example.test", "INVITED");
     await mk("c@example.test", "DEACTIVATED");
-    await expect(updateChapter(c.chapterId, edit({ seats: "1", startsOn: "2027-01-01" }), actor, meta)).rejects.toMatchObject({ status: 409 });
-    await expect(updateChapter(c.chapterId, edit({ seats: "2", startsOn: "2027-01-01" }), actor, meta)).resolves.toBeUndefined();
+    await expect(updateChapter(c.chapterId, edit({ seats: "1", startsOn: "2027-01-01" }), actor, meta)).resolves.toBeUndefined();
+    expect((await db.chapter.findUniqueOrThrow({ where: { id: c.chapterId } })).seats).toBe(1);
     await expect(updateChapter(c.chapterId, edit({ seats: "200", startsOn: "2027-01-01" }), actor, meta)).resolves.toBeUndefined();
   });
 
-  it("CH30 once a chapter has started its start date cannot move; the other fields still can", async () => {
+  it("CH30 a Super Admin can move the start date of a chapter that has started; the 52-week end follows (DC-249)", async () => {
     const { actor, c } = await created({ startsOn: "2020-01-01" });
-    await expect(updateChapter(c.chapterId, edit({ startsOn: "2020-02-01" }), actor, meta)).rejects.toMatchObject({ status: 409 });
-    await expect(updateChapter(c.chapterId, edit({ startsOn: "2020-01-01" }), actor, meta)).resolves.toBeUndefined();
+    await expect(updateChapter(c.chapterId, edit({ startsOn: "2020-02-01" }), actor, meta)).resolves.toBeUndefined();
+    const ch = await db.chapter.findUniqueOrThrow({ where: { id: c.chapterId } });
+    expect(ch.startsOn.toISOString().slice(0, 10)).toBe("2020-02-01");
+    expect(ch.endsOn.toISOString().slice(0, 10)).toBe("2021-01-30");
+  });
+
+  it("CH37 a Super Admin can change the college admin's email, which is also the sign-in name; an invalid or already-used email is refused (DC-249)", async () => {
+    const { actor, c } = await created();
+    const other = (await makeAdmin("ADMIN", { email: "taken@example.test" })).admin;
+    await expect(updateChapter(c.chapterId, edit({ adminEmail: "taken@example.test" }), actor, meta)).rejects.toMatchObject({ status: 409 });
+    await expect(updateChapter(c.chapterId, edit({ adminEmail: "not-an-email" }), actor, meta)).rejects.toBeTruthy();
+    await updateChapter(c.chapterId, edit({ adminEmail: "New.Admin@College.Example.Test" }), actor, meta);
+    expect((await db.adminUser.findUniqueOrThrow({ where: { id: c.adminId } })).email).toBe("new.admin@college.example.test");
+    expect((await db.chapter.findUniqueOrThrow({ where: { id: c.chapterId } })).adminEmail).toBe("new.admin@college.example.test");
+    expect(other.id).toBeTruthy();
+    await updateChapter(c.chapterId, edit(), actor, meta); // leaving the email out keeps it
+    expect((await db.adminUser.findUniqueOrThrow({ where: { id: c.adminId } })).email).toBe("new.admin@college.example.test");
   });
 
   it("CH31 only a Super Admin edits, suspends, deletes or restores; the common chapter can never be changed", async () => {
@@ -230,11 +245,10 @@ describe("edit, suspend, delete and restore a chapter (DC-025)", () => {
     expect(await db.auditLog.count({ where: { action: { in: ["chapter.suspend", "chapter.reactivate"] }, entityId: c.chapterId } })).toBe(2);
   });
 
-  it("CH33 a chapter with active or invited students cannot be deleted; once they are removed it goes to the Recycle bin and its admin cannot sign in", async () => {
+  it("CH33 a chapter with active or invited students can be deleted by a Super Admin (DC-250): it goes to the Recycle bin, its admin cannot sign in and the student record is kept", async () => {
     const { actor, c } = await created();
     const m = await db.member.create({ data: { name: "S", email: "s@example.test", emailKey: "s@example.test", status: "INVITED", chapterId: c.chapterId } });
-    await expect(deleteChapter(c.chapterId, actor, meta)).rejects.toMatchObject({ status: 409 });
-    await db.member.update({ where: { id: m.id }, data: { status: "DEACTIVATED" } });
+    expect(m.id).toBeTruthy();
     await deleteChapter(c.chapterId, actor, meta);
     expect((await listChapters(actor)).map((r) => r.id)).not.toContain(c.chapterId);
     expect(await getChapter(c.chapterId, actor)).toBeNull();
@@ -280,17 +294,16 @@ describe("common chapter notification address (DC-146)", () => {
     await expect(suspendChapter("common", actor, meta)).rejects.toMatchObject({ status: 404 });
   });
 
-  it("CH36 a chapter with students mapped to it cannot be deleted, even if its members are deactivated; with none mapped it can (OQ-93)", async () => {
+  it("CH36 a Super Admin can delete a chapter that still has student records mapped to it (DC-250, was OQ-93); the records stay and the audit entry counts them", async () => {
     const { admin: sa } = await makeAdmin("SUPER_ADMIN");
     const actor = asSession(sa);
     const c = await createChapter(input(), actor, meta);
     const m = await seedMasters();
     const s = await db.student.create({ data: { studentCode: "CH36-1", fullName: "Chapter Sample", email: "ch36@example.test", phone: "+919000000936", degreeId: m.degree.id, departmentId: m.cse.id, statusId: m.active.id, graduationYear: 2028, chapterId: c.chapterId } });
-    await expect(deleteChapter(c.chapterId, actor, meta)).rejects.toMatchObject({ status: 409 });
-    await db.student.update({ where: { id: s.id }, data: { deletedAt: new Date() } });
-    await expect(deleteChapter(c.chapterId, actor, meta)).rejects.toMatchObject({ status: 409 }); // soft-deleted students are still mapped
-    await db.student.delete({ where: { id: s.id } });
     await deleteChapter(c.chapterId, actor, meta);
     expect((await listDeletedChapters(actor)).map((r) => r.id)).toEqual([c.chapterId]);
+    expect(await db.student.count({ where: { id: s.id } })).toBe(1);
+    const log = await db.auditLog.findFirstOrThrow({ where: { action: "chapter.delete", entityId: c.chapterId } });
+    expect(log.before).toMatchObject({ studentRecords: 1 });
   });
 });

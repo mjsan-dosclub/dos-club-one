@@ -196,7 +196,7 @@ export async function updateEvent(id: number, raw: unknown, actor: SessionAdmin,
     if (!old) throw new HttpError(404, "Episode not found");
     const cur = await tx.osfEpisodes.findUniqueOrThrow({ where: { id } });
     if (cur.archived_at) conflict("Archived events cannot be edited. Their registration records are retained.");
-    if (v.is_test !== cur.is_test) conflict("Test status is fixed when an event is created. A real event cannot be relabeled as a disposable test.");
+    // DC-250: a Super Admin may change the test status of an event after it is created.
     const before = times(cur);
     const scheduleChanged = before.event_date !== v.event_date || String(before.event_time) !== String(v.event_time);
     const started = eventStart(before);

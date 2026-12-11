@@ -178,7 +178,7 @@
 | PRF-05 | Projects | Add/edit/delete own; max 10; another student's project → 404; links must be http(s); skills must be active | I |
 | PRF-06 | Links | LinkedIn/GitHub must be on their domain; portfolio any https link; blank clears | I |
 | PRF-07 | Completeness % (updated by PRF-3) | 12 sections with weights summing to 100; partial credit per rules in `src/lib/completeness.ts`; empty profile = 0 %, full = 100 % | U |
-| PRF-08 | Browser: student chooses role, rates skills, adds a project; admin verifies; student sees ✓ verified | Works end to end | E |
+| PRF-08 | Browser: student chooses role, rates skills, adds a project; admin verifies; student sees ✓ verified | Works end to end. Retired: the chapter attendance page went with the 27-Day Program (DC-083), so there is no browser test | M |
 | PRF-09 | Personal details | Gender/DOB/city/state/hometown/languages saved; implausible DOB rejected; name/email/mobile not editable by the student | I |
 | PRF-10 | Education | Class 10 / 12 / UG entries; score above the grading maximum rejected; end year before start rejected; Pass/Fail needs no score | I |
 | PRF-11 | Internships, certifications, accomplishments | Saved with dates; end before start / expiry before issue rejected; links must be http(s); skills must be active | I |
@@ -212,7 +212,7 @@
 
 | ID | Scenario | Expected | Lvl |
 |---|---|---|---|
-| ATT-04 | Browser: mark all present, mark one absent, save; overview shows counts; student home shows attended / held | Works end to end | E |
+| ATT-04 | Browser: mark all present, mark one absent, save; overview shows counts; student home shows attended / held | Works end to end. Retired: the chapter attendance page went with the 27-Day Program (DC-083), so no browser test remains | M |
 
 ## 6f. Insights (INS). INS-1.
 
@@ -378,6 +378,7 @@
 | PSP-11 | Expired and deactivated | Read live each time; PDF refused for both | I |
 | PSP-12 | Check rate limit | 30 lookups a minute per address, then limited | I |
 | PSP-13 | PDF content | No Discord, no matching or reports, no minutes or marks; speaker by name and designation | I |
+| PSP-14 | Public check reads expiresOn | A student not kept at their college's renewal (expiresOn passed) shows Expired on the public check; before that day Active | I |
 | OSC-01 | Passport check JSON | Exactly status, passportId, issuedAt; no-store; malformed and unknown IDs give the same Not found | I |
 | OSC-02 | Certificate check JSON | Exact fields for valid and revoked; no minutes or account data; unknown is 404 | I |
 | OSC-03 | Malformed ID | Not found with no database write and no limit used | I |
@@ -487,12 +488,14 @@
 | OSP-06 | Quote checks status against the year | Passed out with a later year or a study year with an earlier year is 422 with a message; matching or no status prices as before. | I |
 | BIL-09 | Billing labels and due-date price | The joining payment reads Joining, others Renewal; the renewal price is the tier on the due date. | I |
 | DSC-09 | Blocked addresses screen | Renders for a Super Admin with the delivery test form, empty states and a screenshot docs/shots/email-suppressions-built.png (no canvas board exists, DC-159) | E |
+| EML-01..04 | Email catalog | Every template function has one catalog row with name, when and who; every sample renders subject, html and text with no undefined and only example addresses | U |
+| DSC-30 | Email templates screen | A Super Admin sees every template with a Preview link, a preview opens the email in a sandboxed frame with plain text, versions show as chips, an unknown id is not found, a College admin cannot open it (DC-234, no canvas board) | E |
 | DSC-08 | College import design | Computed styles of the built import equal board 85 at 1280px for steps 1, 2 and 3; screenshots docs/shots/85-built.png, 85-step2-built.png, 85-step3-built.png; the six imported students appear on Seats and invites | E |
 | DSC-10 | Super Admin Dashboard design | Computed styles of the built /events equal board 23 at 1280px (head, buttons, banner, five tiles, Upcoming workshops table, Recently registered); screenshot docs/shots/23-built.png; e2e/ui-events.spec.ts | E |
 | DSC-11 | Past events design | Computed styles of the built /events/past (list, chips, row menu) and its Filters popover equal boards 25 and 25b at 1280px; screenshots docs/shots/25-built.png, 25b-built.png; e2e/ui-events.spec.ts | E |
 | DSC-12 | Create event design | Computed styles of the built /events/new equal board 24 at 1280px (head, five cards, fields, mode pills, speaker add row, certificate box, checkboxes, buttons); screenshot docs/shots/24-built.png; e2e/ui-events.spec.ts | E |
 | APP-01 | Total apps installed | Counts member browsers only; public OSF subscribers and devices are not counted; Super Admin only (DC-168) | I |
-| DSC-13 | Attendees design | Computed styles of the built /events/:id/roster, its Filters panel, Add participant dialog and the Remove confirmation equal boards 26 and 26b at 1280px; screenshots docs/shots/26-built.png, 26b-filters-built.png, 26b-add-built.png, 26b-remove-built.png; e2e/ui-events.spec.ts | E |
+| DSC-13 | Attendees design | Computed styles of the built /events/:id/roster, its Filters panel and the Remove confirmation equal boards 26 and 26b at 1280px; screenshots docs/shots/26-built.png, 26b-filters-built.png, 26b-add-built.png, 26b-remove-built.png; e2e/ui-events.spec.ts | E |
 | DSC-14 | Attendance design | Computed styles of the built /events/:id/attendance (tiles, tabs, table, pills), the Adjust, Sync and Import dialogs and the Needs review, Duplicates and Audit history tabs equal boards 27 to 27d at 1280px; screenshots docs/shots/27-built.png, 27b-built.png, 27c-*-built.png, 27d-*-built.png; e2e/ui-events.spec.ts | E |
 | DSC-15 | Super Admin sign-in design | Computed styles of the built /ops/sign-in and its Unknown account state equal board 22 at 1280px; screenshots docs/shots/22-built.png, 22-error-built.png; e2e/ui-events.spec.ts | E |
 | DSC-16 | Issue certificates design | Computed styles of the built /platform/certificates/:id equal board 28 at 1280px; screenshot docs/shots/28-built.png; e2e/ui-events.spec.ts | E |
@@ -509,6 +512,16 @@
 | DSC-27 | Event trash design | Computed styles of the built /events/trash (table, Restore, Delete permanently, info banner, typed confirmation card) equal board 38 at 1280px; wrong words are refused, the right words delete. | E |
 | DSC-28 | Chapters list design | Computed styles of the built /chapters (heading, table, status pills, Open, notice) equal board 39 at 1280px. | E |
 | DSC-29 | College Subscription tab | The College header has Overview, Students, Seats, Sessions, Reports, Subscription; the Subscription page shows board 96's heading and Waiting state; the 30-day banner has an Open Subscription button (board 93). | E |
+| DSA-01 | College admin sign-in design | Computed styles of the built /college/sign-in equal board 15 at 1280px; screenshot docs/shots/15-built.png | E |
+| DSA-02 | Two-step set-up and recovery codes design | Computed styles of /enrol-2fa (board 17) and the recovery codes step (board 18) equal the boards at 1280px; screenshots docs/shots/17-built.png, 18-built.png | E |
+| DSA-03 | Enter your 6-digit code design | Computed styles of /login/totp equal board 16 at 1280px, including the wrong-code state; screenshot docs/shots/16-built.png | E |
+| DSO-01 | Member Home design | Computed styles of the built Home equal board 08 at 1280px (title, columns, cards, chapter bar, week note); screenshot docs/shots/08-built.png | E |
+| DSI-01 | First-time registration design | Computed styles of the built /sign-in/first-time equal board 02 at 1280px; screenshot docs/shots/02-built.png | E |
+| DSI-02 | Seat invite design | Computed styles of the built invite page equal board 05 at 1280px including the different-account notice; screenshot docs/shots/05-built.png | E |
+| DSI-03 | Access-blocked cards design | Computed styles of the Account deactivated, Chapter not active and Chapter expired cards equal board 06 at 1280px (card padding 26px by owner choice); screenshot docs/shots/06-built.png | E |
+| DSE-01 | Session detail design | Computed styles of the built session page of an attended, finished episode equal board 10 at 1280px (title, columns, recap, lounge, attendance, speaker); screenshot docs/shots/10-built.png | E |
+| DSE-02 | Signed in on another device dialog design | Computed styles of the built takeover dialog equal board 07 at 1280px; screenshot docs/shots/07-built.png | E |
+| DSK-01 | Passport check design | Computed styles of the public /verify/passport/<ID> card equal board 88 at 1280px for Active, Deactivated, Expired and Not found; screenshots docs/shots/88-built.png, 88-notfound-built.png | E |
 | DSC-30 | Renew your membership (board 94) | Computed styles at 1280px; year options and locked passing year; master's claim needs the ID card (JPG only) before Continue to payment is on; review states Under review, Approved, Not approved; locked prices; Home reminder with Renew now from 30 days. | E |
 | DSC-31 | Payment return and ended states (board 95) | Continue opens the OSF page in a new tab and this page waits; paid report refreshes it into Renewed by itself; Not paid and Cancelled cards; Grace, Seat not kept and Membership ended cards. | E |
 | DSC-32 | Renewal reviews (board 100) | Computed styles at 1280px; filters and counts; review panel with ID card; Not approved needs a reason; decisions move the row and counts; View shows a decided claim; the card route refuses anyone not signed in. | E |
@@ -516,6 +529,7 @@
 | DSC-34 | Chapter renewals list (board 97) | Computed styles at 1280px: header, search, filter chips, table, status pills, notice ticks, bounced banner; empty state; CSV export. | E |
 | DSC-35 | Renewal actions (board 98) | Computed styles at 1280px for the four cards; a missing reference is refused; suspend with a reason; a good renewal flips Grace to Active and shows the flash. | E |
 | DSC-36 | College Subscription (board 96) | Computed styles at 1280px for the stepper, choose card, filters, table, summary and warning; Confirm waits for exactly the seat count; Save my choice; Confirm shows Renewed; Waiting when nothing is recorded. | E |
+| DSC-37 | Event activity card on the student page | Shows the member's sessions with minutes, attendance and admin adjustments (found by sign-in email in any letter case), the counts, the board 32 note and the empty state; shot docs/shots/student-event-activity-built.png | E |
 | DSC-34 | Billing (board 99) | Computed styles at 1280px; Billing tab only for own members and the page sends college members Home; not-open card; history; receipt downloads for a paid row. | E |
 | REN-01 | Renewal tier | Passing year after this calendar year is studying; this year or last is under 1 year; earlier is over 1 year (DC-165 examples). | U |
 | REN-02 | Renewal tier, calendar | The cut-off moves on 1 January (IST), never on an academic or financial year. | U |
@@ -576,3 +590,66 @@
 | MENU5 | Students menu position | Students sits in the Chapters group right after Chapters (board 102). | U |
 | JOIN-09 | Year of study for older members | A member made before the year was stored gets the year OSF reported from the payment record, preselected and not changeable. | I |
 | JOIN-10 | Welcome email log | A welcome email that is skipped by the environment guard, refused by the sender, or throws leaves one log line with the reason and payment reference and no address or name. | I |
+| DBL-01 | Lazy database client | Importing the client without DATABASE_URL does not throw; the first use does, with the same message. | U |
+| DBL-02 | Lazy database client works | With DATABASE_URL set it is one client and queries still run. | U |
+| OEM-01 | OSF email call refused | No secret 503, bad signature 401, unknown template, bad address or bad data 400; nothing is sent or stored. | I |
+| OEM-02 | OSF lounge code | Sent once from One's template; the same key answers 202 with the same id and sends nothing; the address is not stored. | I |
+| OEM-03 | OSF email suppressed or failed | Suppressed 422; a failed send is 503 or 502 and can be sent again with the same key. | I |
+| OEM-04 | OSF speaker pitch emails | Thank-you to the speaker, alert with an https link to the admin; a non-https link is 400. | I |
+| OEM-05 | OSF email off the live site | Not sent to an address off the test list; the call still answers 202. | I |
+| OEM-06 | OSF invitation batch | Each recipient once with a one-click unsubscribe link; repeats are duplicates; over 50 or a bad signature refused; the status call reports each recipient. | I |
+| OEM-07 | OSF unsubscribe | Stops later invitations only, never a receipt or reminder; a bounce on file is kept; a forged token does nothing. | I |
+| COR-01 | Corporate report refused | No secret 503, bad signature 401, bad body 400; nothing saved or sent. | I |
+| COR-02 | Corporate payment recorded | Saved, payer confirmed, club copied; the same report again changes nothing. | I |
+| COR-03 | Corporate amounts and failures | A differing price is flagged not refused; no contact email means payer only; a failed send keeps the record. | I |
+| COR-04 | Corporate off the live site | Only an address on the test list is emailed. | I |
+| SNB-OSF | SES notices for OSF email | Delivery, bounce and complaint notices set DELIVERED, BOUNCED and COMPLAINED on email asked for by the OSF site; a later Delivery does not undo a bounce. | I |
+| OEM-08 | Unsubscribe page | GET shows a button and changes nothing; only a POST with a valid token unsubscribes; a bad link says so. | I |
+| SNB-LOG | SES notice log lines | A refused SES notice (not set, other topic, bad signature, bad body) logs one line with its reason and no topic, address or message; an accepted notice logs its type and whether it matched a test or OSF email. | I |
+| SKL01 | Skills error state | Plain message and Try again, never the server error text | U |
+| SKL02 | Student with no mobile is asked at sign-in | Redirected to the details form (no 400 or 500), saves the mobile, then Skills opens | E |
+| PRO06 | Details form collects mobile and college | Registered student without them is incomplete; bad mobile, empty college and a mobile used by another student are refused with messages; saving opens the Skills record | I |
+| DSE-03 | Certificates card matches board 11 | PDF, PNG and Add to LinkedIn on one row; board button size and gaps | E |
+| PRO07 | Registration creates the Student record | First registration and the details form each leave a linked Student, so Students matches Members | I |
+| BKS01 | Backfill of Student records | Counts first, writes only with yes, skips incomplete, deactivated and linked members, reports a mobile clash by reason, repeatable | I |
+| MWS01 | Members not on the Students list | Live members with no Student record listed with a reason; linked and deactivated members left out | I |
+| RGM01 | New-registration email | Finished registration emails the DOS Club inbox with name, email, college, chapter, India time; not off the live site; failure swallowed | I |
+| RGM02 | Finish-registration reminder | Sent to signed-in unfinished members only; not twice in 24 hours; not off the live site | I |
+| RGM03 | Automatic follow-up reminders | Reminder 2 after 3 days, reminder 3 (last) after 7, never a fourth; only people the button reminded; finished or deactivated people skipped | I |
+| PRO08 | Year order error shown with other errors | Start year not before passing-out year is reported even when degree, department or consent are also missing, on both forms | I |
+| RST01 | Reset registration | Super Admin and Admin can; Viewer and a not-registered member are refused; record and answers kept; audit row; email sent | I |
+| RST02 | Refill after reset | A failed email does not undo it; refilling updates the same student record and registers again | I |
+| ASC01 | Super Admin changes own account | Own role or deactivation allowed while another active Super Admin exists; the last one protected | I |
+| FRD-01 | Qualified rule | 40:00 qualifies, 39:59 does not, a revoked certificate does not | U |
+| FRD-02 | Nothing held yet | No rates (null, not 0), no streak, no engagement | U |
+| FRD-03 | 20 held example | 16 qualified, 2 partial, 2 missed: 90% attended, 80% qualified, streak 3, longest 4 | U |
+| FRD-04 | Upcoming Fridays | Never missed, never break a streak; a held miss does | U |
+| FRD-05 | Engagement | 100 x (0.6 qualified + 0.2 attended + 0.2 duration) over the last 12 held; provisional under 4 | U |
+| FRD-06 | Duration cap | Time beyond the session length is capped; the average counts attended sessions only | U |
+| FRD-07 | Order | The result does not depend on the order the sessions arrive in | U |
+| FRD-08 | XP and level | 50 XP per qualified Friday, level = 1 + XP / 500, next step shown | U |
+| FRG-01 | Student's own window | Sessions before the chapter start, after its end, test and archived ones are left out | I |
+| FRG-02 | Qualified, attended, missed | 40:00 qualifies, 39:59 attends only, a revoked certificate stops qualifying, missed and upcoming told apart | I |
+| FRG-03 | 52 Friday grid | Always 52 entries, padded with upcoming | I |
+| FRG-04 | Never registered | Held counts are real, nothing attended, no false zero rates | I |
+| FRG-05 | Joined late and direct members | Count from the day they joined; a direct member gets 52 weeks from joining | I |
+| FRG-06 | Access and flag | A deactivated student is refused; the feature is off unless ONE_FF_FRIDAYS is on | I |
+| DSC-40 | My progress page | At 1280px: copy, the four cards and the 52 Fridays grid from the board's numbers, computed styles, screenshot docs/shots/progress-built.png | E |
+| DSC-41 | My progress empty state | A student with no held Friday sees the empty message, a dash for engagement and 52 upcoming tiles | E |
+| BDG-01 | The 16 badges | Eight learning, four capability, four community, in the owner's order, unique keys | U |
+| BDG-02 | Friday tiers | Earned at 10, 20, 30, 40 and 52 qualified sessions, not before | U |
+| BDG-03 | Only qualified counts | Attended, missed and upcoming sessions do not count | U |
+| BDG-04 | 7-Friday Streak | 7 qualified Fridays in a row; a held miss restarts; an upcoming Friday does not break it | U |
+| BDG-05 | Curious Mind | Qualified sessions in 3 different domains; blanks and repeats do not count | U |
+| BDG-06 | Badges without a checkable rule | Not evaluated, so nobody earns them by accident | U |
+| BDG-10 | Awards are written once | Ten qualified Fridays in three domains earn two badges; a second call changes nothing | I |
+| BDG-11 | Revoke and restore | A revoked certificate revokes the badge with a reason; restoring it gives the same award back | I |
+| BDG-12 | Given badges | A Super Admin's award shows as earned; other students' awards do not leak | I |
+| BDG-07 | First Step rule | Needs a target role and 5 rated skills; either alone is not enough | U |
+| BDG-08 | Participant is confirmed, onboarding XP | A typed hackathon never earns Participant by itself; onboarding adds 50 XP once | U |
+| BDG-13 | Super Admin gives and removes badges | Reason required, audited, Lead needs Chapter first, a removed award is given back not duplicated | I |
+| BDG-14 | Skills-profile badges | First Step and its 50 XP once, and Participant, from the student's Skills record | I |
+| DSC-42 | Super Admin Badges section | Give with a reason, empty reason refused, Lead blocked until Chapter, styles from the page | E |
+| BDG-15 | Awards table missing | The progress page still gets its badges, unsaved, and the error is logged | I |
+| BDG-09 | Welcome badge | Earned by signing in to One and nothing else; the first learning badge | U |
+| BDG-16 | Awards table missing, student pages | The hand-given badges show as not given and the page still loads | I |

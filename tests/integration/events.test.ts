@@ -72,12 +72,12 @@ describe("create, edit and rules", () => {
     const after = Date.parse("2026-12-04T19:30:00+05:30");
     await expect(updateEvent(id, form({ event_time: "8:00 PM - 9:00 PM" }), su, {}, after)).rejects.toMatchObject({ status: 409 });
   });
-  it("EVT14 the episode number is fixed once students have registered, and a test flag cannot change", async () => {
+  it("EVT14 the episode number is fixed once students have registered; a Super Admin may change the test flag (DC-250)", async () => {
     const { id } = await createEvent(form(), su);
     await updateEvent(id, form({ episode_number: "30" }), su, {}, NOW);
     await register(id, (await student(1)).id);
     await expect(updateEvent(id, form({ episode_number: "31" }), su, {}, NOW)).rejects.toMatchObject({ status: 409 });
-    await expect(updateEvent(id, form({ episode_number: "30", is_test: true }), su, {}, NOW)).rejects.toMatchObject({ status: 409 });
+    await expect(updateEvent(id, form({ episode_number: "30", is_test: true }), su, {}, NOW)).resolves.toBeTruthy();
   });
   it("EVT15 a Zoom meeting cannot change after registrations; archived events cannot be edited", async () => {
     const { id } = await createEvent(form({ zoom_meeting_id: "12345678901" }), su);

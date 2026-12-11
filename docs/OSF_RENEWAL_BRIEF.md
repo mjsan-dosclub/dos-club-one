@@ -15,11 +15,12 @@ The three One endpoints named below are built (DC-199) and go live when the owne
 ## A. Join page (board 56): the three prices
 **Call:** `GET https://one.descienceosclub.com/api/pricing`
 ```json
-{ "studying": 1000, "passedUnderOne": 2500, "passedOverOne": 5000, "gatewayPercent": 3, "gatewayEnabled": true }
+{ "studying": 1000, "passedUnderOne": 2500, "passedOverOne": 5000, "corporate": 25000, "gatewayPercent": 3, "gatewayEnabled": true }
 ```
 **Show, copying board 56:**
 - Heading "Join DOS Club"; text "One payment gives you 52 weeks of Friday sessions, certificates, Skills DNA and hackathons. Your price depends on your study status."
 - A "Membership price" card with three rows: "Studying in college" = `studying`, "Passed out less than 1 year ago" = `passedUnderOne`, "Passed out more than 1 year ago" = `passedOverOne`, each as `₹` plus the number.
+- `corporate` is the Corporate company price (set in One Billing settings). Use it on the OSF corporate page, not in the student card. No gateway charge is added to it (DC-162).
 - Under it: "Prices do not include GST. A payment gateway charge of {gatewayPercent}% is added at payment. You see the total before you pay." If `gatewayEnabled` is false, say "Prices do not include GST." only.
 - "52 weeks from the day you join. No refunds."
 - Form fields exactly as the board: Full name, Email, WhatsApp number, College or organisation, Year of study (1st to 4th year), Year of passing (hint "2026, 2027, 2028 ..." and "You cannot change this after you register. It decides your price."), the three checkboxes, "Continue to payment".

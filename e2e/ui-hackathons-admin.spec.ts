@@ -19,6 +19,7 @@ const MUTED = "rgb(91, 111, 122)";
 const BORDER = "rgb(220, 229, 234)";
 const GREEN = "rgb(47, 138, 54)";
 const GREEN_WASH = "rgb(230, 243, 231)";
+const GREEN_INK = "rgb(38, 117, 46)"; // darker menu green (OQ-220, DC-234)
 const BTN = ["font-size", "font-weight", "letter-spacing", "text-transform", "border-radius", "padding-left", "padding-right"];
 
 async function shell(page: Page) {
@@ -26,7 +27,7 @@ async function shell(page: Page) {
   expect.soft(await style(page, ".ops-header", ["padding-top", "padding-left", "border-bottom-color"])).toEqual({ "padding-top": "10px", "padding-left": "28px", "border-bottom-color": BORDER });
   expect.soft(await style(page, ".ops-header .one-brand img", ["height"])).toEqual({ height: "30px" });
   expect.soft(await style(page, ".ops-module", ["padding-top", "padding-left", "font-size", "font-weight", "color", "border-radius"])).toEqual({ "padding-top": "8px", "padding-left": "16px", "font-size": "13px", "font-weight": "500", color: MUTED, "border-radius": "999px" });
-  expect.soft(await style(page, ".ops-module-active", ["font-weight", "color", "background-color"])).toEqual({ "font-weight": "600", color: GREEN, "background-color": GREEN_WASH });
+  expect.soft(await style(page, ".ops-module-active", ["font-weight", "color", "background-color"])).toEqual({ "font-weight": "600", color: GREEN_INK, "background-color": GREEN_WASH });
   expect.soft(await style(page, ".ops-aside", ["width", "padding-top", "padding-left", "border-right-color"])).toEqual({ width: "228px", "padding-top": "6px", "padding-left": "14px", "border-right-color": BORDER });
   expect.soft(await style(page, ".ops-group", ["font-size", "letter-spacing", "text-transform", "color", "margin-top"])).toEqual({ "font-size": "10.5px", "letter-spacing": "1.26px", "text-transform": "uppercase", color: MUTED, "margin-top": "16px" });
   expect.soft(await style(page, ".ops-item:not(.ops-item-active)", ["padding-top", "padding-left", "border-radius", "font-size", "font-weight", "color"])).toEqual({ "padding-top": "8px", "padding-left": "12px", "border-radius": "10px", "font-size": "13.5px", "font-weight": "500", color: INK });

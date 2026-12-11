@@ -11,5 +11,17 @@ function createClient() {
   return new PrismaClient({ adapter: new PrismaPg(poolConfig(connectionString)) });
 }
 
-export const db = globalForPrisma.prisma ?? createClient();
-globalForPrisma.prisma = db; // one client per server instance (dev hot reload and warm serverless invocations)
+// Created on first use, not on import: `next build` loads every route module to collect page data, and a build has no database (DC-228).
+// The first query without DATABASE_URL still fails with the same message.
+function client(): PrismaClient {
+  return (globalForPrisma.prisma ??= createClient()); // one client per server instance (dev hot reload and warm serverless invocations)
+}
+
+export const db: PrismaClient = new Proxy({} as PrismaClient, {
+  get(_t, prop) {
+    const c = client();
+    const v = Reflect.get(c, prop, c);
+    return typeof v === "function" ? v.bind(c) : v;
+  },
+  has: (_t, prop) => Reflect.has(client(), prop),
+});

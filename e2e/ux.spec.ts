@@ -6,12 +6,18 @@ import { statePath } from "./util";
 // left padding, so Safari no longer shows small native dropdowns next to large text boxes.
 // The session cookie is `Secure`; Chromium sends it to http://localhost but WebKit doesn't, so this test-only
 // copy drops the flag (production is HTTPS, where the real cookie works in Safari as is).
-test.use({
-  storageState: async ({}, provide) => {
-    const state = JSON.parse(readFileSync(statePath("ADMIN"), "utf8")) as { cookies: { secure: boolean }[]; origins: unknown[] };
-    await provide({ ...state, cookies: state.cookies.map((c) => ({ ...c, secure: false })) } as never);
-  },
-});
+const unsecured = (role: "ADMIN" | "SUPER_ADMIN") => {
+  const state = JSON.parse(readFileSync(statePath(role), "utf8")) as { cookies: { secure: boolean }[]; origins: unknown[] };
+  return { ...state, cookies: state.cookies.map((c) => ({ ...c, secure: false })) } as never;
+};
+test.use({ storageState: async ({}, provide) => { await provide(unsecured("ADMIN")); } });
+
+/** The student form is reached from a row's Edit link now that Add student is gone (DC-216). */
+async function openStudentForm(page: Page) {
+  await page.goto("/students");
+  await page.getByRole("link", { name: /^Edit / }).first().click();
+  await expect(page).toHaveURL(/\/students\/[^/]+\/edit$/); // signed in, not bounced to /login
+}
 
 async function boxes(page: Page, scope: string) {
   return page.locator(scope).evaluate((root) =>
@@ -24,13 +30,16 @@ async function boxes(page: Page, scope: string) {
   );
 }
 
-test("UX-01 form fields line up: dropdowns, text, number and date boxes share height and padding (Chrome and Safari)", async ({ page }) => {
-  await page.goto("/students/new");
-  await expect(page).toHaveURL(/\/students\/new$/); // signed in, not bounced to /login
+test("UX-01 form fields line up: dropdowns, text, number and date boxes share height and padding (Chrome and Safari)", async ({ page, browser }, info) => {
+  await openStudentForm(page);
   const student = await boxes(page, "form");
-  await page.goto("/internships");
-  await page.getByRole("button", { name: "+ New program" }).click();
-  const program = await boxes(page, "[role=dialog] form");
+  // Internships is a Super Admin page (new shell), so the program form is measured in a Super Admin context.
+  const su = await browser.newContext({ storageState: unsecured("SUPER_ADMIN"), baseURL: info.project.use.baseURL });
+  const sp = await su.newPage();
+  await sp.goto("/internships");
+  await sp.getByRole("button", { name: "New program" }).click();
+  const program = await boxes(sp, "[role=dialog] form");
+  await su.close();
   const all = [...student, ...program];
   expect(all.length).toBeGreaterThan(15);
   expect(all.some((b) => b.tag === "SELECT")).toBe(true);
@@ -43,7 +52,7 @@ test("UX-01 form fields line up: dropdowns, text, number and date boxes share he
 });
 
 test("UX-09 long or growing lists are searchable dropdowns; short fixed lists stay plain (Chrome and Safari)", async ({ page }) => {
-  await page.goto("/students/new");
+  await openStudentForm(page);
   // Growing master lists → searchable; short fixed list (gender) → native select
   for (const label of ["Chapter", "Degree", "Department", "Status", "Target role (Skills Ontology)"])
     await expect(page.getByLabel(label, { exact: true }), label).toHaveAttribute("aria-haspopup", "listbox");

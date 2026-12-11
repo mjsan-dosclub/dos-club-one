@@ -46,6 +46,8 @@ test("DSC-17 My record matches board 44 at 1280px", async ({ page }) => {
   expect.soft(await style(page, ".m-sec-t", ["font-size", "font-weight"])).toEqual({ "font-size": "17px", "font-weight": "600" });
   expect.soft(await style(page, ".m-rows li", ["padding-top", "border-top-color", "column-gap"])).toEqual({ "padding-top": "12px", "border-top-color": BORDER, "column-gap": "12px" });
   expect.soft(await style(page, ".m-rows .one-btn", [...BTN_KEYS, "background-color", "color"])).toEqual({ ...BTN, "background-color": WHITE, color: INK });
+  await expect(page.getByText("Update my profile")).toHaveCount(0); // not on board 44 (DC-239)
+  await expect(page.getByText("Developing")).toHaveCount(0);
   await page.screenshot({ path: "docs/shots/44-built.png", fullPage: true });
 });
 
@@ -70,6 +72,10 @@ test("DSC-17 Career plan matches board 46 at 1280px", async ({ page }) => {
   expect.soft(await style(page, ".cp-card", ["padding-top", "padding-left", "border-radius", "border-top-color"])).toEqual(CARD("24px"));
   expect.soft(await style(page, ".cp-role-box", ["border-radius", "padding-top", "padding-left", "margin-top", "font-size", "border-top-color"])).toEqual({ "border-radius": "12px", "padding-top": "12px", "padding-left": "14px", "margin-top": "8px", "font-size": "14px", "border-top-color": BORDER });
   expect.soft(await style(page, ".cp-change", ["color"])).toEqual({ color: MUTED });
+  const bar = await page.evaluate(() => { const m = document.querySelector(".cp-meter .meter") as HTMLElement; const f = m.firstElementChild as HTMLElement; return { h: getComputedStyle(m).height, bg: getComputedStyle(f).backgroundImage }; });
+  expect.soft(bar.h).toBe("8px");
+  expect.soft(bar.bg.indexOf("rgb(47, 138, 54)")).toBeGreaterThan(-1); // green first, then blue (board 46)
+  expect.soft(bar.bg.indexOf("rgb(47, 138, 54)")).toBeLessThan(bar.bg.indexOf("rgb(21, 147, 195)"));
   expect.soft(await style(page, ".cp-meter", ["margin-top"])).toEqual({ "margin-top": "14px" });
   expect.soft(await style(page, ".cp-meter-sub", ["font-size", "color", "margin-top"])).toEqual({ "font-size": "13px", color: MUTED, "margin-top": "6px" });
   expect.soft(await style(page, ".cp-gap", ["padding-top", "padding-bottom", "border-top-color", "column-gap"])).toEqual({ "padding-top": "11px", "padding-bottom": "11px", "border-top-color": BORDER, "column-gap": "12px" });

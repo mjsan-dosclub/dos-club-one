@@ -21,3 +21,9 @@ Design only. No build until the owner approves the boards and a plan. Canvas: "D
 - Billing is shown only to members who joined on their own (as on the web).
 - Payment opens the Open Source Friday payment page, then returns to the app (M28).
 - Every list screen has loading, empty and error states (M24, M27, M28 and the state cards).
+
+## Splash, loading and sign-in logos (M35, M36)
+M35 splash: round mark, "DOS Club One", "Descience Open Source Club", footer "An initiative of Touchmark Descience Pvt Ltd". M36 loading: mark in a progress ring, slow-connection and no-connection states. Sign-in buttons carry the Google, Microsoft and GitHub marks. Top bar uses the wide DOS Club logo plus "One".
+
+## Dark theme (DC-263, M37, M38)
+Dark copies of every board sit in the lower half of the canvas (D00, DM02 to DM37). Only colour changes. Colours: background #0E1A21, card #162630, border #2A3F4B, text #E8F0F4, muted #9DB1BC, green #5FCB66 (button fill #27792E with white text), blue #4DB8E0, amber #E0A640, red #FF8A7C, washes #173A22 #123446 #3A2D12 #3D1A16, track #263A46. Contrast measured by code: text pairs 4.96 to 15.3 to 1; white on the green button 4.37 for #2F8A36, so #27792E is used. The wide logo sits on a white chip. Printed files (Passport PDF, certificates, receipts) stay light. Theme choice (M37): Match my phone (default, OQ-241), Light, Dark, stored on the phone.

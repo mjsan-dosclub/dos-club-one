@@ -42,7 +42,7 @@ export const MODULES: Module[] = [
     groups: [
       { title: "Chapters", items: [{ label: "Chapters", href: "/chapters" }, { label: "Students", href: "/students" }, { label: "Renewal reviews", href: "/renewal-reviews" }, { label: "Chapter renewals", href: "/chapter-renewals" }] },
       { title: "Certificates", items: [{ label: "Issue certificates", href: "/platform/certificates" }] },
-      { title: "Email", items: [{ label: "Blocked addresses", href: "/platform/email-suppressions" }] },
+      { title: "Email", items: [{ label: "Blocked addresses", href: "/platform/email-suppressions" }, { label: "Email templates", href: "/platform/email-templates" }] },
       { title: "Masters", items: [{ label: "Masters", href: "/masters" }] },
       { title: "People", items: [{ label: "Admin users", href: "/admin/users" }] },
       { title: "Records", items: [{ label: "Audit log", href: "/audit" }, { label: "Recycle bin", href: "/recycle-bin" }, { label: "Account", href: "/account" }] },

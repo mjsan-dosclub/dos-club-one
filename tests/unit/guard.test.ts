@@ -81,13 +81,13 @@ describe("Guardrails", () => {
       // DC-015: M2 Super Admin chapters
       "/chapters", "/chapters/new", "/chapters/[id]", "/chapters/[id]/edit", "/chapters/deleted", "/ops/sign-in", "/college/sign-in", "/college/password", "/college/seats", "/invite/[token]",
       // DC-150, DC-151: College admin pages (boards 89 to 93), approved by the owner's build order
-      "/college", "/college/students", "/college/sessions", "/college/sessions/[id]", "/college/reports", "/college/subscription", "/renew", "/renewal-reviews", "/chapter-renewals", "/chapter-renewals/[id]", "/billing-settings", "/billing", "/college/seats/import", "/platform/email-suppressions",
+      "/college", "/college/students", "/college/sessions", "/college/sessions/[id]", "/college/reports", "/college/subscription", "/renew", "/renewal-reviews", "/chapter-renewals", "/chapter-renewals/[id]", "/billing-settings", "/billing", "/college/seats/import", "/platform/email-suppressions", "/platform/email-templates", "/platform/email-templates/[id]",
       // DC-035: M3a events admin
       "/events", "/events/new", "/events/[id]/edit", "/events/[id]/roster", "/events/[id]/attendance", "/events/[id]/review", "/events/[id]/hall-of-fame", "/contacts/[id]", "/members/[id]", "/events/[id]/archive", "/events/[id]/trash", "/events/past", "/events/archived", "/events/trash",
       // DC-053: M3c student area
       "/home", "/sessions", "/sessions/[id]",
       // DC-053, DC-055: M3c step 2 certificates
-      "/certificates", "/platform/certificates", "/platform/certificates/[eventId]", "/verify/[id]", "/speaker-certificate/[token]",
+      "/certificates", "/progress", "/platform/certificates", "/platform/certificates/[eventId]", "/verify/[id]", "/speaker-certificate/[token]",
       // DC-058: M4 Site settings and Domains
       "/site-settings", "/site-settings/domains", "/tips", "/tips/new", "/tips/[id]/edit", "/speakers", "/speakers/new", "/speakers/[id]/edit", "/pitches", "/pitches/trash", "/pitches/[id]", "/push",
       // DC-221: Super Admin student full profile (board 103)

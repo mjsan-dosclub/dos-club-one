@@ -169,7 +169,7 @@ export async function studentCookie(studentId: string) {
   const { createMemberSession, MEMBER_SESSION_COOKIE } = await import("@/server/identity/session");
   const { normaliseEmail } = await import("@/server/identity/resolve");
   const st = await db.student.findUniqueOrThrow({ where: { id: studentId } });
-  const data = { name: st.fullName, email: st.email, emailKey: normaliseEmail(st.email), status: "ACTIVE" as const, registeredAt: new Date(), mobile: st.phone, courseStartYear: st.graduationYear - 4, passOutYear: st.graduationYear, degreeId: st.degreeId, departmentId: st.departmentId, studentId: st.id };
+  const data = { name: st.fullName, email: st.email, emailKey: normaliseEmail(st.email), status: "ACTIVE" as const, registeredAt: new Date(), mobile: st.phone, college: "Sample College", courseStartYear: st.graduationYear - 4, passOutYear: st.graduationYear, degreeId: st.degreeId, departmentId: st.departmentId, studentId: st.id };
   const m = await db.member.upsert({ where: { emailKey: data.emailKey }, create: data, update: data });
   return `${MEMBER_SESSION_COOKIE}=${await createMemberSession(m.id)}`;
 }

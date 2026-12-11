@@ -35,11 +35,11 @@ export default async function CertificatesPage({ searchParams }: { searchParams:
             <p className="one-mono one-muted" style={{ fontSize: 11.5 }}>{c.certificateId} · {printedName(c.recipientName)}</p>
             {c.status === "ISSUED" ? (
               <>
-                <div className="one-actions">
+                <div className="one-actions m-cert-acts">
                   <a className="one-btn one-btn-ghost" href={`/certificates/${c.certificateId}/pdf`} download={`${certificateFileName(c.episodeNumber, c.kind)}.pdf`}>PDF</a>
                   <a className="one-btn one-btn-ghost" href={`/certificates/${c.certificateId}/png`} download={`${certificateFileName(c.episodeNumber, c.kind)}.png`}>PNG</a>
+                  <div className="m-li"><LinkedInDetails rows={linkedinDetails(c)} helpUrl={LINKEDIN_ADD_HELP_URL} /></div>
                 </div>
-                <div className="m-li"><LinkedInDetails rows={linkedinDetails(c)} helpUrl={LINKEDIN_ADD_HELP_URL} /></div>
               </>
             ) : <p className="m-gap"><span className="one-badge one-badge-danger">Revoked</span></p>}
           </section>

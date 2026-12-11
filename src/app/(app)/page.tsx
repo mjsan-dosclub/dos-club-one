@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { canEdit, requirePageAdmin } from "@/server/page-auth";
+import { requirePageAdmin } from "@/server/page-auth";
 import { dashboardStats } from "@/server/reports";
 import { ontologyStats } from "@/server/ontology/queries";
 import { StatusChip } from "@/components/states";
@@ -41,7 +41,6 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       <PageHeader
         title={`Welcome, ${admin.name.split(" ")[0]}`}
         subtitle="Your DOS Club student master at a glance."
-        actions={canEdit(admin) ? <Link className="btn btn-primary" href="/students/new">Add student</Link> : undefined}
       />
       {sp.denied && (
         <div className="banner" role="alert">

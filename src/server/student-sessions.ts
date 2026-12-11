@@ -25,7 +25,7 @@ async function memberOrThrow(memberId: string) {
 }
 
 /** The OSF contact for this member (verified email, any letter case), or null when they have never registered for a session. */
-async function contactOf(email: string) {
+export async function contactOf(email: string) {
   return db.osfStudents.findFirst({ where: { email: { equals: email.trim(), mode: "insensitive" } } });
 }
 

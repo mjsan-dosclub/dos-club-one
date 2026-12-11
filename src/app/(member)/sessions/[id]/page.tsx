@@ -23,7 +23,7 @@ export default async function SessionPage({ params, searchParams }: { params: Pr
     <>
       <FlashNotice text={noticeText(notice, undefined)} dismissHref={`/sessions/${d.id}`} />
       <h1>{epLabel(d.episode_number, d.title)}</h1>
-      <p className="one-muted">{dayLabel(d.event_date, true)}{startLabel(d.event_time) ? ` · ${startLabel(d.event_time)}` : ""}{d.event_mode === "Online" ? " · Zoom" : ""}</p>
+      <p className="one-muted" style={{ marginTop: 4 }}>{dayLabel(d.event_date, true)}{startLabel(d.event_time) ? ` · ${startLabel(d.event_time)}` : ""}{d.event_mode === "Online" ? " · Zoom" : ""}</p>
       {d.upcoming && <div className="m-gap"><JoinBlock d={d} /></div>}
       {d.upcoming && d.registered && d.join.state !== "over" && <div className="one-notice m-gap"><span className="one-notice-icon">i</span><div><b>Your join link is personal</b><span>Do not forward it. A second person using your link is flagged and removed from the call.</span></div></div>}
       <div className="m-detail">
@@ -37,9 +37,9 @@ export default async function SessionPage({ params, searchParams }: { params: Pr
               <span className="one-eyebrow">Attendee lounge</span>
               {d.lounge ? (
                 <>
-                  <p className="m-gap"><span className="one-badge one-badge-ok">Open to you · you were present</span></p>
-                  <h3 style={{ marginTop: 14 }}>Speaker notes and takeaways</h3>
-                  <p className="one-muted" style={{ marginTop: 2 }}>Notes shared by the team after the session.</p>
+                  <p className="m-lounge-badge"><span className="one-badge one-badge-ok">Open to you · you were present</span></p>
+                  <h3>Speaker notes and takeaways</h3>
+                  <p className="m-lounge-sub">Notes shared by the team after the session.</p>
                   {d.lounge.notes && d.lounge.notes.split(/\n{2,}/).map((p, i) => <p className="m-gap" key={i}>{p}</p>)}
                   <div className="one-actions">
                     {safeHref(d.lounge.recording_url) && <a className="one-btn one-btn-ghost" href={safeHref(d.lounge.recording_url)!} target="_blank" rel="noopener noreferrer">Recording</a>}

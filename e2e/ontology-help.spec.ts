@@ -3,11 +3,11 @@ import { expect, test } from "@playwright/test";
 import { choose, statePath } from "./util";
 
 test.describe("Ontology maintenance (E2E)", () => {
-  test.use({ storageState: statePath("ADMIN") });
+  test.use({ storageState: statePath("SUPER_ADMIN") });
 
   test("ONT-17 admin adds a skill, sees it in Categories, retires it, and the change log shows both", async ({ page }) => {
     await page.goto("/ontology/manage");
-    await page.getByRole("button", { name: "Add skill" }).click();
+    await page.getByRole("button", { name: "Add skill", exact: true }).click();
     const dlg = page.getByRole("dialog", { name: "Add a new skill" });
     await dlg.getByLabel("Skill code").fill("BHSC");
     await dlg.getByLabel("Skill name").fill("Bharat stack integration");

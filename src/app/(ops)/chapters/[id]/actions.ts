@@ -59,7 +59,7 @@ export async function deleteAction(id: string): Promise<ChapterActionState> {
 }
 
 export type EditState = { errors?: Record<string, string>; values?: Record<string, string> };
-const FIELDS = ["collegeName", "website", "seats", "startsOn", "adminName", "extraEmail", "paymentRef"] as const;
+const FIELDS = ["collegeName", "website", "seats", "startsOn", "adminName", "adminEmail", "extraEmail", "paymentRef"] as const;
 
 export async function updateChapterAction(id: string, _prev: EditState, formData: FormData): Promise<EditState> {
   const me = await requirePageAdmin(["SUPER_ADMIN"]);

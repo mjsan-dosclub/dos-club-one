@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { db } from "@/lib/db";
 import { makeAdmin, resetData } from "../helpers";
-import { getStudentActivity } from "@/server/student-activity";
+import { getStudentActivity, getStudentActivityByEmail } from "@/server/student-activity";
 import { importAttendance, setAdjustment } from "@/server/event-attendance";
 import type { SessionAdmin } from "@/server/auth/session";
 
@@ -37,5 +37,17 @@ describe("student activity profile (OSF StudentActivityPage)", () => {
     expect(await getStudentActivity(999999, su)).toBeNull();
     const admin = asSession((await makeAdmin("ADMIN")).admin);
     await expect(getStudentActivity(1, admin)).rejects.toMatchObject({ status: 403 });
+  });
+  it("CON03 a member's activity is found by their sign-in email in any letter case; no contact or an unknown email gives null; only a Super Admin may look", async () => {
+    const s = await db.osfStudents.create({ data: { email: "Meena@Example.test", full_name: "Meena" } });
+    const e = await db.osfEpisodes.create({ data: { episode_number: 30, title: "Ep 30", event_date: new Date("2026-12-04T00:00:00Z"), event_time: "7:00 PM - 8:00 PM", presenter_name: "M" } });
+    await db.osfEpisodeRegistrations.create({ data: { episode_id: e.id, student_id: s.id } });
+    const a = await getStudentActivityByEmail("  meena@example.TEST ", su);
+    expect(a?.student.id).toBe(s.id);
+    expect(a?.summary.registrations).toBe(1);
+    expect(await getStudentActivityByEmail("nobody@example.test", su)).toBeNull();
+    expect(await getStudentActivityByEmail("", su)).toBeNull();
+    const admin = asSession((await makeAdmin("ADMIN")).admin);
+    await expect(getStudentActivityByEmail("meena@example.test", admin)).rejects.toMatchObject({ status: 403 });
   });
 });

@@ -1,34 +1,30 @@
+import { execSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
-import { freshCode, manualKey, statePath } from "./util";
+import { statePath } from "./util";
+
+const TEST_DB = process.env.TEST_DATABASE_URL ?? "postgresql://dos:dos-local-only@127.0.0.1:54329/dos_test";
 
 // Fake dev-seed student: index 6 → student7@example.test, +919000010006.
 const STUDENT = { email: "student7@example.test", phone: "90000 10006" };
-const PW = "detailed-profile-password";
 
-test("PRF-16 / UX-08 student fills personal, education, certification and preferences; % chips and overall % rise; admin sees the full profile", async ({ page, browser }) => {
-  await page.goto("/student/activate");
-  await page.getByLabel("Email you registered with DOS Club").fill(STUDENT.email);
-  await page.getByLabel("Mobile number you registered with DOS Club").fill(STUDENT.phone);
-  await page.getByLabel("Create a password").fill(PW);
-  await page.getByLabel("Type the password again").fill(PW);
-  await page.getByRole("button", { name: "Create password & continue" }).click();
-  const key = await manualKey(page);
-  await page.getByLabel("6-digit code").fill(await freshCode(key));
-  await page.getByRole("button", { name: "Verify and turn on" }).click();
-  await page.getByLabel("I have saved my recovery codes").check();
-  await page.getByRole("button", { name: "Continue to the portal" }).click();
-  await page.getByRole("navigation", { name: "Student" }).getByRole("link", { name: "My profile" }).click();
+test("PRF-16 / UX-08 student fills personal, education, certification and preferences; % chips and overall % rise; admin sees the full profile", async ({ page, browser, context }) => {
+  const out = execSync(`npx tsx e2e/ui-student-flow-fixture.ts ${STUDENT.email}`, { env: { ...process.env, DATABASE_URL: TEST_DB }, encoding: "utf8" });
+  await context.addCookies([{ name: "dos_member_session", value: out.match(/TOKEN:(\S+)/)![1]!, url: "http://localhost:3100" }]);
+  await page.goto("/student/profile");
 
+  // The sections are folded rows (board 45): open one by its row button before using its form.
+  const open = (id: string) => page.locator(`#fold-${id} > .fold-row button`).click();
   const overall = async () => Number((await page.getByTestId("completeness").textContent())!.replace("%", ""));
-  // Layout: at desktop width the "Profile strength" panel sits beside the sections, not above them.
+  // Layout: at desktop width the "Profile strength" panel sits beside the sections (board 45: on the right), not above them.
   const aside = await page.getByRole("complementary", { name: "Profile strength" }).boundingBox();
-  const first = await page.locator("#personal").boundingBox();
-  expect(aside!.x + aside!.width).toBeLessThanOrEqual(first!.x);
+  const first = await page.locator("#fold-personal").boundingBox();
+  expect(first!.x + first!.width).toBeLessThanOrEqual(aside!.x); // board 45: Completeness is on the right
   expect(Math.abs(aside!.y - first!.y)).toBeLessThan(40);
   const start = await overall();
   await expect(page.getByTestId("section-scores").locator("li")).toHaveCount(12);
 
   // Personal details
+  await open("personal");
   await page.getByLabel("Gender").selectOption("FEMALE");
   await page.getByLabel("Date of birth").fill("2005-03-15");
   await page.getByLabel("Current city").fill("Chennai");
@@ -37,6 +33,7 @@ test("PRF-16 / UX-08 student fills personal, education, certification and prefer
   await expect(page.getByTestId("score-personal")).toHaveText(/100%/);
 
   // Education: Class 10
+  await open("education");
   await page.getByRole("button", { name: "Add education" }).click();
   const ed = page.getByRole("dialog", { name: "Add: education" });
   await ed.getByLabel("Level").selectOption("CLASS_10");
@@ -48,6 +45,7 @@ test("PRF-16 / UX-08 student fills personal, education, certification and prefer
   await expect(page.getByTestId("score-education")).toHaveText(/33%/);
 
   // Certification
+  await open("certifications");
   await page.getByRole("button", { name: "Add certification" }).click();
   const ce = page.getByRole("dialog", { name: "Add: certifications" });
   await ce.getByLabel("Certification name").fill("NPTEL Cloud Computing");
@@ -57,6 +55,7 @@ test("PRF-16 / UX-08 student fills personal, education, certification and prefer
   await expect(page.getByTestId("score-certifications")).toHaveText(/100%/);
 
   // Preferences
+  await open("preferences");
   // UX-08: role search with everyday job words; entry-level roles marked
   const roles = page.getByRole("combobox", { name: "Preferred roles (up to 3)" });
   await roles.fill("tester");
