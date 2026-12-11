@@ -358,3 +358,4 @@
 - Welcome badge added (DC-262): automatic for a signed-in student; 18 badges; BDG-09, BDG-01/10/11/15 and DSC-40 updated.
 - Student profile and /members/<id> no longer break when the badge table is missing in production (BDG-16); a badge change then answers with a plain message.
 - 11 Dec 2026 DC-263 dark theme for students: mobile canvas dark copies of all boards, M37 Appearance, M38 dark colours, Theme row in M32. Design only; contrast checked by code; see OQ-240 to OQ-243.
+- 11 Dec 2026 Mobile boards: logo follows theme (DOS Club One lockup light and dark, files in public/brand/dos-club-one-light.png and dos-club-one-dark.png). Design only.
