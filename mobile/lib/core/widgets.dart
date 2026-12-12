@@ -248,9 +248,10 @@ class OneSelect<T> extends StatelessWidget {
 
 /// The 56 high top bar of the inner phone screens (boards M02, M06): white, bottom border, back arrow in a 44 box nudged 10 left, title 18/600.
 class OneTopBar extends StatelessWidget {
-  const OneTopBar({super.key, required this.title, required this.onBack});
+  const OneTopBar({super.key, required this.title, required this.onBack, this.trailing});
   final String title;
   final VoidCallback onBack;
+  final Widget? trailing; // board M10: the bell on the right
 
   @override
   Widget build(BuildContext context) {
@@ -283,7 +284,7 @@ class OneTopBar extends StatelessWidget {
         const SizedBox(width: 8),
         Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, letterSpacing: -0.18)),
         const Spacer(),
-        const SizedBox(width: 34),
+        trailing ?? const SizedBox(width: 34),
       ]),
     );
   }
@@ -310,6 +311,19 @@ class OnePill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
       child: Text(text, style: TextStyle(fontFamily: monoFont, fontSize: 11, letterSpacing: 11 * 0.03, color: fg)),
+    );
+  }
+}
+
+/// The bell in the top bar (boards M08 to M13). No badge yet: the server has no student notifications (OQ-264).
+class OneBell extends StatelessWidget {
+  const OneBell({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final c = OneColors.of(context);
+    return Transform.translate(
+      offset: const Offset(10, 0),
+      child: Semantics(button: true, label: 'Notifications', child: SizedBox(width: 44, height: 44, child: Center(child: OneIcon(OneIconShape.bell, size: 22, color: c.ink)))),
     );
   }
 }

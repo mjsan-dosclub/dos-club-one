@@ -8,10 +8,12 @@ import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../home/home_controller.dart';
 import '../home/home_models.dart';
+import 'event_detail_screen.dart';
+import 'events_screen.dart';
 import 'loading_screen.dart';
 
 /// Signed-in shell: the screen of the chosen tab and the bottom bar (board M08 and the bars on the other main boards).
-/// Only Home is built so far; the other tabs show their name until their boards are built.
+/// Home and Events (M09, M10) are built so far; the other tabs show their name until their boards are built.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
   @override
@@ -28,6 +30,7 @@ const _tabs = [
 
 class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObserver {
   int _tab = 0;
+  int? _eventId; // the open session on the Events tab (board M10); the bottom bar stays
 
   @override
   void initState() {
@@ -50,11 +53,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
   @override
   Widget build(BuildContext context) {
     final c = OneColors.of(context);
-    return Scaffold(
+    return PopScope(
+      canPop: _eventId == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _eventId = null);
+      },
+      child: Scaffold(
       body: SafeArea(
         bottom: false,
         child: Column(children: [
-          Expanded(child: _tab == 0 ? const _HomeTab() : _SoonTab(_tabs[_tab].$1)),
+          Expanded(
+            child: switch (_tab) {
+              0 => const _HomeTab(),
+              1 => _eventId == null ? EventsTab(onOpen: (id) => setState(() => _eventId = id)) : EventDetailScreen(id: _eventId!, onBack: () => setState(() => _eventId = null)),
+              _ => _SoonTab(_tabs[_tab].$1),
+            },
+          ),
           Container(
             decoration: BoxDecoration(color: c.card, border: Border(top: BorderSide(color: c.border))),
             child: SafeArea(
@@ -68,7 +82,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                       label: _tabs[i].$1,
                       excludeSemantics: true,
                       child: InkWell(
-                        onTap: () => setState(() => _tab = i),
+                        onTap: () => setState(() {
+                          _tab = i;
+                          _eventId = null;
+                        }),
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(minHeight: 44),
                           child: Padding(
@@ -87,6 +104,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
             ),
           ),
         ]),
+      ),
       ),
     );
   }

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Line icons copied from the board SVGs (24 x 24 box, stroke 1.8, round caps and joins).
-enum OneIconShape { back, lock, bell, home, calendar, certificate, bars, code, dots }
+enum OneIconShape { back, lock, bell, home, calendar, certificate, bars, code, dots, download, link, chevron }
 
 class OneIcon extends StatelessWidget {
   const OneIcon(this.shape, {super.key, required this.size, required this.color});
@@ -102,6 +102,32 @@ class _IconPainter extends CustomPainter {
           ..lineTo(16, 18)
           ..moveTo(14, 4)
           ..lineTo(10, 20);
+      case OneIconShape.download: // M12 3v12M7 11l5 5 5-5M4 21h16
+        path
+          ..moveTo(12, 3)
+          ..lineTo(12, 15)
+          ..moveTo(7, 11)
+          ..lineTo(12, 16)
+          ..lineTo(17, 11)
+          ..moveTo(4, 21)
+          ..lineTo(20, 21);
+      case OneIconShape.link: // M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1
+        path
+          ..moveTo(10, 14)
+          ..arcToPoint(const Offset(15.7, 14), radius: const Radius.circular(4), clockwise: false)
+          ..lineTo(18.7, 11)
+          ..arcToPoint(const Offset(13, 5.3), radius: const Radius.circular(4), clockwise: false)
+          ..lineTo(12, 6.3)
+          ..moveTo(14, 10)
+          ..arcToPoint(const Offset(8.3, 10), radius: const Radius.circular(4), clockwise: false)
+          ..lineTo(5.3, 13)
+          ..arcToPoint(const Offset(11, 18.7), radius: const Radius.circular(4), clockwise: false)
+          ..lineTo(12, 17.7);
+      case OneIconShape.chevron: // M9 5l7 7-7 7
+        path
+          ..moveTo(9, 5)
+          ..lineTo(16, 12)
+          ..lineTo(9, 19);
       case OneIconShape.dots: // three circles r1.6 at x5, 12, 19
         for (final x in [5.0, 12.0, 19.0]) {
           path.addOval(Rect.fromCircle(center: Offset(x, 12), radius: 1.6));

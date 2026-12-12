@@ -39,3 +39,17 @@ String dayShort(String date) {
   final d = DateTime.parse('${date}T00:00:00Z');
   return '${d.day} ${_months[d.month - 1]}';
 }
+
+const _daysShort = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+/// "Fri 4 Dec" from 2026-12-04 (a calendar day, no zone involved).
+String dayWeekShort(String date) {
+  final d = DateTime.parse('${date}T00:00:00Z');
+  return '${_daysShort[d.weekday - 1]} ${d.day} ${_months[d.month - 1]}';
+}
+
+/// "Friday 27 Nov 2026" from 2026-11-27.
+String dayWeekLong(String date) {
+  final d = DateTime.parse('${date}T00:00:00Z');
+  return '${_days[d.weekday - 1]} ${d.day} ${_months[d.month - 1]} ${d.year}';
+}

@@ -9,6 +9,7 @@ import 'package:one/auth/auth_controller.dart';
 import 'package:one/auth/auth_models.dart';
 import 'package:one/auth/browser_sign_in.dart';
 import 'package:one/auth/one_api.dart';
+import 'package:one/events/events_models.dart';
 import 'package:one/home/home_models.dart';
 import 'package:one/auth/session_store.dart';
 
@@ -38,6 +39,35 @@ class FakeApi implements OneApi {
     homeCalls++;
     if (homeError != null) throw homeError!;
     return homeData;
+  }
+
+  /// What Events shows (board M09) and the detail by id (board M10); [eventsError] makes the list call fail.
+  List<EventRow> eventRows = const [
+    EventRow(id: 21, episode: 21, title: 'Your First Open Source Contribution', date: '2026-12-04', upcoming: true, registered: true, canRegister: false, status: 'registered', minutes: 0, certificate: 'dash'),
+    EventRow(id: 20, episode: 20, title: 'Reading real code', date: '2026-11-27', upcoming: false, registered: true, canRegister: false, status: 'present', minutes: 52, certificate: 'download'),
+    EventRow(id: 19, episode: 19, title: 'Testing basics', date: '2026-11-20', upcoming: false, registered: true, canRegister: false, status: 'partial', minutes: 22, certificate: 'needs_40'),
+    EventRow(id: 18, episode: 18, title: 'Git workflows', date: '2026-11-13', upcoming: false, registered: true, canRegister: false, status: 'not_synced', minutes: 0, certificate: 'waiting'),
+    EventRow(id: 17, episode: 17, title: 'Career paths', date: '2026-11-06', upcoming: false, registered: true, canRegister: false, status: 'present', minutes: 34, certificate: 'none_under_40'),
+  ];
+  Map<int, EventDetail?> eventDetails = {};
+  Object? eventsError;
+  int eventsCalls = 0;
+  List<int> registeredEvents = [];
+  bool registerOk = true;
+  @override
+  Future<List<EventRow>> events(String token) async {
+    eventsCalls++;
+    if (eventsError != null) throw eventsError!;
+    return eventRows;
+  }
+
+  @override
+  Future<EventDetail?> eventDetail(String token, int id) async => eventDetails[id];
+
+  @override
+  Future<bool> registerEvent(String token, int id) async {
+    registeredEvents.add(id);
+    return registerOk;
   }
 
   @override

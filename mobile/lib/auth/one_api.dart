@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../events/events_models.dart';
 import '../home/home_models.dart';
 import 'auth_models.dart';
 
@@ -21,6 +22,15 @@ abstract class OneApi {
 
   /// Board M08. Throws [HomeUnavailable] when the server cannot be reached, [HomeUnauthorized] when the session is no longer valid.
   Future<HomeData> home(String token);
+
+  /// Board M09. Same failures as [home].
+  Future<List<EventRow>> events(String token);
+
+  /// Board M10: null when the session is not the student's to see.
+  Future<EventDetail?> eventDetail(String token, int id);
+
+  /// One tap on Register (DC-287). True when the server registered the student or already had.
+  Future<bool> registerEvent(String token, int id);
 
   /// "Remind me by email" (DC-280): sends either the one-purpose code with its verifier, or the saved session token. True when the server accepted it.
   Future<bool> remindMe({String? code, String? verifier, String? token});
@@ -131,6 +141,54 @@ class HttpOneApi implements OneApi {
     if (r.statusCode != 200) throw const HomeUnavailable();
     try {
       return HomeData.fromJson(jsonDecode(r.body) as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<List<EventRow>> events(String token) async {
+    final body = await _getJson('/api/mobile/events', token);
+    try {
+      return [for (final e in (body as Map<String, dynamic>)['events'] as List<dynamic>) EventRow.fromJson(e as Map<String, dynamic>)];
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<EventDetail?> eventDetail(String token, int id) async {
+    final body = await _getJson('/api/mobile/events/$id', token, notFoundIsNull: true);
+    if (body == null) return null;
+    try {
+      return EventDetail.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<bool> registerEvent(String token, int id) async {
+    try {
+      final r = await _http.post(_u('/api/mobile/events/$id/rsvp'), headers: {'authorization': 'Bearer $token'});
+      return r.statusCode == 200;
+    } on Exception {
+      return false;
+    }
+  }
+
+  Future<Object?> _getJson(String path, String token, {bool notFoundIsNull = false}) async {
+    final http.Response r;
+    try {
+      r = await _http.get(_u(path), headers: {'authorization': 'Bearer $token'});
+    } on Exception {
+      throw const HomeUnavailable();
+    }
+    if (r.statusCode == 401) throw const HomeUnauthorized();
+    if (notFoundIsNull && r.statusCode == 404) return null;
+    if (r.statusCode != 200) throw const HomeUnavailable();
+    try {
+      return jsonDecode(r.body);
     } on Object {
       throw const HomeUnavailable();
     }
