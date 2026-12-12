@@ -1,0 +1,79 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import 'auth_models.dart';
+
+/// The `/api/mobile` routes (DC-265, DC-270). The server address comes from the build, never from code:
+/// `flutter run --dart-define=API_BASE=https://...`.
+abstract class OneApi {
+  Uri startUrl({required String provider, required String challenge, required String state, String? invite});
+  Future<Granted?> exchange({required String code, required String verifier});
+  Future<MeResult> me(String token);
+  Future<void> logout(String token);
+}
+
+class HttpOneApi implements OneApi {
+  HttpOneApi({required this.base, http.Client? client}) : _http = client ?? http.Client();
+  final Uri base;
+  final http.Client _http;
+
+  Uri _u(String path, [Map<String, String>? q]) => base.replace(path: path, queryParameters: q);
+
+  @override
+  Uri startUrl({required String provider, required String challenge, required String state, String? invite}) =>
+      _u('/api/mobile/auth/start', {
+        'provider': provider,
+        'challenge': challenge,
+        'state': state,
+        if (invite != null && invite.isNotEmpty) 'invite': invite,
+      });
+
+  @override
+  Future<Granted?> exchange({required String code, required String verifier}) async {
+    final r = await _http.post(
+      _u('/api/mobile/auth/token'),
+      headers: {'content-type': 'application/json'},
+      body: jsonEncode({'code': code, 'verifier': verifier}),
+    );
+    if (r.statusCode != 200) return null;
+    final j = jsonDecode(r.body) as Map<String, dynamic>;
+    return Granted(token: j['token'] as String, expiresAt: DateTime.parse(j['expiresAt'] as String));
+  }
+
+  @override
+  Future<MeResult> me(String token) async {
+    final http.Response r;
+    try {
+      r = await _http.get(_u('/api/mobile/me'), headers: {'authorization': 'Bearer $token'});
+    } on Exception {
+      return const MeResult.failed(MeFailure.offline);
+    }
+    if (r.statusCode == 200) return MeResult.ok(Me.fromJson(jsonDecode(r.body) as Map<String, dynamic>));
+    if (r.statusCode >= 500) return const MeResult.failed(MeFailure.offline);
+    Map<String, dynamic> j = {};
+    try {
+      j = jsonDecode(r.body) as Map<String, dynamic>;
+    } on FormatException {
+      // fall through to invalid
+    }
+    final chapter = j['chapter'] as String?;
+    final at = j['at'] as String?;
+    return switch (j['reason']) {
+      'replaced' => MeResult.failed(MeFailure.replaced, at: at),
+      'chapter_not_started' => MeResult.failed(MeFailure.chapterNotStarted, chapter: chapter, at: at),
+      'chapter_expired' => MeResult.failed(MeFailure.chapterExpired, chapter: chapter, at: at),
+      'chapter_suspended' => MeResult.failed(MeFailure.chapterSuspended, chapter: chapter, at: at),
+      _ => const MeResult.failed(MeFailure.invalid),
+    };
+  }
+
+  @override
+  Future<void> logout(String token) async {
+    try {
+      await _http.post(_u('/api/mobile/auth/logout'), headers: {'authorization': 'Bearer $token'});
+    } on Exception {
+      // The phone forgets the token either way; the server session ends by itself after 30 days.
+    }
+  }
+}
