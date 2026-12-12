@@ -15,6 +15,7 @@ void main() {
   late List<Uri> opened;
   Widget build(Map<String, String> reply) => ProviderScope(
         overrides: [
+        ...lockOverrides(),
           apiProvider.overrideWithValue(FakeApi()),
           sessionStoreProvider.overrideWithValue(MemoryStore()),
           browserProvider.overrideWithValue(FakeBrowser(() => reply)),
@@ -63,6 +64,7 @@ void main() {
     final api = FakeApi();
     await t.pumpWidget(ProviderScope(
       overrides: [
+        ...lockOverrides(),
         apiProvider.overrideWithValue(api),
         sessionStoreProvider.overrideWithValue(MemoryStore()),
         browserProvider.overrideWithValue(FakeBrowser(() => {'status': 'chapter_not_started', 'code': 'rem-code', 'chapter': 'Future College', 'at': '2099-01-01'})),
@@ -77,8 +79,9 @@ void main() {
     expect(api.reminded!['code'], 'rem-code');
     expect(api.reminded!['verifier'], isNotNull);
     expect(api.reminded!['token'], isNull);
+    expect(find.text('Reminder saved'), findsOneWidget);
     api.reminded = null;
-    await t.tap(find.text('Remind me by email'));
+    await t.tap(find.text('Reminder saved'));
     await t.pumpAndSettle();
     expect(api.reminded, isNull); // already saved: not sent twice
   });

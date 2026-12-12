@@ -6,6 +6,8 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Open DOS Club One with Face ID.</string>
 	<key>CFBundleDisplayName</key>
 	<string>One</string>
 	<key>CFBundleExecutable</key>

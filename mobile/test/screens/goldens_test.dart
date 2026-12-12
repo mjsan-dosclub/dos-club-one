@@ -20,6 +20,7 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(ProviderScope(
       overrides: [
+        ...lockOverrides(),
         apiProvider.overrideWithValue(api ?? FakeApi()),
         sessionStoreProvider.overrideWithValue(store ?? MemoryStore()),
         browserProvider.overrideWithValue(FakeBrowser(() => reply ?? {})),

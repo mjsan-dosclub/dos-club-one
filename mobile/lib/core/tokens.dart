@@ -20,6 +20,7 @@ class OneColors extends ThemeExtension<OneColors> {
     required this.red,
     required this.redWash,
     required this.track,
+    required this.switchOff,
   });
 
   final Color bg, card, border, ink, muted;
@@ -28,6 +29,7 @@ class OneColors extends ThemeExtension<OneColors> {
   final Color amber, amberWash;
   final Color red, redWash;
   final Color track;
+  final Color switchOff; // off state of the switch (DESIGN-SPEC #C9D6DD; dark value is not on a board, OQ-260)
 
   static const light = OneColors(
     bg: Color(0xFFF4F7F9),
@@ -45,6 +47,7 @@ class OneColors extends ThemeExtension<OneColors> {
     red: Color(0xFFC0392B),
     redWash: Color(0xFFFBE9E7),
     track: Color(0xFFEAF0F3),
+    switchOff: Color(0xFFC9D6DD),
   );
 
   static const dark = OneColors(
@@ -63,6 +66,7 @@ class OneColors extends ThemeExtension<OneColors> {
     red: Color(0xFFFF8A7C),
     redWash: Color(0xFF3D1A16),
     track: Color(0xFF263A46),
+    switchOff: Color(0xFF4A6372),
   );
 
   static OneColors of(BuildContext context) => Theme.of(context).extension<OneColors>()!;
@@ -90,6 +94,7 @@ class OneColors extends ThemeExtension<OneColors> {
       red: l(red, other.red),
       redWash: l(redWash, other.redWash),
       track: l(track, other.track),
+      switchOff: l(switchOff, other.switchOff),
     );
   }
 }

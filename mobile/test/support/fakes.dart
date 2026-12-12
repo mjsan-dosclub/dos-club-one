@@ -1,5 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:one/lock/device_auth.dart';
+import 'package:one/lock/lock_controller.dart';
+import 'package:one/lock/lock_prefs.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:one/auth/auth_controller.dart';
 import 'package:one/auth/auth_models.dart';
 import 'package:one/auth/browser_sign_in.dart';
@@ -76,3 +80,39 @@ ProviderContainer make(FakeApi api, MemoryStore store, FakeBrowser browser) {
   return c;
 }
 
+
+class MemoryLockStore implements LockPrefsStore {
+  MemoryLockStore([this.prefs = const LockPrefs()]);
+  LockPrefs prefs;
+  bool cleared = false;
+  @override
+  Future<LockPrefs> read() async => prefs;
+  @override
+  Future<void> write(LockPrefs v) async => prefs = v;
+  @override
+  Future<void> clear() async {
+    cleared = true;
+    prefs = const LockPrefs();
+  }
+}
+
+/// Answers the phone's fingerprint, face or passcode check from a list.
+class FakeDeviceAuth implements DeviceAuth {
+  FakeDeviceAuth([List<DeviceAuthResult>? answers]) : answers = answers ?? [];
+  final List<DeviceAuthResult> answers;
+  bool supported = true;
+  final List<bool> asked = []; // biometricOnly of each ask
+  @override
+  Future<bool> isSupported() async => supported;
+  @override
+  Future<DeviceAuthResult> authenticate({required bool biometricOnly, required String reason}) async {
+    asked.add(biometricOnly);
+    return answers.isEmpty ? DeviceAuthResult.success : answers.removeAt(0);
+  }
+}
+
+/// Lock settings and the phone check for widget tests. The default has been offered already, so tests reach Home.
+List<Override> lockOverrides({LockPrefs prefs = const LockPrefs(offered: true), FakeDeviceAuth? device, MemoryLockStore? store}) => [
+      lockPrefsStoreProvider.overrideWithValue(store ?? MemoryLockStore(prefs)),
+      deviceAuthProvider.overrideWithValue(device ?? FakeDeviceAuth()),
+    ];

@@ -175,3 +175,67 @@ InlineSpan linkSpan(String text, VoidCallback onTap, {TextStyle? style}) => Widg
         ),
       ),
     );
+
+/// On/off switch from board M06: 46 x 28 pill, 22 knob inset 3.
+class OneSwitch extends StatelessWidget {
+  const OneSwitch({super.key, required this.value, required this.onChanged, required this.label});
+  final bool value;
+  final ValueChanged<bool> onChanged;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = OneColors.of(context);
+    return Semantics(
+      toggled: value,
+      label: label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onChanged(!value),
+        child: Container(
+          width: 46,
+          height: 28,
+          decoration: BoxDecoration(color: value ? c.greenFill : c.switchOff, borderRadius: BorderRadius.circular(999)),
+          child: Align(
+            alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+            child: Container(
+              margin: const EdgeInsets.all(3),
+              width: 22,
+              height: 22,
+              decoration: const BoxDecoration(color: Color(0xFFFFFFFF), shape: BoxShape.circle),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A closed choice box from the boards: 46 high, radius 12, text 15 and a small arrow. Opens a menu of [options].
+class OneSelect<T> extends StatelessWidget {
+  const OneSelect({super.key, required this.value, required this.options, required this.labelOf, required this.onChanged});
+  final T value;
+  final List<T> options;
+  final String Function(T) labelOf;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = OneColors.of(context);
+    return PopupMenuButton<T>(
+      initialValue: value,
+      onSelected: onChanged,
+      position: PopupMenuPosition.under,
+      itemBuilder: (_) => [for (final o in options) PopupMenuItem<T>(value: o, child: Text(labelOf(o)))],
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 46),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        decoration: BoxDecoration(color: c.card, border: Border.all(color: c.border), borderRadius: BorderRadius.circular(12)),
+        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Text(labelOf(value), style: TextStyle(fontSize: 15, color: c.ink)),
+          Text('▾', style: TextStyle(fontFamily: monoFont, color: c.muted)),
+        ]),
+      ),
+    );
+  }
+}

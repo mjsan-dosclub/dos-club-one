@@ -15,7 +15,7 @@ import '../support/fakes.dart';
 import '../support/fonts.dart';
 
 Widget app(FakeApi api, MemoryStore store, FakeBrowser browser, {ThemeMode mode = ThemeMode.light}) => ProviderScope(
-      overrides: [apiProvider.overrideWithValue(api), sessionStoreProvider.overrideWithValue(store), browserProvider.overrideWithValue(browser)],
+      overrides: [...lockOverrides(), apiProvider.overrideWithValue(api), sessionStoreProvider.overrideWithValue(store), browserProvider.overrideWithValue(browser)],
       child: OneApp(themeMode: mode),
     );
 
