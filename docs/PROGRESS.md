@@ -360,3 +360,4 @@
 - 11 Dec 2026 DC-263 dark theme for students: mobile canvas dark copies of all boards, M37 Appearance, M38 dark colours, Theme row in M32. Design only; contrast checked by code; see OQ-240 to OQ-243.
 - 11 Dec 2026 Mobile boards: logo follows theme (DOS Club One lockup light and dark, files in public/brand/dos-club-one-light.png and dos-club-one-dark.png). Design only.
 - 13 Dec 2026 Mobile boards: replaced logo files with owner transparent versions (light and dark), no blend mode; brand files updated in public/brand.
+- 13 Dec 2026 Mobile boards M35, M36, DM35, DM36: round DOS Club mark replaced with owner's new file (public/brand/dos-club-mark.png).
