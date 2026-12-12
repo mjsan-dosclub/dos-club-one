@@ -361,3 +361,4 @@
 - 11 Dec 2026 Mobile boards: logo follows theme (DOS Club One lockup light and dark, files in public/brand/dos-club-one-light.png and dos-club-one-dark.png). Design only.
 - 13 Dec 2026 Mobile boards: replaced logo files with owner transparent versions (light and dark), no blend mode; brand files updated in public/brand.
 - 13 Dec 2026 Mobile boards M35, M36, DM35, DM36: round DOS Club mark replaced with owner's new file (public/brand/dos-club-mark.png).
+- 13 Dec 2026 DC-264 to DC-267: Flutter mobile development kickoff decisions (mobile/ folder, /api/mobile token API, PKCE sign-in, milestone 1, app ids). Open: OQ-244, OQ-245.
