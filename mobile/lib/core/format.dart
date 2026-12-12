@@ -25,3 +25,17 @@ String ago(String iso, DateTime now) {
   if (m < 60 * 24) return '${m ~/ 60} hour${m ~/ 60 == 1 ? '' : 's'} ago';
   return '${m ~/ (60 * 24)} day${m ~/ (60 * 24) == 1 ? '' : 's'} ago';
 }
+
+const _days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+/// "Friday 4 Dec" from an ISO time (the India day).
+String dayLong(String iso) {
+  final d = _ist(DateTime.parse(iso));
+  return '${_days[d.weekday - 1]} ${d.day} ${_months[d.month - 1]}';
+}
+
+/// "27 Nov" from 2026-11-27.
+String dayShort(String date) {
+  final d = DateTime.parse('${date}T00:00:00Z');
+  return '${d.day} ${_months[d.month - 1]}';
+}

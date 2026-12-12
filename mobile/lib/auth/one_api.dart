@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../home/home_models.dart';
 import 'auth_models.dart';
 
 /// The `/api/mobile` routes (DC-265, DC-270). The server address comes from the build, never from code:
@@ -17,6 +18,9 @@ abstract class OneApi {
   Future<Granted?> exchange({required String code, required String verifier});
   Future<MeResult> me(String token);
   Future<void> logout(String token);
+
+  /// Board M08. Throws [HomeUnavailable] when the server cannot be reached, [HomeUnauthorized] when the session is no longer valid.
+  Future<HomeData> home(String token);
 
   /// "Remind me by email" (DC-280): sends either the one-purpose code with its verifier, or the saved session token. True when the server accepted it.
   Future<bool> remindMe({String? code, String? verifier, String? token});
@@ -114,4 +118,29 @@ class HttpOneApi implements OneApi {
       return false;
     }
   }
+
+  @override
+  Future<HomeData> home(String token) async {
+    final http.Response r;
+    try {
+      r = await _http.get(_u('/api/mobile/home'), headers: {'authorization': 'Bearer $token'});
+    } on Exception {
+      throw const HomeUnavailable();
+    }
+    if (r.statusCode == 401) throw const HomeUnauthorized();
+    if (r.statusCode != 200) throw const HomeUnavailable();
+    try {
+      return HomeData.fromJson(jsonDecode(r.body) as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+}
+
+class HomeUnavailable implements Exception {
+  const HomeUnavailable();
+}
+
+class HomeUnauthorized implements Exception {
+  const HomeUnauthorized();
 }

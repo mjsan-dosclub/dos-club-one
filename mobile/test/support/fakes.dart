@@ -9,6 +9,7 @@ import 'package:one/auth/auth_controller.dart';
 import 'package:one/auth/auth_models.dart';
 import 'package:one/auth/browser_sign_in.dart';
 import 'package:one/auth/one_api.dart';
+import 'package:one/home/home_models.dart';
 import 'package:one/auth/session_store.dart';
 
 class MemoryStore implements SessionStore {
@@ -22,6 +23,23 @@ class MemoryStore implements SessionStore {
 }
 
 class FakeApi implements OneApi {
+  /// What Home shows; set [homeError] to make the call fail.
+  HomeData homeData = HomeData(
+    name: 'Meena Test',
+    chapter: const HomeChapter(name: 'Sample College of Engineering', validUntil: '2027-11-14', week: 18, graceDaysLeft: null),
+    next: const NextSession(id: 21, episode: 21, title: 'Your First Open Source Contribution', startsAt: '2026-12-04T13:30:00.000Z', mode: 'Online', registered: true, canRegister: false, join: JoinState.before, joinOpensAt: '2026-12-04T13:15:00.000Z', joinUrl: null),
+    certificatesReady: 2,
+    recent: const [RecentSession(id: 20, episode: 20, date: '2026-11-27', status: 'present'), RecentSession(id: 19, episode: 19, date: '2026-11-20', status: 'partial'), RecentSession(id: 18, episode: 18, date: '2026-11-13', status: 'pending')],
+  );
+  Object? homeError;
+  int homeCalls = 0;
+  @override
+  Future<HomeData> home(String token) async {
+    homeCalls++;
+    if (homeError != null) throw homeError!;
+    return homeData;
+  }
+
   @override
   String get host => 'one.example.test';
   InvitePreview? preview = const InvitePreview(college: 'Sample College of Engineering', maskedEmail: 'm*****r@gmail.com');

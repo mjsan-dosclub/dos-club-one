@@ -8,6 +8,9 @@ import 'tokens.dart';
 const pagePadding = 16.0;
 const pageGap = 14.0;
 
+/// Card shadow from the boards: 0 8px 24px rgba(16,34,43,.05).
+const oneCardShadow = [BoxShadow(color: Color(0x0D10222B), blurRadius: 24, offset: Offset(0, 8))];
+
 enum OneButtonKind { primary, secondary }
 
 class OneButton extends StatelessWidget {
@@ -64,7 +67,7 @@ class OneCard extends StatelessWidget {
         color: c.card,
         border: Border.all(color: c.border),
         borderRadius: BorderRadius.circular(16),
-        boxShadow: const [BoxShadow(color: Color(0x0D10222B), blurRadius: 24, offset: Offset(0, 8))],
+        boxShadow: oneCardShadow,
       ),
       child: child,
     );
@@ -282,6 +285,31 @@ class OneTopBar extends StatelessWidget {
         const Spacer(),
         const SizedBox(width: 34),
       ]),
+    );
+  }
+}
+
+enum PillTone { green, blue, amber, neutral }
+
+/// Small status chip (DESIGN-SPEC section 4): mono 11, letter-spacing .03em, padding 4 x 10, fully round.
+class OnePill extends StatelessWidget {
+  const OnePill(this.text, {super.key, this.tone = PillTone.neutral});
+  final String text;
+  final PillTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = OneColors.of(context);
+    final (fg, bg) = switch (tone) {
+      PillTone.green => (c.green, c.greenWash),
+      PillTone.blue => (c.blue, c.blueWash),
+      PillTone.amber => (c.amber, c.amberWash),
+      PillTone.neutral => (c.muted, c.track),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+      child: Text(text, style: TextStyle(fontFamily: monoFont, fontSize: 11, letterSpacing: 11 * 0.03, color: fg)),
     );
   }
 }

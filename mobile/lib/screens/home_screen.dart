@@ -1,31 +1,286 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../auth/auth_controller.dart';
+import '../core/format.dart';
+import '../core/icons.dart';
+import '../core/links.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
+import '../home/home_controller.dart';
+import '../home/home_models.dart';
+import 'loading_screen.dart';
 
-/// Board M08 (Home). Only the greeting exists so far; the week, next session and shortcuts need `/api/mobile` data routes (next step).
-class HomeScreen extends ConsumerWidget {
+/// Signed-in shell: the screen of the chosen tab and the bottom bar (board M08 and the bars on the other main boards).
+/// Only Home is built so far; the other tabs show their name until their boards are built.
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+const _tabs = [
+  ('Home', OneIconShape.home),
+  ('Events', OneIconShape.calendar),
+  ('Skills', OneIconShape.bars),
+  ('Hackathons', OneIconShape.code),
+  ('More', OneIconShape.dots),
+];
+
+class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObserver {
+  int _tab = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // Coming back to the app: the join button and the week may have changed.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _tab == 0) ref.read(homeProvider.notifier).refresh();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final c = OneColors.of(context);
-    final me = ref.watch(authProvider).me;
-    final first = (me?.name ?? '').split(' ').first;
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(pagePadding),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const BrandLogo(height: 36),
-            const SizedBox(height: pageGap),
-            Text('Hello, $first', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w600, letterSpacing: -0.52)),
-            const SizedBox(height: 4),
-            Text('Here is your week.', style: TextStyle(fontSize: 13.5, color: c.muted)),
-          ]),
-        ),
+        bottom: false,
+        child: Column(children: [
+          Expanded(child: _tab == 0 ? const _HomeTab() : _SoonTab(_tabs[_tab].$1)),
+          Container(
+            decoration: BoxDecoration(color: c.card, border: Border(top: BorderSide(color: c.border))),
+            child: SafeArea(
+              top: false,
+              child: Row(children: [
+                for (var i = 0; i < _tabs.length; i++)
+                  Expanded(
+                    child: Semantics(
+                      button: true,
+                      selected: i == _tab,
+                      label: _tabs[i].$1,
+                      excludeSemantics: true,
+                      child: InkWell(
+                        onTap: () => setState(() => _tab = i),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 44),
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 8, bottom: 10),
+                            child: Column(mainAxisSize: MainAxisSize.min, children: [
+                              OneIcon(_tabs[i].$2, size: 22, color: i == _tab ? c.green : c.muted),
+                              const SizedBox(height: 3),
+                              Text(_tabs[i].$1, style: TextStyle(fontSize: 11, fontWeight: i == _tab ? FontWeight.w600 : FontWeight.w500, color: i == _tab ? c.green : c.muted)),
+                            ]),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ]),
+            ),
+          ),
+        ]),
       ),
     );
   }
+}
+
+/// The other four tabs until their boards are built.
+class _SoonTab extends StatelessWidget {
+  const _SoonTab(this.name);
+  final String name;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.all(pagePadding),
+        child: Align(alignment: Alignment.topLeft, child: Text(name, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w600, letterSpacing: -0.52))),
+      );
+}
+
+class _HomeTab extends ConsumerWidget {
+  const _HomeTab();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = OneColors.of(context);
+    final home = ref.watch(homeProvider);
+    final data = home.value;
+    if (data == null) {
+      return home.hasError ? LoadingScreen(offline: true, onRetry: ref.read(homeProvider.notifier).refresh) : const LoadingScreen();
+    }
+    return Column(children: [
+      Container(
+        height: 56,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(color: c.card, border: Border(bottom: BorderSide(color: c.border))),
+        child: Row(children: [
+          const BrandLogo(height: 37),
+          const Spacer(),
+          // The bell has no badge yet: the server has no student notifications (OQ-264).
+          Transform.translate(
+            offset: const Offset(10, 0),
+            child: Semantics(button: true, label: 'Notifications', child: SizedBox(width: 44, height: 44, child: Center(child: OneIcon(OneIconShape.bell, size: 22, color: c.ink)))),
+          ),
+        ]),
+      ),
+      Expanded(
+        child: RefreshIndicator(
+          onRefresh: ref.read(homeProvider.notifier).refresh,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(pagePadding),
+            child: _HomeBody(data),
+          ),
+        ),
+      ),
+    ]);
+  }
+}
+
+class _HomeBody extends ConsumerWidget {
+  const _HomeBody(this.d);
+  final HomeData d;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = OneColors.of(context);
+    final first = d.name.split(' ').first;
+    final n = d.next;
+    final grace = d.chapter.graceDaysLeft;
+
+    Widget row(OneIconShape icon, String title, String sub, Widget? pill) => Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(vertical: 13),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.border))),
+          child: Row(children: [
+            Container(width: 38, height: 38, decoration: BoxDecoration(color: c.greenWash, borderRadius: BorderRadius.circular(12)), child: Center(child: OneIcon(icon, size: 20, color: c.green))),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
+                Text(sub, style: TextStyle(fontSize: 12.5, color: c.muted)),
+              ]),
+            ),
+            ?pill,
+          ]),
+        );
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('Hello, $first', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w600, letterSpacing: -0.52)),
+      const SizedBox(height: 4),
+      Text('Here is your week.', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted)),
+      const SizedBox(height: pageGap),
+      OneCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            grace == null ? const OnePill('Active', tone: PillTone.green) : OnePill('Grace: $grace ${grace == 1 ? 'day' : 'days'}', tone: PillTone.amber),
+            Text('Week ${d.chapter.week} of 52', style: TextStyle(fontSize: 12, color: c.muted)),
+          ]),
+          const SizedBox(height: 10),
+          Text(d.chapter.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+          Text(d.chapter.validUntil == null ? 'Open to every student' : 'Valid until ${dayLabel(d.chapter.validUntil!)}', style: TextStyle(fontSize: 13, color: c.muted)),
+        ]),
+      ),
+      const SizedBox(height: pageGap),
+      OneCard(
+        padding: 18,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const MonoLabel('Next session'),
+          if (n == null) ...[
+            const SizedBox(height: 6),
+            Text('No session is scheduled yet. New Friday sessions appear here.', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted)),
+          ] else ...[
+            const SizedBox(height: 6),
+            Text('EP ${n.episode ?? '–'} · ${n.title ?? 'Untitled'}', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w600, height: 1.25)),
+            Padding(
+              padding: const EdgeInsets.only(top: 4, bottom: 10),
+              child: Text(_when(n), style: TextStyle(fontSize: 13.5, color: c.muted)),
+            ),
+            ..._join(context, ref, n),
+          ],
+        ]),
+      ),
+      if (n != null && n.registered && n.join != JoinState.over) ...[
+        const SizedBox(height: pageGap),
+        const InfoBanner(title: 'Your join link is personal', body: 'Do not forward it. A second person using your link is flagged and removed from the call.'),
+      ],
+      const SizedBox(height: pageGap),
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        decoration: BoxDecoration(color: c.card, border: Border.all(color: c.border), borderRadius: BorderRadius.circular(16), boxShadow: oneCardShadow),
+        child: Column(children: [
+          row(OneIconShape.certificate, 'Certificates', d.certificatesReady == 0 ? 'None yet' : '${d.certificatesReady} ready to download', d.certificatesReady == 0 ? null : OnePill('${d.certificatesReady} new')),
+          row(OneIconShape.bars, 'Skills', 'Map your skills to roles', const OnePill('Coming in Jan', tone: PillTone.amber)),
+          row(OneIconShape.code, 'Hackathons', 'Picked for your interests', const OnePill('Aha picks', tone: PillTone.blue)),
+        ]),
+      ),
+      const SizedBox(height: pageGap),
+      OneCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const MonoLabel('Recent sessions'),
+          if (d.recent.isEmpty)
+            Padding(padding: const EdgeInsets.only(top: 10), child: Text('Sessions you attend will appear here.', style: TextStyle(fontSize: 14, color: c.muted)))
+          else
+            for (final r in d.recent)
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.border))),
+                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                  Text('EP ${r.episode ?? '–'} · ${dayShort(r.date)}', style: TextStyle(fontSize: 14, color: c.muted)),
+                  _statusPill(r.status),
+                ]),
+              ),
+        ]),
+      ),
+    ]);
+  }
+
+  String _when(NextSession n) {
+    final at = n.startsAt;
+    if (at == null) return '';
+    final mode = n.mode == null || n.mode!.isEmpty ? '' : (n.mode == 'Online' ? ' · Zoom' : ' · ${n.mode}');
+    return '${dayLong(at)} · ${istTime(at)} IST$mode';
+  }
+
+  List<Widget> _join(BuildContext context, WidgetRef ref, NextSession n) {
+    final c = OneColors.of(context);
+    if (n.join == JoinState.over) return const [];
+    if (!n.registered) {
+      // The board shows only the registered state. Registering comes with the Events screens (OQ-264).
+      return [if (!n.canRegister) Text('Registration for this session is closed.', style: TextStyle(fontSize: 13.5, color: c.muted))];
+    }
+    final String note;
+    if (n.join == JoinState.before) {
+      note = n.joinOpensAt == null ? '' : 'Join opens ${istTime(n.joinOpensAt!)}';
+    } else {
+      note = n.joinUrl != null ? 'Opens in Zoom' : 'Your Zoom link is being prepared. Please check again in a few minutes.';
+    }
+    final canJoin = n.join == JoinState.open && n.joinUrl != null;
+    return [
+      Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Row(children: [
+          const OnePill('Registered', tone: PillTone.green),
+          const SizedBox(width: 8),
+          Flexible(child: Text(note, style: TextStyle(fontSize: 12.5, color: c.muted))),
+        ]),
+      ),
+      OneButton('Join session', kind: OneButtonKind.primary, onPressed: canJoin ? () => ref.read(linkOpenerProvider)(Uri.parse(n.joinUrl!)) : null),
+      Padding(padding: const EdgeInsets.only(top: 8), child: Center(child: Text('Opens 15 minutes before', style: TextStyle(fontSize: 12.5, color: c.muted)))),
+    ];
+  }
+
+  Widget _statusPill(String s) => switch (s) {
+        'present' => const OnePill('Present', tone: PillTone.green),
+        'partial' => const OnePill('Partial', tone: PillTone.amber),
+        'registered' => const OnePill('Registered', tone: PillTone.blue),
+        'absent' => const OnePill('Absent'),
+        _ => const OnePill('Pending'),
+      };
 }
