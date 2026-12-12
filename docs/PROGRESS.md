@@ -362,3 +362,5 @@
 - 13 Dec 2026 Mobile boards: replaced logo files with owner transparent versions (light and dark), no blend mode; brand files updated in public/brand.
 - 13 Dec 2026 Mobile boards M35, M36, DM35, DM36: round DOS Club mark replaced with owner's new file (public/brand/dos-club-mark.png).
 - 13 Dec 2026 DC-264 to DC-267: Flutter mobile development kickoff decisions (mobile/ folder, /api/mobile token API, PKCE sign-in, milestone 1, app ids). Open: OQ-244, OQ-245.
+- 13 Dec 2026 DC-268 dev server = local fake data. OQ-246: Flutter SDK cannot be installed here (network blocked); starting /api/mobile server work.
+- 13 Dec 2026 DC-269 server: PKCE handoff code + phone session (30 days, renewed) in src/server/mobile, 9 tests [ran: mobile-auth, member-session-switch, student-sessions 37 passed]. Not yet: /api/mobile routes, Flutter app (OQ-246).

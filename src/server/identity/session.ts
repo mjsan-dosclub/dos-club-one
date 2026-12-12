@@ -25,7 +25,7 @@ export function chapterBlockOf(ch: ChapterRow, now: Date, expiresOn: Date | null
   const a: StudentAccess = studentAccess({ kind: ch.kind, startsOn: d(ch.startsOn), endsOn: d(ch.endsOn), seats: ch.seats, suspended: !!ch.suspendedAt, accessUntil: ch.accessUntil ? d(ch.accessUntil) : null }, todayInIndia(now));
   return a.ok ? null : { reason: a.reason, on: a.on, chapterName: ch.name };
 }
-type Ctx = { ip?: string | null; userAgent?: string | null; now?: Date };
+type Ctx = { ip?: string | null; userAgent?: string | null; now?: Date; ttlMs?: number };
 
 /**
  * One row per member (memberId is unique), so only one session is ever valid (I11). When this replaces a session that
@@ -40,7 +40,7 @@ export async function createMemberSession(memberId: string, opts: Ctx = {}) {
     id: sha256Hex(token),
     createdAt: now,
     lastSeenAt: now,
-    expiresAt: new Date(now.getTime() + MEMBER_SESSION_MS),
+    expiresAt: new Date(now.getTime() + (opts.ttlMs ?? MEMBER_SESSION_MS)),
     ip: opts.ip ?? null,
     userAgent: opts.userAgent?.slice(0, 300) ?? null,
     previousId: replaced ? old.id : null,
