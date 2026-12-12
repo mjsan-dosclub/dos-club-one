@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../certificates/certificates_models.dart';
 import '../events/events_models.dart';
 import '../home/home_models.dart';
 import 'auth_models.dart';
@@ -31,6 +32,12 @@ abstract class OneApi {
 
   /// One tap on Register (DC-287). True when the server registered the student or already had.
   Future<bool> registerEvent(String token, int id);
+
+  /// Board M11. Same failures as [home].
+  Future<CertificatesData> certificates(String token);
+
+  /// A five-minute address that downloads one of the student's own certificates (kind is pdf or png); null when the server refused.
+  Future<Uri?> certificateLink(String token, String id, String kind);
 
   /// "Remind me by email" (DC-280): sends either the one-purpose code with its verifier, or the saved session token. True when the server accepted it.
   Future<bool> remindMe({String? code, String? verifier, String? token});
@@ -174,6 +181,27 @@ class HttpOneApi implements OneApi {
       return r.statusCode == 200;
     } on Exception {
       return false;
+    }
+  }
+
+  @override
+  Future<CertificatesData> certificates(String token) async {
+    final body = await _getJson('/api/mobile/certificates', token);
+    try {
+      return CertificatesData.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<Uri?> certificateLink(String token, String id, String kind) async {
+    try {
+      final r = await _http.post(_u('/api/mobile/certificates/$id/link', {'kind': kind}), headers: {'authorization': 'Bearer $token'});
+      if (r.statusCode != 200) return null;
+      return Uri.parse((jsonDecode(r.body) as Map<String, dynamic>)['url'] as String);
+    } on Object {
+      return null;
     }
   }
 

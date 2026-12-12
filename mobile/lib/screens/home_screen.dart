@@ -8,6 +8,7 @@ import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../home/home_controller.dart';
 import '../home/home_models.dart';
+import 'certificates_screen.dart';
 import 'event_detail_screen.dart';
 import 'events_screen.dart';
 import 'loading_screen.dart';
@@ -30,6 +31,8 @@ const _tabs = [
 
 class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObserver {
   int _tab = 0;
+  bool _certs = false; // board M11 is open (the bar shows More, as on the board); Back returns to [_certsFrom]
+  int _certsFrom = 0;
   int? _eventId; // the open session on the Events tab (board M10); the bottom bar stays
 
   @override
@@ -50,24 +53,41 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
     if (state == AppLifecycleState.resumed && _tab == 0) ref.read(homeProvider.notifier).refresh();
   }
 
+  void _openCerts() => setState(() {
+        _certsFrom = _tab;
+        _certs = true;
+      });
+
+  void _back() => setState(() {
+        if (_certs) {
+          _certs = false;
+          _tab = _certsFrom;
+        } else {
+          _eventId = null;
+        }
+      });
+
   @override
   Widget build(BuildContext context) {
     final c = OneColors.of(context);
+    final shown = _certs ? _tabs.length - 1 : _tab;
     return PopScope(
-      canPop: _eventId == null,
+      canPop: _eventId == null && !_certs,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) setState(() => _eventId = null);
+        if (!didPop) _back();
       },
       child: Scaffold(
       body: SafeArea(
         bottom: false,
         child: Column(children: [
           Expanded(
-            child: switch (_tab) {
-              0 => const _HomeTab(),
-              1 => _eventId == null ? EventsTab(onOpen: (id) => setState(() => _eventId = id)) : EventDetailScreen(id: _eventId!, onBack: () => setState(() => _eventId = null)),
-              _ => _SoonTab(_tabs[_tab].$1),
-            },
+            child: _certs
+                ? CertificatesScreen(onBack: _back)
+                : switch (_tab) {
+                    0 => _HomeTab(onCertificates: _openCerts),
+                    1 => _eventId == null ? EventsTab(onOpen: (id) => setState(() => _eventId = id)) : EventDetailScreen(id: _eventId!, onBack: _back, onCertificates: _openCerts),
+                    _ => _SoonTab(_tabs[_tab].$1),
+                  },
           ),
           Container(
             decoration: BoxDecoration(color: c.card, border: Border(top: BorderSide(color: c.border))),
@@ -78,22 +98,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                   Expanded(
                     child: Semantics(
                       button: true,
-                      selected: i == _tab,
+                      selected: i == shown,
                       label: _tabs[i].$1,
                       excludeSemantics: true,
                       child: InkWell(
                         onTap: () => setState(() {
                           _tab = i;
                           _eventId = null;
+                          _certs = false;
                         }),
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(minHeight: 44),
                           child: Padding(
                             padding: const EdgeInsets.only(top: 8, bottom: 10),
                             child: Column(mainAxisSize: MainAxisSize.min, children: [
-                              OneIcon(_tabs[i].$2, size: 22, color: i == _tab ? c.green : c.muted),
+                              OneIcon(_tabs[i].$2, size: 22, color: i == shown ? c.green : c.muted),
                               const SizedBox(height: 3),
-                              Text(_tabs[i].$1, style: TextStyle(fontSize: 11, fontWeight: i == _tab ? FontWeight.w600 : FontWeight.w500, color: i == _tab ? c.green : c.muted)),
+                              Text(_tabs[i].$1, style: TextStyle(fontSize: 11, fontWeight: i == shown ? FontWeight.w600 : FontWeight.w500, color: i == shown ? c.green : c.muted)),
                             ]),
                           ),
                         ),
@@ -122,7 +143,8 @@ class _SoonTab extends StatelessWidget {
 }
 
 class _HomeTab extends ConsumerWidget {
-  const _HomeTab();
+  const _HomeTab({required this.onCertificates});
+  final VoidCallback onCertificates;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -153,7 +175,7 @@ class _HomeTab extends ConsumerWidget {
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(pagePadding),
-            child: _HomeBody(data),
+            child: _HomeBody(data, onCertificates: onCertificates),
           ),
         ),
       ),
@@ -162,8 +184,9 @@ class _HomeTab extends ConsumerWidget {
 }
 
 class _HomeBody extends ConsumerWidget {
-  const _HomeBody(this.d);
+  const _HomeBody(this.d, {required this.onCertificates});
   final HomeData d;
+  final VoidCallback onCertificates;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -172,7 +195,9 @@ class _HomeBody extends ConsumerWidget {
     final n = d.next;
     final grace = d.chapter.graceDaysLeft;
 
-    Widget row(OneIconShape icon, String title, String sub, Widget? pill) => Container(
+    Widget row(OneIconShape icon, String title, String sub, Widget? pill, {VoidCallback? onTap}) => InkWell(
+          onTap: onTap,
+          child: Container(
           constraints: const BoxConstraints(minHeight: 44),
           padding: const EdgeInsets.symmetric(vertical: 13),
           decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.border))),
@@ -187,7 +212,7 @@ class _HomeBody extends ConsumerWidget {
             ),
             ?pill,
           ]),
-        );
+        ));
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('Hello, $first', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w600, letterSpacing: -0.52)),
@@ -233,7 +258,7 @@ class _HomeBody extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         decoration: BoxDecoration(color: c.card, border: Border.all(color: c.border), borderRadius: BorderRadius.circular(16), boxShadow: oneCardShadow),
         child: Column(children: [
-          row(OneIconShape.certificate, 'Certificates', d.certificatesReady == 0 ? 'None yet' : '${d.certificatesReady} ready to download', d.certificatesReady == 0 ? null : OnePill('${d.certificatesReady} new')),
+          row(OneIconShape.certificate, 'Certificates', d.certificatesReady == 0 ? 'None yet' : '${d.certificatesReady} ready to download', d.certificatesReady == 0 ? null : OnePill('${d.certificatesReady} new'), onTap: onCertificates),
           row(OneIconShape.bars, 'Skills', 'Map your skills to roles', const OnePill('Coming in Jan', tone: PillTone.amber)),
           row(OneIconShape.code, 'Hackathons', 'Picked for your interests', const OnePill('Aha picks', tone: PillTone.blue)),
         ]),

@@ -13,9 +13,10 @@ import 'loading_screen.dart';
 
 /// Board M10 (Event detail). Shown inside the signed-in shell so the bottom bar stays.
 class EventDetailScreen extends ConsumerWidget {
-  const EventDetailScreen({super.key, required this.id, required this.onBack});
+  const EventDetailScreen({super.key, required this.id, required this.onBack, required this.onCertificates});
   final int id;
   final VoidCallback onBack;
+  final VoidCallback onCertificates; // Download certificate opens board M11
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,7 +30,7 @@ class EventDetailScreen extends ConsumerWidget {
     } else if (detail.value == null) {
       body = Padding(padding: const EdgeInsets.all(pagePadding), child: Text('This session is not available.', style: TextStyle(fontSize: 14, color: c.muted)));
     } else {
-      body = SingleChildScrollView(padding: const EdgeInsets.all(pagePadding), child: _Body(detail.value!));
+      body = SingleChildScrollView(padding: const EdgeInsets.all(pagePadding), child: _Body(detail.value!, onCertificates: onCertificates));
     }
     return Column(children: [
       OneTopBar(title: 'Event', onBack: onBack, trailing: const OneBell()),
@@ -39,8 +40,9 @@ class EventDetailScreen extends ConsumerWidget {
 }
 
 class _Body extends ConsumerStatefulWidget {
-  const _Body(this.d);
+  const _Body(this.d, {required this.onCertificates});
   final EventDetail d;
+  final VoidCallback onCertificates;
   @override
   ConsumerState<_Body> createState() => _BodyState();
 }
@@ -129,7 +131,7 @@ class _BodyState extends ConsumerState<_Body> {
                 },
               ]),
             ),
-            if (a.certificate == 'download') const OneButton('Download certificate', kind: OneButtonKind.primary), // TODO(QUESTION) OQ-265: where this goes until M11 Certificates is built
+            if (a.certificate == 'download') OneButton('Download certificate', kind: OneButtonKind.primary, onPressed: widget.onCertificates),
           ]),
         ),
         const SizedBox(height: pageGap),

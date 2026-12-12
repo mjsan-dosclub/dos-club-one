@@ -9,6 +9,7 @@ import 'package:one/auth/auth_controller.dart';
 import 'package:one/auth/auth_models.dart';
 import 'package:one/auth/browser_sign_in.dart';
 import 'package:one/auth/one_api.dart';
+import 'package:one/certificates/certificates_models.dart';
 import 'package:one/events/events_models.dart';
 import 'package:one/home/home_models.dart';
 import 'package:one/auth/session_store.dart';
@@ -68,6 +69,32 @@ class FakeApi implements OneApi {
   Future<bool> registerEvent(String token, int id) async {
     registeredEvents.add(id);
     return registerOk;
+  }
+
+  /// What Certificates shows (board M11); [certificatesError] makes the call fail; [linkFor] is the download address the server hands out (null = refused).
+  CertificatesData certData = const CertificatesData(
+    nameConfirmed: true,
+    confirmNameUrl: 'https://one.example.test/certificates',
+    linkedinHelpUrl: 'https://www.linkedin.com/help/linkedin/answer/a567169',
+    certificates: [
+      CertificateItem(id: 'OSF-AAAA-BBBB-2220', title: 'EP 20 – Open Source Friday Participation Certificate', sessionDate: '2026-11-27', issuedAt: '2026-11-28T08:00:00.000Z', revoked: false, linkedin: [LinkedInRow(label: 'Name', value: 'EP 20 – Open Source Friday Participation Certificate'), LinkedInRow(label: 'Credential ID', value: 'OSF-AAAA-BBBB-2220')]),
+      CertificateItem(id: 'OSF-AAAA-BBBB-2216', title: 'EP 16 – Open Source Friday Participation Certificate', sessionDate: '2026-10-30', issuedAt: '2026-10-31T08:00:00.000Z', revoked: true, linkedin: []),
+    ],
+    pending: [PendingCertificate(episode: 21, title: 'EP 21 – Open Source Friday Participation Certificate', date: '2026-12-04')],
+  );
+  Object? certificatesError;
+  Uri? linkFor = Uri.parse('https://one.example.test/api/mobile/certificate-file?id=x');
+  List<String> linkAsked = [];
+  @override
+  Future<CertificatesData> certificates(String token) async {
+    if (certificatesError != null) throw certificatesError!;
+    return certData;
+  }
+
+  @override
+  Future<Uri?> certificateLink(String token, String id, String kind) async {
+    linkAsked.add('$id/$kind');
+    return linkFor;
   }
 
   @override

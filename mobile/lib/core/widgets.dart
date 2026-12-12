@@ -14,8 +14,9 @@ const oneCardShadow = [BoxShadow(color: Color(0x0D10222B), blurRadius: 24, offse
 enum OneButtonKind { primary, secondary }
 
 class OneButton extends StatelessWidget {
-  const OneButton(this.label, {super.key, this.onPressed, this.kind = OneButtonKind.secondary});
+  const OneButton(this.label, {super.key, this.onPressed, this.kind = OneButtonKind.secondary, this.compact = false});
   final String label;
+  final bool compact; // sized to its text (board M11 PDF and PNG), not full width
   final VoidCallback? onPressed;
   final OneButtonKind kind;
 
@@ -38,7 +39,7 @@ class OneButton extends StatelessWidget {
           customBorder: const StadiumBorder(),
           onTap: onPressed,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 46, minWidth: double.infinity),
+            constraints: BoxConstraints(minHeight: 46, minWidth: compact ? 0 : double.infinity),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               child: Center(

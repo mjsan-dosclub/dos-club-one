@@ -53,3 +53,9 @@ String dayWeekLong(String date) {
   final d = DateTime.parse('${date}T00:00:00Z');
   return '${_days[d.weekday - 1]} ${d.day} ${_months[d.month - 1]} ${d.year}';
 }
+
+/// "28 Nov" from an ISO time (the India day).
+String dayMonthIst(String iso) {
+  final d = _ist(DateTime.parse(iso));
+  return '${d.day} ${_months[d.month - 1]}';
+}
