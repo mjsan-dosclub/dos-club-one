@@ -1,0 +1,27 @@
+/// India time only (DC-156): every time and day shown in the app is IST, whatever the phone's own zone is.
+const _istOffset = Duration(hours: 5, minutes: 30);
+const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+DateTime _ist(DateTime utc) => utc.toUtc().add(_istOffset);
+
+/// "7:42 PM" from an ISO time such as 2026-12-13T14:12:00.000Z.
+String istTime(String iso) {
+  final t = _ist(DateTime.parse(iso));
+  final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
+  return '$h:${t.minute.toString().padLeft(2, '0')} ${t.hour < 12 ? 'AM' : 'PM'}';
+}
+
+/// "5 Jan 2027" from 2027-01-05 (a calendar day, no zone involved) or from an ISO time (shown as the India day).
+String dayLabel(String value) {
+  final d = value.length == 10 ? DateTime.parse('${value}T00:00:00Z') : _ist(DateTime.parse(value));
+  return '${d.day} ${_months[d.month - 1]} ${d.year}';
+}
+
+/// "3 minutes ago", "1 hour ago", "2 days ago".
+String ago(String iso, DateTime now) {
+  final m = now.toUtc().difference(DateTime.parse(iso).toUtc()).inMinutes;
+  if (m < 1) return 'just now';
+  if (m < 60) return '$m minute${m == 1 ? '' : 's'} ago';
+  if (m < 60 * 24) return '${m ~/ 60} hour${m ~/ 60 == 1 ? '' : 's'} ago';
+  return '${m ~/ (60 * 24)} day${m ~/ (60 * 24) == 1 ? '' : 's'} ago';
+}

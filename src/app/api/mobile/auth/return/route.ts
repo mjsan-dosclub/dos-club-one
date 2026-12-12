@@ -12,6 +12,6 @@ export async function GET(req: Request) {
   const status = q.get("status") ?? "error";
   const out = new URLSearchParams({ status: flow && STATUSES.has(status) ? status : "error" });
   if (flow) out.set("state", flow.state);
-  if (flow) for (const k of ["code", "chapter", "at"]) { const v = q.get(k); if (v && v.length <= 600) out.set(k, v); }
+  if (flow) for (const k of ["code", "chapter", "at", "device", "last"]) { const v = q.get(k); if (v && v.length <= 600) out.set(k, v); }
   return new Response(null, { status: 302, headers: { Location: `${APP_SCHEME}://auth?${out}`, "Cache-Control": "no-store" } });
 }

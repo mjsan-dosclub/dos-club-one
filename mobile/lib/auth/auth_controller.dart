@@ -20,7 +20,7 @@ enum AuthStatus {
 enum BlockedReason { notEnrolled, inviteMismatch, deactivated, conflict, chapterNotStarted, chapterExpired, chapterSuspended, other }
 
 class AuthState {
-  const AuthState(this.status, {this.me, this.reason, this.chapter, this.at, this.firstTime = false, this.takeoverCode, this.problem});
+  const AuthState(this.status, {this.me, this.reason, this.chapter, this.at, this.firstTime = false, this.takeoverCode, this.device, this.lastActive, this.problem});
   final AuthStatus status;
   final Me? me;
   final BlockedReason? reason;
@@ -28,6 +28,8 @@ class AuthState {
   final String? at;
   final bool firstTime;
   final String? takeoverCode;
+  final String? device; // M05: "Chrome on Windows"
+  final String? lastActive; // M05: ISO time the other device was last used
   final String? problem; // a short notice on the sign-in screen, for example when the link back was not understood
 }
 
@@ -100,7 +102,7 @@ class AuthController extends Notifier<AuthState> {
         await _finish(q['code'], verifier, firstTime: status == SignInStatus.firstTime);
       case SignInStatus.otherDevice:
         _verifier = verifier;
-        state = AuthState(AuthStatus.takeover, takeoverCode: q['code']);
+        state = AuthState(AuthStatus.takeover, takeoverCode: q['code'], device: q['device'], lastActive: q['last']);
       case SignInStatus.notEnrolled:
         state = const AuthState(AuthStatus.blocked, reason: BlockedReason.notEnrolled);
       case SignInStatus.inviteMismatch:

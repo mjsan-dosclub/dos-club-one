@@ -143,9 +143,12 @@ describe("what the browser sign-in tells the app (OQ-247, M04 and M05)", () => {
 
   it("when another device is signed in the app is asked first (M05); Continue here signs that device out and it is told why", async () => {
     const m = await member();
-    const first = await createMemberSession(m.id, { userAgent: "Chrome on Windows" });
+    const first = await createMemberSession(m.id, { userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36" });
     const o = await mobileOutcome(await handleProviderCallback(google("meena@college.example.test"), undefined, { userAgent: "DOSClubOne" }), CHALLENGE);
     expect(o.status).toBe("other_device");
+    expect(o.device).toBe("Chrome on Windows"); // M05 names the other device and when it was last used
+    expect(Date.parse(o.lastActive!)).not.toBeNaN();
+    expect(outcomeQuery(o)).toContain("device=Chrome+on+Windows");
     expect(await resolveMemberSession(first)).not.toBeNull(); // nothing is ended until the student agrees
     const s = await exchangeHandoff(o.code, VERIFIER, {});
     expect(await resolveMemberSession(first)).toBeNull();
