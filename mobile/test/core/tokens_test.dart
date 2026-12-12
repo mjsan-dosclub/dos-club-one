@@ -19,8 +19,8 @@ void main() {
       expect(c.ink, const Color(0xFF10222B));
       expect(c.muted, const Color(0xFF5B6F7A));
       expect(c.border, const Color(0xFFDCE5EA));
-      expect(c.green, const Color(0xFF2F8A36));
-      expect(c.blue, const Color(0xFF1593C3));
+      expect(c.green, const Color(0xFF2A7B30));
+      expect(c.blue, const Color(0xFF11749A));
     });
     test('dark values', () {
       const c = OneColors.dark;
