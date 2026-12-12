@@ -17,7 +17,7 @@ export async function exchangeHandoff(code: string | null | undefined, verifier:
   if (!memberId) return null;
   const m = await db.member.findUnique({ where: { id: memberId }, select: { status: true } });
   if (!m || m.status === "DEACTIVATED") return null;
-  const token = await createMemberSession(memberId, { ...ctx, now, ttlMs: MOBILE_SESSION_MS });
+  const token = await createMemberSession(memberId, { ...ctx, now, ttlMs: MOBILE_SESSION_MS, fromHandoff: true });
   return { token, expiresAt: new Date(now.getTime() + MOBILE_SESSION_MS) };
 }
 

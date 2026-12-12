@@ -25,7 +25,7 @@ export function chapterBlockOf(ch: ChapterRow, now: Date, expiresOn: Date | null
   const a: StudentAccess = studentAccess({ kind: ch.kind, startsOn: d(ch.startsOn), endsOn: d(ch.endsOn), seats: ch.seats, suspended: !!ch.suspendedAt, accessUntil: ch.accessUntil ? d(ch.accessUntil) : null }, todayInIndia(now));
   return a.ok ? null : { reason: a.reason, on: a.on, chapterName: ch.name };
 }
-type Ctx = { ip?: string | null; userAgent?: string | null; now?: Date; ttlMs?: number };
+type Ctx = { ip?: string | null; userAgent?: string | null; now?: Date; ttlMs?: number; fromHandoff?: boolean };
 
 /**
  * One row per member (memberId is unique), so only one session is ever valid (I11). When this replaces a session that
@@ -34,8 +34,10 @@ type Ctx = { ip?: string | null; userAgent?: string | null; now?: Date; ttlMs?: 
 export async function createMemberSession(memberId: string, opts: Ctx = {}) {
   const now = opts.now ?? new Date();
   const token = randomToken();
-  const old = await db.memberSession.findUnique({ where: { memberId }, select: { id: true, expiresAt: true } });
+  const old = await db.memberSession.findUnique({ where: { memberId }, select: { id: true, expiresAt: true, createdAt: true, previousId: true, replacedAt: true } });
   const replaced = old && old.expiresAt > now;
+  // A phone sign-in first makes a short-lived browser session; swapping it for the phone session must not forget which device the browser one replaced.
+  const inherit = !!(opts.fromHandoff && replaced && old.previousId && old.replacedAt && now.getTime() - old.createdAt.getTime() < 15 * 60 * 1000);
   const data = {
     id: sha256Hex(token),
     createdAt: now,
@@ -43,8 +45,8 @@ export async function createMemberSession(memberId: string, opts: Ctx = {}) {
     expiresAt: new Date(now.getTime() + (opts.ttlMs ?? MEMBER_SESSION_MS)),
     ip: opts.ip ?? null,
     userAgent: opts.userAgent?.slice(0, 300) ?? null,
-    previousId: replaced ? old.id : null,
-    replacedAt: replaced ? now : null,
+    previousId: inherit ? old.previousId : replaced ? old.id : null,
+    replacedAt: inherit ? old.replacedAt : replaced ? now : null,
   };
   await db.memberSession.upsert({ where: { memberId }, create: { memberId, ...data }, update: data });
   return token;

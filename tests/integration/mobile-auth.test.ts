@@ -102,3 +102,101 @@ describe("bearerToken", () => {
     expect(bearerToken(h("Bearer " + "a".repeat(300)))).toBeNull();
   });
 });
+
+import { handleProviderCallback } from "@/server/identity/callback";
+import { mobileOutcome, outcomeQuery } from "@/server/mobile/outcome";
+import { decodeFlow, encodeFlow, validState } from "@/server/mobile/flow";
+import { GET as meGET } from "@/app/api/mobile/me/route";
+import { POST as tokenPOST } from "@/app/api/mobile/auth/token/route";
+import { POST as logoutPOST } from "@/app/api/mobile/auth/logout/route";
+
+const google = (email: string, sub = "g-1") => ({ provider: "google" as const, raw: { sub, email, email_verified: true } });
+const json = (body: unknown) => new Request("http://app.test/api/mobile/auth/token", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+const bearer = (t: string) => new Request("http://app.test/api/mobile/me", { headers: { authorization: `Bearer ${t}` } });
+
+describe("what the browser sign-in tells the app (OQ-247, M04 and M05)", () => {
+  it("an enrolled student gets a status and a code that the app swaps for a session; the web session made on the way is replaced", async () => {
+    const m = await member();
+    const r = await handleProviderCallback(google("meena@college.example.test"), undefined, { userAgent: "Chrome" });
+    const o = await mobileOutcome(r, CHALLENGE);
+    expect(o.status).toBe("first_time"); // registration is not finished yet
+    expect(o.code).toBeTruthy();
+    const s = await exchangeHandoff(o.code, VERIFIER, {});
+    expect((await resolveMobileSession(s!.token))?.memberId).toBe(m.id);
+    expect(await db.memberSession.count()).toBe(1);
+  });
+
+  it("an address that is not enrolled gets a status only, and no email address appears in what is sent to the app", async () => {
+    const r = await handleProviderCallback(google("nobody@college.example.test", "g-9"), undefined, {});
+    const o = await mobileOutcome(r, CHALLENGE);
+    expect(o).toEqual({ status: "not_enrolled" });
+    expect(outcomeQuery(o)).toBe("status=not_enrolled");
+  });
+
+  it("a deactivated student is told so", async () => {
+    const m = await member();
+    await db.member.update({ where: { id: m.id }, data: { status: "DEACTIVATED" } });
+    const o = await mobileOutcome(await handleProviderCallback(google("meena@college.example.test"), undefined, {}), CHALLENGE);
+    expect(o.status).toBe("deactivated");
+    expect(o.code).toBeUndefined();
+  });
+
+  it("when another device is signed in the app is asked first (M05); Continue here signs that device out and it is told why", async () => {
+    const m = await member();
+    const first = await createMemberSession(m.id, { userAgent: "Chrome on Windows" });
+    const o = await mobileOutcome(await handleProviderCallback(google("meena@college.example.test"), undefined, { userAgent: "DOSClubOne" }), CHALLENGE);
+    expect(o.status).toBe("other_device");
+    expect(await resolveMemberSession(first)).not.toBeNull(); // nothing is ended until the student agrees
+    const s = await exchangeHandoff(o.code, VERIFIER, {});
+    expect(await resolveMemberSession(first)).toBeNull();
+    const res = await meGET(bearer(first));
+    expect(res.status).toBe(401);
+    expect((await res.json()).reason).toBe("replaced");
+    expect((await resolveMobileSession(s!.token))?.memberId).toBe(m.id);
+  });
+
+  it("the device that was signed out is still told it was replaced after the browser session is swapped for the phone session", async () => {
+    const m = await member();
+    const device1 = await createMemberSession(m.id, {});
+    const code = createHandoffCode(m.id, CHALLENGE);
+    await createMemberSession(m.id, { fromHandoff: false }); // what the web callback did: it replaced device 1
+    await exchangeHandoff(code, VERIFIER, {});
+    expect((await sessionEndReason(device1))?.kind).toBe("replaced");
+  });
+});
+
+describe("/api/mobile routes", () => {
+  it("token: a good code gives a token; /me answers with it; logout ends it", async () => {
+    const m = await member();
+    const t = await tokenPOST(json({ code: createHandoffCode(m.id, CHALLENGE), verifier: VERIFIER }));
+    expect(t.status).toBe(200);
+    const { token } = (await t.json()) as { token: string };
+    const me = await meGET(bearer(token));
+    expect(me.status).toBe(200);
+    expect(await me.json()).toEqual({ id: m.id, name: "Meena Test", email: "meena@college.example.test" });
+    expect((await logoutPOST(bearer(token))).status).toBe(204);
+    const after = await meGET(bearer(token));
+    expect(after.status).toBe(401);
+    expect((await after.json()).reason).toBe("invalid");
+  });
+
+  it("token: a wrong verifier or a malformed body is refused", async () => {
+    const m = await member();
+    const code = createHandoffCode(m.id, CHALLENGE);
+    expect((await tokenPOST(json({ code, verifier: "z".repeat(43) }))).status).toBe(401);
+    expect((await tokenPOST(json({ code }))).status).toBe(400);
+    expect((await meGET(new Request("http://app.test/api/mobile/me"))).status).toBe(401);
+  });
+});
+
+describe("sign-in flow cookie", () => {
+  it("round-trips the challenge and state, and refuses malformed or old ones", () => {
+    const now = new Date("2026-12-13T10:00:00Z");
+    const raw = encodeFlow(CHALLENGE, "state_state_state_1", now);
+    expect(decodeFlow(raw, now)).toEqual({ challenge: CHALLENGE, state: "state_state_state_1" });
+    expect(decodeFlow(raw, new Date(now.getTime() + 11 * 60 * 1000))).toBeNull();
+    expect(decodeFlow("junk", now)).toBeNull();
+    expect(validState("short")).toBe(false);
+    expect(validState("has space has space!")).toBe(false);
+  });
+});

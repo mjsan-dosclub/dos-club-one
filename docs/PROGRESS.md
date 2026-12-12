@@ -364,3 +364,4 @@
 - 13 Dec 2026 DC-264 to DC-267: Flutter mobile development kickoff decisions (mobile/ folder, /api/mobile token API, PKCE sign-in, milestone 1, app ids). Open: OQ-244, OQ-245.
 - 13 Dec 2026 DC-268 dev server = local fake data. OQ-246: Flutter SDK cannot be installed here (network blocked); starting /api/mobile server work.
 - 13 Dec 2026 DC-269 server: PKCE handoff code + phone session (30 days, renewed) in src/server/mobile, 9 tests [ran: mobile-auth, member-session-switch, student-sessions 37 passed]. Not yet: /api/mobile routes, Flutter app (OQ-246).
+- 13 Dec 2026 DC-270 /api/mobile start, return, token, logout, me + status words; 17 tests in mobile-auth [ran: 62 passed across 5 session/callback files; eslint, tsc (no errors in these files), guard clean]. Next: Flutter (blocked by OQ-246).
