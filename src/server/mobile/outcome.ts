@@ -1,7 +1,11 @@
 import "server-only";
 import { SIGN_IN_PATHS, type CallbackResult } from "@/server/identity/callback";
 import { describeActiveSession, readTakeoverTicket, resolveMemberSession } from "@/server/identity/session";
+import { db } from "@/lib/db";
+import { normaliseEmail } from "@/server/identity/resolve";
 import { createHandoffCode } from "./handoff";
+
+export const REMINDER_PURPOSE = "reminder";
 
 // OQ-247 (owner: go with the proposal): the browser sign-in ends in a short status word the app understands, so the app shows M04 and M05 itself.
 export type MobileStatus = "ok" | "first_time" | "other_device" | "not_enrolled" | "invite_mismatch" | "deactivated" | "conflict" | "chapter_not_started" | "chapter_expired" | "chapter_suspended" | "error";
@@ -19,6 +23,11 @@ export async function mobileOutcome(r: CallbackResult, challenge: string, now = 
     if (!memberId) return { status: "error" };
     const other = await describeActiveSession(memberId, now); // "Chrome on Windows" and when it was last used, for M05
     return { status: "other_device", code: createHandoffCode(memberId, challenge, now), ...(other ? { device: other.device, lastActive: other.lastActiveAt.toISOString() } : {}) };
+  }
+  if (r.flash?.kind === "chapter_not_started" && r.flash.email) {
+    // A code that can only save "Remind me by email" for this student; it can never open a session.
+    const m = await db.member.findUnique({ where: { emailKey: normaliseEmail(r.flash.email) }, select: { id: true } });
+    return { status: "chapter_not_started", ...(r.flash.chapter ? { chapter: r.flash.chapter } : {}), ...(r.flash.at ? { at: r.flash.at } : {}), ...(m ? { code: createHandoffCode(m.id, challenge, now, REMINDER_PURPOSE) } : {}) };
   }
   if (r.flash) return { status: r.flash.kind, ...(r.flash.chapter ? { chapter: r.flash.chapter } : {}), ...(r.flash.at ? { at: r.flash.at } : {}) };
   return { status: "error" };

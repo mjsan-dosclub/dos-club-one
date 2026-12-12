@@ -86,6 +86,13 @@ export async function chapterBlockForToken(token: string | undefined | null, now
   return chapterBlockOf(s.member.chapter, now, s.member.expiresOn);
 }
 
+/** The member a still-valid session token belongs to, even when their chapter is blocked (used for "Remind me by email" on the phone). */
+export async function memberIdForToken(token: string | undefined | null, now = new Date()): Promise<string | null> {
+  if (!token || token.length > 200) return null;
+  const s = await db.memberSession.findUnique({ where: { id: sha256Hex(token) }, select: { memberId: true, expiresAt: true } });
+  return s && s.expiresAt > now ? s.memberId : null;
+}
+
 /** The still-valid session on another device, as the prompt shows it: browser and system, and when it was last active. */
 export async function describeActiveSession(memberId: string, now = new Date()): Promise<{ device: string; lastActiveAt: Date } | null> {
   const s = await db.memberSession.findUnique({ where: { memberId }, select: { userAgent: true, lastSeenAt: true, expiresAt: true } });

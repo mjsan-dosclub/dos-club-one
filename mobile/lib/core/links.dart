@@ -2,11 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Addresses the app opens outside itself (DC-278, OQ-255, OQ-257).
-/// The contact address is a test address until the owner gives the real one.
+/// The contact address is the help address shown on the web boards (DC-280).
 class OneLinks {
   static final joinOsf = Uri.parse('https://osf.descienceosclub.com');
   static final privacy = Uri.parse('https://osf.descienceosclub.com/privacy-policy');
-  static const contactEmail = 'mohan@touchmarkdes.com';
+  static final terms = Uri.parse('https://osf.descienceosclub.com/terms-of-service');
+  static const contactEmail = 'info@descienceosclub.com';
   static final contact = Uri(scheme: 'mailto', path: contactEmail);
 }
 

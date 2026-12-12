@@ -20,7 +20,7 @@ enum AuthStatus {
 enum BlockedReason { notEnrolled, inviteMismatch, deactivated, conflict, chapterNotStarted, chapterExpired, chapterSuspended, other }
 
 class AuthState {
-  const AuthState(this.status, {this.me, this.reason, this.chapter, this.at, this.firstTime = false, this.takeoverCode, this.device, this.lastActive, this.problem});
+  const AuthState(this.status, {this.me, this.reason, this.chapter, this.at, this.firstTime = false, this.takeoverCode, this.device, this.lastActive, this.problem, this.reminderCode, this.reminderSaved = false});
   final AuthStatus status;
   final Me? me;
   final BlockedReason? reason;
@@ -30,6 +30,8 @@ class AuthState {
   final String? takeoverCode;
   final String? device; // M05: "Chrome on Windows"
   final String? lastActive; // M05: ISO time the other device was last used
+  final String? reminderCode; // one-purpose code for "Remind me by email" (chapter not started)
+  final bool reminderSaved;
   final String? problem; // a short notice on the sign-in screen, for example when the link back was not understood
 }
 
@@ -112,7 +114,8 @@ class AuthController extends Notifier<AuthState> {
       case SignInStatus.conflict:
         state = const AuthState(AuthStatus.blocked, reason: BlockedReason.conflict);
       case SignInStatus.chapterNotStarted:
-        state = AuthState(AuthStatus.blocked, reason: BlockedReason.chapterNotStarted, chapter: q['chapter'], at: q['at']);
+        _verifier = verifier;
+        state = AuthState(AuthStatus.blocked, reason: BlockedReason.chapterNotStarted, chapter: q['chapter'], at: q['at'], reminderCode: q['code']);
       case SignInStatus.chapterExpired:
         state = AuthState(AuthStatus.blocked, reason: BlockedReason.chapterExpired, chapter: q['chapter'], at: q['at']);
       case SignInStatus.chapterSuspended:
@@ -131,6 +134,16 @@ class AuthController extends Notifier<AuthState> {
     await _store.write(granted.token);
     final r = await _api.me(granted.token);
     state = r.me != null ? AuthState(AuthStatus.signedIn, me: r.me, firstTime: firstTime) : const AuthState(AuthStatus.signedOut, problem: 'sign_in_failed');
+  }
+
+  /// Chapter-not-active card: "Remind me by email". The server emails the student once the chapter starts.
+  Future<void> remindMe() async {
+    final s = state;
+    if (s.reason != BlockedReason.chapterNotStarted || s.reminderSaved) return;
+    final token = s.reminderCode == null ? await _store.read() : null;
+    final ok = await _api.remindMe(code: s.reminderCode, verifier: s.reminderCode == null ? null : _verifier, token: token);
+    if (!ok) return;
+    state = AuthState(AuthStatus.blocked, reason: s.reason, chapter: s.chapter, at: s.at, reminderCode: s.reminderCode, reminderSaved: true);
   }
 
   /// M05 "Continue here": ends the other device and opens this one.

@@ -106,6 +106,7 @@ describe("bearerToken", () => {
 import { handleProviderCallback } from "@/server/identity/callback";
 import { mobileOutcome, outcomeQuery } from "@/server/mobile/outcome";
 import { decodeFlow, encodeFlow, validState } from "@/server/mobile/flow";
+import { POST as reminderPOST } from "@/app/api/mobile/chapter-reminder/route";
 import { GET as meGET } from "@/app/api/mobile/me/route";
 import { POST as tokenPOST } from "@/app/api/mobile/auth/token/route";
 import { POST as logoutPOST } from "@/app/api/mobile/auth/logout/route";
@@ -201,5 +202,43 @@ describe("sign-in flow cookie", () => {
     expect(decodeFlow("junk", now)).toBeNull();
     expect(validState("short")).toBe(false);
     expect(validState("has space has space!")).toBe(false);
+  });
+});
+
+describe("Remind me by email on the phone (DC-280)", () => {
+  const post = (body: unknown, auth?: string) => new Request("http://app.test/api/mobile/chapter-reminder", { method: "POST", headers: { "content-type": "application/json", ...(auth ? { authorization: `Bearer ${auth}` } : {}) }, body: JSON.stringify(body) });
+  async function waiting() {
+    await db.chapter.deleteMany({ where: { name: "Future College MOB" } });
+    const c = await db.chapter.create({ data: { name: "Future College MOB", seats: 5, startsOn: new Date("2099-01-01"), endsOn: new Date("2099-12-31") } });
+    const m = await db.member.create({ data: { name: "Meena Test", email: "meena@college.example.test", emailKey: "meena@college.example.test", status: "ACTIVE", chapterId: c.id } });
+    return m;
+  }
+
+  it("a chapter that has not started gets a one-purpose code; it saves the reminder once and can never open a session", async () => {
+    const m = await waiting();
+    const o = await mobileOutcome(await handleProviderCallback(google("meena@college.example.test"), undefined, {}), CHALLENGE);
+    expect(o.status).toBe("chapter_not_started");
+    expect(o.code).toBeTruthy();
+    expect(outcomeQuery(o)).not.toContain("example.test");
+    expect(await exchangeHandoff(o.code, VERIFIER, {})).toBeNull(); // not a session code
+    expect((await reminderPOST(post({ code: o.code, verifier: VERIFIER }))).status).toBe(200);
+    expect((await reminderPOST(post({ code: o.code, verifier: VERIFIER }))).status).toBe(200);
+    expect(await db.chapterStartReminder.count({ where: { memberId: m.id } })).toBe(1);
+  });
+
+  it("a session code cannot save a reminder, and a wrong verifier or empty body is refused", async () => {
+    const m = await waiting();
+    expect((await reminderPOST(post({ code: createHandoffCode(m.id, CHALLENGE), verifier: VERIFIER }))).status).toBe(400);
+    expect((await reminderPOST(post({ code: createHandoffCode(m.id, CHALLENGE, new Date(), "reminder"), verifier: "z".repeat(43) }))).status).toBe(400);
+    expect((await reminderPOST(post({}))).status).toBe(400);
+    expect(await db.chapterStartReminder.count()).toBe(0);
+  });
+
+  it("the phone's saved session can also ask, even while the chapter is blocked", async () => {
+    const m = await waiting();
+    const token = await createMemberSession(m.id, { ttlMs: MOBILE_SESSION_MS });
+    expect((await meGET(bearer(token))).status).toBe(401);
+    expect((await reminderPOST(post({}, token))).status).toBe(200);
+    expect(await db.chapterStartReminder.count({ where: { memberId: m.id } })).toBe(1);
   });
 });

@@ -87,7 +87,7 @@ class SignInScreen extends ConsumerWidget {
                   linkSpan('Help', () => open(OneLinks.contact), style: TextStyle(fontSize: 12, color: c.muted)),
                   const TextSpan(text: ' · '),
                   linkSpan('Privacy', () => open(OneLinks.privacy), style: TextStyle(fontSize: 12, color: c.muted)),
-                  const TextSpan(text: ' · Terms'), // no address yet (OQ-258)
+                  linkSpan('Terms', () => open(OneLinks.terms), style: TextStyle(fontSize: 12, color: c.muted)),
                 ]),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 12, color: c.muted),

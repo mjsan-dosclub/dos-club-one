@@ -38,11 +38,13 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Join through Open Source Friday ↗'));
     await t.tap(find.text('Privacy'));
+    await t.tap(find.text('Terms'));
     await t.tap(find.text('Help'));
-    expect(opened, [OneLinks.joinOsf, OneLinks.privacy, OneLinks.contact]);
+    expect(opened, [OneLinks.joinOsf, OneLinks.privacy, OneLinks.terms, OneLinks.contact]);
+    expect(OneLinks.terms.toString(), 'https://osf.descienceosclub.com/terms-of-service');
     expect(OneLinks.joinOsf.toString(), 'https://osf.descienceosclub.com');
     expect(OneLinks.privacy.toString(), 'https://osf.descienceosclub.com/privacy-policy');
-    expect(OneLinks.contact.toString(), 'mailto:mohan@touchmarkdes.com');
+    expect(OneLinks.contact.toString(), 'mailto:info@descienceosclub.com');
   });
 
   testWidgets('blocked card buttons open the OSF page and the contact address', (t) async {
@@ -54,5 +56,30 @@ void main() {
     await t.tap(find.text('Join on OSF'));
     await t.tap(find.text('Contact support'));
     expect(opened, [OneLinks.joinOsf, OneLinks.contact]);
+  });
+
+  testWidgets('Remind me by email sends the one-purpose code and the verifier, then the button is used up', (t) async {
+    phone(t);
+    final api = FakeApi();
+    await t.pumpWidget(ProviderScope(
+      overrides: [
+        apiProvider.overrideWithValue(api),
+        sessionStoreProvider.overrideWithValue(MemoryStore()),
+        browserProvider.overrideWithValue(FakeBrowser(() => {'status': 'chapter_not_started', 'code': 'rem-code', 'chapter': 'Future College', 'at': '2099-01-01'})),
+      ],
+      child: const OneApp(themeMode: ThemeMode.light),
+    ));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Continue with Google'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Remind me by email'));
+    await t.pumpAndSettle();
+    expect(api.reminded!['code'], 'rem-code');
+    expect(api.reminded!['verifier'], isNotNull);
+    expect(api.reminded!['token'], isNull);
+    api.reminded = null;
+    await t.tap(find.text('Remind me by email'));
+    await t.pumpAndSettle();
+    expect(api.reminded, isNull); // already saved: not sent twice
   });
 }

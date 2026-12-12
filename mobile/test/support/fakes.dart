@@ -24,6 +24,8 @@ class FakeApi implements OneApi {
   MeResult meResult = const MeResult.ok(Me(id: 'm1', name: 'Meena Test', email: 'meena@college.example.test'));
   String? exchangedVerifier;
   String? loggedOut;
+  Map<String, String?>? reminded;
+  bool remindOk = true;
 
   @override
   Uri startUrl({required String provider, required String challenge, required String state, String? invite}) {
@@ -43,6 +45,11 @@ class FakeApi implements OneApi {
   Future<MeResult> me(String token) async => meResult;
   @override
   Future<void> logout(String token) async => loggedOut = token;
+  @override
+  Future<bool> remindMe({String? code, String? verifier, String? token}) async {
+    reminded = {'code': code, 'verifier': verifier, 'token': token};
+    return remindOk;
+  }
 }
 
 /// Plays the server's last redirect: reads the app's own state out of the start URL and answers with [reply].

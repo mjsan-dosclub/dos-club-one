@@ -11,6 +11,9 @@ abstract class OneApi {
   Future<Granted?> exchange({required String code, required String verifier});
   Future<MeResult> me(String token);
   Future<void> logout(String token);
+
+  /// "Remind me by email" (DC-280): sends either the one-purpose code with its verifier, or the saved session token. True when the server accepted it.
+  Future<bool> remindMe({String? code, String? verifier, String? token});
 }
 
 class HttpOneApi implements OneApi {
@@ -74,6 +77,20 @@ class HttpOneApi implements OneApi {
       await _http.post(_u('/api/mobile/auth/logout'), headers: {'authorization': 'Bearer $token'});
     } on Exception {
       // The phone forgets the token either way; the server session ends by itself after 30 days.
+    }
+  }
+
+  @override
+  Future<bool> remindMe({String? code, String? verifier, String? token}) async {
+    try {
+      final r = await _http.post(
+        _u('/api/mobile/chapter-reminder'),
+        headers: {'content-type': 'application/json', if (token != null) 'authorization': 'Bearer $token'},
+        body: jsonEncode({'code': ?code, 'verifier': ?verifier}),
+      );
+      return r.statusCode == 200;
+    } catch (_) {
+      return false;
     }
   }
 }

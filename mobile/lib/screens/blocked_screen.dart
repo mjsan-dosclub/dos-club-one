@@ -39,7 +39,7 @@ class BlockedScreen extends ConsumerWidget {
                 Text(card.body, style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted)),
                 const SizedBox(height: 12),
                 for (final b in card.buttons) ...[
-                  OneButton(b, kind: b == card.buttons.first ? OneButtonKind.primary : OneButtonKind.secondary, onPressed: _action(b, controller, ref)), // "Remind me by email" and "View my passport" wait for their routes
+                  OneButton(b, kind: b == card.buttons.first ? OneButtonKind.primary : OneButtonKind.secondary, onPressed: _action(b, controller, ref)), // "View my passport" waits for the Passport screen (OQ-258); no confirmation wording on the board for "Remind me" (OQ-259)
                   const SizedBox(height: 8),
                 ],
                 OneButton('Back to sign in', onPressed: controller.backToSignIn),
@@ -57,6 +57,7 @@ class BlockedScreen extends ConsumerWidget {
     final open = ref.read(linkOpenerProvider);
     return switch (label) {
       'Sign in again' => controller.backToSignIn,
+      'Remind me by email' => ref.read(authProvider).reminderSaved ? null : controller.remindMe,
       'Join on OSF' => () => open(OneLinks.joinOsf),
       'Contact support' || 'Contact college admin' => () => open(OneLinks.contact),
       _ => null,

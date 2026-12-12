@@ -12,15 +12,17 @@ const VERIFIER_RE = /^[A-Za-z0-9._~-]{43,128}$/; // RFC 7636 section 4.1
 export const challengeOf = (verifier: string): string => createHash("sha256").update(verifier).digest("base64url");
 export const validChallenge = (c: unknown): c is string => typeof c === "string" && CHALLENGE_RE.test(c);
 
-export function createHandoffCode(memberId: string, challenge: string, now = new Date()): string {
-  return encrypt(JSON.stringify({ m: memberId, c: challenge, exp: now.getTime() + HANDOFF_MS }));
+/** [purpose] marks a code that may only be used for that one thing (for example "reminder"); a plain code can only be swapped for a session. */
+export function createHandoffCode(memberId: string, challenge: string, now = new Date(), purpose?: string): string {
+  return encrypt(JSON.stringify({ m: memberId, c: challenge, exp: now.getTime() + HANDOFF_MS, ...(purpose ? { p: purpose } : {}) }));
 }
 
 /** The member the code was made for, when the verifier matches the challenge and the code is still fresh; otherwise null. */
-export function redeemHandoffCode(code: string | null | undefined, verifier: string | null | undefined, now = new Date()): string | null {
+export function redeemHandoffCode(code: string | null | undefined, verifier: string | null | undefined, now = new Date(), purpose?: string): string | null {
   if (!code || code.length > 800 || !verifier || !VERIFIER_RE.test(verifier)) return null;
   try {
-    const p = JSON.parse(decrypt(code)) as { m?: unknown; c?: unknown; exp?: unknown };
+    const p = JSON.parse(decrypt(code)) as { m?: unknown; c?: unknown; exp?: unknown; p?: unknown };
+    if (p.p !== purpose) return null; // a reminder code never opens a session, and a session code never saves a reminder
     if (typeof p.m !== "string" || typeof p.c !== "string" || typeof p.exp !== "number" || p.exp <= now.getTime()) return null;
     const a = Buffer.from(challengeOf(verifier));
     const b = Buffer.from(p.c);
