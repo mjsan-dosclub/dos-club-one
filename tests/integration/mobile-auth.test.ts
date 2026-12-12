@@ -107,6 +107,7 @@ import { handleProviderCallback } from "@/server/identity/callback";
 import { mobileOutcome, outcomeQuery } from "@/server/mobile/outcome";
 import { decodeFlow, encodeFlow, validState } from "@/server/mobile/flow";
 import { POST as reminderPOST } from "@/app/api/mobile/chapter-reminder/route";
+import { GET as inviteGET } from "@/app/api/mobile/invite/route";
 import { GET as meGET } from "@/app/api/mobile/me/route";
 import { POST as tokenPOST } from "@/app/api/mobile/auth/token/route";
 import { POST as logoutPOST } from "@/app/api/mobile/auth/logout/route";
@@ -240,5 +241,31 @@ describe("Remind me by email on the phone (DC-280)", () => {
     expect((await meGET(bearer(token))).status).toBe(401);
     expect((await reminderPOST(post({}, token))).status).toBe(200);
     expect(await db.chapterStartReminder.count({ where: { memberId: m.id } })).toBe(1);
+  });
+});
+
+describe("seat invite preview for the app (M02, DC-283)", () => {
+  const get = (t?: string) => new Request(`http://app.test/api/mobile/invite${t === undefined ? "" : `?token=${t}`}`);
+  const sha = (v: string) => createHash("sha256").update(v).digest("hex");
+
+  it("a good link gives the college and the masked email, never the full address", async () => {
+    const m = await member("meena.r@gmail.com");
+    await db.invite.create({ data: { memberId: m.id, tokenHash: sha("tok-m02"), expiresAt: new Date(Date.now() + DAY) } });
+    const r = await inviteGET(get("tok-m02"));
+    expect(r.status).toBe(200);
+    const j = await r.json();
+    expect(j.maskedEmail).toBe("m*****r@gmail.com");
+    expect(JSON.stringify(j)).not.toContain("meena.r");
+  });
+
+  it("a used, old, unknown or missing link answers 404 with no details", async () => {
+    const m = await member("meena.r@gmail.com");
+    await db.invite.create({ data: { memberId: m.id, tokenHash: sha("used-m02"), expiresAt: new Date(Date.now() + DAY), usedAt: new Date() } });
+    await db.invite.create({ data: { memberId: m.id, tokenHash: sha("old-m02"), expiresAt: new Date(Date.now() - 1000) } });
+    for (const t of ["used-m02", "old-m02", "nope", undefined, "x".repeat(300)]) {
+      const r = await inviteGET(get(t));
+      expect(r.status, String(t)).toBe(404);
+      expect(await r.json()).toEqual({ reason: "invalid" });
+    }
   });
 });

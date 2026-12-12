@@ -12,4 +12,8 @@ Future<void> loadAppFonts() async {
 
   await load('Space Grotesk', ['SpaceGrotesk_400Regular.ttf', 'SpaceGrotesk_500Medium.ttf', 'SpaceGrotesk_600SemiBold.ttf', 'SpaceGrotesk_700Bold.ttf']);
   await load('JetBrains Mono', ['JetBrainsMono_400Regular.ttf', 'JetBrainsMono_500Medium.ttf']);
+
+  // The phone's icon font ships with Flutter (uses-material-design); tests need it loaded too or icons draw as boxes.
+  final icons = FontLoader('MaterialIcons')..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
+  await icons.load();
 }

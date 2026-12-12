@@ -108,7 +108,8 @@ class AuthController extends Notifier<AuthState> {
       case SignInStatus.notEnrolled:
         state = const AuthState(AuthStatus.blocked, reason: BlockedReason.notEnrolled);
       case SignInStatus.inviteMismatch:
-        state = const AuthState(AuthStatus.blocked, reason: BlockedReason.inviteMismatch);
+        // On the seat-invite screen (M02) the notice sits on that screen; otherwise it is the M04 card.
+        state = invite != null ? const AuthState(AuthStatus.signedOut, problem: 'invite_mismatch') : const AuthState(AuthStatus.blocked, reason: BlockedReason.inviteMismatch);
       case SignInStatus.deactivated:
         state = AuthState(AuthStatus.blocked, reason: BlockedReason.deactivated, at: q['at']);
       case SignInStatus.conflict:

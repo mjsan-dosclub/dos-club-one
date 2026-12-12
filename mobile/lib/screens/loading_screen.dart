@@ -11,23 +11,26 @@ class SplashScreen extends StatelessWidget {
     final c = OneColors.of(context);
     return Scaffold(
       body: SafeArea(
-        child: Column(children: [
-          Expanded(
-            child: Center(
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Image.asset('assets/brand/dos-club-mark.png', width: 132, height: 132, semanticLabel: 'DOS Club'),
-                const SizedBox(height: 22),
-                Text.rich(TextSpan(children: [
-                  const TextSpan(text: 'DOS Club '),
-                  TextSpan(text: 'One', style: TextStyle(color: c.green)),
-                ]), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600, letterSpacing: -0.56)),
-                const SizedBox(height: 6),
-                Text('Descience Open Source Club', style: TextStyle(fontSize: 14, color: c.muted)),
-              ]),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(children: [
+            Expanded(
+              child: Center(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Image.asset('assets/brand/dos-club-mark.png', width: 132, height: 132, semanticLabel: 'DOS Club'),
+                  const SizedBox(height: 18),
+                  Text.rich(TextSpan(children: [
+                    const TextSpan(text: 'DOS Club '),
+                    TextSpan(text: 'One', style: TextStyle(color: c.green)),
+                  ]), style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w600, letterSpacing: -0.75)),
+                  const SizedBox(height: 6),
+                  Text('Descience Open Source Club', style: TextStyle(fontSize: 14, color: c.muted)),
+                ]),
+              ),
             ),
-          ),
-          Padding(padding: const EdgeInsets.only(bottom: 24), child: Text('An initiative of Touchmark Descience Pvt Ltd', style: TextStyle(fontSize: 12, color: c.muted))),
-        ]),
+            Padding(padding: const EdgeInsets.only(bottom: 12), child: Text('An initiative of Touchmark Descience Pvt Ltd', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, height: 1.5, color: c.muted))),
+          ]),
+        ),
       ),
     );
   }

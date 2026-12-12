@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'icons.dart';
 import 'theme.dart';
 import 'tokens.dart';
 
@@ -72,15 +73,16 @@ class OneCard extends StatelessWidget {
 
 /// The blue information banner (Main "invite-only", M05).
 class InfoBanner extends StatelessWidget {
-  const InfoBanner({super.key, required this.title, required this.body, this.danger = false});
+  const InfoBanner({super.key, required this.title, required this.body, this.danger = false, this.warn = false});
   final String title, body;
   final bool danger;
+  final bool warn; // amber "!" banner (board M02 different account)
 
   @override
   Widget build(BuildContext context) {
     final c = OneColors.of(context);
-    final accent = danger ? c.red : c.blue;
-    final wash = danger ? c.redWash : c.blueWash;
+    final accent = danger ? c.red : (warn ? c.amber : c.blue);
+    final wash = danger ? c.redWash : (warn ? c.amberWash : c.blueWash);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(color: wash, border: Border.all(color: accent.withValues(alpha: 0.2)), borderRadius: BorderRadius.circular(14)),
@@ -89,8 +91,8 @@ class InfoBanner extends StatelessWidget {
           width: 22,
           height: 22,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: danger ? c.red : c.blue, shape: BoxShape.circle),
-          child: Text(danger ? '!' : 'i', style: TextStyle(color: Theme.of(context).brightness == Brightness.dark ? c.bg : const Color(0xFFFFFFFF), fontSize: 13, fontWeight: FontWeight.w700)),
+          decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+          child: Text(danger || warn ? '!' : 'i', style: TextStyle(color: Theme.of(context).brightness == Brightness.dark ? c.bg : const Color(0xFFFFFFFF), fontSize: 13, fontWeight: FontWeight.w700)),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -126,8 +128,9 @@ class BrandLogo extends StatelessWidget {
 }
 
 class ProviderButton extends StatelessWidget {
-  const ProviderButton({super.key, required this.provider, required this.onPressed});
+  const ProviderButton({super.key, required this.provider, required this.onPressed, this.emphasis = false});
   final String provider; // Google, Microsoft, GitHub
+  final bool emphasis; // green border, as on board M02
   final VoidCallback? onPressed;
 
   @override
@@ -141,7 +144,7 @@ class ProviderButton extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: c.card,
-        shape: StadiumBorder(side: BorderSide(color: c.border)),
+        shape: StadiumBorder(side: BorderSide(color: emphasis ? c.green : c.border)),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onPressed,
@@ -236,6 +239,49 @@ class OneSelect<T> extends StatelessWidget {
           Text('▾', style: TextStyle(fontFamily: monoFont, color: c.muted)),
         ]),
       ),
+    );
+  }
+}
+
+/// The 56 high top bar of the inner phone screens (boards M02, M06): white, bottom border, back arrow in a 44 box nudged 10 left, title 18/600.
+class OneTopBar extends StatelessWidget {
+  const OneTopBar({super.key, required this.title, required this.onBack});
+  final String title;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = OneColors.of(context);
+    return Container(
+      height: 56,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(color: c.card, border: Border(bottom: BorderSide(color: c.border))),
+      child: Row(children: [
+        SizedBox(
+          width: 34,
+          height: 44,
+          child: Transform.translate(
+            offset: const Offset(-10, 0),
+            child: OverflowBox(
+              maxWidth: 44,
+              alignment: Alignment.centerLeft,
+              child: Semantics(
+                button: true,
+                label: 'Back',
+                child: InkResponse(
+                  onTap: onBack,
+                  radius: 22,
+                  child: SizedBox(width: 44, height: 44, child: Center(child: OneIcon(OneIconShape.back, size: 22, color: c.ink))),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, letterSpacing: -0.18)),
+        const Spacer(),
+        const SizedBox(width: 34),
+      ]),
     );
   }
 }

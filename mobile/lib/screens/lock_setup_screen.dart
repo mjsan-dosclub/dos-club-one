@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../core/icons.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../lock/lock_controller.dart';
@@ -33,38 +32,7 @@ class _LockSetupScreenState extends ConsumerState<LockSetupScreen> {
     return Scaffold(
       body: SafeArea(
         child: Column(children: [
-          Container(
-            height: 56,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: BoxDecoration(color: c.card, border: Border(bottom: BorderSide(color: c.border))),
-            child: Row(children: [
-              // The board: a 44 box with margin-left -10 (so the arrow lines up with the page edge), then an 8 gap.
-              SizedBox(
-                width: 34,
-                height: 44,
-                child: Transform.translate(
-                  offset: const Offset(-10, 0),
-                  child: OverflowBox(
-                    maxWidth: 44,
-                    alignment: Alignment.centerLeft,
-                    child: Semantics(
-                      button: true,
-                      label: 'Back',
-                      child: InkResponse(
-                        onTap: controller.notNow,
-                        radius: 22,
-                        child: SizedBox(width: 44, height: 44, child: Center(child: OneIcon(OneIconShape.back, size: 22, color: c.ink))),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              const Text('App lock', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, letterSpacing: -0.18)),
-              const Spacer(),
-              const SizedBox(width: 34),
-            ]),
-          ),
+          OneTopBar(title: 'App lock', onBack: controller.notNow),
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(pagePadding),
@@ -80,7 +48,7 @@ class _LockSetupScreenState extends ConsumerState<LockSetupScreen> {
                       width: 96,
                       height: 96,
                       decoration: BoxDecoration(color: c.greenWash, shape: BoxShape.circle),
-                      child: Center(child: OneIcon(OneIconShape.fingerprint, size: 48, color: c.green)),
+                      child: Center(child: Icon(Icons.fingerprint, size: 48, color: c.green)),
                     ),
                   ),
                 ),

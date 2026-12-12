@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:one/app.dart' show splashDurationProvider;
 import 'package:one/lock/device_auth.dart';
 import 'package:one/lock/lock_controller.dart';
 import 'package:one/lock/lock_prefs.dart';
@@ -21,6 +22,16 @@ class MemoryStore implements SessionStore {
 }
 
 class FakeApi implements OneApi {
+  @override
+  String get host => 'one.example.test';
+  InvitePreview? preview = const InvitePreview(college: 'Sample College of Engineering', maskedEmail: 'm*****r@gmail.com');
+  String? previewAsked;
+  @override
+  Future<InvitePreview?> invitePreview(String token) async {
+    previewAsked = token;
+    return token == 'good-invite' ? preview : null;
+  }
+
   String? lastChallenge;
   String? lastProvider;
   String? lastInvite;
@@ -112,7 +123,8 @@ class FakeDeviceAuth implements DeviceAuth {
 }
 
 /// Lock settings and the phone check for widget tests. The default has been offered already, so tests reach Home.
-List<Override> lockOverrides({LockPrefs prefs = const LockPrefs(offered: true), FakeDeviceAuth? device, MemoryLockStore? store}) => [
+List<Override> lockOverrides({Duration splash = Duration.zero, LockPrefs prefs = const LockPrefs(offered: true), FakeDeviceAuth? device, MemoryLockStore? store}) => [
+      splashDurationProvider.overrideWithValue(splash),
       lockPrefsStoreProvider.overrideWithValue(store ?? MemoryLockStore(prefs)),
       deviceAuthProvider.overrideWithValue(device ?? FakeDeviceAuth()),
     ];

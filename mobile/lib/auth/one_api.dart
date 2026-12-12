@@ -7,6 +7,12 @@ import 'auth_models.dart';
 /// The `/api/mobile` routes (DC-265, DC-270). The server address comes from the build, never from code:
 /// `flutter run --dart-define=API_BASE=https://...`.
 abstract class OneApi {
+  /// The server's host name; an https invitation link is only accepted for this host.
+  String get host;
+
+  /// Board M02: null when the link is used, old or unknown.
+  Future<InvitePreview?> invitePreview(String token);
+
   Uri startUrl({required String provider, required String challenge, required String state, String? invite});
   Future<Granted?> exchange({required String code, required String verifier});
   Future<MeResult> me(String token);
@@ -20,6 +26,21 @@ class HttpOneApi implements OneApi {
   HttpOneApi({required this.base, http.Client? client}) : _http = client ?? http.Client();
   final Uri base;
   final http.Client _http;
+
+  @override
+  String get host => base.host;
+
+  @override
+  Future<InvitePreview?> invitePreview(String token) async {
+    try {
+      final r = await _http.get(_u('/api/mobile/invite', {'token': token}));
+      if (r.statusCode != 200) return null;
+      final j = jsonDecode(r.body) as Map<String, dynamic>;
+      return InvitePreview(college: j['college'] as String?, maskedEmail: j['maskedEmail'] as String);
+    } catch (_) {
+      return null;
+    }
+  }
 
   Uri _u(String path, [Map<String, String>? q]) => base.replace(path: path, queryParameters: q);
 

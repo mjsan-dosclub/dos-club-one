@@ -59,9 +59,9 @@ void main() {
     final switches = find.byType(OneSwitch);
     expect(switches, findsNWidgets(2));
     expect(t.getSize(find.descendant(of: switches.first, matching: find.byType(Container)).first), const Size(46, 28));
-    final circle = t.widget<Container>(find.ancestor(of: find.byWidgetPredicate((w) => w is OneIcon && w.shape == OneIconShape.fingerprint), matching: find.byType(Container)).first);
+    final circle = t.widget<Container>(find.ancestor(of: find.byIcon(Icons.fingerprint), matching: find.byType(Container)).first);
     expect((circle.decoration! as BoxDecoration).color, OneColors.light.greenWash);
-    expect(t.getSize(find.byWidgetPredicate((w) => w is OneIcon && w.shape == OneIconShape.fingerprint)), const Size(48, 48));
+    expect(t.getSize(find.byIcon(Icons.fingerprint)), const Size(48, 48));
     final bar = find.ancestor(of: find.text('App lock'), matching: find.byType(Container)).first;
     expect(t.getSize(bar).height, 56);
     final card = t.widget<Container>(find.descendant(of: find.byType(OneCard), matching: find.byType(Container)).first);

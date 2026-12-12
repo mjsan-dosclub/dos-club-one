@@ -57,3 +57,10 @@ class Granted {
   final String token;
   final DateTime expiresAt;
 }
+
+/// What board M02 shows for an invitation link: the college and the masked email (never the full address).
+class InvitePreview {
+  const InvitePreview({required this.college, required this.maskedEmail});
+  final String? college;
+  final String maskedEmail;
+}
