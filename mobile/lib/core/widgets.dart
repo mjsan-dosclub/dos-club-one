@@ -161,3 +161,17 @@ class ProviderButton extends StatelessWidget {
     );
   }
 }
+
+/// A tappable piece of text inside a sentence. A WidgetSpan does not inherit the sentence's style, so pass the full [style].
+InlineSpan linkSpan(String text, VoidCallback onTap, {TextStyle? style}) => WidgetSpan(
+      alignment: PlaceholderAlignment.baseline,
+      baseline: TextBaseline.alphabetic,
+      child: Semantics(
+        link: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Text(text, style: style),
+        ),
+      ),
+    );

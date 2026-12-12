@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../auth/auth_controller.dart';
 import '../core/format.dart';
+import '../core/links.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 
@@ -38,7 +39,7 @@ class BlockedScreen extends ConsumerWidget {
                 Text(card.body, style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted)),
                 const SizedBox(height: 12),
                 for (final b in card.buttons) ...[
-                  OneButton(b, kind: b == card.buttons.first ? OneButtonKind.primary : OneButtonKind.secondary, onPressed: b == 'Sign in again' ? controller.backToSignIn : null), // other actions wait for OQ-255
+                  OneButton(b, kind: b == card.buttons.first ? OneButtonKind.primary : OneButtonKind.secondary, onPressed: _action(b, controller, ref)), // "Remind me by email" and "View my passport" wait for their routes
                   const SizedBox(height: 8),
                 ],
                 OneButton('Back to sign in', onPressed: controller.backToSignIn),
@@ -50,6 +51,16 @@ class BlockedScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  VoidCallback? _action(String label, AuthController controller, WidgetRef ref) {
+    final open = ref.read(linkOpenerProvider);
+    return switch (label) {
+      'Sign in again' => controller.backToSignIn,
+      'Join on OSF' => () => open(OneLinks.joinOsf),
+      'Contact support' || 'Contact college admin' => () => open(OneLinks.contact),
+      _ => null,
+    };
   }
 
   _Card _replaced(AuthState s) => _Card(

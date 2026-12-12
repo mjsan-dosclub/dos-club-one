@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/auth_controller.dart';
+import '../core/links.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 
@@ -14,6 +15,7 @@ class SignInScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = OneColors.of(context);
     final auth = ref.watch(authProvider);
+    final open = ref.read(linkOpenerProvider);
     void go(String p) => ref.read(authProvider.notifier).signIn(p, invite: invite);
 
     Widget stat(String n, String l) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -72,13 +74,25 @@ class SignInScreen extends ConsumerWidget {
               child: Text.rich(
                 TextSpan(children: [
                   const TextSpan(text: 'Need access? '),
-                  TextSpan(text: 'Join through Open Source Friday ↗', style: TextStyle(color: c.blue, fontWeight: FontWeight.w500)), // TODO(QUESTION) OQ-255: link address
+                  linkSpan('Join through Open Source Friday ↗', () => open(OneLinks.joinOsf), style: TextStyle(fontSize: 14, color: c.blue, fontWeight: FontWeight.w500)),
                 ]),
                 style: TextStyle(fontSize: 14, color: c.muted),
               ),
             ),
             const SizedBox(height: pageGap),
-            Center(child: Text('© 2026 Descience Open Source Club · Help · Privacy · Terms', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: c.muted))),
+            Center(
+              child: Text.rich(
+                TextSpan(children: [
+                  const TextSpan(text: '© 2026 Descience Open Source Club · '),
+                  linkSpan('Help', () => open(OneLinks.contact), style: TextStyle(fontSize: 12, color: c.muted)),
+                  const TextSpan(text: ' · '),
+                  linkSpan('Privacy', () => open(OneLinks.privacy), style: TextStyle(fontSize: 12, color: c.muted)),
+                  const TextSpan(text: ' · Terms'), // no address yet (OQ-258)
+                ]),
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, color: c.muted),
+              ),
+            ),
           ]),
         ),
       ),
