@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
-# One command to get a test APK on a Mac with fvm. Run from anywhere: bash mobile/tool/build-apk.sh
+# One command to get a test APK on a Mac. Run from anywhere in the repo: bash mobile/tool/build-apk.sh
+# Installs Flutter 3.50.3 into ~/flutter-3.50.3 (own copy, your other Flutter is not touched).
 set -euo pipefail
+FL="$HOME/flutter-3.50.3"
+if [ ! -x "$FL/bin/flutter" ]; then
+  git clone --depth 1 --branch 3.50.3 https://github.com/flutter/flutter.git "$FL"
+fi
+export PATH="$FL/bin:$PATH"
 cd "$(dirname "$0")/.."
-fvm install 3.50.3
-fvm use 3.50.3 --force
-fvm flutter --version
-fvm flutter pub get
-fvm flutter analyze
-fvm flutter test
-fvm flutter build apk --debug
+flutter --version
+flutter pub get
+flutter analyze
+flutter test
+flutter build apk --debug
 echo
 echo "APK ready:"
 ls -lh build/app/outputs/flutter-apk/app-debug.apk
