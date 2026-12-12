@@ -366,3 +366,4 @@
 - 13 Dec 2026 DC-269 server: PKCE handoff code + phone session (30 days, renewed) in src/server/mobile, 9 tests [ran: mobile-auth, member-session-switch, student-sessions 37 passed]. Not yet: /api/mobile routes, Flutter app (OQ-246).
 - 13 Dec 2026 DC-270 /api/mobile start, return, token, logout, me + status words; 17 tests in mobile-auth [ran: 62 passed across 5 session/callback files; eslint, tsc (no errors in these files), guard clean]. Next: Flutter (blocked by OQ-246).
 - 13 Dec 2026 DC-271 App Links and shared limiter approved (build later). Flutter download still blocked by network policy (OQ-246): storage.googleapis.com, pub.dev, dl.google.com, maven.google.com return 403.
+- 13 Dec 2026 DC-272 to DC-274: Flutter 3.50.3 installed, mobile/ scaffolded, packages and fonts added, tokens (light/dark) and PKCE with 20 tests [ran: flutter test 20 passed, flutter analyze no issues]. OQ-252 light contrast question.
