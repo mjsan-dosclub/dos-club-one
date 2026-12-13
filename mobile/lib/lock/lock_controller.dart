@@ -107,6 +107,20 @@ class LockController extends Notifier<LockState> {
     }
   }
 
+  /// Settings (M32): switch the lock off. The choices stay saved for when it is switched on again.
+  Future<void> turnOff() async {
+    final next = state.prefs.copyWith(enabled: false);
+    await _store.write(next);
+    state = state.copyWith(prefs: next, locked: false, setupProblem: false);
+  }
+
+  /// Settings (M32): "Lock after".
+  Future<void> setDelay(LockDelay delay) async {
+    final next = state.prefs.copyWith(delay: delay);
+    await _store.write(next);
+    state = state.copyWith(prefs: next);
+  }
+
   /// M06 "Not now" (and the back arrow): remembered, so the offer does not return on every start.
   Future<void> notNow() async {
     final next = state.prefs.copyWith(offered: true);

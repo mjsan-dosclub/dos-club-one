@@ -9,10 +9,11 @@ import '../core/widgets.dart';
 import '../home/home_controller.dart';
 import 'loading_screen.dart';
 
-/// Board M31 (More). Rows whose screens are not built yet (Passport, Tips and hall of fame, Notifications, Billing, My profile, Settings) are drawn as on the board and do nothing yet (DC-289).
+/// Board M31 (More). Rows whose screens are not built yet (Passport, Tips and hall of fame, Notifications, Billing, My profile) are drawn as on the board and do nothing yet (DC-289).
 class MoreTab extends ConsumerWidget {
-  const MoreTab({super.key, required this.onCertificates});
+  const MoreTab({super.key, required this.onCertificates, required this.onSettings});
   final VoidCallback onCertificates;
+  final VoidCallback onSettings;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -91,7 +92,7 @@ class MoreTab extends ConsumerWidget {
               ]),
               const SizedBox(height: pageGap),
               group([
-                row(OneIconShape.gear, 'Settings', sub: 'App lock, alerts, storage'),
+                row(OneIconShape.gear, 'Settings', sub: 'App lock, alerts, storage', onTap: onSettings),
                 row(OneIconShape.signOut, 'Sign out', chevron: false, last: true, onTap: () => ref.read(authProvider.notifier).signOut()),
               ]),
               const SizedBox(height: pageGap),
