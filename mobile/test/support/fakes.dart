@@ -12,6 +12,7 @@ import 'package:one/auth/one_api.dart';
 import 'package:one/certificates/certificates_models.dart';
 import 'package:one/events/events_models.dart';
 import 'package:one/home/home_models.dart';
+import 'package:one/profile/profile_models.dart';
 import 'package:one/auth/session_store.dart';
 
 class MemoryStore implements SessionStore {
@@ -89,6 +90,23 @@ class FakeApi implements OneApi {
   Future<CertificatesData> certificates(String token) async {
     if (certificatesError != null) throw certificatesError!;
     return certData;
+  }
+
+  /// What My profile shows (board M30); [profileError] fails the load; [saveResult] is the server's answer to Save changes; [saved] lists what was sent.
+  ProfileData profileData = const ProfileData(name: 'Meena Ramesh', email: 'meena.r@example.test', mobile: '9000000001', college: 'Sample College of Engineering', yearOfStudy: '2nd year', passOutYear: 2030, degree: 'B.E.', department: 'Computer Science and Engineering', linkedinUrl: 'https://linkedin.com/in/example', githubUrl: 'https://github.com/example', whatsappOptIn: false);
+  Object? profileError;
+  ProfileSaveResult saveResult = const ProfileSaveResult(ok: true);
+  final List<ProfileEdit> saved = [];
+  @override
+  Future<ProfileData> profile(String token) async {
+    if (profileError != null) throw profileError!;
+    return profileData;
+  }
+
+  @override
+  Future<ProfileSaveResult> saveProfile(String token, ProfileEdit edit) async {
+    saved.add(edit);
+    return saveResult;
   }
 
   @override

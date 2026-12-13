@@ -13,6 +13,7 @@ import 'event_detail_screen.dart';
 import 'events_screen.dart';
 import 'loading_screen.dart';
 import 'more_screen.dart';
+import 'profile_screen.dart';
 import 'settings_screen.dart';
 
 /// Signed-in shell: the screen of the chosen tab and the bottom bar (board M08 and the bars on the other main boards).
@@ -34,6 +35,7 @@ const _tabs = [
 class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObserver {
   int _tab = 0;
   bool _certs = false; // board M11 is open (the bar shows More, as on the board); Back returns to [_certsFrom]
+  bool _profile = false; // board M30 is open (from More)
   bool _settings = false; // board M32 is open (opened from More; the bar shows More)
   int _certsFrom = 0;
   int? _eventId; // the open session on the Events tab (board M10); the bottom bar stays
@@ -62,7 +64,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
       });
 
   void _back() => setState(() {
-        if (_settings) {
+        if (_profile) {
+          _profile = false;
+        } else if (_settings) {
           _settings = false;
         } else if (_certs) {
           _certs = false;
@@ -75,9 +79,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
   @override
   Widget build(BuildContext context) {
     final c = OneColors.of(context);
-    final shown = _certs || _settings ? _tabs.length - 1 : _tab; // M11 shows More selected
+    final shown = _certs || _settings || _profile ? _tabs.length - 1 : _tab; // M11 shows More selected
     return PopScope(
-      canPop: _eventId == null && !_certs && !_settings,
+      canPop: _eventId == null && !_certs && !_settings && !_profile,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
@@ -86,14 +90,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
         bottom: false,
         child: Column(children: [
           Expanded(
-            child: _settings
+            child: _profile
+                ? ProfileScreen(onBack: _back)
+                : _settings
                 ? SettingsScreen(onBack: _back)
                 : _certs
                 ? CertificatesScreen(onBack: _back)
                 : switch (_tab) {
                     0 => _HomeTab(onCertificates: _openCerts),
                     1 => _eventId == null ? EventsTab(onOpen: (id) => setState(() => _eventId = id)) : EventDetailScreen(id: _eventId!, onBack: _back, onCertificates: _openCerts),
-                    4 => MoreTab(onCertificates: _openCerts, onSettings: () => setState(() => _settings = true)),
+                    4 => MoreTab(onCertificates: _openCerts, onSettings: () => setState(() => _settings = true), onProfile: () => setState(() => _profile = true)),
                     _ => _SoonTab(_tabs[_tab].$1),
                   },
           ),
@@ -115,6 +121,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                           _eventId = null;
                           _certs = false;
                           _settings = false;
+                          _profile = false;
                         }),
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(minHeight: 44),

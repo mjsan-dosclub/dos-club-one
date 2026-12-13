@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import '../certificates/certificates_models.dart';
 import '../events/events_models.dart';
 import '../home/home_models.dart';
+import '../profile/profile_models.dart';
 import 'auth_models.dart';
 
 /// The `/api/mobile` routes (DC-265, DC-270). The server address comes from the build, never from code:
@@ -35,6 +36,10 @@ abstract class OneApi {
 
   /// Board M11. Same failures as [home].
   Future<CertificatesData> certificates(String token);
+
+  /// Board M30 and Save changes (DC-293). Same failures as [home]; saving answers [ProfileSaveResult].
+  Future<ProfileData> profile(String token);
+  Future<ProfileSaveResult> saveProfile(String token, ProfileEdit edit);
 
   /// A five-minute address that downloads one of the student's own certificates (kind is pdf or png); null when the server refused.
   Future<Uri?> certificateLink(String token, String id, String kind);
@@ -202,6 +207,31 @@ class HttpOneApi implements OneApi {
       return Uri.parse((jsonDecode(r.body) as Map<String, dynamic>)['url'] as String);
     } on Object {
       return null;
+    }
+  }
+
+  @override
+  Future<ProfileData> profile(String token) async {
+    final body = await _getJson('/api/mobile/profile', token);
+    try {
+      return ProfileData.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<ProfileSaveResult> saveProfile(String token, ProfileEdit edit) async {
+    try {
+      final r = await _http.put(_u('/api/mobile/profile'), headers: {'authorization': 'Bearer $token', 'content-type': 'application/json'}, body: jsonEncode(edit.toJson()));
+      if (r.statusCode == 200) return const ProfileSaveResult(ok: true);
+      if (r.statusCode == 400) {
+        final f = (jsonDecode(r.body) as Map<String, dynamic>)['fields'];
+        return ProfileSaveResult(ok: false, fields: {if (f is Map<String, dynamic>) for (final e in f.entries) e.key: '${e.value}'});
+      }
+      return const ProfileSaveResult(ok: false, unreachable: true);
+    } on Object {
+      return const ProfileSaveResult(ok: false, unreachable: true);
     }
   }
 
