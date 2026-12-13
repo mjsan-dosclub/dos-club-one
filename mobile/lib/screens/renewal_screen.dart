@@ -29,7 +29,7 @@ class RenewalScreen extends ConsumerWidget {
     final d = data.value;
     final Widget body;
     if (d == null) {
-      body = data.hasError ? LoadingScreen(offline: true, onRetry: ref.read(renewalProvider.notifier).refresh) : const LoadingScreen();
+      body = data.hasError ? _LoadError(onRetry: ref.read(renewalProvider.notifier).refresh) : const LoadingScreen();
     } else {
       body = _Body(d, onHome: onHome);
     }
@@ -37,6 +37,28 @@ class RenewalScreen extends ConsumerWidget {
       OneTopBar(title: 'Renew', onBack: onBack, trailing: const OneBell()),
       Expanded(child: body),
     ]);
+  }
+}
+
+/// Board M27 "Could not load": the card shown inside the Renew page when the renewal cannot be loaded.
+class _LoadError extends StatelessWidget {
+  const _LoadError({required this.onRetry});
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = OneColors.of(context);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(pagePadding),
+      child: OneCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const MonoLabel('Could not load'),
+          Padding(padding: const EdgeInsets.only(top: 6), child: Text('We could not load your renewal', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: c.red))),
+          Padding(padding: const EdgeInsets.only(top: 2), child: Text('Check your connection and try again.', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))),
+          Padding(padding: const EdgeInsets.only(top: 12), child: OneButton('Try again', kind: OneButtonKind.primary, onPressed: onRetry)),
+        ]),
+      ),
+    );
   }
 }
 
