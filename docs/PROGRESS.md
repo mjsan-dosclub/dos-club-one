@@ -410,3 +410,4 @@
 - 13 Dec 2026 OQ-330 to OQ-332 closed as DC-307 (website note kept for the years-only case; four extra fields kept; wording accepted).
 - 13 Dec 2026 Code of Conduct and Request your data in the More footer now open the OSF pages (DC-308, closes OQ-258 and OQ-275). Owner answers recorded as DC-308, renewal rules found in docs as DC-309.
 - 13 Dec 2026 OQ-124 and OQ-171 answered (DC-310); grace count stays as built. Not checked: that a passed-out college member can pay online today (OQ-124).
+- 13 Dec 2026 OQ-301 closed (DC-311). Release APK builds (flutter build apk --release, 224 s, 54.5 MB, debug-signed); Gradle hosts are reachable now. Live server has no /api/mobile routes yet (404 on 13 Dec 2026).
