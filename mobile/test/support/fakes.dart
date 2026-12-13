@@ -1,0 +1,592 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:one/app.dart' show splashDurationProvider;
+import 'package:one/lock/device_auth.dart';
+import 'package:one/lock/lock_controller.dart';
+import 'package:one/lock/lock_prefs.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:one/auth/auth_controller.dart';
+import 'package:one/auth/auth_models.dart';
+import 'package:one/auth/browser_sign_in.dart';
+import 'package:one/auth/one_api.dart';
+import 'package:one/billing/billing_models.dart';
+import 'package:one/community/community_models.dart';
+import 'package:one/notifications/notifications_models.dart';
+import 'package:one/passport/passport_models.dart';
+import 'package:one/renewal/id_card_picker.dart';
+import 'package:one/renewal/renewal_models.dart';
+import 'package:one/hackathons/hackathons_models.dart';
+import 'package:one/hackathons/zing_models.dart';
+import 'package:one/skills/skills_models.dart';
+import 'package:one/certificates/certificates_models.dart';
+import 'package:one/events/events_models.dart';
+import 'package:one/home/home_models.dart';
+import 'package:one/profile/profile_models.dart';
+import 'package:one/registration/registration_models.dart';
+import 'package:one/auth/session_store.dart';
+
+class MemoryStore implements SessionStore {
+  String? token;
+  @override
+  Future<String?> read() async => token;
+  @override
+  Future<void> write(String t) async => token = t;
+  @override
+  Future<void> clear() async => token = null;
+}
+
+class FakeApi implements OneApi {
+  /// What Home shows; set [homeError] to make the call fail.
+  HomeData homeData = HomeData(
+    name: 'Meena Test',
+    chapter: const HomeChapter(name: 'Sample College of Engineering', validUntil: '2027-11-14', week: 18, graceDaysLeft: null),
+    next: const NextSession(id: 21, episode: 21, title: 'Your First Open Source Contribution', startsAt: '2026-12-04T13:30:00.000Z', mode: 'Online', registered: true, canRegister: false, join: JoinState.before, joinOpensAt: '2026-12-04T13:15:00.000Z', joinUrl: null),
+    certificatesReady: 2,
+    recent: const [RecentSession(id: 20, episode: 20, date: '2026-11-27', status: 'present'), RecentSession(id: 19, episode: 19, date: '2026-11-20', status: 'partial'), RecentSession(id: 18, episode: 18, date: '2026-11-13', status: 'pending')],
+  );
+  Object? homeError;
+  int homeCalls = 0;
+  @override
+  Future<HomeData> home(String token) async {
+    homeCalls++;
+    if (homeError != null) throw homeError!;
+    return homeData;
+  }
+
+  /// What Events shows (board M09) and the detail by id (board M10); [eventsError] makes the list call fail.
+  List<EventRow> eventRows = const [
+    EventRow(id: 21, episode: 21, title: 'Your First Open Source Contribution', date: '2026-12-04', upcoming: true, registered: true, canRegister: false, status: 'registered', minutes: 0, certificate: 'dash'),
+    EventRow(id: 20, episode: 20, title: 'Reading real code', date: '2026-11-27', upcoming: false, registered: true, canRegister: false, status: 'present', minutes: 52, certificate: 'download'),
+    EventRow(id: 19, episode: 19, title: 'Testing basics', date: '2026-11-20', upcoming: false, registered: true, canRegister: false, status: 'partial', minutes: 22, certificate: 'needs_40'),
+    EventRow(id: 18, episode: 18, title: 'Git workflows', date: '2026-11-13', upcoming: false, registered: true, canRegister: false, status: 'not_synced', minutes: 0, certificate: 'waiting'),
+    EventRow(id: 17, episode: 17, title: 'Career paths', date: '2026-11-06', upcoming: false, registered: true, canRegister: false, status: 'present', minutes: 34, certificate: 'none_under_40'),
+  ];
+  Map<int, EventDetail?> eventDetails = {};
+  Object? eventsError;
+  int eventsCalls = 0;
+  List<int> registeredEvents = [];
+  bool registerOk = true;
+  @override
+  Future<List<EventRow>> events(String token) async {
+    eventsCalls++;
+    if (eventsError != null) throw eventsError!;
+    return eventRows;
+  }
+
+  @override
+  Future<EventDetail?> eventDetail(String token, int id) async => eventDetails[id];
+
+  @override
+  Future<bool> registerEvent(String token, int id) async {
+    registeredEvents.add(id);
+    return registerOk;
+  }
+
+  /// What Certificates shows (board M11); [certificatesError] makes the call fail; [linkFor] is the download address the server hands out (null = refused).
+  CertificatesData certData = const CertificatesData(
+    nameConfirmed: true,
+    confirmNameUrl: 'https://one.example.test/certificates',
+    linkedinHelpUrl: 'https://www.linkedin.com/help/linkedin/answer/a567169',
+    certificates: [
+      CertificateItem(id: 'OSF-AAAA-BBBB-2220', title: 'EP 20 – Open Source Friday Participation Certificate', sessionDate: '2026-11-27', issuedAt: '2026-11-28T08:00:00.000Z', revoked: false, linkedin: [LinkedInRow(label: 'Name', value: 'EP 20 – Open Source Friday Participation Certificate'), LinkedInRow(label: 'Credential ID', value: 'OSF-AAAA-BBBB-2220')]),
+      CertificateItem(id: 'OSF-AAAA-BBBB-2216', title: 'EP 16 – Open Source Friday Participation Certificate', sessionDate: '2026-10-30', issuedAt: '2026-10-31T08:00:00.000Z', revoked: true, linkedin: []),
+    ],
+    pending: [PendingCertificate(episode: 21, title: 'EP 21 – Open Source Friday Participation Certificate', date: '2026-12-04')],
+  );
+  Object? certificatesError;
+  Uri? linkFor = Uri.parse('https://one.example.test/api/mobile/certificate-file?id=x');
+  List<String> linkAsked = [];
+  @override
+  Future<CertificatesData> certificates(String token) async {
+    if (certificatesError != null) throw certificatesError!;
+    return certData;
+  }
+
+  /// What Billing shows (board M29); null = no Billing; [billingError] fails the load; [receiptFor] is the receipt address (null = refused).
+  BillingData? billingData = const BillingData(
+    status: 'active',
+    start: '2026-12-15',
+    lastDay: '2027-12-14',
+    due: '2027-12-15',
+    state: 'renew',
+    renewedUntil: null,
+    price: 1000,
+    priceOn: null,
+    gatewayPercent: 3,
+    idCardApprovedOn: '2026-12-02',
+    open: true,
+    opensOn: '2027-11-15',
+    renewUrl: 'https://one.example.test/renew',
+    history: [
+      BillingPayment(id: 'p1', on: '2026-12-15', price: 1000, status: 'PAID', kind: 'joining', receipt: true),
+      BillingPayment(id: 'p2', on: '2027-12-03', price: 1000, status: 'CONFIRMING', kind: 'renewal', receipt: false),
+      BillingPayment(id: 'p3', on: '2027-12-01', price: 1000, status: 'NOT_PAID', kind: 'renewal', receipt: false),
+    ],
+  );
+  Object? billingError;
+  Uri? receiptFor = Uri.parse('https://one.example.test/api/mobile/receipt-file?id=x');
+  List<String> receiptAsked = [];
+  @override
+  Future<BillingData?> billing(String token) async {
+    if (billingError != null) throw billingError!;
+    return billingData;
+  }
+
+  @override
+  Future<Uri?> receiptLink(String token, String paymentId) async {
+    receiptAsked.add(paymentId);
+    return receiptFor;
+  }
+
+  /// What Hackathons shows (boards M18, M20, M24); [hackError] fails the list, [hackDetailError] the detail; a null [hackDetailData] is "not listed".
+  HackathonsData hackData = const HackathonsData(
+    webUrl: 'https://one.example.test/zing',
+    interests: ['Education', 'AI and ML', 'Open source', 'Beginner-friendly'],
+    picks: [
+      HackCard(id: 'h1', title: 'Sample Hackathon One', organizer: 'Sample Organizer', format: 'ONLINE', formatLabel: 'Online', regStatus: 'OPEN', regLabel: 'Open', startsOn: '2027-01-12', endsOn: '2027-01-14', regDeadline: '2027-01-08', beginner: true, saved: false, reasons: ['Built around education, your top interest', 'Python and web skills are what the track asks for']),
+      HackCard(id: 'h2', title: 'Sample Hackathon Two', organizer: 'Sample Organizer', format: 'IN_PERSON', formatLabel: 'In person', regStatus: 'UPCOMING', regLabel: 'Upcoming', startsOn: '2027-02-08', endsOn: '2027-02-09', city: 'Chennai', beginner: false, saved: true, reasons: ['Open source track you can join as a first-timer']),
+    ],
+  );
+  Object? hackError;
+  HackDetail? hackDetailData = const HackDetail(
+    webUrl: 'https://one.example.test/zing',
+    card: HackCard(id: 'h1', title: 'Sample Hackathon One', organizer: 'Sample Organizer', format: 'ONLINE', formatLabel: 'Online', regStatus: 'OPEN', regLabel: 'Open', startsOn: '2027-01-12', endsOn: '2027-01-14', regDeadline: '2027-01-08', beginner: true, saved: false, reasons: ['Built around education, your top interest', 'Online, so no travel needed']),
+    officialUrl: 'https://organizer.example.test/one',
+    place: 'Online',
+    prize: 'INR 50,000 cash prizes',
+    description: 'Build something for learners.',
+    rewards: [HackReward(label: 'First prize', details: 'INR 25,000')],
+    ended: false,
+  );
+  Object? hackDetailError;
+  /// What Hackathons shows beside Aha picks (boards M19, M21, M22, M23); each has its own error field.
+  TeamData teamData = const TeamData(
+    webUrl: 'https://one.example.test/zing',
+    event: TeamEvent(id: 'h1', title: 'Sample Hackathon One', startsOn: '2027-01-12', endsOn: '2027-01-14', online: true),
+    others: [(id: 'h2', title: 'Sample Hackathon Two')],
+    off: false,
+    total: 7,
+    picks: [
+      TeamPick(label: 'Member A1', matched: 3, needed: 4, canTake: ['Backend', 'Python'], skills: ['Python', 'SQL'], hackathonCount: 2, hackathonLast: 'Sep 2026', clubSessions: 0, sharedInterests: ['Education']),
+      TeamPick(label: 'Member B7', matched: 2, needed: 4, canTake: ['UI/UX'], skills: ['Figma'], hackathonCount: 1, hackathonLast: 'Oct 2026', clubSessions: 9, sharedInterests: []),
+    ],
+  );
+  Object? teamError;
+  String? teamAsked;
+  ConnectData connectData = const ConnectData(
+    webUrl: 'https://one.example.test/zing',
+    openRequests: 3,
+    perDay: 5,
+    expiryDays: 7,
+    limitReached: false,
+    openCount: 1,
+    sent: [SentRequest(id: 's1', label: 'Member B7', hackathon: 'Sample Hackathon One', pending: true)],
+    received: [ReceivedRequest(id: 'r1', hackathon: 'Sample Hackathon One', role: 'Frontend and presenting', brings: 'React, Figma', took: '1 hackathon, Sep 2026')],
+    connected: [Connection(id: 'c1', name: 'Aarav K.', college: 'Sample College of Technology', linkedin: 'https://linkedin.com/in/aarav', github: 'https://github.com/aarav', discord: 'aarav_k', hackathon: 'Sample Hackathon One')],
+  );
+  Object? connectError;
+  SavedData savedData = const SavedData(
+    webUrl: 'https://one.example.test/zing',
+    saved: [
+      SavedHack(id: 'h1', title: 'Sample Hackathon One', formatLabel: 'Online', regStatus: 'OPEN', regLabel: 'Open', startsOn: '2027-01-12', ended: false),
+      SavedHack(id: 'h4', title: 'Sample Hackathon Four', formatLabel: 'Online', regStatus: 'CLOSED', regLabel: 'Ended', startsOn: '2026-01-12', ended: true),
+    ],
+    interests: [
+      InterestGroup(label: 'Themes', items: [InterestChip(id: 'i1', name: 'Social good', on: true), InterestChip(id: 'i2', name: 'Health', on: false)]),
+      InterestGroup(label: 'Tech', items: [InterestChip(id: 'i3', name: 'AI and ML', on: true)]),
+    ],
+    alerts: {'alertNewMatch': true, 'alertDeadline': true, 'alertRequests': true, 'alertWeekly': false, 'quietHours': true, 'dailyCap': true},
+  );
+  Object? savedError;
+  ZingProfileData zingData = const ZingProfileData(
+    webUrl: 'https://one.example.test/zing',
+    interests: [
+      InterestGroup(label: 'Themes', items: [InterestChip(id: 'i1', name: 'Social good', on: true), InterestChip(id: 'i2', name: 'Health', on: false)]),
+      InterestGroup(label: 'How you like to take part', items: [InterestChip(id: 'i9', name: 'Beginner-friendly', on: true)]),
+    ],
+    skills: 'React, research, prototyping',
+    tech: 'TypeScript, Python, Figma',
+    rolesHave: 'Backend, UI/UX, presenter',
+    rolesLearn: 'User research',
+    contribution: 'I can build the interface.',
+    city: 'Chennai',
+    travel: 'NEAR',
+    travelOptions: [(key: 'REMOTE', label: 'Remote only'), (key: 'NEAR', label: 'Near my city'), (key: 'ANYWHERE', label: 'Anywhere in India')],
+    linkedin: '',
+    github: '',
+    discord: '',
+    useAnswers: false,
+    showCard: false,
+  );
+  Object? zingError;
+
+  @override
+  Future<TeamData> team(String token, String? hackathonId) async {
+    teamAsked = hackathonId;
+    if (teamError != null) throw teamError!;
+    return teamData;
+  }
+
+  @override
+  Future<ConnectData> connect(String token) async {
+    if (connectError != null) throw connectError!;
+    return connectData;
+  }
+
+  @override
+  Future<SavedData> savedHacks(String token) async {
+    if (savedError != null) throw savedError!;
+    return savedData;
+  }
+
+  @override
+  Future<ZingProfileData> zingProfile(String token) async {
+    if (zingError != null) throw zingError!;
+    return zingData;
+  }
+
+  @override
+  Future<HackathonsData> hackathons(String token) async {
+    if (hackError != null) throw hackError!;
+    return hackData;
+  }
+
+  @override
+  Future<HackDetail?> hackathon(String token, String id) async {
+    if (hackDetailError != null) throw hackDetailError!;
+    return hackDetailData;
+  }
+
+  /// What Skills shows (boards M14 to M17); null = not open to this account; [skillsError] fails the load.
+  SkillsData? skillsData = const SkillsData(
+    webUrl: 'https://one.example.test/student',
+    newRoles: 3,
+    suggested: [Suggestion(title: 'SQL', body: 'Your project "Sales dashboard" maps to this skill'), Suggestion(title: 'Git and GitHub', body: 'You attended EP 20 Reading real code')],
+    target: SkillTarget(name: 'Data Analyst', percent: 62, met: 7, total: 12, gaps: 5),
+    mySkills: [SkillLine(name: 'Python', level: 'Intermediate'), SkillLine(name: 'Excel', level: 'Beginner'), SkillLine(name: 'SQL', level: null)],
+    completeness: 70,
+    sections: [
+      ProfileRow(id: 'personal', title: 'Personal details', sub: 'Name, contact, location', percent: 100, count: null, verb: 'Edit'),
+      ProfileRow(id: 'skills', title: 'Skills', sub: 'Skills and levels from the ontology', percent: 100, count: 9, verb: 'Edit'),
+      ProfileRow(id: 'projects', title: 'Projects', sub: 'What you built', percent: 100, count: 2, verb: 'Add project'),
+      ProfileRow(id: 'certifications', title: 'Certifications', sub: 'Courses and credentials', percent: 0, count: 0, verb: 'Add'),
+      ProfileRow(id: 'resume', title: 'Resume', sub: 'Upload or build a resume', percent: 0, count: null, verb: 'Upload'),
+    ],
+    gaps: [GapLine(name: 'SQL', needed: 'Intermediate', you: null), GapLine(name: 'Excel', needed: 'Advanced', you: 'Beginner')],
+    roadmap: [RoadStep(text: 'Learn spreadsheets', done: true), RoadStep(text: 'Learn SQL basics', done: false)],
+    sessions: [PlanSession(id: 24, episode: 24, title: 'Data in the open'), PlanSession(id: 26, episode: 26, title: 'SQL for everyone')],
+    internships: [
+      InternshipItem(title: 'Data Analyst Intern', company: 'Sample Company', mentor: 'Sample Mentor', week: 6, weeks: 12, startDate: '2026-11-06', reports: [
+        WeekReport(weekNo: 6, state: 'upcoming', due: '2026-12-11', feedback: null),
+        WeekReport(weekNo: 5, state: 'submitted', due: '2026-12-04', feedback: null),
+        WeekReport(weekNo: 4, state: 'accepted', due: '2026-11-27', feedback: 'Good work'),
+      ]),
+    ],
+  );
+  Object? skillsError;
+  @override
+  Future<SkillsData?> skills(String token) async {
+    if (skillsError != null) throw skillsError!;
+    return skillsData;
+  }
+
+  /// What Notifications shows (board M13); none by default so other screens draw no badge.
+  NotesData notesData = const NotesData(count: 0, items: []);
+  Object? notesError;
+  bool notesClearOk = true;
+  int notesCleared = 0;
+  @override
+  Future<NotesData> notifications(String token) async {
+    if (notesError != null) throw notesError!;
+    return notesData;
+  }
+
+  @override
+  Future<bool> clearNotifications(String token) async {
+    if (notesClearOk) notesCleared++;
+    return notesClearOk;
+  }
+
+  /// What Renew shows (boards M26 to M28); null = no renewal of their own; [renewalError] fails the load.
+  RenewalData? renewalData = const RenewalData(
+    state: 'renew',
+    joinedOn: '2026-12-15',
+    due: '2027-12-15',
+    newLastDay: '2028-12-14',
+    termKind: 'active',
+    daysLeft: 30,
+    renewedUntil: null,
+    passOutYear: 2030,
+    yearOfStudy: '2nd year',
+    yearOptions: ['2nd year', '3rd year', '4th year', 'Passed out'],
+    claim: null,
+    quote: RenewalQuote(tier: 'STUDYING', price: 1000, gatewayPercent: 3),
+    canPay: true,
+  );
+  Object? renewalError;
+  /// When set, the renewal load waits for it (to look at the loading state).
+  Completer<void>? renewalHold;
+  RenewalActionResult cardResult = const RenewalActionResult(ok: true);
+  List<String> cardsSent = [];
+  int claimsWithdrawn = 0;
+  PayStart payStart = PayStart(id: 'r1', url: Uri.parse('https://pay.example.test/renew?ref=r1'));
+  List<String> paidYears = [];
+  List<PaymentStatus?> paymentStatuses = [const PaymentStatus(status: 'PAID', renewedUntil: '2028-12-14', termStart: '2027-12-15')];
+  @override
+  Future<RenewalData?> renewal(String token) async {
+    if (renewalHold != null) await renewalHold!.future;
+    if (renewalError != null) throw renewalError!;
+    return renewalData;
+  }
+
+  @override
+  Future<RenewalActionResult> sendIdCard(String token, {required String degreeLevel, required String fileName, required List<int> bytes}) async {
+    cardsSent.add('$degreeLevel|$fileName|${bytes.length}');
+    return cardResult;
+  }
+
+  @override
+  Future<RenewalActionResult> withdrawIdCard(String token) async {
+    claimsWithdrawn++;
+    return const RenewalActionResult(ok: true);
+  }
+
+  @override
+  Future<PayStart> startPayment(String token, String yearOfStudy) async {
+    paidYears.add(yearOfStudy);
+    return payStart;
+  }
+
+  @override
+  Future<PaymentStatus?> paymentStatus(String token, String id) async => paymentStatuses.isEmpty ? null : (paymentStatuses.length > 1 ? paymentStatuses.removeAt(0) : paymentStatuses.first);
+
+  /// What Tips and hall of fame shows (board M12); [communityError] fails the load.
+  CommunityData communityData = const CommunityData(
+    tips: [
+      CommunityTip(text: 'Read the tests before you read the code. They tell you what the author promised.', episode: 20),
+      CommunityTip(text: 'Make your first pull request a documentation fix.', episode: 21),
+      CommunityTip(text: 'Small commits are easier to review and easier to revert.', episode: 19),
+    ],
+    hallEpisode: 20,
+    awards: [
+      CommunityAward(label: 'First to register', name: 'Student A', college: 'Sample College'),
+      CommunityAward(label: 'Stayed the longest', name: 'Student B', college: 'Sample College'),
+      CommunityAward(label: 'Interacted the most', name: 'Student C', college: 'Sample College'),
+    ],
+  );
+  Object? communityError;
+  @override
+  Future<CommunityData> community(String token) async {
+    if (communityError != null) throw communityError!;
+    return communityData;
+  }
+
+  /// What Passport shows (board M25); [passportError] fails the load; [passportFile] is the PDF address (null = refused).
+  PassportData passportData = const PassportData(
+    status: 'active',
+    renewUrl: 'https://one.example.test/renew',
+    passportId: 'DOSCLUB-PASS-7K4Q-9M2X',
+    statusUrl: 'https://osf.example.test/verify/passport/DOSCLUB-PASS-7K4Q-9M2X',
+    name: 'Meena Ramesh',
+    line: 'Sample College of Engineering · B.E. Computer Science and Engineering · 3rd year',
+    memberSince: '2026-12-04',
+    sessions: [
+      PassportSession(id: 's20', title: 'EP 20 · Reading real code', date: '2026-11-27', certificateId: 'OSF-EP20-S0001'),
+      PassportSession(id: 's16', title: 'EP 16 · Open source licences', date: '2026-10-30', certificateId: 'OSF-EP16-S0001'),
+      PassportSession(id: 's15', title: 'EP 15 · Issues and pull requests', date: '2026-10-23', certificateId: 'OSF-EP15-S0001'),
+      PassportSession(id: 's14', title: 'EP 14 · Reading documentation', date: '2026-10-16', certificateId: 'OSF-EP14-S0001'),
+      PassportSession(id: 's13', title: 'EP 13 · Testing basics', date: '2026-10-09', certificateId: 'OSF-EP13-S0001'),
+    ],
+    certificates: 5,
+    skills: [
+      PassportSkill(name: 'Python', label: 'Verified by DOS Club', source: 'Skills → Internships'),
+      PassportSkill(name: 'SQL', label: 'Self-reported', source: 'Skills → My profile'),
+    ],
+    certs: [PassportCertificate(certificateId: 'OSF-EP20-S0001', session: 'EP 20 · Reading real code', speaker: 'Sample Speaker, Software Engineer')],
+    hackathons: [PassportHackathon(title: 'Sample Hackathon One', role: 'Backend, took part', date: 'Dec 2026')],
+    canDownload: true,
+  );
+  Object? passportError;
+  Uri? passportFile = Uri.parse('https://one.example.test/api/mobile/passport-file?id=x');
+  int passportFileAsked = 0;
+  @override
+  Future<PassportData> passport(String token) async {
+    if (passportError != null) throw passportError!;
+    return passportData;
+  }
+
+  @override
+  Future<Uri?> passportFileLink(String token) async {
+    passportFileAsked++;
+    return passportFile;
+  }
+
+  /// What My profile shows (board M30); [profileError] fails the load; [saveResult] is the server's answer to Save changes; [saved] lists what was sent.
+  ProfileData profileData = const ProfileData(name: 'Meena Ramesh', email: 'meena.r@example.test', mobile: '9000000001', college: 'Sample College of Engineering', yearOfStudy: '2nd year', passOutYear: 2030, degree: 'B.E.', department: 'Computer Science and Engineering', linkedinUrl: 'https://linkedin.com/in/example', githubUrl: 'https://github.com/example', whatsappOptIn: false);
+  Object? profileError;
+  ProfileSaveResult saveResult = const ProfileSaveResult(ok: true);
+  final List<ProfileEdit> saved = [];
+  @override
+  Future<ProfileData> profile(String token) async {
+    if (profileError != null) throw profileError!;
+    return profileData;
+  }
+
+  /// Board M03: what the form shows, what was sent, and the answer to Save and continue.
+  RegistrationForm registrationFormData = const RegistrationFormOpen(
+    fullName: 'Meena Ramesh',
+    college: 'Sample College of Engineering',
+    collegeLocked: true,
+    email: 'meena.r@gmail.com',
+    mobile: '',
+    years: ['1st year', '2nd year', '3rd year', '4th year'],
+    lockedYearOfStudy: null,
+    courseStartYear: null,
+    passOutYear: null,
+    lockedPassOutYear: null,
+    degrees: [RegistrationOption('d1', 'B.E.'), RegistrationOption('d2', 'B.Sc.')],
+    departments: [RegistrationOption('p1', 'Computer Science'), RegistrationOption('p2', 'Physics')],
+    links: {'d1': ['p1'], 'd2': ['p2']},
+  );
+  RegistrationResult registerResult = const RegistrationResult(ok: true);
+  List<RegistrationInput> registered = [];
+  @override
+  Future<RegistrationForm> registrationForm(String token) async => registrationFormData;
+  @override
+  Future<RegistrationResult> register(String token, RegistrationInput input) async {
+    registered.add(input);
+    return registerResult;
+  }
+
+  @override
+  Future<ProfileSaveResult> saveProfile(String token, ProfileEdit edit) async {
+    saved.add(edit);
+    return saveResult;
+  }
+
+  @override
+  Future<Uri?> certificateLink(String token, String id, String kind) async {
+    linkAsked.add('$id/$kind');
+    return linkFor;
+  }
+
+  @override
+  String get host => 'one.example.test';
+  InvitePreview? preview = const InvitePreview(college: 'Sample College of Engineering', maskedEmail: 'm*****r@gmail.com');
+  String? previewAsked;
+  @override
+  Future<InvitePreview?> invitePreview(String token) async {
+    previewAsked = token;
+    return token == 'good-invite' ? preview : null;
+  }
+
+  String? lastChallenge;
+  String? lastProvider;
+  String? lastInvite;
+  Granted? grant = Granted(token: 'tok-1', expiresAt: DateTime.utc(2027, 1, 12));
+  MeResult meResult = const MeResult.ok(Me(id: 'm1', name: 'Meena Test', email: 'meena@college.example.test'));
+  String? exchangedVerifier;
+  String? loggedOut;
+  Map<String, String?>? reminded;
+  bool remindOk = true;
+
+  @override
+  Uri startUrl({required String provider, required String challenge, required String state, String? invite}) {
+    lastChallenge = challenge;
+    lastProvider = provider;
+    lastInvite = invite;
+    return Uri.parse('https://one.example.test/api/mobile/auth/start?state=$state');
+  }
+
+  @override
+  Future<Granted?> exchange({required String code, required String verifier}) async {
+    exchangedVerifier = verifier;
+    return code == 'good' ? grant : null;
+  }
+
+  @override
+  Future<MeResult> me(String token) async => meResult;
+  @override
+  Future<void> logout(String token) async => loggedOut = token;
+  @override
+  Future<bool> remindMe({String? code, String? verifier, String? token}) async {
+    reminded = {'code': code, 'verifier': verifier, 'token': token};
+    return remindOk;
+  }
+}
+
+/// Plays the server's last redirect: reads the app's own state out of the start URL and answers with [reply].
+class FakeBrowser implements BrowserSignIn {
+  FakeBrowser(this.reply);
+  final Map<String, String> Function() reply;
+  bool cancel = false;
+  bool wrongState = false;
+  @override
+  Future<Uri?> run(Uri url) async {
+    if (cancel) return null;
+    final state = wrongState ? 'someone-elses-state-value' : url.queryParameters['state']!;
+    return Uri(scheme: appScheme, host: 'auth', queryParameters: {...reply(), 'state': state});
+  }
+}
+
+ProviderContainer make(FakeApi api, MemoryStore store, FakeBrowser browser) {
+  final c = ProviderContainer(overrides: [
+    apiProvider.overrideWithValue(api),
+    sessionStoreProvider.overrideWithValue(store),
+    browserProvider.overrideWithValue(browser),
+  ]);
+  addTearDown(c.dispose);
+  return c;
+}
+
+
+class MemoryLockStore implements LockPrefsStore {
+  MemoryLockStore([this.prefs = const LockPrefs()]);
+  LockPrefs prefs;
+  bool cleared = false;
+  @override
+  Future<LockPrefs> read() async => prefs;
+  @override
+  Future<void> write(LockPrefs v) async => prefs = v;
+  @override
+  Future<void> clear() async {
+    cleared = true;
+    prefs = const LockPrefs();
+  }
+}
+
+/// Answers the phone's fingerprint, face or passcode check from a list.
+class FakeDeviceAuth implements DeviceAuth {
+  FakeDeviceAuth([List<DeviceAuthResult>? answers]) : answers = answers ?? [];
+  final List<DeviceAuthResult> answers;
+  bool supported = true;
+  final List<bool> asked = []; // biometricOnly of each ask
+  @override
+  Future<bool> isSupported() async => supported;
+  @override
+  Future<DeviceAuthResult> authenticate({required bool biometricOnly, required String reason}) async {
+    asked.add(biometricOnly);
+    return answers.isEmpty ? DeviceAuthResult.success : answers.removeAt(0);
+  }
+}
+
+/// Lock settings and the phone check for widget tests. The default has been offered already, so tests reach Home.
+List<Override> lockOverrides({Duration splash = Duration.zero, LockPrefs prefs = const LockPrefs(offered: true), FakeDeviceAuth? device, MemoryLockStore? store}) => [
+      splashDurationProvider.overrideWithValue(splash),
+      lockPrefsStoreProvider.overrideWithValue(store ?? MemoryLockStore(prefs)),
+      deviceAuthProvider.overrideWithValue(device ?? FakeDeviceAuth()),
+    ];
+
+/// A picker that gives the card it was told to, or nothing (the student closed the camera).
+class FakeIdCardPicker implements IdCardPicker {
+  FakeIdCardPicker([this.card]);
+  PickedCard? card;
+  List<IdCardSource> asked = [];
+  @override
+  Future<PickedCard?> pick(IdCardSource source) async {
+    asked.add(source);
+    return card;
+  }
+}

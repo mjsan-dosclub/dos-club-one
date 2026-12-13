@@ -6,6 +6,8 @@ import Google from "next-auth/providers/google";
 import MicrosoftEntraID from "next-auth/providers/microsoft-entra-id";
 import { handleProviderCallback, SIGN_IN_PATHS, type CallbackInput } from "./callback";
 import { encodeFlash, FLASH_COOKIE, FLASH_MAX_AGE_S } from "./flash";
+import { decodeFlow, MOBILE_FLOW_COOKIE } from "@/server/mobile/flow";
+import { mobileOutcome, outcomeQuery } from "@/server/mobile/outcome";
 import { MEMBER_SESSION_COOKIE, MEMBER_SESSION_MS, TAKEOVER_COOKIE, TICKET_MAX_AGE_S } from "./session";
 
 export const INVITE_COOKIE = "dos_invite";
@@ -38,6 +40,9 @@ export const { handlers, signIn } = NextAuth({
       else return SIGN_IN_PATHS.blocked;
 
       const r = await handleProviderCallback(input, undefined, ctx);
+      // Sign-in started by the phone app (DC-265): no browser cookie session; the browser is sent back into the app with a status and a code.
+      const mobile = decodeFlow(jar.get(MOBILE_FLOW_COOKIE)?.value);
+      if (mobile) return `/api/mobile/auth/return?${outcomeQuery(await mobileOutcome(r, mobile.challenge))}`;
       if (r.sessionToken) jar.set(MEMBER_SESSION_COOKIE, r.sessionToken, { ...memberCookieOptions, maxAge: Math.floor(MEMBER_SESSION_MS / 1000) });
       if (r.takeoverTicket) jar.set(TAKEOVER_COOKIE, r.takeoverTicket, { ...memberCookieOptions, maxAge: TICKET_MAX_AGE_S });
       if (r.flash) jar.set(FLASH_COOKIE, encodeFlash(r.flash), { ...memberCookieOptions, maxAge: FLASH_MAX_AGE_S });

@@ -1,0 +1,528 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import '../billing/billing_models.dart';
+import '../community/community_models.dart';
+import '../notifications/notifications_models.dart';
+import '../passport/passport_models.dart';
+import '../renewal/renewal_models.dart';
+import '../hackathons/hackathons_models.dart';
+import '../hackathons/zing_models.dart';
+import '../skills/skills_models.dart';
+import '../certificates/certificates_models.dart';
+import '../events/events_models.dart';
+import '../home/home_models.dart';
+import '../profile/profile_models.dart';
+import '../registration/registration_models.dart';
+import 'auth_models.dart';
+
+/// The `/api/mobile` routes (DC-265, DC-270). The server address comes from the build, never from code:
+/// `flutter run --dart-define=API_BASE=https://...`.
+abstract class OneApi {
+  /// The server's host name; an https invitation link is only accepted for this host.
+  String get host;
+
+  /// Board M02: null when the link is used, old or unknown.
+  Future<InvitePreview?> invitePreview(String token);
+
+  Uri startUrl({required String provider, required String challenge, required String state, String? invite});
+  Future<Granted?> exchange({required String code, required String verifier});
+  Future<MeResult> me(String token);
+  Future<void> logout(String token);
+
+  /// Board M08. Throws [HomeUnavailable] when the server cannot be reached, [HomeUnauthorized] when the session is no longer valid.
+  Future<HomeData> home(String token);
+
+  /// Board M09. Same failures as [home].
+  Future<List<EventRow>> events(String token);
+
+  /// Board M10: null when the session is not the student's to see.
+  Future<EventDetail?> eventDetail(String token, int id);
+
+  /// One tap on Register (DC-287). True when the server registered the student or already had.
+  Future<bool> registerEvent(String token, int id);
+
+  /// Board M11. Same failures as [home].
+  Future<CertificatesData> certificates(String token);
+
+  /// Board M30 and Save changes (DC-293). Same failures as [home]; saving answers [ProfileSaveResult].
+  Future<ProfileData> profile(String token);
+  Future<ProfileSaveResult> saveProfile(String token, ProfileEdit edit);
+
+  /// Board M03 (DC-306): what the first-time form needs, and saving it. Same failures as [home].
+  Future<RegistrationForm> registrationForm(String token);
+  Future<RegistrationResult> register(String token, RegistrationInput input);
+
+  /// Board M29 (DC-295). Null when the student has no Billing (the college pays). Same failures as [home].
+  Future<BillingData?> billing(String token);
+
+  /// A five-minute address for the receipt of one paid payment; null when the server refused.
+  Future<Uri?> receiptLink(String token, String paymentId);
+
+  /// Boards M26 to M28 (DC-298). Null when the student has no renewal of their own (the college holds the seat). Same failures as [home].
+  Future<RenewalData?> renewal(String token);
+
+  /// Sends the student ID card (a JPG) with the degree level; the claim starts under review.
+  Future<RenewalActionResult> sendIdCard(String token, {required String degreeLevel, required String fileName, required List<int> bytes});
+
+  /// Unticks the master's box: the claim and its card are deleted (an approved claim stays).
+  Future<RenewalActionResult> withdrawIdCard(String token);
+
+  /// Continue to payment for the year of study chosen; the answer carries the payment page address.
+  Future<PayStart> startPayment(String token, String yearOfStudy);
+
+  /// The result of one renewal; null when it could not be asked.
+  Future<PaymentStatus?> paymentStatus(String token, String id);
+
+  /// Boards M14 to M17 (DC-300). Null when Skills is not open to this account yet. Same failures as [home].
+  Future<SkillsData?> skills(String token);
+  Future<HackathonsData> hackathons(String token);
+  Future<HackDetail?> hackathon(String token, String id);
+  Future<TeamData> team(String token, String? hackathonId);
+  Future<ConnectData> connect(String token);
+  Future<SavedData> savedHacks(String token);
+  Future<ZingProfileData> zingProfile(String token);
+
+  /// Board M13 (DC-299). Same failures as [home].
+  Future<NotesData> notifications(String token);
+
+  /// Clear all notifications; false when the server did not do it.
+  Future<bool> clearNotifications(String token);
+
+  /// Board M12 (DC-297). Same failures as [home].
+  Future<CommunityData> community(String token);
+
+  /// Board M25 (DC-296). Same failures as [home].
+  Future<PassportData> passport(String token);
+
+  /// A five-minute address for the student's own Passport PDF; null when the server refused (a required section is missing).
+  Future<Uri?> passportFileLink(String token);
+
+  /// A five-minute address that downloads one of the student's own certificates (kind is pdf or png); null when the server refused.
+  Future<Uri?> certificateLink(String token, String id, String kind);
+
+  /// "Remind me by email" (DC-280): sends either the one-purpose code with its verifier, or the saved session token. True when the server accepted it.
+  Future<bool> remindMe({String? code, String? verifier, String? token});
+}
+
+class HttpOneApi implements OneApi {
+  HttpOneApi({required this.base, http.Client? client}) : _http = client ?? http.Client();
+  final Uri base;
+  final http.Client _http;
+
+  @override
+  String get host => base.host;
+
+  @override
+  Future<InvitePreview?> invitePreview(String token) async {
+    try {
+      final r = await _http.get(_u('/api/mobile/invite', {'token': token}));
+      if (r.statusCode != 200) return null;
+      final j = jsonDecode(r.body) as Map<String, dynamic>;
+      return InvitePreview(college: j['college'] as String?, maskedEmail: j['maskedEmail'] as String);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Uri _u(String path, [Map<String, String>? q]) => base.replace(path: path, queryParameters: q);
+
+  @override
+  Uri startUrl({required String provider, required String challenge, required String state, String? invite}) =>
+      _u('/api/mobile/auth/start', {
+        'provider': provider,
+        'challenge': challenge,
+        'state': state,
+        if (invite != null && invite.isNotEmpty) 'invite': invite,
+      });
+
+  @override
+  Future<Granted?> exchange({required String code, required String verifier}) async {
+    final r = await _http.post(
+      _u('/api/mobile/auth/token'),
+      headers: {'content-type': 'application/json'},
+      body: jsonEncode({'code': code, 'verifier': verifier}),
+    );
+    if (r.statusCode != 200) return null;
+    final j = jsonDecode(r.body) as Map<String, dynamic>;
+    return Granted(token: j['token'] as String, expiresAt: DateTime.parse(j['expiresAt'] as String));
+  }
+
+  @override
+  Future<MeResult> me(String token) async {
+    final http.Response r;
+    try {
+      r = await _http.get(_u('/api/mobile/me'), headers: {'authorization': 'Bearer $token'});
+    } on Exception {
+      return const MeResult.failed(MeFailure.offline);
+    }
+    if (r.statusCode == 200) return MeResult.ok(Me.fromJson(jsonDecode(r.body) as Map<String, dynamic>));
+    if (r.statusCode >= 500) return const MeResult.failed(MeFailure.offline);
+    Map<String, dynamic> j = {};
+    try {
+      j = jsonDecode(r.body) as Map<String, dynamic>;
+    } on FormatException {
+      // fall through to invalid
+    }
+    final chapter = j['chapter'] as String?;
+    final at = j['at'] as String?;
+    return switch (j['reason']) {
+      'replaced' => MeResult.failed(MeFailure.replaced, at: at),
+      'chapter_not_started' => MeResult.failed(MeFailure.chapterNotStarted, chapter: chapter, at: at),
+      'chapter_expired' => MeResult.failed(MeFailure.chapterExpired, chapter: chapter, at: at),
+      'chapter_suspended' => MeResult.failed(MeFailure.chapterSuspended, chapter: chapter, at: at),
+      _ => const MeResult.failed(MeFailure.invalid),
+    };
+  }
+
+  @override
+  Future<void> logout(String token) async {
+    try {
+      await _http.post(_u('/api/mobile/auth/logout'), headers: {'authorization': 'Bearer $token'});
+    } on Exception {
+      // The phone forgets the token either way; the server session ends by itself after 30 days.
+    }
+  }
+
+  @override
+  Future<bool> remindMe({String? code, String? verifier, String? token}) async {
+    try {
+      final r = await _http.post(
+        _u('/api/mobile/chapter-reminder'),
+        headers: {'content-type': 'application/json', if (token != null) 'authorization': 'Bearer $token'},
+        body: jsonEncode({'code': ?code, 'verifier': ?verifier}),
+      );
+      return r.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<HomeData> home(String token) async {
+    final http.Response r;
+    try {
+      r = await _http.get(_u('/api/mobile/home'), headers: {'authorization': 'Bearer $token'});
+    } on Exception {
+      throw const HomeUnavailable();
+    }
+    if (r.statusCode == 401) throw const HomeUnauthorized();
+    if (r.statusCode != 200) throw const HomeUnavailable();
+    try {
+      return HomeData.fromJson(jsonDecode(r.body) as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<List<EventRow>> events(String token) async {
+    final body = await _getJson('/api/mobile/events', token);
+    try {
+      return [for (final e in (body as Map<String, dynamic>)['events'] as List<dynamic>) EventRow.fromJson(e as Map<String, dynamic>)];
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<EventDetail?> eventDetail(String token, int id) async {
+    final body = await _getJson('/api/mobile/events/$id', token, notFoundIsNull: true);
+    if (body == null) return null;
+    try {
+      return EventDetail.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<bool> registerEvent(String token, int id) async {
+    try {
+      final r = await _http.post(_u('/api/mobile/events/$id/rsvp'), headers: {'authorization': 'Bearer $token'});
+      return r.statusCode == 200;
+    } on Exception {
+      return false;
+    }
+  }
+
+  @override
+  Future<CertificatesData> certificates(String token) async {
+    final body = await _getJson('/api/mobile/certificates', token);
+    try {
+      return CertificatesData.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<Uri?> certificateLink(String token, String id, String kind) async {
+    try {
+      final r = await _http.post(_u('/api/mobile/certificates/$id/link', {'kind': kind}), headers: {'authorization': 'Bearer $token'});
+      if (r.statusCode != 200) return null;
+      return Uri.parse((jsonDecode(r.body) as Map<String, dynamic>)['url'] as String);
+    } on Object {
+      return null;
+    }
+  }
+
+  @override
+  Future<ProfileData> profile(String token) async {
+    final body = await _getJson('/api/mobile/profile', token);
+    try {
+      return ProfileData.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<ProfileSaveResult> saveProfile(String token, ProfileEdit edit) async {
+    try {
+      final r = await _http.put(_u('/api/mobile/profile'), headers: {'authorization': 'Bearer $token', 'content-type': 'application/json'}, body: jsonEncode(edit.toJson()));
+      if (r.statusCode == 200) return const ProfileSaveResult(ok: true);
+      if (r.statusCode == 400) {
+        final f = (jsonDecode(r.body) as Map<String, dynamic>)['fields'];
+        return ProfileSaveResult(ok: false, fields: {if (f is Map<String, dynamic>) for (final e in f.entries) e.key: '${e.value}'});
+      }
+      return const ProfileSaveResult(ok: false, unreachable: true);
+    } on Object {
+      return const ProfileSaveResult(ok: false, unreachable: true);
+    }
+  }
+
+  @override
+  Future<RegistrationForm> registrationForm(String token) async {
+    final body = await _getJson('/api/mobile/registration', token);
+    try {
+      return RegistrationForm.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<RegistrationResult> register(String token, RegistrationInput input) async {
+    try {
+      final r = await _http.post(_u('/api/mobile/registration'), headers: {'authorization': 'Bearer $token', 'content-type': 'application/json'}, body: jsonEncode(input.toJson()));
+      if (r.statusCode == 200) return const RegistrationResult(ok: true);
+      if (r.statusCode == 422) {
+        final e = (jsonDecode(r.body) as Map<String, dynamic>)['errors'];
+        return RegistrationResult(ok: false, errors: {if (e is Map<String, dynamic>) for (final x in e.entries) x.key: '${x.value}'});
+      }
+      return const RegistrationResult(ok: false, unreachable: true);
+    } on Object {
+      return const RegistrationResult(ok: false, unreachable: true);
+    }
+  }
+
+  @override
+  Future<BillingData?> billing(String token) async {
+    final body = await _getJson('/api/mobile/billing', token, notFoundIsNull: true);
+    if (body == null) return null;
+    try {
+      return BillingData.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<Uri?> receiptLink(String token, String paymentId) async {
+    try {
+      final r = await _http.post(_u('/api/mobile/billing/$paymentId/receipt-link'), headers: {'authorization': 'Bearer $token'});
+      if (r.statusCode != 200) return null;
+      return Uri.parse((jsonDecode(r.body) as Map<String, dynamic>)['url'] as String);
+    } on Object {
+      return null;
+    }
+  }
+
+  @override
+  Future<RenewalData?> renewal(String token) async {
+    final body = await _getJson('/api/mobile/renewal', token, notFoundIsNull: true);
+    if (body == null) return null;
+    try {
+      return RenewalData.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  Future<RenewalActionResult> _renewalAction(Future<http.Response> Function() send) async {
+    try {
+      final r = await send();
+      if (r.statusCode == 200) return const RenewalActionResult(ok: true);
+      final msg = (jsonDecode(r.body) as Map<String, dynamic>)['error'];
+      return RenewalActionResult(ok: false, message: msg is String ? msg : 'Something went wrong. Please try again.');
+    } on Object {
+      return const RenewalActionResult(ok: false, message: 'We could not reach DOS Club One. Check your internet and try again.');
+    }
+  }
+
+  @override
+  Future<RenewalActionResult> sendIdCard(String token, {required String degreeLevel, required String fileName, required List<int> bytes}) => _renewalAction(
+        () => _http.post(
+          _u('/api/mobile/renewal/id-card', {'degreeLevel': degreeLevel, 'fileName': fileName}),
+          headers: {'authorization': 'Bearer $token', 'content-type': 'image/jpeg'},
+          body: bytes,
+        ),
+      );
+
+  @override
+  Future<RenewalActionResult> withdrawIdCard(String token) => _renewalAction(() => _http.delete(_u('/api/mobile/renewal/claim'), headers: {'authorization': 'Bearer $token'}));
+
+  @override
+  Future<PayStart> startPayment(String token, String yearOfStudy) async {
+    try {
+      final r = await _http.post(_u('/api/mobile/renewal/pay'), headers: {'authorization': 'Bearer $token', 'content-type': 'application/json'}, body: jsonEncode({'yearOfStudy': yearOfStudy}));
+      final j = jsonDecode(r.body) as Map<String, dynamic>;
+      if (r.statusCode != 200) return PayStart(message: j['error'] as String?);
+      return PayStart(id: j['id'] as String, url: Uri.parse(j['url'] as String));
+    } on Object {
+      return const PayStart();
+    }
+  }
+
+  @override
+  Future<PaymentStatus?> paymentStatus(String token, String id) async {
+    try {
+      final r = await _http.get(_u('/api/mobile/renewal/status', {'id': id}), headers: {'authorization': 'Bearer $token'});
+      if (r.statusCode != 200) return null;
+      return PaymentStatus.fromJson(jsonDecode(r.body) as Map<String, dynamic>);
+    } on Object {
+      return null;
+    }
+  }
+
+  @override
+  Future<HackathonsData> hackathons(String token) async {
+    final body = await _getJson('/api/mobile/hackathons', token);
+    try {
+      return HackathonsData.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<HackDetail?> hackathon(String token, String id) async {
+    final body = await _getJson('/api/mobile/hackathons/$id', token, notFoundIsNull: true);
+    if (body == null) return null;
+    try {
+      return HackDetail.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  Future<T> _read<T>(String path, String token, T Function(Map<String, dynamic>) parse) async {
+    final body = await _getJson(path, token);
+    try {
+      return parse(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<TeamData> team(String token, String? hackathonId) => _read(hackathonId == null ? '/api/mobile/hackathons/team' : '/api/mobile/hackathons/team?h=${Uri.encodeQueryComponent(hackathonId)}', token, TeamData.fromJson);
+
+  @override
+  Future<ConnectData> connect(String token) => _read('/api/mobile/hackathons/connect', token, ConnectData.fromJson);
+
+  @override
+  Future<SavedData> savedHacks(String token) => _read('/api/mobile/hackathons/saved', token, SavedData.fromJson);
+
+  @override
+  Future<ZingProfileData> zingProfile(String token) => _read('/api/mobile/hackathons/profile', token, ZingProfileData.fromJson);
+
+  @override
+  Future<SkillsData?> skills(String token) async {
+    final body = await _getJson('/api/mobile/skills', token, notFoundIsNull: true);
+    if (body == null) return null;
+    try {
+      return SkillsData.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<NotesData> notifications(String token) async {
+    final body = await _getJson('/api/mobile/notifications', token);
+    try {
+      return NotesData.fromJson(body! as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<bool> clearNotifications(String token) async {
+    try {
+      final r = await _http.post(_u('/api/mobile/notifications/clear'), headers: {'authorization': 'Bearer $token'});
+      return r.statusCode == 200;
+    } on Object {
+      return false;
+    }
+  }
+
+  @override
+  Future<CommunityData> community(String token) async {
+    final body = await _getJson('/api/mobile/community', token);
+    try {
+      return CommunityData.fromJson(body! as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<PassportData> passport(String token) async {
+    final body = await _getJson('/api/mobile/passport', token);
+    try {
+      return PassportData.fromJson(body! as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<Uri?> passportFileLink(String token) async {
+    try {
+      final r = await _http.post(_u('/api/mobile/passport/file-link'), headers: {'authorization': 'Bearer $token'});
+      if (r.statusCode != 200) return null;
+      return Uri.parse((jsonDecode(r.body) as Map<String, dynamic>)['url'] as String);
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<Object?> _getJson(String path, String token, {bool notFoundIsNull = false}) async {
+    final http.Response r;
+    try {
+      r = await _http.get(_u(path), headers: {'authorization': 'Bearer $token'});
+    } on Exception {
+      throw const HomeUnavailable();
+    }
+    if (r.statusCode == 401) throw const HomeUnauthorized();
+    if (notFoundIsNull && r.statusCode == 404) return null;
+    if (r.statusCode != 200) throw const HomeUnavailable();
+    try {
+      return jsonDecode(r.body);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+}
+
+class HomeUnavailable implements Exception {
+  const HomeUnavailable();
+}
+
+class HomeUnauthorized implements Exception {
+  const HomeUnauthorized();
+}
