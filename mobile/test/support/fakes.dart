@@ -11,6 +11,7 @@ import 'package:one/auth/browser_sign_in.dart';
 import 'package:one/auth/one_api.dart';
 import 'package:one/billing/billing_models.dart';
 import 'package:one/community/community_models.dart';
+import 'package:one/notifications/notifications_models.dart';
 import 'package:one/passport/passport_models.dart';
 import 'package:one/renewal/id_card_picker.dart';
 import 'package:one/renewal/renewal_models.dart';
@@ -131,6 +132,23 @@ class FakeApi implements OneApi {
   Future<Uri?> receiptLink(String token, String paymentId) async {
     receiptAsked.add(paymentId);
     return receiptFor;
+  }
+
+  /// What Notifications shows (board M13); none by default so other screens draw no badge.
+  NotesData notesData = const NotesData(count: 0, items: []);
+  Object? notesError;
+  bool notesClearOk = true;
+  int notesCleared = 0;
+  @override
+  Future<NotesData> notifications(String token) async {
+    if (notesError != null) throw notesError!;
+    return notesData;
+  }
+
+  @override
+  Future<bool> clearNotifications(String token) async {
+    if (notesClearOk) notesCleared++;
+    return notesClearOk;
   }
 
   /// What Renew shows (boards M26 to M28); null = no renewal of their own; [renewalError] fails the load.

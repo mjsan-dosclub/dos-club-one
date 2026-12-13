@@ -1,4 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../notifications/notifications_controller.dart';
 
 import 'icons.dart';
 import 'theme.dart';
@@ -317,15 +320,44 @@ class OnePill extends StatelessWidget {
   }
 }
 
-/// The bell in the top bar (boards M08 to M13). No badge yet: the server has no student notifications (OQ-264).
-class OneBell extends StatelessWidget {
+/// The bell in the top bar (boards M08 to M12): the red count badge of board M09 and a tap that opens Notifications (M13).
+class OneBell extends ConsumerWidget {
   const OneBell({super.key});
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = OneColors.of(context);
+    final n = ref.watch(notificationsProvider).value?.count ?? 0;
     return Transform.translate(
       offset: const Offset(10, 0),
-      child: Semantics(button: true, label: 'Notifications', child: SizedBox(width: 44, height: 44, child: Center(child: OneIcon(OneIconShape.bell, size: 22, color: c.ink)))),
+      child: Semantics(
+        button: true,
+        label: n > 0 ? 'Notifications, $n new' : 'Notifications',
+        excludeSemantics: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: ref.read(bellTapProvider.notifier).tap,
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Stack(alignment: Alignment.center, children: [
+              OneIcon(OneIconShape.bell, size: 22, color: c.ink),
+              if (n > 0)
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Container(
+                    constraints: const BoxConstraints(minWidth: 16),
+                    height: 16,
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: c.red, borderRadius: BorderRadius.circular(999)),
+                    child: Text(n > 9 ? '9+' : '$n', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Color(0xFFFFFFFF), height: 1)),
+                  ),
+                ),
+            ]),
+          ),
+        ),
+      ),
     );
   }
 }

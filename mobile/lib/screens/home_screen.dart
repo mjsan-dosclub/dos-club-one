@@ -15,6 +15,8 @@ import 'loading_screen.dart';
 import 'more_screen.dart';
 import 'billing_screen.dart';
 import 'community_screen.dart';
+import '../notifications/notifications_controller.dart';
+import 'notifications_screen.dart';
 import 'passport_screen.dart';
 import 'renewal_screen.dart';
 import 'profile_screen.dart';
@@ -42,6 +44,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
   bool _billing = false; // board M29 is open (from More)
   bool _passport = false; // board M25 is open (from More)
   bool _community = false; // board M12 is open (from More)
+  bool _notes = false; // board M13 is open (from More or the bell)
   bool _renew = false; // boards M26 to M28 are open (from Billing or Passport)
   bool _profile = false; // board M30 is open (from More)
   bool _settings = false; // board M32 is open (opened from More; the bar shows More)
@@ -63,6 +66,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
   // Coming back to the app: the join button and the week may have changed.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) ref.invalidate(notificationsProvider);
     if (state == AppLifecycleState.resumed && _tab == 0) ref.read(homeProvider.notifier).refresh();
   }
 
@@ -81,10 +85,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
         _passport = false;
         _community = false;
         _renew = false;
+        _notes = false;
       });
 
   void _back() => setState(() {
-        if (_renew) {
+        if (_notes) {
+          _notes = false;
+        } else if (_renew) {
           _renew = false;
         } else if (_community) {
           _community = false;
@@ -106,10 +113,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(bellTapProvider, (_, _) => setState(() => _notes = true));
     final c = OneColors.of(context);
-    final shown = _certs || _settings || _profile || _billing || _passport || _community || _renew ? _tabs.length - 1 : _tab; // M11 shows More selected
+    final shown = _certs || _settings || _profile || _billing || _passport || _community || _renew || _notes ? _tabs.length - 1 : _tab; // M11 shows More selected
     return PopScope(
-      canPop: _eventId == null && !_certs && !_settings && !_profile && !_billing && !_passport && !_community && !_renew,
+      canPop: _eventId == null && !_certs && !_settings && !_profile && !_billing && !_passport && !_community && !_renew && !_notes,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
@@ -118,7 +126,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
         bottom: false,
         child: Column(children: [
           Expanded(
-            child: _renew
+            child: _notes
+                ? NotificationsScreen(onBack: _back)
+                : _renew
                 ? RenewalScreen(onBack: _back, onHome: _goHome)
                 : _community
                 ? CommunityScreen(onBack: _back)
@@ -135,7 +145,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                 : switch (_tab) {
                     0 => _HomeTab(onCertificates: _openCerts),
                     1 => _eventId == null ? EventsTab(onOpen: (id) => setState(() => _eventId = id)) : EventDetailScreen(id: _eventId!, onBack: _back, onCertificates: _openCerts),
-                    4 => MoreTab(onCertificates: _openCerts, onSettings: () => setState(() => _settings = true), onProfile: () => setState(() => _profile = true), onBilling: () => setState(() => _billing = true), onPassport: () => setState(() => _passport = true), onCommunity: () => setState(() => _community = true)),
+                    4 => MoreTab(onCertificates: _openCerts, onSettings: () => setState(() => _settings = true), onProfile: () => setState(() => _profile = true), onBilling: () => setState(() => _billing = true), onPassport: () => setState(() => _passport = true), onCommunity: () => setState(() => _community = true), onNotifications: () => setState(() => _notes = true)),
                     _ => _SoonTab(_tabs[_tab].$1),
                   },
           ),
@@ -162,6 +172,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                           _passport = false;
                           _community = false;
                           _renew = false;
+                          _notes = false;
                         }),
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(minHeight: 44),
@@ -218,11 +229,7 @@ class _HomeTab extends ConsumerWidget {
         child: Row(children: [
           const BrandLogo(height: 37),
           const Spacer(),
-          // The bell has no badge yet: the server has no student notifications (OQ-264).
-          Transform.translate(
-            offset: const Offset(10, 0),
-            child: Semantics(button: true, label: 'Notifications', child: SizedBox(width: 44, height: 44, child: Center(child: OneIcon(OneIconShape.bell, size: 22, color: c.ink)))),
-          ),
+          const OneBell(),
         ]),
       ),
       Expanded(

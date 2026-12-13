@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import '../billing/billing_models.dart';
 import '../community/community_models.dart';
+import '../notifications/notifications_models.dart';
 import '../passport/passport_models.dart';
 import '../renewal/renewal_models.dart';
 import '../certificates/certificates_models.dart';
@@ -65,6 +66,12 @@ abstract class OneApi {
 
   /// The result of one renewal; null when it could not be asked.
   Future<PaymentStatus?> paymentStatus(String token, String id);
+
+  /// Board M13 (DC-299). Same failures as [home].
+  Future<NotesData> notifications(String token);
+
+  /// Clear all notifications; false when the server did not do it.
+  Future<bool> clearNotifications(String token);
 
   /// Board M12 (DC-297). Same failures as [home].
   Future<CommunityData> community(String token);
@@ -345,6 +352,26 @@ class HttpOneApi implements OneApi {
       return PaymentStatus.fromJson(jsonDecode(r.body) as Map<String, dynamic>);
     } on Object {
       return null;
+    }
+  }
+
+  @override
+  Future<NotesData> notifications(String token) async {
+    final body = await _getJson('/api/mobile/notifications', token);
+    try {
+      return NotesData.fromJson(body! as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<bool> clearNotifications(String token) async {
+    try {
+      final r = await _http.post(_u('/api/mobile/notifications/clear'), headers: {'authorization': 'Bearer $token'});
+      return r.statusCode == 200;
+    } on Object {
+      return false;
     }
   }
 

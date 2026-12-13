@@ -7,11 +7,13 @@ import '../core/links.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../home/home_controller.dart';
+import '../notifications/notifications_controller.dart';
 import 'loading_screen.dart';
 
-/// Board M31 (More). Rows whose screens are not built yet (Notifications) are drawn as on the board and do nothing yet (DC-289).
+/// Board M31 (More). Rows whose screens are not built yet are drawn as on the board and do nothing yet (DC-289).
 class MoreTab extends ConsumerWidget {
-  const MoreTab({super.key, required this.onCertificates, required this.onSettings, required this.onProfile, required this.onBilling, required this.onPassport, required this.onCommunity});
+  const MoreTab({super.key, required this.onCertificates, required this.onSettings, required this.onProfile, required this.onBilling, required this.onPassport, required this.onCommunity, required this.onNotifications});
+  final VoidCallback onNotifications;
   final VoidCallback onCertificates;
   final VoidCallback onProfile;
   final VoidCallback onBilling;
@@ -28,6 +30,7 @@ class MoreTab extends ConsumerWidget {
       return home.hasError ? LoadingScreen(offline: true, onRetry: ref.read(homeProvider.notifier).refresh) : const LoadingScreen();
     }
     final email = ref.watch(authProvider).me?.email ?? '';
+    final notes = ref.watch(notificationsProvider).value?.count ?? 0;
     final grace = d.chapter.graceDaysLeft;
     final initials = d.name.trim().split(RegExp(r'\s+')).take(2).map((w) => w.isEmpty ? '' : w[0]).join().toUpperCase();
     final open = ref.read(linkOpenerProvider);
@@ -90,7 +93,7 @@ class MoreTab extends ConsumerWidget {
                 row(OneIconShape.certificate, 'Certificates', sub: d.certificatesReady == 0 ? 'None yet' : '${d.certificatesReady} ready to download', onTap: onCertificates),
                 row(OneIconShape.passport, 'Passport', onTap: onPassport),
                 row(OneIconShape.star, 'Tips and hall of fame', onTap: onCommunity),
-                row(OneIconShape.bell, 'Notifications'),
+                row(OneIconShape.bell, 'Notifications', sub: notes > 0 ? '$notes new' : null, onTap: onNotifications),
                 if (d.hasBilling) row(OneIconShape.card, 'Billing', sub: 'Membership and payments', onTap: onBilling),
                 row(OneIconShape.person, 'My profile', last: true, onTap: onProfile),
               ]),

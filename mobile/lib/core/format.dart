@@ -26,6 +26,14 @@ String ago(String iso, DateTime now) {
   return '${m ~/ (60 * 24)} day${m ~/ (60 * 24) == 1 ? '' : 's'} ago';
 }
 
+/// "2h", "1d", "5m": the short age on the Notifications list (the web page's wording).
+String agoShort(DateTime at, DateTime now) {
+  final m = now.toUtc().difference(at.toUtc()).inMinutes;
+  if (m < 60) return '${m < 1 ? 1 : m}m';
+  if (m < 60 * 24) return '${(m / 60).round()}h';
+  return '${(m / (60 * 24)).round()}d';
+}
+
 const _days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 /// "Friday 4 Dec" from an ISO time (the India day).
