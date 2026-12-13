@@ -86,13 +86,15 @@ void main() {
     expect(find.text('Sign out'), findsNothing);
   });
 
-  testWidgets('Privacy and Terms open the website; a grace period shows its amber chip', (t) async {
+  testWidgets('Privacy, Terms, Code of Conduct and Request your data open the website; a grace period shows its amber chip', (t) async {
     await open(t, setup: (a) => a.homeData = HomeData(name: 'Meena Test', chapter: const HomeChapter(name: 'DOS Club', validUntil: null, week: 3, graceDaysLeft: 4), next: null, certificatesReady: 0, recent: const []));
     expect(find.text('Grace: 4 days'), findsOneWidget);
     expect(find.text('None yet'), findsOneWidget);
     await t.tap(find.text('Privacy'));
     await t.tap(find.text('Terms'));
-    expect(opened.map((u) => u.toString()), [OneLinks.privacy.toString(), OneLinks.terms.toString()]);
+    await t.tap(find.text('Code of Conduct'));
+    await t.tap(find.text('Request your data'));
+    expect(opened.map((u) => u.toString()), [OneLinks.privacy.toString(), OneLinks.terms.toString(), 'https://osf.descienceosclub.com/code-of-conduct', 'https://osf.descienceosclub.com/request-data']);
   });
 
   testWidgets('dark mode uses the dark tokens', (t) async {

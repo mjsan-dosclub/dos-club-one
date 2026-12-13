@@ -7,6 +7,8 @@ class OneLinks {
   static final joinOsf = Uri.parse('https://osf.descienceosclub.com');
   static final privacy = Uri.parse('https://osf.descienceosclub.com/privacy-policy');
   static final terms = Uri.parse('https://osf.descienceosclub.com/terms-of-service');
+  static final conduct = Uri.parse('https://osf.descienceosclub.com/code-of-conduct');
+  static final requestData = Uri.parse('https://osf.descienceosclub.com/request-data');
   static const contactEmail = 'info@descienceosclub.com';
   static final contact = Uri(scheme: 'mailto', path: contactEmail);
 }
