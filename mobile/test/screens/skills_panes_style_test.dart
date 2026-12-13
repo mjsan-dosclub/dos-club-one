@@ -6,6 +6,7 @@ import 'package:one/auth/auth_controller.dart';
 import 'package:one/core/links.dart';
 import 'package:one/core/tokens.dart';
 import 'package:one/core/widgets.dart';
+import 'package:one/hackathons/hackathons_models.dart';
 
 import '../support/fakes.dart';
 import '../support/fonts.dart';
@@ -148,5 +149,33 @@ void main() {
     expect([mode.fontSize, mode.fontWeight], [15, FontWeight.w500]);
     final next = style(t, 'Register on the official page');
     expect([next.fontSize, next.fontWeight], [16, FontWeight.w600]);
+  });
+
+  testWidgets('M24 state card (no interests)', (t) async {
+    t.view.physicalSize = const Size(390 * 3, 6000);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    final api = FakeApi()..hackData = const HackathonsData(webUrl: 'https://one.example.test/zing', interests: [], picks: []);
+    await t.pumpWidget(ProviderScope(
+      overrides: [
+        apiProvider.overrideWithValue(api),
+        sessionStoreProvider.overrideWithValue(MemoryStore()..token = 'tok-1'),
+        browserProvider.overrideWithValue(FakeBrowser(() => {})),
+        linkOpenerProvider.overrideWithValue((u) async => true),
+        ...lockOverrides(),
+      ],
+      child: const OneApp(themeMode: ThemeMode.light),
+    ));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Hackathons').last);
+    await t.pumpAndSettle();
+    final lab = style(t, 'NO INTERESTS YET');
+    expect([lab.fontSize, lab.letterSpacing, lab.color], [10.5, 1.05, c.muted]);
+    final ttl = style(t, 'Tell us what lights you up');
+    expect([ttl.fontSize, ttl.fontWeight, ttl.color], [16, FontWeight.w600, c.ink]);
+    final body = style(t, 'Pick a few interests and we will find hackathons made for you.');
+    expect([body.fontSize, body.height, body.color], [13.5, 1.5, c.muted]);
+    expect(t.widgetList<OneCard>(find.byType(OneCard)).first.padding, 16);
+    expect(t.getSize(find.widgetWithText(OneButton, 'Choose interests')).height, greaterThanOrEqualTo(46));
   });
 }
