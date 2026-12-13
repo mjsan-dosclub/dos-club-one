@@ -50,14 +50,24 @@ describe("mobile profile", () => {
     expect(await db.auditLog.count({ where: { action: "mobile.profile", entityId: m.id } })).toBe(1);
   });
 
-  it("refuses a bad mobile number, a link on the wrong site, and a missing link, naming the field", async () => {
+  it("refuses a bad mobile number, a link on the wrong site, and a missing LinkedIn, naming the field", async () => {
     const { token } = await fixture();
     const ok = { mobile: "9000000001", linkedinUrl: "https://linkedin.com/in/x", githubUrl: "https://github.com/x", whatsappOptIn: false };
-    for (const [field, bad] of [["mobile", { mobile: "12345" }], ["linkedinUrl", { linkedinUrl: "https://example.com/x" }], ["githubUrl", { githubUrl: "" }]] as const) {
+    for (const [field, bad] of [["mobile", { mobile: "12345" }], ["linkedinUrl", { linkedinUrl: "https://example.com/x" }], ["linkedinUrl", { linkedinUrl: "" }], ["githubUrl", { githubUrl: "https://example.com/x" }]] as const) {
       const r = await put(token, { ...ok, ...bad });
       expect(r.status, field).toBe(400);
       expect(Object.keys((await r.json()).fields), field).toContain(field);
     }
+  });
+
+  it("GitHub is optional: saving with it empty works and clears an earlier one", async () => {
+    const { m, token } = await fixture();
+    const base = { mobile: "9000000001", linkedinUrl: "https://linkedin.com/in/x", whatsappOptIn: false };
+    expect((await put(token, { ...base, githubUrl: "https://github.com/x" })).status).toBe(200);
+    expect((await mobileProfile(m.id)).githubUrl).toBe("https://github.com/x");
+    expect((await put(token, { ...base, githubUrl: "" })).status).toBe(200);
+    expect((await put(token, base)).status).toBe(200);
+    expect((await mobileProfile(m.id)).githubUrl).toBeNull();
   });
 
   it("refuses a mobile number another student already uses", async () => {

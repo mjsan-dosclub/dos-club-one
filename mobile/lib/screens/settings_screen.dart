@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../auth/auth_controller.dart';
 import '../core/icons.dart';
+import '../core/fields.dart';
 import '../core/links.dart';
 import '../core/theme_choice.dart';
 import '../core/tokens.dart';
@@ -59,13 +60,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ]),
         );
 
-    Widget row(OneIconShape icon, String title, {String? sub, VoidCallback? onTap, bool chevron = true, bool last = false, Widget? trailing}) => InkWell(
+    Widget row(OneIconShape icon, String title, {String? sub, VoidCallback? onTap, bool chevron = true, bool last = false, Widget? trailing, Widget? below}) => InkWell(
           onTap: onTap,
           child: Container(
             constraints: const BoxConstraints(minHeight: 44),
             padding: const EdgeInsets.symmetric(vertical: 13),
             decoration: line(last),
-            child: Row(children: [
+            child: Column(children: [
+              Row(children: [
               Container(width: 38, height: 38, decoration: BoxDecoration(color: c.greenWash, borderRadius: BorderRadius.circular(12)), child: Center(child: OneIcon(icon, size: 20, color: c.green))),
               const SizedBox(width: 14),
               Expanded(
@@ -76,6 +78,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               ?trailing,
               if (chevron) OneIcon(OneIconShape.chevron, size: 22, color: c.muted),
+              ]),
+              if (below != null) Padding(padding: const EdgeInsets.only(top: 12), child: below),
             ]),
           ),
         );
@@ -126,7 +130,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const SizedBox(height: pageGap),
             section('Appearance'),
             const SizedBox(height: pageGap),
-            group([row(OneIconShape.star, 'Theme', sub: ThemeChoice.label(theme), chevron: false, last: true, onTap: () => ref.read(themeChoiceProvider.notifier).next(), trailing: Text('Light, Dark, Match my phone', style: TextStyle(fontSize: 13, color: c.muted)))]),
+            group([
+              row(OneIconShape.star, 'Theme', sub: ThemeChoice.label(theme), chevron: false, last: true, below: OneSegmented<ThemeMode?>(
+                value: theme,
+                options: const [null, ThemeMode.light, ThemeMode.dark],
+                labelOf: (m) => switch (m) { ThemeMode.light => 'Light', ThemeMode.dark => 'Dark', _ => 'Phone' },
+                onChanged: (m) => ref.read(themeChoiceProvider.notifier).choose(m),
+              )),
+            ]),
             const SizedBox(height: pageGap),
             section('Notifications'),
             const SizedBox(height: pageGap),

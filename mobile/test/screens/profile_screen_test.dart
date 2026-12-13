@@ -54,12 +54,12 @@ void main() {
     expect(deco.border!.top.color, OneColors.light.border);
   });
 
-  testWidgets('with a missing link the Missing details card shows and Add now moves to the empty field', (t) async {
-    final f = FakeApi()..profileData = const ProfileData(name: 'Meena Ramesh', email: 'm@example.test', mobile: '9000000001', college: 'C', yearOfStudy: '2nd year', passOutYear: 2030, degree: 'B.E.', department: 'CSE', linkedinUrl: null, githubUrl: null, whatsappOptIn: false);
+  testWidgets('with LinkedIn missing the Missing details card shows and Add now moves to the empty field', (t) async {
+    final f = FakeApi()..profileData = const ProfileData(name: 'Meena Ramesh', email: 'm@example.test', mobile: '9000000001', college: 'C', yearOfStudy: '2nd year', passOutYear: 2030, degree: 'B.E.', department: 'CSE', linkedinUrl: null, githubUrl: 'https://github.com/example', whatsappOptIn: false);
     await open(t, fake: f);
     expect(find.text('MISSING DETAILS'), findsOneWidget);
-    expect(find.text('Add your LinkedIn and GitHub'), findsOneWidget);
-    expect(find.text('Both are required. Open My profile to add them.'), findsOneWidget);
+    expect(find.text('Add your LinkedIn'), findsOneWidget);
+    expect(find.text('It is required. Open My profile to add it.'), findsOneWidget);
     await t.tap(find.text('Add now'));
     await t.pumpAndSettle();
     expect(t.widget<TextField>(find.byType(TextField).at(1)).focusNode?.hasFocus ?? false, isTrue);
@@ -75,6 +75,18 @@ void main() {
     expect(api.saved.single.mobile, '9000000002');
     expect(api.saved.single.whatsappOptIn, isTrue);
     expect(api.saved.single.linkedinUrl, 'https://linkedin.com/in/example');
+    expect(find.text('Saved'), findsOneWidget);
+  });
+
+  testWidgets('GitHub is optional: no star, says Optional, and an empty GitHub is saved without Missing details', (t) async {
+    final f = FakeApi()..profileData = const ProfileData(name: 'Meena Ramesh', email: 'm@example.test', mobile: '9000000001', college: 'C', yearOfStudy: '2nd year', passOutYear: 2030, degree: 'B.E.', department: 'CSE', linkedinUrl: 'https://linkedin.com/in/x', githubUrl: null, whatsappOptIn: false);
+    await open(t, fake: f);
+    expect(find.text('MISSING DETAILS'), findsNothing);
+    expect(find.text('Optional.'), findsOneWidget);
+    expect(find.textContaining('GitHub profile *'), findsNothing);
+    await t.tap(find.text('Save changes'));
+    await t.pumpAndSettle();
+    expect(f.saved.single.githubUrl, '');
     expect(find.text('Saved'), findsOneWidget);
   });
 

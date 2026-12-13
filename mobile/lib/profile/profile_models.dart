@@ -18,7 +18,7 @@ class ProfileData {
   final int? passOutYear;
   final bool whatsappOptIn;
 
-  bool get linksMissing => (linkedinUrl ?? '').isEmpty || (githubUrl ?? '').isEmpty;
+  bool get linksMissing => (linkedinUrl ?? '').isEmpty; // GitHub is optional (DC-294)
 
   factory ProfileData.fromJson(Map<String, dynamic> j) => ProfileData(
         name: j['name'] as String,

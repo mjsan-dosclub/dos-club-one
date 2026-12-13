@@ -43,7 +43,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   void _addNow(ProfileData d) {
-    final node = (d.linkedinUrl ?? '').isEmpty ? _linkedinFocus : _githubFocus;
+    final node = _linkedinFocus;
     node.requestFocus();
     if (node.context != null) Scrollable.ensureVisible(node.context!, duration: const Duration(milliseconds: 200));
   }
@@ -115,7 +115,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               const SizedBox(height: 16),
               OneField(label: 'LinkedIn profile', required: true, hint: 'Required.', error: _errors['linkedinUrl'], child: OneInput(controller: _linkedin, focusNode: _linkedinFocus, keyboardType: TextInputType.url, invalid: _errors.containsKey('linkedinUrl'), semanticsLabel: 'LinkedIn profile')),
               const SizedBox(height: 16),
-              OneField(label: 'GitHub profile', required: true, hint: 'Required.', error: _errors['githubUrl'], child: OneInput(controller: _github, focusNode: _githubFocus, keyboardType: TextInputType.url, invalid: _errors.containsKey('githubUrl'), semanticsLabel: 'GitHub profile')),
+              // TODO(QUESTION) OQ-287: the board marks GitHub required; owner made it optional (DC-294). The hint wording is mine.
+              OneField(label: 'GitHub profile', hint: 'Optional.', error: _errors['githubUrl'], child: OneInput(controller: _github, focusNode: _githubFocus, keyboardType: TextInputType.url, invalid: _errors.containsKey('githubUrl'), semanticsLabel: 'GitHub profile')),
               const SizedBox(height: 16),
               OneCheck(value: _whatsapp, onChanged: (v) => setState(() => _whatsapp = v), label: 'Send me session reminders on WhatsApp.', note: 'optional'),
               const SizedBox(height: 16),
@@ -137,8 +138,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             OneCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const MonoLabel('Missing details'),
-                const Padding(padding: EdgeInsets.only(top: 6), child: Text('Add your LinkedIn and GitHub', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
-                Padding(padding: const EdgeInsets.only(top: 2), child: Text('Both are required. Open My profile to add them.', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))),
+                // TODO(QUESTION) OQ-287: card wording changed because only LinkedIn is required now; the words are mine.
+                const Padding(padding: EdgeInsets.only(top: 6), child: Text('Add your LinkedIn', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
+                Padding(padding: const EdgeInsets.only(top: 2), child: Text('It is required. Open My profile to add it.', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))),
                 const SizedBox(height: 12),
                 OneButton('Add now', kind: OneButtonKind.primary, onPressed: () => _addNow(d)),
               ]),

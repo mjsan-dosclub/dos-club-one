@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:one/app.dart';
 import 'package:one/auth/auth_controller.dart';
+import 'package:one/core/fields.dart';
 import 'package:one/core/theme_choice.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:one/core/links.dart';
@@ -146,21 +147,23 @@ void main() {
     expect(find.text('1.4.2'), findsOneWidget);
   });
 
-  testWidgets('Theme cycles Match my phone, Light, Dark, is saved and changes the colours at once', (t) async {
+  testWidgets('Theme is three one-word choices in a row: Phone, Light, Dark; the choice is saved and changes the colours at once', (t) async {
     await open(t);
-    await t.ensureVisible(find.text('Theme'));
-    expect(find.text('Match my phone'), findsOneWidget);
-    await t.tap(find.text('Theme'));
-    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Phone'));
     expect(find.text('Light'), findsOneWidget);
+    expect(find.text('Dark'), findsOneWidget);
+    expect(find.text('Match my phone'), findsOneWidget);
+    await t.tap(find.text('Light'));
+    await t.pumpAndSettle();
     expect((await SharedPreferences.getInstance()).getString('theme.mode'), 'light');
-    await t.tap(find.text('Theme'));
+    await t.tap(find.text('Dark'));
     await t.pumpAndSettle();
     expect((await SharedPreferences.getInstance()).getString('theme.mode'), 'dark');
     expect(t.widget<Text>(find.text('You can use one device at a time')).style!.color, OneColors.dark.muted);
-    await t.tap(find.text('Theme'));
+    await t.tap(find.text('Phone'));
     await t.pumpAndSettle();
     expect((await SharedPreferences.getInstance()).getString('theme.mode'), isNull);
+    expect(t.getSize(find.byType(OneSegmented<ThemeMode?>)).height, 40);
   });
 
   testWidgets('dark mode uses the dark tokens', (t) async {

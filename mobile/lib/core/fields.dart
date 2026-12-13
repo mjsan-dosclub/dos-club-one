@@ -137,3 +137,42 @@ class OneCheck extends StatelessWidget {
     );
   }
 }
+
+/// A row of single-word choices where one is chosen (Settings Theme). Pill shape, 40 high; the chosen one is green.
+/// No board shows it (OQ-288), so sizes follow the pills and fields of M30.
+class OneSegmented<T> extends StatelessWidget {
+  const OneSegmented({super.key, required this.value, required this.options, required this.labelOf, required this.onChanged});
+  final T value;
+  final List<T> options;
+  final String Function(T) labelOf;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = OneColors.of(context);
+    return Container(
+      height: 40,
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(color: c.bg, border: Border.all(color: c.border), borderRadius: BorderRadius.circular(999)),
+      child: Row(children: [
+        for (final o in options)
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: o == value,
+              label: labelOf(o),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onChanged(o),
+                child: Container(
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: o == value ? c.greenFill : null, borderRadius: BorderRadius.circular(999)),
+                  child: Text(labelOf(o), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: o == value ? const Color(0xFFFFFFFF) : c.ink)),
+                ),
+              ),
+            ),
+          ),
+      ]),
+    );
+  }
+}

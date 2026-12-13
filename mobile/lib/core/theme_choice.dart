@@ -23,10 +23,8 @@ class ThemeChoice extends Notifier<ThemeMode?> {
     if (saved != null) state = saved;
   }
 
-  /// Match my phone, then Light, then Dark, then back.
-  Future<void> next() async {
-    final order = <ThemeMode?>[null, ThemeMode.light, ThemeMode.dark];
-    final to = order[(order.indexOf(state) + 1) % order.length];
+  /// Settings (M32): null is Match my phone.
+  Future<void> choose(ThemeMode? to) async {
     state = to;
     final p = await SharedPreferences.getInstance();
     if (to == null) {

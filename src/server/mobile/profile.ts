@@ -34,7 +34,7 @@ const schema = z
   .object({
     mobile: z.string().regex(/^\d{10}$/, "Enter a 10-digit mobile number"),
     linkedinUrl: required("LinkedIn profile"),
-    githubUrl: required("GitHub profile"),
+    githubUrl: z.string().default(""), // optional (owner, DC-294)
     whatsappOptIn: z.boolean(),
   })
   .strict();
@@ -45,8 +45,9 @@ export async function updateMobileProfile(memberId: string, raw: unknown, meta: 
   const fields: Record<string, string> = {};
   const links = linksSchema.pick({ linkedinUrl: true, githubUrl: true });
   for (const k of ["linkedinUrl", "githubUrl"] as const) {
+    if (k === "githubUrl" && d.githubUrl.trim() === "") continue; // GitHub may stay empty
     const r = links.shape[k].safeParse(d[k]);
-    if (!r.success || !r.data) fields[k] = d[k].trim() === "" ? `${k === "linkedinUrl" ? "LinkedIn" : "GitHub"} profile is required` : (r.error?.issues[0]?.message ?? "Check this link");
+    if (!r.success || !r.data) fields[k] = d[k].trim() === "" ? "LinkedIn profile is required" : (r.error?.issues[0]?.message ?? "Check this link");
   }
   const m = await db.member.findUniqueOrThrow({ where: { id: memberId }, select: { email: true, mobile: true, whatsappOptIn: true } });
   const clash = await db.student.findFirst({ where: { phone: d.mobile, NOT: { email: { equals: m.email.trim(), mode: "insensitive" } } }, select: { id: true } });
@@ -58,7 +59,7 @@ export async function updateMobileProfile(memberId: string, raw: unknown, meta: 
   const before = await db.student.findUniqueOrThrow({ where: { id: studentId }, select: { linkedinUrl: true, githubUrl: true } });
   await db.$transaction(async (tx) => {
     await tx.member.update({ where: { id: memberId }, data: { mobile: d.mobile, whatsappOptIn: d.whatsappOptIn } });
-    await tx.student.update({ where: { id: studentId }, data: { phone: d.mobile, linkedinUrl: d.linkedinUrl.trim(), githubUrl: d.githubUrl.trim(), version: { increment: 1 } } });
-    await audit(tx, { actorId: `member:${memberId}`, action: "mobile.profile", entity: "member", entityId: memberId, before: { ...before, mobile: m.mobile, whatsappOptIn: m.whatsappOptIn }, after: { linkedinUrl: d.linkedinUrl, githubUrl: d.githubUrl, mobile: d.mobile, whatsappOptIn: d.whatsappOptIn }, ip: meta.ip, userAgent: meta.userAgent });
+    await tx.student.update({ where: { id: studentId }, data: { phone: d.mobile, linkedinUrl: d.linkedinUrl.trim(), githubUrl: d.githubUrl.trim() || null, version: { increment: 1 } } });
+    await audit(tx, { actorId: `member:${memberId}`, action: "mobile.profile", entity: "member", entityId: memberId, before: { ...before, mobile: m.mobile, whatsappOptIn: m.whatsappOptIn }, after: { linkedinUrl: d.linkedinUrl, githubUrl: d.githubUrl.trim() || null, mobile: d.mobile, whatsappOptIn: d.whatsappOptIn }, ip: meta.ip, userAgent: meta.userAgent });
   });
 }
