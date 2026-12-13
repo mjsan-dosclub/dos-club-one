@@ -7,6 +7,7 @@ import '../community/community_models.dart';
 import '../notifications/notifications_models.dart';
 import '../passport/passport_models.dart';
 import '../renewal/renewal_models.dart';
+import '../hackathons/hackathons_models.dart';
 import '../skills/skills_models.dart';
 import '../certificates/certificates_models.dart';
 import '../events/events_models.dart';
@@ -70,6 +71,8 @@ abstract class OneApi {
 
   /// Boards M14 to M17 (DC-300). Null when Skills is not open to this account yet. Same failures as [home].
   Future<SkillsData?> skills(String token);
+  Future<HackathonsData> hackathons(String token);
+  Future<HackDetail?> hackathon(String token, String id);
 
   /// Board M13 (DC-299). Same failures as [home].
   Future<NotesData> notifications(String token);
@@ -356,6 +359,27 @@ class HttpOneApi implements OneApi {
       return PaymentStatus.fromJson(jsonDecode(r.body) as Map<String, dynamic>);
     } on Object {
       return null;
+    }
+  }
+
+  @override
+  Future<HackathonsData> hackathons(String token) async {
+    final body = await _getJson('/api/mobile/hackathons', token);
+    try {
+      return HackathonsData.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<HackDetail?> hackathon(String token, String id) async {
+    final body = await _getJson('/api/mobile/hackathons/$id', token, notFoundIsNull: true);
+    if (body == null) return null;
+    try {
+      return HackDetail.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
     }
   }
 

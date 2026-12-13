@@ -17,6 +17,7 @@ import 'billing_screen.dart';
 import 'community_screen.dart';
 import '../notifications/notifications_controller.dart';
 import 'notifications_screen.dart';
+import 'hackathons_screen.dart';
 import 'skills_screen.dart';
 import 'passport_screen.dart';
 import 'renewal_screen.dart';
@@ -50,6 +51,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
   bool _profile = false; // board M30 is open (from More)
   bool _settings = false; // board M32 is open (opened from More; the bar shows More)
   int _certsFrom = 0;
+  String? _hackId; // the open hackathon on the Hackathons tab (board M20)
   int? _eventId; // the open session on the Events tab (board M10); the bottom bar stays
 
   @override
@@ -79,6 +81,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
   void _goHome() => setState(() {
         _tab = 0;
         _eventId = null;
+        _hackId = null;
         _certs = false;
         _settings = false;
         _profile = false;
@@ -109,6 +112,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
           _tab = _certsFrom;
         } else {
           _eventId = null;
+          _hackId = null;
         }
       });
 
@@ -118,7 +122,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
     final c = OneColors.of(context);
     final shown = _certs || _settings || _profile || _billing || _passport || _community || _renew || _notes ? _tabs.length - 1 : _tab; // M11 shows More selected
     return PopScope(
-      canPop: _eventId == null && !_certs && !_settings && !_profile && !_billing && !_passport && !_community && !_renew && !_notes,
+      canPop: _eventId == null && _hackId == null && !_certs && !_settings && !_profile && !_billing && !_passport && !_community && !_renew && !_notes,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
@@ -150,6 +154,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                           _tab = 1;
                           _eventId = id;
                         })),
+                    3 => _hackId == null ? HackathonsTab(onOpen: (id) => setState(() => _hackId = id)) : HackathonDetailScreen(id: _hackId!, onBack: _back),
                     4 => MoreTab(onCertificates: _openCerts, onSettings: () => setState(() => _settings = true), onProfile: () => setState(() => _profile = true), onBilling: () => setState(() => _billing = true), onPassport: () => setState(() => _passport = true), onCommunity: () => setState(() => _community = true), onNotifications: () => setState(() => _notes = true)),
                     _ => _SoonTab(_tabs[_tab].$1),
                   },
@@ -170,6 +175,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                         onTap: () => setState(() {
                           _tab = i;
                           _eventId = null;
+                          _hackId = null;
                           _certs = false;
                           _settings = false;
                           _profile = false;

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Line icons copied from the board SVGs (24 x 24 box, stroke 1.8, round caps and joins).
-enum OneIconShape { back, lock, bell, home, calendar, certificate, bars, code, dots, download, link, chevron, passport, star, card, person, gear, signOut }
+enum OneIconShape { back, lock, bell, home, calendar, certificate, bars, code, dots, download, link, chevron, passport, star, card, person, gear, signOut, bookmark }
 
 class OneIcon extends StatelessWidget {
   const OneIcon(this.shape, {super.key, required this.size, required this.color});
@@ -153,6 +153,14 @@ class _IconPainter extends CustomPainter {
           ..addRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(3, 5, 18, 14), const Radius.circular(3)))
           ..moveTo(3, 10)
           ..lineTo(21, 10);
+      case OneIconShape.bookmark: // M6 3h12v18l-6-4-6 4z
+        path
+          ..moveTo(6, 3)
+          ..lineTo(18, 3)
+          ..lineTo(18, 21)
+          ..lineTo(12, 17)
+          ..lineTo(6, 21)
+          ..close();
       case OneIconShape.person: // circle 12,8 r4; M4 21c1-4 4-6 8-6s7 2 8 6
         path
           ..addOval(Rect.fromCircle(center: const Offset(12, 8), radius: 4))

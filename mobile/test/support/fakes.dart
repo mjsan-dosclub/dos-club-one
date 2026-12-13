@@ -15,6 +15,7 @@ import 'package:one/notifications/notifications_models.dart';
 import 'package:one/passport/passport_models.dart';
 import 'package:one/renewal/id_card_picker.dart';
 import 'package:one/renewal/renewal_models.dart';
+import 'package:one/hackathons/hackathons_models.dart';
 import 'package:one/skills/skills_models.dart';
 import 'package:one/certificates/certificates_models.dart';
 import 'package:one/events/events_models.dart';
@@ -133,6 +134,39 @@ class FakeApi implements OneApi {
   Future<Uri?> receiptLink(String token, String paymentId) async {
     receiptAsked.add(paymentId);
     return receiptFor;
+  }
+
+  /// What Hackathons shows (boards M18, M20, M24); [hackError] fails the list, [hackDetailError] the detail; a null [hackDetailData] is "not listed".
+  HackathonsData hackData = const HackathonsData(
+    webUrl: 'https://one.example.test/zing',
+    interests: ['Education', 'AI and ML', 'Open source', 'Beginner-friendly'],
+    picks: [
+      HackCard(id: 'h1', title: 'Sample Hackathon One', organizer: 'Sample Organizer', format: 'ONLINE', formatLabel: 'Online', regStatus: 'OPEN', regLabel: 'Open', startsOn: '2027-01-12', endsOn: '2027-01-14', regDeadline: '2027-01-08', beginner: true, saved: false, reasons: ['Built around education, your top interest', 'Python and web skills are what the track asks for']),
+      HackCard(id: 'h2', title: 'Sample Hackathon Two', organizer: 'Sample Organizer', format: 'IN_PERSON', formatLabel: 'In person', regStatus: 'UPCOMING', regLabel: 'Upcoming', startsOn: '2027-02-08', endsOn: '2027-02-09', city: 'Chennai', beginner: false, saved: true, reasons: ['Open source track you can join as a first-timer']),
+    ],
+  );
+  Object? hackError;
+  HackDetail? hackDetailData = const HackDetail(
+    webUrl: 'https://one.example.test/zing',
+    card: HackCard(id: 'h1', title: 'Sample Hackathon One', organizer: 'Sample Organizer', format: 'ONLINE', formatLabel: 'Online', regStatus: 'OPEN', regLabel: 'Open', startsOn: '2027-01-12', endsOn: '2027-01-14', regDeadline: '2027-01-08', beginner: true, saved: false, reasons: ['Built around education, your top interest', 'Online, so no travel needed']),
+    officialUrl: 'https://organizer.example.test/one',
+    place: 'Online',
+    prize: 'INR 50,000 cash prizes',
+    description: 'Build something for learners.',
+    rewards: [HackReward(label: 'First prize', details: 'INR 25,000')],
+    ended: false,
+  );
+  Object? hackDetailError;
+  @override
+  Future<HackathonsData> hackathons(String token) async {
+    if (hackError != null) throw hackError!;
+    return hackData;
+  }
+
+  @override
+  Future<HackDetail?> hackathon(String token, String id) async {
+    if (hackDetailError != null) throw hackDetailError!;
+    return hackDetailData;
   }
 
   /// What Skills shows (boards M14 to M17); null = not open to this account; [skillsError] fails the load.
