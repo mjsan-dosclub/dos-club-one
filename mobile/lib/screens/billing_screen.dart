@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../billing/billing_controller.dart';
 import '../billing/billing_models.dart';
 import '../core/format.dart';
-import '../core/links.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import 'loading_screen.dart';
@@ -23,10 +22,11 @@ String _rs(int n) {
   return 'Rs ${parts.join(',')},$last3'; // Indian digit grouping, as on the web page
 }
 
-/// Board M29 (Billing). The same figures as the web page; Renew now and Receipt open the website and a five-minute file link (DC-295).
+/// Board M29 (Billing). The same figures as the web page; Renew now opens the Renew screen (DC-298) and Receipt opens a five-minute file link (DC-295).
 class BillingScreen extends ConsumerWidget {
-  const BillingScreen({super.key, required this.onBack});
+  const BillingScreen({super.key, required this.onBack, required this.onRenew});
   final VoidCallback onBack;
+  final VoidCallback onRenew; // Renew now opens the Renew screen (DC-298)
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,7 +38,7 @@ class BillingScreen extends ConsumerWidget {
     } else {
       body = RefreshIndicator(
         onRefresh: ref.read(billingProvider.notifier).refresh,
-        child: SingleChildScrollView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(pagePadding), child: _Body(d)),
+        child: SingleChildScrollView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(pagePadding), child: _Body(d, onRenew: onRenew)),
       );
     }
     return Column(children: [
@@ -49,8 +49,9 @@ class BillingScreen extends ConsumerWidget {
 }
 
 class _Body extends ConsumerWidget {
-  const _Body(this.d);
+  const _Body(this.d, {required this.onRenew});
   final BillingData d;
+  final VoidCallback onRenew;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -81,7 +82,7 @@ class _Body extends ConsumerWidget {
         return Padding(padding: const EdgeInsets.only(top: 12), child: Text('You are renewed until ${dayLabel(d.renewedUntil!)}. Nothing to pay now.', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted)));
       }
       if (d.open) {
-        return Padding(padding: const EdgeInsets.only(top: 12), child: OneButton('Renew now', kind: OneButtonKind.primary, onPressed: () => ref.read(linkOpenerProvider)(Uri.parse(d.renewUrl))));
+        return Padding(padding: const EdgeInsets.only(top: 12), child: OneButton('Renew now', kind: OneButtonKind.primary, onPressed: onRenew));
       }
       return Padding(
         padding: const EdgeInsets.only(top: 12),

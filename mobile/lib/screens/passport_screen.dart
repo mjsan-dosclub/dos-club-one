@@ -12,8 +12,9 @@ import 'loading_screen.dart';
 
 /// Board M25 (Passport). The same data as the web page. Download PDF and Open public status page open the phone's browser (DC-296).
 class PassportScreen extends ConsumerWidget {
-  const PassportScreen({super.key, required this.onBack});
+  const PassportScreen({super.key, required this.onBack, required this.onRenew});
   final VoidCallback onBack;
+  final VoidCallback onRenew; // Renew membership opens the Renew screen (DC-298)
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -25,7 +26,7 @@ class PassportScreen extends ConsumerWidget {
     } else {
       body = RefreshIndicator(
         onRefresh: ref.read(passportProvider.notifier).refresh,
-        child: SingleChildScrollView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(pagePadding), child: _Body(d)),
+        child: SingleChildScrollView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(pagePadding), child: _Body(d, onRenew: onRenew)),
       );
     }
     return Column(children: [
@@ -36,8 +37,9 @@ class PassportScreen extends ConsumerWidget {
 }
 
 class _Body extends ConsumerStatefulWidget {
-  const _Body(this.d);
+  const _Body(this.d, {required this.onRenew});
   final PassportData d;
+  final VoidCallback onRenew;
   @override
   ConsumerState<_Body> createState() => _BodyState();
 }
@@ -87,7 +89,7 @@ class _BodyState extends ConsumerState<_Body> {
             const MonoLabel('Not available'),
             const Padding(padding: EdgeInsets.only(top: 6), child: Text('Your Passport is paused', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
             Padding(padding: const EdgeInsets.only(top: 2), child: Text('Your membership has ended. Renew to see it again. Your certificates stay downloadable.', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))),
-            if (d.status == 'expired') Padding(padding: const EdgeInsets.only(top: 12), child: OneButton('Renew membership', kind: OneButtonKind.primary, onPressed: () => ref.read(linkOpenerProvider)(Uri.parse(d.renewUrl)))),
+            if (d.status == 'expired') Padding(padding: const EdgeInsets.only(top: 12), child: OneButton('Renew membership', kind: OneButtonKind.primary, onPressed: widget.onRenew)),
           ]),
         ),
       ]);

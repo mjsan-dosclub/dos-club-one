@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import '../billing/billing_models.dart';
 import '../community/community_models.dart';
 import '../passport/passport_models.dart';
+import '../renewal/renewal_models.dart';
 import '../certificates/certificates_models.dart';
 import '../events/events_models.dart';
 import '../home/home_models.dart';
@@ -49,6 +50,21 @@ abstract class OneApi {
 
   /// A five-minute address for the receipt of one paid payment; null when the server refused.
   Future<Uri?> receiptLink(String token, String paymentId);
+
+  /// Boards M26 to M28 (DC-298). Null when the student has no renewal of their own (the college holds the seat). Same failures as [home].
+  Future<RenewalData?> renewal(String token);
+
+  /// Sends the student ID card (a JPG) with the degree level; the claim starts under review.
+  Future<RenewalActionResult> sendIdCard(String token, {required String degreeLevel, required String fileName, required List<int> bytes});
+
+  /// Unticks the master's box: the claim and its card are deleted (an approved claim stays).
+  Future<RenewalActionResult> withdrawIdCard(String token);
+
+  /// Continue to payment for the year of study chosen; the answer carries the payment page address.
+  Future<PayStart> startPayment(String token, String yearOfStudy);
+
+  /// The result of one renewal; null when it could not be asked.
+  Future<PaymentStatus?> paymentStatus(String token, String id);
 
   /// Board M12 (DC-297). Same failures as [home].
   Future<CommunityData> community(String token);
@@ -270,6 +286,63 @@ class HttpOneApi implements OneApi {
       final r = await _http.post(_u('/api/mobile/billing/$paymentId/receipt-link'), headers: {'authorization': 'Bearer $token'});
       if (r.statusCode != 200) return null;
       return Uri.parse((jsonDecode(r.body) as Map<String, dynamic>)['url'] as String);
+    } on Object {
+      return null;
+    }
+  }
+
+  @override
+  Future<RenewalData?> renewal(String token) async {
+    final body = await _getJson('/api/mobile/renewal', token, notFoundIsNull: true);
+    if (body == null) return null;
+    try {
+      return RenewalData.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  Future<RenewalActionResult> _renewalAction(Future<http.Response> Function() send) async {
+    try {
+      final r = await send();
+      if (r.statusCode == 200) return const RenewalActionResult(ok: true);
+      final msg = (jsonDecode(r.body) as Map<String, dynamic>)['error'];
+      return RenewalActionResult(ok: false, message: msg is String ? msg : 'Something went wrong. Please try again.');
+    } on Object {
+      return const RenewalActionResult(ok: false, message: 'We could not reach DOS Club One. Check your internet and try again.');
+    }
+  }
+
+  @override
+  Future<RenewalActionResult> sendIdCard(String token, {required String degreeLevel, required String fileName, required List<int> bytes}) => _renewalAction(
+        () => _http.post(
+          _u('/api/mobile/renewal/id-card', {'degreeLevel': degreeLevel, 'fileName': fileName}),
+          headers: {'authorization': 'Bearer $token', 'content-type': 'image/jpeg'},
+          body: bytes,
+        ),
+      );
+
+  @override
+  Future<RenewalActionResult> withdrawIdCard(String token) => _renewalAction(() => _http.delete(_u('/api/mobile/renewal/claim'), headers: {'authorization': 'Bearer $token'}));
+
+  @override
+  Future<PayStart> startPayment(String token, String yearOfStudy) async {
+    try {
+      final r = await _http.post(_u('/api/mobile/renewal/pay'), headers: {'authorization': 'Bearer $token', 'content-type': 'application/json'}, body: jsonEncode({'yearOfStudy': yearOfStudy}));
+      final j = jsonDecode(r.body) as Map<String, dynamic>;
+      if (r.statusCode != 200) return PayStart(message: j['error'] as String?);
+      return PayStart(id: j['id'] as String, url: Uri.parse(j['url'] as String));
+    } on Object {
+      return const PayStart();
+    }
+  }
+
+  @override
+  Future<PaymentStatus?> paymentStatus(String token, String id) async {
+    try {
+      final r = await _http.get(_u('/api/mobile/renewal/status', {'id': id}), headers: {'authorization': 'Bearer $token'});
+      if (r.statusCode != 200) return null;
+      return PaymentStatus.fromJson(jsonDecode(r.body) as Map<String, dynamic>);
     } on Object {
       return null;
     }

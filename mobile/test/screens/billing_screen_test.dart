@@ -64,11 +64,13 @@ void main() {
     expect(t.widget<Text>(find.text('Billing').last).style!.fontSize, 26);
   });
 
-  testWidgets('Renew now opens the website renew page; Receipt asks for a link and opens it', (t) async {
+  testWidgets('Renew now opens the Renew screen; Receipt asks for a link and opens it', (t) async {
     await open(t);
     await t.tap(find.text('Renew now'));
-    await t.pump();
-    expect(opened.single.toString(), 'https://one.example.test/renew');
+    await t.pumpAndSettle();
+    expect(find.text('Renew your membership'), findsOneWidget);
+    await t.tap(find.bySemanticsLabel('Back'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Receipt'));
     await t.pumpAndSettle();
     expect(api.receiptAsked, ['p1']);

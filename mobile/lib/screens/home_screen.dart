@@ -16,6 +16,7 @@ import 'more_screen.dart';
 import 'billing_screen.dart';
 import 'community_screen.dart';
 import 'passport_screen.dart';
+import 'renewal_screen.dart';
 import 'profile_screen.dart';
 import 'settings_screen.dart';
 
@@ -41,6 +42,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
   bool _billing = false; // board M29 is open (from More)
   bool _passport = false; // board M25 is open (from More)
   bool _community = false; // board M12 is open (from More)
+  bool _renew = false; // boards M26 to M28 are open (from Billing or Passport)
   bool _profile = false; // board M30 is open (from More)
   bool _settings = false; // board M32 is open (opened from More; the bar shows More)
   int _certsFrom = 0;
@@ -69,8 +71,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
         _certs = true;
       });
 
+  void _goHome() => setState(() {
+        _tab = 0;
+        _eventId = null;
+        _certs = false;
+        _settings = false;
+        _profile = false;
+        _billing = false;
+        _passport = false;
+        _community = false;
+        _renew = false;
+      });
+
   void _back() => setState(() {
-        if (_community) {
+        if (_renew) {
+          _renew = false;
+        } else if (_community) {
           _community = false;
         } else if (_passport) {
           _passport = false;
@@ -91,9 +107,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
   @override
   Widget build(BuildContext context) {
     final c = OneColors.of(context);
-    final shown = _certs || _settings || _profile || _billing || _passport || _community ? _tabs.length - 1 : _tab; // M11 shows More selected
+    final shown = _certs || _settings || _profile || _billing || _passport || _community || _renew ? _tabs.length - 1 : _tab; // M11 shows More selected
     return PopScope(
-      canPop: _eventId == null && !_certs && !_settings && !_profile && !_billing && !_passport && !_community,
+      canPop: _eventId == null && !_certs && !_settings && !_profile && !_billing && !_passport && !_community && !_renew,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
@@ -102,12 +118,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
         bottom: false,
         child: Column(children: [
           Expanded(
-            child: _community
+            child: _renew
+                ? RenewalScreen(onBack: _back, onHome: _goHome)
+                : _community
                 ? CommunityScreen(onBack: _back)
                 : _passport
-                ? PassportScreen(onBack: _back)
+                ? PassportScreen(onBack: _back, onRenew: () => setState(() => _renew = true))
                 : _billing
-                ? BillingScreen(onBack: _back)
+                ? BillingScreen(onBack: _back, onRenew: () => setState(() => _renew = true))
                 : _profile
                 ? ProfileScreen(onBack: _back)
                 : _settings
@@ -143,6 +161,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                           _billing = false;
                           _passport = false;
                           _community = false;
+                          _renew = false;
                         }),
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(minHeight: 44),

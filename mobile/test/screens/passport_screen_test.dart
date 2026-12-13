@@ -108,15 +108,15 @@ void main() {
     expect(find.textContaining('Showing'), findsNothing);
   });
 
-  testWidgets('an ended membership shows the paused card and Renew membership opens the website', (t) async {
+  testWidgets('an ended membership shows the paused card and Renew membership opens the Renew screen', (t) async {
     await open(t, setup: (a) => a.passportData = const PassportData(status: 'expired', renewUrl: 'https://one.example.test/renew'));
     for (final text in ['Not available'.toUpperCase(), 'Your Passport is paused', 'Your membership has ended. Renew to see it again. Your certificates stay downloadable.', 'Renew membership']) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
     expect(find.text('Download PDF'), findsNothing);
     await t.tap(find.text('Renew membership'));
-    await t.pump();
-    expect(opened.single.toString(), 'https://one.example.test/renew');
+    await t.pumpAndSettle();
+    expect(find.text('Renew your membership'), findsOneWidget);
   });
 
   testWidgets('offline card then Back to More', (t) async {

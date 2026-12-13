@@ -22,6 +22,7 @@ class OneColors extends ThemeExtension<OneColors> {
     required this.track,
     required this.switchOff,
     required this.checkBorder,
+    required this.dropFill,
   });
 
   final Color bg, card, border, ink, muted;
@@ -31,6 +32,7 @@ class OneColors extends ThemeExtension<OneColors> {
   final Color red, redWash;
   final Color track;
   final Color checkBorder; // empty check box border (board M30 #B8C7CF; dark value is not on a board, OQ-282)
+  final Color dropFill; // ID card drop zone (board M26 #F6FBF6; dark value is not on a board, OQ-296)
   final Color switchOff; // off state of the switch (DESIGN-SPEC #C9D6DD; dark value is not on a board, OQ-260)
 
   static const light = OneColors(
@@ -51,6 +53,7 @@ class OneColors extends ThemeExtension<OneColors> {
     track: Color(0xFFEAF0F3),
     switchOff: Color(0xFFC9D6DD),
     checkBorder: Color(0xFFB8C7CF),
+    dropFill: Color(0xFFF6FBF6),
   );
 
   static const dark = OneColors(
@@ -71,6 +74,7 @@ class OneColors extends ThemeExtension<OneColors> {
     track: Color(0xFF263A46),
     switchOff: Color(0xFF4A6372),
     checkBorder: Color(0xFF4A6372),
+    dropFill: Color(0xFF162630),
   );
 
   static OneColors of(BuildContext context) => Theme.of(context).extension<OneColors>()!;
@@ -100,6 +104,7 @@ class OneColors extends ThemeExtension<OneColors> {
       track: l(track, other.track),
       switchOff: l(switchOff, other.switchOff),
       checkBorder: l(checkBorder, other.checkBorder),
+      dropFill: l(dropFill, other.dropFill),
     );
   }
 }

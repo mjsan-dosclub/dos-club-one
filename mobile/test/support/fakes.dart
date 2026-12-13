@@ -12,6 +12,8 @@ import 'package:one/auth/one_api.dart';
 import 'package:one/billing/billing_models.dart';
 import 'package:one/community/community_models.dart';
 import 'package:one/passport/passport_models.dart';
+import 'package:one/renewal/id_card_picker.dart';
+import 'package:one/renewal/renewal_models.dart';
 import 'package:one/certificates/certificates_models.dart';
 import 'package:one/events/events_models.dart';
 import 'package:one/home/home_models.dart';
@@ -130,6 +132,56 @@ class FakeApi implements OneApi {
     receiptAsked.add(paymentId);
     return receiptFor;
   }
+
+  /// What Renew shows (boards M26 to M28); null = no renewal of their own; [renewalError] fails the load.
+  RenewalData? renewalData = const RenewalData(
+    state: 'renew',
+    joinedOn: '2026-12-15',
+    due: '2027-12-15',
+    newLastDay: '2028-12-14',
+    termKind: 'active',
+    daysLeft: 30,
+    renewedUntil: null,
+    passOutYear: 2030,
+    yearOfStudy: '2nd year',
+    yearOptions: ['2nd year', '3rd year', '4th year', 'Passed out'],
+    claim: null,
+    quote: RenewalQuote(tier: 'STUDYING', price: 1000, gatewayPercent: 3),
+    canPay: true,
+  );
+  Object? renewalError;
+  RenewalActionResult cardResult = const RenewalActionResult(ok: true);
+  List<String> cardsSent = [];
+  int claimsWithdrawn = 0;
+  PayStart payStart = PayStart(id: 'r1', url: Uri.parse('https://pay.example.test/renew?ref=r1'));
+  List<String> paidYears = [];
+  List<PaymentStatus?> paymentStatuses = [const PaymentStatus(status: 'PAID', renewedUntil: '2028-12-14', termStart: '2027-12-15')];
+  @override
+  Future<RenewalData?> renewal(String token) async {
+    if (renewalError != null) throw renewalError!;
+    return renewalData;
+  }
+
+  @override
+  Future<RenewalActionResult> sendIdCard(String token, {required String degreeLevel, required String fileName, required List<int> bytes}) async {
+    cardsSent.add('$degreeLevel|$fileName|${bytes.length}');
+    return cardResult;
+  }
+
+  @override
+  Future<RenewalActionResult> withdrawIdCard(String token) async {
+    claimsWithdrawn++;
+    return const RenewalActionResult(ok: true);
+  }
+
+  @override
+  Future<PayStart> startPayment(String token, String yearOfStudy) async {
+    paidYears.add(yearOfStudy);
+    return payStart;
+  }
+
+  @override
+  Future<PaymentStatus?> paymentStatus(String token, String id) async => paymentStatuses.isEmpty ? null : (paymentStatuses.length > 1 ? paymentStatuses.removeAt(0) : paymentStatuses.first);
 
   /// What Tips and hall of fame shows (board M12); [communityError] fails the load.
   CommunityData communityData = const CommunityData(
@@ -321,3 +373,15 @@ List<Override> lockOverrides({Duration splash = Duration.zero, LockPrefs prefs =
       lockPrefsStoreProvider.overrideWithValue(store ?? MemoryLockStore(prefs)),
       deviceAuthProvider.overrideWithValue(device ?? FakeDeviceAuth()),
     ];
+
+/// A picker that gives the card it was told to, or nothing (the student closed the camera).
+class FakeIdCardPicker implements IdCardPicker {
+  FakeIdCardPicker([this.card]);
+  PickedCard? card;
+  List<IdCardSource> asked = [];
+  @override
+  Future<PickedCard?> pick(IdCardSource source) async {
+    asked.add(source);
+    return card;
+  }
+}
