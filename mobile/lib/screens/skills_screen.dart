@@ -10,6 +10,7 @@ import '../skills/skills_controller.dart';
 import '../skills/skills_models.dart';
 import 'loading_screen.dart';
 import 'registration_screen.dart';
+import 'tools_screen.dart';
 
 enum _Pane { record, profile, career, internships }
 
@@ -234,6 +235,14 @@ class _Record extends ConsumerWidget {
 class _ProfilePane extends ConsumerWidget {
   const _ProfilePane(this.d);
   final SkillsData d;
+
+  /// Key skills and tools are edited here, not on the website (DC-312); the counts are read again when the student comes back.
+  void _openTools(BuildContext context, WidgetRef ref) {
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (ctx) => ToolsScreen(onBack: () => Navigator.of(ctx).pop())))
+        .then((_) => ref.read(skillsProvider.notifier).refresh());
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = OneColors.of(context);
@@ -258,7 +267,7 @@ class _ProfilePane extends ConsumerWidget {
               final (label, tone) = status(r);
               return GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: () => _openWeb(ref, d, '/profile'),
+                onTap: r.id == 'tools' ? () => _openTools(context, ref) : () => _openWeb(ref, d, '/profile'),
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 13),
                   decoration: BoxDecoration(border: i == d.sections.length - 1 ? null : Border(bottom: BorderSide(color: c.border))),
