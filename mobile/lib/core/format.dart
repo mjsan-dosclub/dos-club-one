@@ -67,3 +67,11 @@ String dayMonthIst(String iso) {
   final d = _ist(DateTime.parse(iso));
   return '${d.day} ${_months[d.month - 1]}';
 }
+
+/// "12 to 14 Jan 2027" for two days in one month; otherwise both days in full. One day shows once.
+String dayRange(String start, String end) {
+  if (start == end) return dayLabel(start);
+  final a = DateTime.parse('${start}T00:00:00Z'), b = DateTime.parse('${end}T00:00:00Z');
+  if (a.year == b.year && a.month == b.month) return '${a.day} to ${dayLabel(end)}';
+  return '${dayLabel(start)} to ${dayLabel(end)}';
+}

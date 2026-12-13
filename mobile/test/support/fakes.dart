@@ -16,6 +16,7 @@ import 'package:one/passport/passport_models.dart';
 import 'package:one/renewal/id_card_picker.dart';
 import 'package:one/renewal/renewal_models.dart';
 import 'package:one/hackathons/hackathons_models.dart';
+import 'package:one/hackathons/zing_models.dart';
 import 'package:one/skills/skills_models.dart';
 import 'package:one/certificates/certificates_models.dart';
 import 'package:one/events/events_models.dart';
@@ -157,6 +158,92 @@ class FakeApi implements OneApi {
     ended: false,
   );
   Object? hackDetailError;
+  /// What Hackathons shows beside Aha picks (boards M19, M21, M22, M23); each has its own error field.
+  TeamData teamData = const TeamData(
+    webUrl: 'https://one.example.test/zing',
+    event: TeamEvent(id: 'h1', title: 'Sample Hackathon One', startsOn: '2027-01-12', endsOn: '2027-01-14', online: true),
+    others: [(id: 'h2', title: 'Sample Hackathon Two')],
+    off: false,
+    total: 7,
+    picks: [
+      TeamPick(label: 'Member A1', matched: 3, needed: 4, canTake: ['Backend', 'Python'], skills: ['Python', 'SQL'], hackathonCount: 2, hackathonLast: 'Sep 2026', clubSessions: 0, sharedInterests: ['Education']),
+      TeamPick(label: 'Member B7', matched: 2, needed: 4, canTake: ['UI/UX'], skills: ['Figma'], hackathonCount: 1, hackathonLast: 'Oct 2026', clubSessions: 9, sharedInterests: []),
+    ],
+  );
+  Object? teamError;
+  String? teamAsked;
+  ConnectData connectData = const ConnectData(
+    webUrl: 'https://one.example.test/zing',
+    openRequests: 3,
+    perDay: 5,
+    expiryDays: 7,
+    limitReached: false,
+    openCount: 1,
+    sent: [SentRequest(id: 's1', label: 'Member B7', hackathon: 'Sample Hackathon One', pending: true)],
+    received: [ReceivedRequest(id: 'r1', hackathon: 'Sample Hackathon One', role: 'Frontend and presenting', brings: 'React, Figma', took: '1 hackathon, Sep 2026')],
+    connected: [Connection(id: 'c1', name: 'Aarav K.', college: 'Sample College of Technology', linkedin: 'https://linkedin.com/in/aarav', github: 'https://github.com/aarav', discord: 'aarav_k', hackathon: 'Sample Hackathon One')],
+  );
+  Object? connectError;
+  SavedData savedData = const SavedData(
+    webUrl: 'https://one.example.test/zing',
+    saved: [
+      SavedHack(id: 'h1', title: 'Sample Hackathon One', formatLabel: 'Online', regStatus: 'OPEN', regLabel: 'Open', startsOn: '2027-01-12', ended: false),
+      SavedHack(id: 'h4', title: 'Sample Hackathon Four', formatLabel: 'Online', regStatus: 'CLOSED', regLabel: 'Ended', startsOn: '2026-01-12', ended: true),
+    ],
+    interests: [
+      InterestGroup(label: 'Themes', items: [InterestChip(id: 'i1', name: 'Social good', on: true), InterestChip(id: 'i2', name: 'Health', on: false)]),
+      InterestGroup(label: 'Tech', items: [InterestChip(id: 'i3', name: 'AI and ML', on: true)]),
+    ],
+    alerts: {'alertNewMatch': true, 'alertDeadline': true, 'alertRequests': true, 'alertWeekly': false, 'quietHours': true, 'dailyCap': true},
+  );
+  Object? savedError;
+  ZingProfileData zingData = const ZingProfileData(
+    webUrl: 'https://one.example.test/zing',
+    interests: [
+      InterestGroup(label: 'Themes', items: [InterestChip(id: 'i1', name: 'Social good', on: true), InterestChip(id: 'i2', name: 'Health', on: false)]),
+      InterestGroup(label: 'How you like to take part', items: [InterestChip(id: 'i9', name: 'Beginner-friendly', on: true)]),
+    ],
+    skills: 'React, research, prototyping',
+    tech: 'TypeScript, Python, Figma',
+    rolesHave: 'Backend, UI/UX, presenter',
+    rolesLearn: 'User research',
+    contribution: 'I can build the interface.',
+    city: 'Chennai',
+    travel: 'NEAR',
+    travelOptions: [(key: 'REMOTE', label: 'Remote only'), (key: 'NEAR', label: 'Near my city'), (key: 'ANYWHERE', label: 'Anywhere in India')],
+    linkedin: '',
+    github: '',
+    discord: '',
+    useAnswers: false,
+    showCard: false,
+  );
+  Object? zingError;
+
+  @override
+  Future<TeamData> team(String token, String? hackathonId) async {
+    teamAsked = hackathonId;
+    if (teamError != null) throw teamError!;
+    return teamData;
+  }
+
+  @override
+  Future<ConnectData> connect(String token) async {
+    if (connectError != null) throw connectError!;
+    return connectData;
+  }
+
+  @override
+  Future<SavedData> savedHacks(String token) async {
+    if (savedError != null) throw savedError!;
+    return savedData;
+  }
+
+  @override
+  Future<ZingProfileData> zingProfile(String token) async {
+    if (zingError != null) throw zingError!;
+    return zingData;
+  }
+
   @override
   Future<HackathonsData> hackathons(String token) async {
     if (hackError != null) throw hackError!;

@@ -58,25 +58,19 @@ void main() {
     expect(find.text('View and plan'), findsNWidgets(2));
   });
 
-  testWidgets('pills, Edit interests, bookmark and Open team match open the website', (t) async {
+  testWidgets('Edit interests and Open team match go to their panes; the bookmark opens the website', (t) async {
     await start(t);
-    for (final pill in ['Find your team', 'Saved and alerts', 'Zing profile']) {
-      await t.ensureVisible(find.text(pill));
-      await t.pumpAndSettle();
-      await t.tap(find.text(pill));
-    }
     await t.tap(find.text('Edit interests'));
+    await t.pumpAndSettle();
+    expect(find.text('What lights you up?'), findsOneWidget);
+    await t.tap(find.text('Aha picks'));
+    await t.pumpAndSettle();
     await t.tap(find.bySemanticsLabel('Saved'));
     await t.ensureVisible(find.text('Open team match'));
     await t.tap(find.text('Open team match'));
-    expect(opened.map((u) => u.toString()), [
-      'https://one.example.test/zing/team',
-      'https://one.example.test/zing/saved',
-      'https://one.example.test/zing/profile',
-      'https://one.example.test/zing/profile',
-      'https://one.example.test/zing/plan/h2',
-      'https://one.example.test/zing/team',
-    ]);
+    await t.pumpAndSettle();
+    expect(find.text('Your best matches'), findsOneWidget);
+    expect(opened.map((u) => u.toString()), ['https://one.example.test/zing/plan/h2']);
   });
 
   testWidgets('M24 no interests, no match and could-not-load states', (t) async {
@@ -85,7 +79,8 @@ void main() {
     expect(find.text('Tell us what lights you up'), findsOneWidget);
     expect(find.text('Pick a few interests and we will find hackathons made for you.'), findsOneWidget);
     await t.tap(find.text('Choose interests').last);
-    expect(opened.single.toString(), 'https://one.example.test/zing/profile');
+    await t.pumpAndSettle();
+    expect(find.text('What lights you up?'), findsOneWidget);
   });
 
   testWidgets('M24 no match right now', (t) async {

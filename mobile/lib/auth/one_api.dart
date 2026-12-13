@@ -8,6 +8,7 @@ import '../notifications/notifications_models.dart';
 import '../passport/passport_models.dart';
 import '../renewal/renewal_models.dart';
 import '../hackathons/hackathons_models.dart';
+import '../hackathons/zing_models.dart';
 import '../skills/skills_models.dart';
 import '../certificates/certificates_models.dart';
 import '../events/events_models.dart';
@@ -73,6 +74,10 @@ abstract class OneApi {
   Future<SkillsData?> skills(String token);
   Future<HackathonsData> hackathons(String token);
   Future<HackDetail?> hackathon(String token, String id);
+  Future<TeamData> team(String token, String? hackathonId);
+  Future<ConnectData> connect(String token);
+  Future<SavedData> savedHacks(String token);
+  Future<ZingProfileData> zingProfile(String token);
 
   /// Board M13 (DC-299). Same failures as [home].
   Future<NotesData> notifications(String token);
@@ -382,6 +387,27 @@ class HttpOneApi implements OneApi {
       throw const HomeUnavailable();
     }
   }
+
+  Future<T> _read<T>(String path, String token, T Function(Map<String, dynamic>) parse) async {
+    final body = await _getJson(path, token);
+    try {
+      return parse(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<TeamData> team(String token, String? hackathonId) => _read(hackathonId == null ? '/api/mobile/hackathons/team' : '/api/mobile/hackathons/team?h=${Uri.encodeQueryComponent(hackathonId)}', token, TeamData.fromJson);
+
+  @override
+  Future<ConnectData> connect(String token) => _read('/api/mobile/hackathons/connect', token, ConnectData.fromJson);
+
+  @override
+  Future<SavedData> savedHacks(String token) => _read('/api/mobile/hackathons/saved', token, SavedData.fromJson);
+
+  @override
+  Future<ZingProfileData> zingProfile(String token) => _read('/api/mobile/hackathons/profile', token, ZingProfileData.fromJson);
 
   @override
   Future<SkillsData?> skills(String token) async {

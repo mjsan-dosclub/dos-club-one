@@ -9,18 +9,74 @@ import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../hackathons/hackathons_controller.dart';
 import '../hackathons/hackathons_models.dart';
+import '../hackathons/zing_controller.dart';
 import 'loading_screen.dart';
+import 'zing_panes.dart';
 
 const _hackSub = 'We find the hackathons and the people.';
 
 /// Boards M18 and M24 (Hackathons, Aha picks). Read only: saving, interests, team match, alerts and the Zing profile open the website (DC-301).
-class HackathonsTab extends ConsumerWidget {
+class HackathonsTab extends ConsumerStatefulWidget {
   const HackathonsTab({super.key, required this.onOpen});
   final void Function(String id) onOpen;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HackathonsTab> createState() => _HackathonsTabState();
+}
+
+class _HackathonsTabState extends ConsumerState<HackathonsTab> {
+  int _pane = 0;
+  bool _requests = false;
+
+  static const _subs = ['We find the hackathons and the people.', 'We find the hackathons and the people.', 'We tell you about new ones that fit, never too often.', 'We find the hackathons and the people.'];
+
+  Widget _shell(OneColors c, Widget pane) => Column(children: [
+        Container(
+          height: 56,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(color: c.card, border: Border(bottom: BorderSide(color: c.border))),
+          child: const Row(children: [BrandLogo(height: 37), Spacer(), OneBell()]),
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () async {
+              ref.invalidate(teamProvider);
+              ref.invalidate(savedProvider);
+              ref.invalidate(zingProfileProvider);
+              ref.invalidate(connectProvider);
+            },
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(pagePadding),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('Hackathons', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w600, letterSpacing: -0.52)),
+                const SizedBox(height: 4),
+                Text(_subs[_pane], style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted)),
+                const SizedBox(height: pageGap),
+                ZingPills(pane: _pane, onPick: (i) => setState(() => _pane = i)),
+                const SizedBox(height: 2),
+                pane,
+              ]),
+            ),
+          ),
+        ),
+      ]);
+
+  @override
+  Widget build(BuildContext context) {
     final c = OneColors.of(context);
+    if (_requests) {
+      return ConnectScreen(
+        onBack: () => setState(() => _requests = false),
+        onPane: (i) => setState(() {
+          _requests = false;
+          _pane = i;
+        }),
+      );
+    }
+    if (_pane == 1) return _shell(c, TeamPane(onProfile: () => setState(() => _pane = 3), onPicks: () => setState(() => _pane = 0), onRequests: () => setState(() => _requests = true)));
+    if (_pane == 2) return _shell(c, SavedPane(onPicks: () => setState(() => _pane = 0)));
+    if (_pane == 3) return _shell(c, const ProfilePane());
     final data = ref.watch(hackathonsProvider);
     final d = data.value;
     final Widget body;
@@ -38,7 +94,7 @@ class HackathonsTab extends ConsumerWidget {
             const SizedBox(height: 4),
             Text(_hackSub, style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted)),
             const SizedBox(height: pageGap),
-            _Pills(onWeb: web),
+            ZingPills(pane: _pane, onPick: (i) => setState(() => _pane = i)),
             const SizedBox(height: 2),
             OneCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -52,7 +108,7 @@ class HackathonsTab extends ConsumerWidget {
                   if (d.interests.isNotEmpty) Text('Suggestions on', style: TextStyle(fontSize: 13, color: c.muted)),
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => web('/profile'),
+                    onTap: () => setState(() => _pane = 3),
                     child: Padding(padding: EdgeInsets.only(top: d.interests.isEmpty ? 8 : 0), child: Text(d.interests.isEmpty ? 'Choose interests' : 'Edit interests', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: c.blue))),
                   ),
                 ]),
@@ -63,14 +119,14 @@ class HackathonsTab extends ConsumerWidget {
             Text('The ones that make you say: this is what I was looking for.', style: TextStyle(fontSize: 13, height: 1.5, color: c.muted)),
             const SizedBox(height: pageGap),
             if (d.interests.isEmpty) ...[
-              _StateCard(label: 'No interests yet', title: 'Tell us what lights you up', body: 'Pick a few interests and we will find hackathons made for you.', button: 'Choose interests', primary: true, onTap: () => web('/profile')),
+              _StateCard(label: 'No interests yet', title: 'Tell us what lights you up', body: 'Pick a few interests and we will find hackathons made for you.', button: 'Choose interests', primary: true, onTap: () => setState(() => _pane = 3)),
               const SizedBox(height: pageGap),
             ] else if (d.picks.isEmpty) ...[
-              _StateCard(label: 'No match right now', title: 'Nothing fits this week', body: 'We will push you the moment a new hackathon matches. Add more interests to see more.', button: 'Edit interests', primary: false, onTap: () => web('/profile')),
+              _StateCard(label: 'No match right now', title: 'Nothing fits this week', body: 'We will push you the moment a new hackathon matches. Add more interests to see more.', button: 'Edit interests', primary: false, onTap: () => setState(() => _pane = 3)),
               const SizedBox(height: pageGap),
             ] else
               for (final p in d.picks) ...[
-                _Tile(p, onOpen: () => onOpen(p.id), onSave: () => web('/plan/${p.id}')),
+                _Tile(p, onOpen: () => widget.onOpen(p.id), onSave: () => web('/plan/${p.id}')),
                 const SizedBox(height: pageGap),
               ],
             OneCard(
@@ -87,7 +143,7 @@ class HackathonsTab extends ConsumerWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('People who complement you', style: TextStyle(fontWeight: FontWeight.w600)),
                 Padding(padding: const EdgeInsets.only(top: 2, bottom: 10), child: Text('See how many members match this event. Names stay hidden until they accept.', style: TextStyle(fontSize: 13, color: c.muted))),
-                OneButton('Open team match', onPressed: () => web('/team')),
+                OneButton('Open team match', onPressed: () => setState(() => _pane = 1)),
               ]),
             ),
           ]),
@@ -103,32 +159,6 @@ class HackathonsTab extends ConsumerWidget {
       ),
       Expanded(child: body),
     ]);
-  }
-}
-
-class _Pills extends StatelessWidget {
-  const _Pills({required this.onWeb});
-  final void Function(String path) onWeb;
-  @override
-  Widget build(BuildContext context) {
-    final c = OneColors.of(context);
-    Widget pill(String t, {bool on = false, String? path}) => Semantics(
-          button: true,
-          selected: on,
-          child: GestureDetector(
-            onTap: path == null ? null : () => onWeb(path),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-              decoration: BoxDecoration(color: on ? c.greenWash : c.card, border: Border.all(color: on ? c.green : c.border), borderRadius: BorderRadius.circular(999)),
-              child: Text(t, style: TextStyle(fontSize: 13, fontWeight: on ? FontWeight.w600 : FontWeight.w500, color: on ? c.green : c.muted)),
-            ),
-          ),
-        );
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.only(top: 2, bottom: 12),
-      child: Row(children: [pill('Aha picks', on: true), const SizedBox(width: 8), pill('Find your team', path: '/team'), const SizedBox(width: 8), pill('Saved and alerts', path: '/saved'), const SizedBox(width: 8), pill('Zing profile', path: '/profile')]),
-    );
   }
 }
 
