@@ -164,6 +164,11 @@ class AuthController extends Notifier<AuthState> {
   /// "Sign in again" on M05 and "Back to sign in" on M04.
   void backToSignIn() => state = const AuthState(AuthStatus.signedOut);
 
+  /// The first-time registration (M03) is saved: the student goes on to the app.
+  void registrationDone() {
+    if (state.status == AuthStatus.signedIn && state.firstTime) state = AuthState(AuthStatus.signedIn, me: state.me);
+  }
+
   Future<void> signOut() async {
     final token = await _store.read();
     await _store.clear();

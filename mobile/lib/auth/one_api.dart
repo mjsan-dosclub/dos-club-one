@@ -14,6 +14,7 @@ import '../certificates/certificates_models.dart';
 import '../events/events_models.dart';
 import '../home/home_models.dart';
 import '../profile/profile_models.dart';
+import '../registration/registration_models.dart';
 import 'auth_models.dart';
 
 /// The `/api/mobile` routes (DC-265, DC-270). The server address comes from the build, never from code:
@@ -48,6 +49,10 @@ abstract class OneApi {
   /// Board M30 and Save changes (DC-293). Same failures as [home]; saving answers [ProfileSaveResult].
   Future<ProfileData> profile(String token);
   Future<ProfileSaveResult> saveProfile(String token, ProfileEdit edit);
+
+  /// Board M03 (DC-306): what the first-time form needs, and saving it. Same failures as [home].
+  Future<RegistrationForm> registrationForm(String token);
+  Future<RegistrationResult> register(String token, RegistrationInput input);
 
   /// Board M29 (DC-295). Null when the student has no Billing (the college pays). Same failures as [home].
   Future<BillingData?> billing(String token);
@@ -285,6 +290,31 @@ class HttpOneApi implements OneApi {
       return const ProfileSaveResult(ok: false, unreachable: true);
     } on Object {
       return const ProfileSaveResult(ok: false, unreachable: true);
+    }
+  }
+
+  @override
+  Future<RegistrationForm> registrationForm(String token) async {
+    final body = await _getJson('/api/mobile/registration', token);
+    try {
+      return RegistrationForm.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<RegistrationResult> register(String token, RegistrationInput input) async {
+    try {
+      final r = await _http.post(_u('/api/mobile/registration'), headers: {'authorization': 'Bearer $token', 'content-type': 'application/json'}, body: jsonEncode(input.toJson()));
+      if (r.statusCode == 200) return const RegistrationResult(ok: true);
+      if (r.statusCode == 422) {
+        final e = (jsonDecode(r.body) as Map<String, dynamic>)['errors'];
+        return RegistrationResult(ok: false, errors: {if (e is Map<String, dynamic>) for (final x in e.entries) x.key: '${x.value}'});
+      }
+      return const RegistrationResult(ok: false, unreachable: true);
+    } on Object {
+      return const RegistrationResult(ok: false, unreachable: true);
     }
   }
 

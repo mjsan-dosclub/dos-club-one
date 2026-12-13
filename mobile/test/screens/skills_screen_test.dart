@@ -140,7 +140,10 @@ void main() {
 
   testWidgets('Skills not open to the account says so', (t) async {
     await start(t, setup: (a) => a.skillsData = null);
-    expect(find.text('Skills opens once you finish your profile on the website.'), findsOneWidget);
+    expect(find.text('Skills opens once you finish your registration.'), findsOneWidget);
+    await t.tap(find.text('Finish registration'));
+    await t.pumpAndSettle();
+    expect(find.text('Tell us about yourself'), findsOneWidget); // M03 opens on top of Skills
   });
 
   testWidgets('a load error shows the offline card', (t) async {

@@ -37,7 +37,7 @@ BoxDecoration _box(OneColors c, {bool locked = false, bool bad = false}) =>
 
 /// The text box of board M30: min 46 high, radius 12, padding 13/14, text 15.
 class OneInput extends StatelessWidget {
-  const OneInput({super.key, required this.controller, this.focusNode, this.keyboardType, this.digitsOnly = false, this.maxLength, this.prefix, this.invalid = false, this.semanticsLabel});
+  const OneInput({super.key, required this.controller, this.focusNode, this.keyboardType, this.digitsOnly = false, this.maxLength, this.prefix, this.invalid = false, this.semanticsLabel, this.placeholder});
   final TextEditingController controller;
   final FocusNode? focusNode;
   final TextInputType? keyboardType;
@@ -46,6 +46,7 @@ class OneInput extends StatelessWidget {
   final String? prefix;
   final bool invalid;
   final String? semanticsLabel;
+  final String? placeholder; // board M03: "10-digit number"
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +68,7 @@ class OneInput extends StatelessWidget {
               inputFormatters: [if (digitsOnly) FilteringTextInputFormatter.digitsOnly],
               style: TextStyle(fontSize: 15, color: c.ink),
               cursorColor: c.green,
-              decoration: const InputDecoration(isDense: true, isCollapsed: true, border: InputBorder.none, counterText: '', contentPadding: EdgeInsets.zero),
+              decoration: InputDecoration(isDense: true, isCollapsed: true, border: InputBorder.none, counterText: '', contentPadding: EdgeInsets.zero, hintText: placeholder, hintStyle: TextStyle(fontSize: 15, color: c.muted)),
             ),
           ),
         ),

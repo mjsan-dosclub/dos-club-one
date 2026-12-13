@@ -9,6 +9,7 @@ import 'auth/auth_controller.dart';
 import 'auth/invite_controller.dart';
 import 'core/theme.dart';
 import 'lock/lock_controller.dart';
+import 'screens/registration_screen.dart';
 import 'screens/blocked_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/invite_screen.dart';
@@ -100,9 +101,11 @@ class _OneAppState extends ConsumerState<OneApp> with WidgetsBindingObserver {
             ? const LoadingScreen()
             : lock.locked
                 ? const LockedScreen()
-                : lock.needsOffer
-                    ? const LockSetupScreen()
-                    : const HomeScreen(),
+                : auth.firstTime
+                    ? RegistrationScreen(onDone: ref.read(authProvider.notifier).registrationDone, onBack: ref.read(authProvider.notifier).signOut)
+                    : lock.needsOffer
+                        ? const LockSetupScreen()
+                        : const HomeScreen(),
         AuthStatus.takeover => const TakeoverScreen(),
         AuthStatus.replaced => const BlockedScreen(replaced: true),
         AuthStatus.blocked => const BlockedScreen(replaced: false),

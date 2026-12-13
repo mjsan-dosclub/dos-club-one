@@ -24,6 +24,7 @@ import 'package:one/certificates/certificates_models.dart';
 import 'package:one/events/events_models.dart';
 import 'package:one/home/home_models.dart';
 import 'package:one/profile/profile_models.dart';
+import 'package:one/registration/registration_models.dart';
 import 'package:one/auth/session_store.dart';
 
 class MemoryStore implements SessionStore {
@@ -431,6 +432,32 @@ class FakeApi implements OneApi {
   Future<ProfileData> profile(String token) async {
     if (profileError != null) throw profileError!;
     return profileData;
+  }
+
+  /// Board M03: what the form shows, what was sent, and the answer to Save and continue.
+  RegistrationForm registrationFormData = const RegistrationFormOpen(
+    fullName: 'Meena Ramesh',
+    college: 'Sample College of Engineering',
+    collegeLocked: true,
+    email: 'meena.r@gmail.com',
+    mobile: '',
+    years: ['1st year', '2nd year', '3rd year', '4th year'],
+    lockedYearOfStudy: null,
+    courseStartYear: null,
+    passOutYear: null,
+    lockedPassOutYear: null,
+    degrees: [RegistrationOption('d1', 'B.E.'), RegistrationOption('d2', 'B.Sc.')],
+    departments: [RegistrationOption('p1', 'Computer Science'), RegistrationOption('p2', 'Physics')],
+    links: {'d1': ['p1'], 'd2': ['p2']},
+  );
+  RegistrationResult registerResult = const RegistrationResult(ok: true);
+  List<RegistrationInput> registered = [];
+  @override
+  Future<RegistrationForm> registrationForm(String token) async => registrationFormData;
+  @override
+  Future<RegistrationResult> register(String token, RegistrationInput input) async {
+    registered.add(input);
+    return registerResult;
   }
 
   @override

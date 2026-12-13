@@ -9,6 +9,7 @@ import '../core/widgets.dart';
 import '../skills/skills_controller.dart';
 import '../skills/skills_models.dart';
 import 'loading_screen.dart';
+import 'registration_screen.dart';
 
 enum _Pane { record, profile, career, internships }
 
@@ -30,6 +31,18 @@ class SkillsTab extends ConsumerStatefulWidget {
 
 class _SkillsTabState extends ConsumerState<SkillsTab> {
   _Pane _pane = _Pane.record;
+
+  void _openRegistration(BuildContext context) {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (ctx) => RegistrationScreen(
+        onDone: () {
+          Navigator.of(ctx).pop();
+          ref.read(skillsProvider.notifier).refresh();
+        },
+        onBack: () => Navigator.of(ctx).pop(),
+      ),
+    ));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -53,8 +66,14 @@ class _SkillsTabState extends ConsumerState<SkillsTab> {
             _Pills(_pane, (p) => setState(() => _pane = p)),
             const SizedBox(height: 2),
             if (d == null)
-              // TODO(QUESTION) OQ-306: the web sends this student to finish the first-time profile; the phone has no such screen yet, so it says so.
-              const OneCard(child: Text('Skills opens once you finish your profile on the website.', style: TextStyle(fontSize: 14, height: 1.5)))
+              // OQ-306 closed by DC-306: a student who has not registered finishes it here (M03); one who only misses the two years is sent to the website (OQ-330).
+              OneCard(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('Skills opens once you finish your registration.', style: TextStyle(fontSize: 14, height: 1.5)),
+                  const SizedBox(height: 12),
+                  OneButton('Finish registration', kind: OneButtonKind.primary, onPressed: () => _openRegistration(context)),
+                ]),
+              )
             else
               switch (_pane) {
                 _Pane.record => _Record(d, onPane: (p) => setState(() => _pane = p)),
