@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../billing/billing_models.dart';
+import '../community/community_models.dart';
 import '../passport/passport_models.dart';
 import '../certificates/certificates_models.dart';
 import '../events/events_models.dart';
@@ -48,6 +49,9 @@ abstract class OneApi {
 
   /// A five-minute address for the receipt of one paid payment; null when the server refused.
   Future<Uri?> receiptLink(String token, String paymentId);
+
+  /// Board M12 (DC-297). Same failures as [home].
+  Future<CommunityData> community(String token);
 
   /// Board M25 (DC-296). Same failures as [home].
   Future<PassportData> passport(String token);
@@ -268,6 +272,16 @@ class HttpOneApi implements OneApi {
       return Uri.parse((jsonDecode(r.body) as Map<String, dynamic>)['url'] as String);
     } on Object {
       return null;
+    }
+  }
+
+  @override
+  Future<CommunityData> community(String token) async {
+    final body = await _getJson('/api/mobile/community', token);
+    try {
+      return CommunityData.fromJson(body! as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
     }
   }
 

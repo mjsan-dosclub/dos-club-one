@@ -14,6 +14,7 @@ import 'events_screen.dart';
 import 'loading_screen.dart';
 import 'more_screen.dart';
 import 'billing_screen.dart';
+import 'community_screen.dart';
 import 'passport_screen.dart';
 import 'profile_screen.dart';
 import 'settings_screen.dart';
@@ -39,6 +40,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
   bool _certs = false; // board M11 is open (the bar shows More, as on the board); Back returns to [_certsFrom]
   bool _billing = false; // board M29 is open (from More)
   bool _passport = false; // board M25 is open (from More)
+  bool _community = false; // board M12 is open (from More)
   bool _profile = false; // board M30 is open (from More)
   bool _settings = false; // board M32 is open (opened from More; the bar shows More)
   int _certsFrom = 0;
@@ -68,7 +70,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
       });
 
   void _back() => setState(() {
-        if (_passport) {
+        if (_community) {
+          _community = false;
+        } else if (_passport) {
           _passport = false;
         } else if (_billing) {
           _billing = false;
@@ -87,9 +91,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
   @override
   Widget build(BuildContext context) {
     final c = OneColors.of(context);
-    final shown = _certs || _settings || _profile || _billing || _passport ? _tabs.length - 1 : _tab; // M11 shows More selected
+    final shown = _certs || _settings || _profile || _billing || _passport || _community ? _tabs.length - 1 : _tab; // M11 shows More selected
     return PopScope(
-      canPop: _eventId == null && !_certs && !_settings && !_profile && !_billing && !_passport,
+      canPop: _eventId == null && !_certs && !_settings && !_profile && !_billing && !_passport && !_community,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
@@ -98,7 +102,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
         bottom: false,
         child: Column(children: [
           Expanded(
-            child: _passport
+            child: _community
+                ? CommunityScreen(onBack: _back)
+                : _passport
                 ? PassportScreen(onBack: _back)
                 : _billing
                 ? BillingScreen(onBack: _back)
@@ -111,7 +117,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                 : switch (_tab) {
                     0 => _HomeTab(onCertificates: _openCerts),
                     1 => _eventId == null ? EventsTab(onOpen: (id) => setState(() => _eventId = id)) : EventDetailScreen(id: _eventId!, onBack: _back, onCertificates: _openCerts),
-                    4 => MoreTab(onCertificates: _openCerts, onSettings: () => setState(() => _settings = true), onProfile: () => setState(() => _profile = true), onBilling: () => setState(() => _billing = true), onPassport: () => setState(() => _passport = true)),
+                    4 => MoreTab(onCertificates: _openCerts, onSettings: () => setState(() => _settings = true), onProfile: () => setState(() => _profile = true), onBilling: () => setState(() => _billing = true), onPassport: () => setState(() => _passport = true), onCommunity: () => setState(() => _community = true)),
                     _ => _SoonTab(_tabs[_tab].$1),
                   },
           ),
@@ -136,6 +142,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                           _profile = false;
                           _billing = false;
                           _passport = false;
+                          _community = false;
                         }),
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(minHeight: 44),

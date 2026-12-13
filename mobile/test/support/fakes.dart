@@ -10,6 +10,7 @@ import 'package:one/auth/auth_models.dart';
 import 'package:one/auth/browser_sign_in.dart';
 import 'package:one/auth/one_api.dart';
 import 'package:one/billing/billing_models.dart';
+import 'package:one/community/community_models.dart';
 import 'package:one/passport/passport_models.dart';
 import 'package:one/certificates/certificates_models.dart';
 import 'package:one/events/events_models.dart';
@@ -128,6 +129,27 @@ class FakeApi implements OneApi {
   Future<Uri?> receiptLink(String token, String paymentId) async {
     receiptAsked.add(paymentId);
     return receiptFor;
+  }
+
+  /// What Tips and hall of fame shows (board M12); [communityError] fails the load.
+  CommunityData communityData = const CommunityData(
+    tips: [
+      CommunityTip(text: 'Read the tests before you read the code. They tell you what the author promised.', episode: 20),
+      CommunityTip(text: 'Make your first pull request a documentation fix.', episode: 21),
+      CommunityTip(text: 'Small commits are easier to review and easier to revert.', episode: 19),
+    ],
+    hallEpisode: 20,
+    awards: [
+      CommunityAward(label: 'First to register', name: 'Student A', college: 'Sample College'),
+      CommunityAward(label: 'Stayed the longest', name: 'Student B', college: 'Sample College'),
+      CommunityAward(label: 'Interacted the most', name: 'Student C', college: 'Sample College'),
+    ],
+  );
+  Object? communityError;
+  @override
+  Future<CommunityData> community(String token) async {
+    if (communityError != null) throw communityError!;
+    return communityData;
   }
 
   /// What Passport shows (board M25); [passportError] fails the load; [passportFile] is the PDF address (null = refused).

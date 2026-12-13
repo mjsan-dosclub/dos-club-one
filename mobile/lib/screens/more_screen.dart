@@ -9,13 +9,14 @@ import '../core/widgets.dart';
 import '../home/home_controller.dart';
 import 'loading_screen.dart';
 
-/// Board M31 (More). Rows whose screens are not built yet (Tips and hall of fame, Notifications) are drawn as on the board and do nothing yet (DC-289).
+/// Board M31 (More). Rows whose screens are not built yet (Notifications) are drawn as on the board and do nothing yet (DC-289).
 class MoreTab extends ConsumerWidget {
-  const MoreTab({super.key, required this.onCertificates, required this.onSettings, required this.onProfile, required this.onBilling, required this.onPassport});
+  const MoreTab({super.key, required this.onCertificates, required this.onSettings, required this.onProfile, required this.onBilling, required this.onPassport, required this.onCommunity});
   final VoidCallback onCertificates;
   final VoidCallback onProfile;
   final VoidCallback onBilling;
   final VoidCallback onPassport;
+  final VoidCallback onCommunity;
   final VoidCallback onSettings;
 
   @override
@@ -88,7 +89,7 @@ class MoreTab extends ConsumerWidget {
               group([
                 row(OneIconShape.certificate, 'Certificates', sub: d.certificatesReady == 0 ? 'None yet' : '${d.certificatesReady} ready to download', onTap: onCertificates),
                 row(OneIconShape.passport, 'Passport', onTap: onPassport),
-                row(OneIconShape.star, 'Tips and hall of fame'),
+                row(OneIconShape.star, 'Tips and hall of fame', onTap: onCommunity),
                 row(OneIconShape.bell, 'Notifications'),
                 if (d.hasBilling) row(OneIconShape.card, 'Billing', sub: 'Membership and payments', onTap: onBilling),
                 row(OneIconShape.person, 'My profile', last: true, onTap: onProfile),
