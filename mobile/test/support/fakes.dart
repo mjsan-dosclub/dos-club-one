@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:one/app.dart' show splashDurationProvider;
 import 'package:one/lock/device_auth.dart';
@@ -323,6 +325,8 @@ class FakeApi implements OneApi {
     canPay: true,
   );
   Object? renewalError;
+  /// When set, the renewal load waits for it (to look at the loading state).
+  Completer<void>? renewalHold;
   RenewalActionResult cardResult = const RenewalActionResult(ok: true);
   List<String> cardsSent = [];
   int claimsWithdrawn = 0;
@@ -331,6 +335,7 @@ class FakeApi implements OneApi {
   List<PaymentStatus?> paymentStatuses = [const PaymentStatus(status: 'PAID', renewedUntil: '2028-12-14', termStart: '2027-12-15')];
   @override
   Future<RenewalData?> renewal(String token) async {
+    if (renewalHold != null) await renewalHold!.future;
     if (renewalError != null) throw renewalError!;
     return renewalData;
   }

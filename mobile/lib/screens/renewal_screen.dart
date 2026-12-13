@@ -11,7 +11,6 @@ import '../home/home_controller.dart';
 import '../renewal/id_card_picker.dart';
 import '../renewal/renewal_controller.dart';
 import '../renewal/renewal_models.dart';
-import 'loading_screen.dart';
 
 const _degreeLevels = ["Master's", 'Another degree'];
 
@@ -29,7 +28,7 @@ class RenewalScreen extends ConsumerWidget {
     final d = data.value;
     final Widget body;
     if (d == null) {
-      body = data.hasError ? _LoadError(onRetry: ref.read(renewalProvider.notifier).refresh) : const LoadingScreen();
+      body = data.hasError ? _LoadError(onRetry: ref.read(renewalProvider.notifier).refresh) : const _Skeleton();
     } else {
       body = _Body(d, onHome: onHome);
     }
@@ -37,6 +36,29 @@ class RenewalScreen extends ConsumerWidget {
       OneTopBar(title: 'Renew', onBack: onBack, trailing: const OneBell()),
       Expanded(child: body),
     ]);
+  }
+}
+
+/// Board M27 "Loading": four grey bars in a card while the renewal loads (OQ-329, owner chose the bars).
+class _Skeleton extends StatelessWidget {
+  const _Skeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = OneColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.all(pagePadding),
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: OneCard(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const MonoLabel('Loading'),
+            for (final w in const [0.7, 0.45, 0.6, 0.35])
+              Padding(padding: const EdgeInsets.only(top: 12), child: FractionallySizedBox(widthFactor: w, child: Container(height: 14, decoration: BoxDecoration(color: c.track, borderRadius: BorderRadius.circular(8))))),
+          ]),
+        ),
+      ),
+    );
   }
 }
 

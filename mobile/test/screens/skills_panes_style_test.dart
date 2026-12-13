@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -177,5 +179,34 @@ void main() {
     expect([body.fontSize, body.height, body.color], [13.5, 1.5, c.muted]);
     expect(t.widgetList<OneCard>(find.byType(OneCard)).first.padding, 16);
     expect(t.getSize(find.widgetWithText(OneButton, 'Choose interests')).height, greaterThanOrEqualTo(46));
+  });
+
+  testWidgets('M27 Renew loading: four grey bars in a card', (t) async {
+    t.view.physicalSize = const Size(390 * 3, 6000);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    final api = FakeApi()..renewalHold = Completer<void>();
+    await t.pumpWidget(ProviderScope(
+      overrides: [
+        apiProvider.overrideWithValue(api),
+        sessionStoreProvider.overrideWithValue(MemoryStore()..token = 'tok-1'),
+        browserProvider.overrideWithValue(FakeBrowser(() => {})),
+        linkOpenerProvider.overrideWithValue((u) async => true),
+        ...lockOverrides(),
+      ],
+      child: const OneApp(themeMode: ThemeMode.light),
+    ));
+    await t.pumpAndSettle();
+    for (final x in ['More', 'Billing', 'Renew now']) {
+      await t.tap(find.text(x).last);
+      await t.pumpAndSettle();
+    }
+    expect(find.text('LOADING'), findsOneWidget);
+    final bars = t.widgetList<Container>(find.byWidgetPredicate((w) => w is Container && w.constraints?.maxHeight == 14)).toList();
+    expect(bars.length, 4);
+    expect(t.getSize(find.byWidget(bars.first)).height, 14);
+    api.renewalHold!.complete();
+    await t.pumpAndSettle();
+    await t.pumpWidget(const SizedBox());
   });
 }
