@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../auth/auth_controller.dart';
 import '../core/icons.dart';
-import '../core/fields.dart';
 import '../core/links.dart';
 import '../core/theme_choice.dart';
 import '../core/tokens.dart';
@@ -14,8 +13,9 @@ import '../lock/lock_prefs.dart';
 /// Board M32 (Settings). Working: App lock, Lock after, Sign out of this device, Terms and Privacy (DC-290).
 /// The rest is drawn as on the board and does nothing yet: it needs a server or a screen that does not exist.
 class SettingsScreen extends ConsumerStatefulWidget {
-  const SettingsScreen({super.key, required this.onBack});
+  const SettingsScreen({super.key, required this.onBack, required this.onAppearance});
   final VoidCallback onBack;
+  final VoidCallback onAppearance; // the Theme row opens board M37
 
   @override
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
@@ -131,12 +131,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             section('Appearance'),
             const SizedBox(height: pageGap),
             group([
-              row(OneIconShape.star, 'Theme', sub: ThemeChoice.label(theme), chevron: false, last: true, below: OneSegmented<ThemeMode?>(
-                value: theme,
-                options: const [null, ThemeMode.light, ThemeMode.dark],
-                labelOf: (m) => switch (m) { ThemeMode.light => 'Light', ThemeMode.dark => 'Dark', _ => 'Phone' },
-                onChanged: (m) => ref.read(themeChoiceProvider.notifier).choose(m),
-              )),
+              row(OneIconShape.star, 'Theme', sub: ThemeChoice.label(theme), last: true, onTap: widget.onAppearance),
             ]),
             const SizedBox(height: pageGap),
             section('Notifications'),

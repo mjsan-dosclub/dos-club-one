@@ -17,6 +17,7 @@ import 'billing_screen.dart';
 import 'community_screen.dart';
 import '../notifications/notifications_controller.dart';
 import 'notifications_screen.dart';
+import 'appearance_screen.dart';
 import 'hackathons_screen.dart';
 import 'skills_screen.dart';
 import 'passport_screen.dart';
@@ -49,6 +50,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
   bool _notes = false; // board M13 is open (from More or the bell)
   bool _renew = false; // boards M26 to M28 are open (from Billing or Passport)
   bool _profile = false; // board M30 is open (from More)
+  bool _appearance = false; // board M37, opened from Settings (M32 stays under it)
   bool _settings = false; // board M32 is open (opened from More; the bar shows More)
   int _certsFrom = 0;
   String? _hackId; // the open hackathon on the Hackathons tab (board M20)
@@ -83,6 +85,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
         _eventId = null;
         _hackId = null;
         _certs = false;
+        _appearance = false;
         _settings = false;
         _profile = false;
         _billing = false;
@@ -105,6 +108,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
           _billing = false;
         } else if (_profile) {
           _profile = false;
+        } else if (_appearance) {
+          _appearance = false;
         } else if (_settings) {
           _settings = false;
         } else if (_certs) {
@@ -122,7 +127,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
     final c = OneColors.of(context);
     final shown = _certs || _settings || _profile || _billing || _passport || _community || _renew || _notes ? _tabs.length - 1 : _tab; // M11 shows More selected
     return PopScope(
-      canPop: _eventId == null && _hackId == null && !_certs && !_settings && !_profile && !_billing && !_passport && !_community && !_renew && !_notes,
+      canPop: _eventId == null && _hackId == null && !_appearance && !_certs && !_settings && !_profile && !_billing && !_passport && !_community && !_renew && !_notes,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
@@ -144,7 +149,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                 : _profile
                 ? ProfileScreen(onBack: _back)
                 : _settings
-                ? SettingsScreen(onBack: _back)
+                ? (_appearance ? AppearanceScreen(onBack: _back) : SettingsScreen(onBack: _back, onAppearance: () => setState(() => _appearance = true)))
                 : _certs
                 ? CertificatesScreen(onBack: _back)
                 : switch (_tab) {
@@ -177,6 +182,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                           _eventId = null;
                           _hackId = null;
                           _certs = false;
+                          _appearance = false;
                           _settings = false;
                           _profile = false;
                           _billing = false;
