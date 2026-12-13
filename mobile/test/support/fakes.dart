@@ -10,6 +10,7 @@ import 'package:one/auth/auth_models.dart';
 import 'package:one/auth/browser_sign_in.dart';
 import 'package:one/auth/one_api.dart';
 import 'package:one/billing/billing_models.dart';
+import 'package:one/passport/passport_models.dart';
 import 'package:one/certificates/certificates_models.dart';
 import 'package:one/events/events_models.dart';
 import 'package:one/home/home_models.dart';
@@ -127,6 +128,46 @@ class FakeApi implements OneApi {
   Future<Uri?> receiptLink(String token, String paymentId) async {
     receiptAsked.add(paymentId);
     return receiptFor;
+  }
+
+  /// What Passport shows (board M25); [passportError] fails the load; [passportFile] is the PDF address (null = refused).
+  PassportData passportData = const PassportData(
+    status: 'active',
+    renewUrl: 'https://one.example.test/renew',
+    passportId: 'DOSCLUB-PASS-7K4Q-9M2X',
+    statusUrl: 'https://osf.example.test/verify/passport/DOSCLUB-PASS-7K4Q-9M2X',
+    name: 'Meena Ramesh',
+    line: 'Sample College of Engineering · B.E. Computer Science and Engineering · 3rd year',
+    memberSince: '2026-12-04',
+    sessions: [
+      PassportSession(id: 's20', title: 'EP 20 · Reading real code', date: '2026-11-27', certificateId: 'OSF-EP20-S0001'),
+      PassportSession(id: 's16', title: 'EP 16 · Open source licences', date: '2026-10-30', certificateId: 'OSF-EP16-S0001'),
+      PassportSession(id: 's15', title: 'EP 15 · Issues and pull requests', date: '2026-10-23', certificateId: 'OSF-EP15-S0001'),
+      PassportSession(id: 's14', title: 'EP 14 · Reading documentation', date: '2026-10-16', certificateId: 'OSF-EP14-S0001'),
+      PassportSession(id: 's13', title: 'EP 13 · Testing basics', date: '2026-10-09', certificateId: 'OSF-EP13-S0001'),
+    ],
+    certificates: 5,
+    skills: [
+      PassportSkill(name: 'Python', label: 'Verified by DOS Club', source: 'Skills → Internships'),
+      PassportSkill(name: 'SQL', label: 'Self-reported', source: 'Skills → My profile'),
+    ],
+    certs: [PassportCertificate(certificateId: 'OSF-EP20-S0001', session: 'EP 20 · Reading real code', speaker: 'Sample Speaker, Software Engineer')],
+    hackathons: [PassportHackathon(title: 'Sample Hackathon One', role: 'Backend, took part', date: 'Dec 2026')],
+    canDownload: true,
+  );
+  Object? passportError;
+  Uri? passportFile = Uri.parse('https://one.example.test/api/mobile/passport-file?id=x');
+  int passportFileAsked = 0;
+  @override
+  Future<PassportData> passport(String token) async {
+    if (passportError != null) throw passportError!;
+    return passportData;
+  }
+
+  @override
+  Future<Uri?> passportFileLink(String token) async {
+    passportFileAsked++;
+    return passportFile;
   }
 
   /// What My profile shows (board M30); [profileError] fails the load; [saveResult] is the server's answer to Save changes; [saved] lists what was sent.

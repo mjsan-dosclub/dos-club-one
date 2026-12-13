@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../billing/billing_models.dart';
+import '../passport/passport_models.dart';
 import '../certificates/certificates_models.dart';
 import '../events/events_models.dart';
 import '../home/home_models.dart';
@@ -47,6 +48,12 @@ abstract class OneApi {
 
   /// A five-minute address for the receipt of one paid payment; null when the server refused.
   Future<Uri?> receiptLink(String token, String paymentId);
+
+  /// Board M25 (DC-296). Same failures as [home].
+  Future<PassportData> passport(String token);
+
+  /// A five-minute address for the student's own Passport PDF; null when the server refused (a required section is missing).
+  Future<Uri?> passportFileLink(String token);
 
   /// A five-minute address that downloads one of the student's own certificates (kind is pdf or png); null when the server refused.
   Future<Uri?> certificateLink(String token, String id, String kind);
@@ -257,6 +264,27 @@ class HttpOneApi implements OneApi {
   Future<Uri?> receiptLink(String token, String paymentId) async {
     try {
       final r = await _http.post(_u('/api/mobile/billing/$paymentId/receipt-link'), headers: {'authorization': 'Bearer $token'});
+      if (r.statusCode != 200) return null;
+      return Uri.parse((jsonDecode(r.body) as Map<String, dynamic>)['url'] as String);
+    } on Object {
+      return null;
+    }
+  }
+
+  @override
+  Future<PassportData> passport(String token) async {
+    final body = await _getJson('/api/mobile/passport', token);
+    try {
+      return PassportData.fromJson(body! as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<Uri?> passportFileLink(String token) async {
+    try {
+      final r = await _http.post(_u('/api/mobile/passport/file-link'), headers: {'authorization': 'Bearer $token'});
       if (r.statusCode != 200) return null;
       return Uri.parse((jsonDecode(r.body) as Map<String, dynamic>)['url'] as String);
     } on Object {
