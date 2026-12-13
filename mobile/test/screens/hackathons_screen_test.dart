@@ -97,6 +97,17 @@ void main() {
     expect(find.text('Try again'), findsOneWidget);
   });
 
+  testWidgets('M20 pull down refreshes the detail', (t) async {
+    await start(t);
+    await t.tap(find.text('View and plan').first);
+    await t.pumpAndSettle();
+    expect(find.text('Build something for learners.'), findsOneWidget);
+    api.hackDetailData = HackDetail(webUrl: api.hackDetailData!.webUrl, card: api.hackDetailData!.card, officialUrl: api.hackDetailData!.officialUrl, place: 'Online', prize: 'INR 50,000 cash prizes', description: 'Updated text.', rewards: const [], ended: false);
+    await t.fling(find.text('Build something for learners.'), const Offset(0, 400), 1000);
+    await t.pumpAndSettle();
+    expect(find.text('Updated text.'), findsOneWidget);
+  });
+
   testWidgets('M20 detail: facts, rewards, co-pilot, team, why and next step', (t) async {
     await start(t);
     await t.tap(find.text('View and plan').first);

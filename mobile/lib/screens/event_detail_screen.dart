@@ -30,7 +30,17 @@ class EventDetailScreen extends ConsumerWidget {
     } else if (detail.value == null) {
       body = Padding(padding: const EdgeInsets.all(pagePadding), child: Text('This session is not available.', style: TextStyle(fontSize: 14, color: c.muted)));
     } else {
-      body = SingleChildScrollView(padding: const EdgeInsets.all(pagePadding), child: _Body(detail.value!, onCertificates: onCertificates));
+      body = RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(eventDetailProvider(id));
+          try {
+            await ref.read(eventDetailProvider(id).future);
+          } on Object {
+            // a failed refresh keeps what is on screen
+          }
+        },
+        child: SingleChildScrollView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(pagePadding), child: _Body(detail.value!, onCertificates: onCertificates)),
+      );
     }
     return Column(children: [
       OneTopBar(title: 'Event', onBack: onBack, trailing: const OneBell()),

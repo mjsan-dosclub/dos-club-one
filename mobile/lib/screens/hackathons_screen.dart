@@ -297,7 +297,17 @@ class HackathonDetailScreen extends ConsumerWidget {
     } else if (detail.value == null) {
       body = Padding(padding: const EdgeInsets.all(pagePadding), child: _StateCard(label: 'Not found', title: 'This hackathon is no longer listed', body: 'It may have been removed by the club team.', button: 'Back to Find your zing', onTap: onBack));
     } else {
-      body = SingleChildScrollView(padding: const EdgeInsets.all(pagePadding), child: _DetailBody(detail.value!, onBack: onBack));
+      body = RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(hackathonDetailProvider(id));
+          try {
+            await ref.read(hackathonDetailProvider(id).future);
+          } on Object {
+            // a failed refresh keeps what is on screen
+          }
+        },
+        child: SingleChildScrollView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(pagePadding), child: _DetailBody(detail.value!, onBack: onBack)),
+      );
     }
     return Column(children: [
       OneTopBar(title: 'Hackathon', onBack: onBack, trailing: const OneBell()),
