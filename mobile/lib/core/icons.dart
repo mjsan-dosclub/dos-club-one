@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Line icons copied from the board SVGs (24 x 24 box, stroke 1.8, round caps and joins).
-enum OneIconShape { back, lock, bell, home, calendar, certificate, bars, code, dots, download, link, chevron }
+enum OneIconShape { back, lock, bell, home, calendar, certificate, bars, code, dots, download, link, chevron, passport, star, card, person, gear, signOut }
 
 class OneIcon extends StatelessWidget {
   const OneIcon(this.shape, {super.key, required this.size, required this.color});
@@ -128,6 +128,61 @@ class _IconPainter extends CustomPainter {
           ..moveTo(9, 5)
           ..lineTo(16, 12)
           ..lineTo(9, 19);
+      case OneIconShape.passport: // rect x5 y3 w14 h18 rx3; circle 12,10 r2.5; M8.5 16.5c.6-1.5 1.8-2 3.5-2s2.9.5 3.5 2
+        path
+          ..addRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(5, 3, 14, 18), const Radius.circular(3)))
+          ..addOval(Rect.fromCircle(center: const Offset(12, 10), radius: 2.5))
+          ..moveTo(8.5, 16.5)
+          ..cubicTo(9.1, 15, 10.3, 14.5, 12, 14.5)
+          ..cubicTo(13.7, 14.5, 14.9, 15, 15.5, 16.5);
+      case OneIconShape.star: // M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z
+        path
+          ..moveTo(12, 3)
+          ..lineTo(14.7, 8.6)
+          ..lineTo(20.8, 9.5)
+          ..lineTo(16.4, 13.8)
+          ..lineTo(17.4, 19.9)
+          ..lineTo(12, 17)
+          ..lineTo(6.6, 19.9)
+          ..lineTo(7.6, 13.8)
+          ..lineTo(3.2, 9.5)
+          ..lineTo(9.3, 8.6)
+          ..close();
+      case OneIconShape.card: // rect x3 y5 w18 h14 rx3; M3 10h18
+        path
+          ..addRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(3, 5, 18, 14), const Radius.circular(3)))
+          ..moveTo(3, 10)
+          ..lineTo(21, 10);
+      case OneIconShape.person: // circle 12,8 r4; M4 21c1-4 4-6 8-6s7 2 8 6
+        path
+          ..addOval(Rect.fromCircle(center: const Offset(12, 8), radius: 4))
+          ..moveTo(4, 21)
+          ..cubicTo(5, 17, 8, 15, 12, 15)
+          ..cubicTo(16, 15, 19, 17, 20, 21);
+      case OneIconShape.gear: // circle 12,12 r3; M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2
+        path
+          ..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 3))
+          ..moveTo(12, 2)..lineTo(12, 5)
+          ..moveTo(12, 19)..lineTo(12, 22)
+          ..moveTo(2, 12)..lineTo(5, 12)
+          ..moveTo(19, 12)..lineTo(22, 12)
+          ..moveTo(5, 5)..lineTo(7, 7)
+          ..moveTo(17, 17)..lineTo(19, 19)
+          ..moveTo(19, 5)..lineTo(17, 7)
+          ..moveTo(7, 17)..lineTo(5, 19);
+      case OneIconShape.signOut: // M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9
+        path
+          ..moveTo(9, 4)
+          ..lineTo(5, 4)
+          ..arcToPoint(const Offset(4, 5), radius: const Radius.circular(1), clockwise: false)
+          ..lineTo(4, 19)
+          ..arcToPoint(const Offset(5, 20), radius: const Radius.circular(1), clockwise: false)
+          ..lineTo(9, 20)
+          ..moveTo(16, 8)
+          ..lineTo(20, 12)
+          ..lineTo(16, 16)
+          ..moveTo(20, 12)
+          ..lineTo(9, 12);
       case OneIconShape.dots: // three circles r1.6 at x5, 12, 19
         for (final x in [5.0, 12.0, 19.0]) {
           path.addOval(Rect.fromCircle(center: Offset(x, 12), radius: 1.6));

@@ -12,6 +12,7 @@ import 'certificates_screen.dart';
 import 'event_detail_screen.dart';
 import 'events_screen.dart';
 import 'loading_screen.dart';
+import 'more_screen.dart';
 
 /// Signed-in shell: the screen of the chosen tab and the bottom bar (board M08 and the bars on the other main boards).
 /// Home and Events (M09, M10) are built so far; the other tabs show their name until their boards are built.
@@ -70,7 +71,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
   @override
   Widget build(BuildContext context) {
     final c = OneColors.of(context);
-    final shown = _certs ? _tabs.length - 1 : _tab;
+    final shown = _certs ? _tabs.length - 1 : _tab; // M11 shows More selected
     return PopScope(
       canPop: _eventId == null && !_certs,
       onPopInvokedWithResult: (didPop, _) {
@@ -86,6 +87,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                 : switch (_tab) {
                     0 => _HomeTab(onCertificates: _openCerts),
                     1 => _eventId == null ? EventsTab(onOpen: (id) => setState(() => _eventId = id)) : EventDetailScreen(id: _eventId!, onBack: _back, onCertificates: _openCerts),
+                    4 => MoreTab(onCertificates: _openCerts),
                     _ => _SoonTab(_tabs[_tab].$1),
                   },
           ),
