@@ -25,6 +25,7 @@ import 'package:one/events/events_models.dart';
 import 'package:one/home/home_models.dart';
 import 'package:one/profile/profile_models.dart';
 import 'package:one/registration/registration_models.dart';
+import 'package:one/skills/skill_levels_models.dart';
 import 'package:one/skills/tools_models.dart';
 import 'package:one/auth/session_store.dart';
 
@@ -434,6 +435,21 @@ class FakeApi implements OneApi {
   Future<ProfileData> profile(String token) async {
     if (profileError != null) throw profileError!;
     return profileData;
+  }
+
+  /// Skills with levels (DC-313).
+  SkillLevelsData levelsData = const SkillLevelsData(
+    levels: [LevelName(n: 1, name: 'Awareness'), LevelName(n: 2, name: 'Beginner'), LevelName(n: 3, name: 'Working'), LevelName(n: 4, name: 'Proficient'), LevelName(n: 5, name: 'Advanced'), LevelName(n: 6, name: 'Expert')],
+    skills: [MySkill(code: 'PY', name: 'Python', self: 3, verified: 4), MySkill(code: 'SQL', name: 'SQL', self: 2, verified: null)],
+    catalog: [CatalogSkill(code: 'PY', name: 'Python', category: 'Programming'), CatalogSkill(code: 'SQL', name: 'SQL', category: 'Data'), CatalogSkill(code: 'FIG', name: 'Figma', category: 'Design'), CatalogSkill(code: 'AWS', name: 'AWS', category: 'Cloud')],
+  );
+  List<(String, int)> levelsSaved = [];
+  @override
+  Future<SkillLevelsData> skillLevels(String token) async => levelsData;
+  @override
+  Future<ItemSaveResult> saveSkillLevel(String token, {required String code, required int level}) async {
+    levelsSaved.add((code, level));
+    return toolResult;
   }
 
   /// Key skills and tools (DC-312): the list, what was saved or deleted, and the answer to a change.
