@@ -1,5 +1,6 @@
 import { execSync } from "node:child_process";
 import { scriptClient } from "../prisma/client-for-scripts";
+import { freeEpisodes } from "./episode-clean";
 
 // Run with tsx by the Tips design spec (board 35): the admin session plus two fake tips with an episode, speaker and domain. Prints TOKEN, TIP (the first tip's id).
 const TEST_DB = process.env.TEST_DATABASE_URL ?? "postgresql://dos:dos-local-only@127.0.0.1:54329/dos_test";
@@ -10,6 +11,7 @@ async function main() {
   const db = scriptClient(TEST_DB);
   for (const [i, [key, label]] of ([["open_source", "Open Source"], ["cloud", "Cloud"]] as const).entries()) await db.osfDomains.upsert({ where: { key }, update: { label, is_active: true }, create: { key, label, sort: i, is_active: true } });
   await db.osfTips.deleteMany({ where: { id: { in: [900001, 900002] } } });
+  await freeEpisodes(db, { numbers: [19, 20], exceptIds: [900019, 900020] }); // another spec may hold these numbers under its own ids
   const ep = async (id: number, n: number) => db.osfEpisodes.upsert({ where: { id }, update: { episode_number: n, is_test: false }, create: { id, episode_number: n, title: `Tips episode ${n}` } });
   const e20 = await ep(900020, 20), e19 = await ep(900019, 19);
   const sa = await db.osfSpeakers.upsert({ where: { id: 900001 }, update: { name: "Sample Speaker" }, create: { id: 900001, name: "Sample Speaker" } });
