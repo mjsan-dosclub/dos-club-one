@@ -48,22 +48,22 @@ class LoadingScreen extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(pagePadding),
+          padding: const EdgeInsets.all(24),
           child: Column(children: [
             Expanded(
               child: Center(
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   SizedBox(
-                    width: 96,
-                    height: 96,
+                    width: 132,
+                    height: 132,
                     child: Stack(alignment: Alignment.center, children: [
-                      if (!offline) SizedBox(width: 96, height: 96, child: CircularProgressIndicator(strokeWidth: 4, color: c.green, backgroundColor: c.track)),
-                      Image.asset('assets/brand/dos-club-mark.png', width: 64, height: 64, semanticLabel: 'DOS Club'),
+                      if (!offline) SizedBox(width: 124, height: 124, child: CircularProgressIndicator(strokeWidth: 4, color: c.green, backgroundColor: c.track)),
+                      Image.asset('assets/brand/dos-club-mark.png', width: 96, height: 96, semanticLabel: 'DOS Club'),
                     ]),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
                   const Text('Getting your week ready', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 16),
                   Text('Checking your membership and sessions.', style: TextStyle(fontSize: 13.5, color: c.muted)),
                 ]),
               ),
@@ -73,7 +73,7 @@ class LoadingScreen extends StatelessWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const MonoLabel('No connection'),
                   const SizedBox(height: 6),
-                  const Text('We could not reach DOS Club One', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                  Text('We could not reach DOS Club One', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: c.red)),
                   const SizedBox(height: 2),
                   Text('Check your internet and try again. Certificates you opened before are still on this phone.', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted)),
                   const SizedBox(height: 12),
