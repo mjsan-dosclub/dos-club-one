@@ -31,11 +31,12 @@ class BlockedScreen extends ConsumerWidget {
             Text('Each state shows the reason, the date, and one clear next step.', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted)),
             const SizedBox(height: pageGap),
             OneCard(
+              padding: 18,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 MonoLabel(card.label, color: card.danger ? c.red : null),
                 const SizedBox(height: 6),
-                Text(card.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 2),
+                Text(card.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, height: 1.3)),
+                const SizedBox(height: 4),
                 Text(card.body, style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted)),
                 const SizedBox(height: 12),
                 for (final b in card.buttons) ...[
@@ -46,7 +47,7 @@ class BlockedScreen extends ConsumerWidget {
               ]),
             ),
             const SizedBox(height: pageGap),
-            Center(child: Text('Need help? info@descienceosclub.com', style: TextStyle(fontSize: 12, color: c.muted))),
+            Center(child: Text('Need help? info@descienceosclub.com', style: TextStyle(fontSize: 12.5, color: c.muted))),
           ]),
         ),
       ),
