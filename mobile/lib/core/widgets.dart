@@ -361,3 +361,23 @@ class OneBell extends ConsumerWidget {
     );
   }
 }
+
+/// The 8 high progress bar of boards M14 to M17: track behind, green fill, radius 99.
+class OneMeter extends StatelessWidget {
+  const OneMeter(this.percent, {super.key});
+  final int percent;
+  @override
+  Widget build(BuildContext context) {
+    final c = OneColors.of(context);
+    return Semantics(
+      value: '$percent%',
+      child: Container(
+        height: 8,
+        margin: const EdgeInsets.symmetric(vertical: 8),
+        decoration: BoxDecoration(color: c.track, borderRadius: BorderRadius.circular(99)),
+        alignment: Alignment.centerLeft,
+        child: FractionallySizedBox(widthFactor: (percent.clamp(0, 100)) / 100, child: Container(decoration: BoxDecoration(color: c.greenFill, borderRadius: BorderRadius.circular(99)))),
+      ),
+    );
+  }
+}

@@ -17,6 +17,7 @@ import 'billing_screen.dart';
 import 'community_screen.dart';
 import '../notifications/notifications_controller.dart';
 import 'notifications_screen.dart';
+import 'skills_screen.dart';
 import 'passport_screen.dart';
 import 'renewal_screen.dart';
 import 'profile_screen.dart';
@@ -145,6 +146,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                 : switch (_tab) {
                     0 => _HomeTab(onCertificates: _openCerts),
                     1 => _eventId == null ? EventsTab(onOpen: (id) => setState(() => _eventId = id)) : EventDetailScreen(id: _eventId!, onBack: _back, onCertificates: _openCerts),
+                    2 => SkillsTab(onOpenSession: (id) => setState(() {
+                          _tab = 1;
+                          _eventId = id;
+                        })),
                     4 => MoreTab(onCertificates: _openCerts, onSettings: () => setState(() => _settings = true), onProfile: () => setState(() => _profile = true), onBilling: () => setState(() => _billing = true), onPassport: () => setState(() => _passport = true), onCommunity: () => setState(() => _community = true), onNotifications: () => setState(() => _notes = true)),
                     _ => _SoonTab(_tabs[_tab].$1),
                   },

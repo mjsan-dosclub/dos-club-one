@@ -15,6 +15,7 @@ import 'package:one/notifications/notifications_models.dart';
 import 'package:one/passport/passport_models.dart';
 import 'package:one/renewal/id_card_picker.dart';
 import 'package:one/renewal/renewal_models.dart';
+import 'package:one/skills/skills_models.dart';
 import 'package:one/certificates/certificates_models.dart';
 import 'package:one/events/events_models.dart';
 import 'package:one/home/home_models.dart';
@@ -132,6 +133,39 @@ class FakeApi implements OneApi {
   Future<Uri?> receiptLink(String token, String paymentId) async {
     receiptAsked.add(paymentId);
     return receiptFor;
+  }
+
+  /// What Skills shows (boards M14 to M17); null = not open to this account; [skillsError] fails the load.
+  SkillsData? skillsData = const SkillsData(
+    webUrl: 'https://one.example.test/student',
+    newRoles: 3,
+    suggested: [Suggestion(title: 'SQL', body: 'Your project "Sales dashboard" maps to this skill'), Suggestion(title: 'Git and GitHub', body: 'You attended EP 20 Reading real code')],
+    target: SkillTarget(name: 'Data Analyst', percent: 62, met: 7, total: 12, gaps: 5),
+    mySkills: [SkillLine(name: 'Python', level: 'Intermediate'), SkillLine(name: 'Excel', level: 'Beginner'), SkillLine(name: 'SQL', level: null)],
+    completeness: 70,
+    sections: [
+      ProfileRow(id: 'personal', title: 'Personal details', sub: 'Name, contact, location', percent: 100, count: null, verb: 'Edit'),
+      ProfileRow(id: 'skills', title: 'Skills', sub: 'Skills and levels from the ontology', percent: 100, count: 9, verb: 'Edit'),
+      ProfileRow(id: 'projects', title: 'Projects', sub: 'What you built', percent: 100, count: 2, verb: 'Add project'),
+      ProfileRow(id: 'certifications', title: 'Certifications', sub: 'Courses and credentials', percent: 0, count: 0, verb: 'Add'),
+      ProfileRow(id: 'resume', title: 'Resume', sub: 'Upload or build a resume', percent: 0, count: null, verb: 'Upload'),
+    ],
+    gaps: [GapLine(name: 'SQL', needed: 'Intermediate', you: null), GapLine(name: 'Excel', needed: 'Advanced', you: 'Beginner')],
+    roadmap: [RoadStep(text: 'Learn spreadsheets', done: true), RoadStep(text: 'Learn SQL basics', done: false)],
+    sessions: [PlanSession(id: 24, episode: 24, title: 'Data in the open'), PlanSession(id: 26, episode: 26, title: 'SQL for everyone')],
+    internships: [
+      InternshipItem(title: 'Data Analyst Intern', company: 'Sample Company', mentor: 'Sample Mentor', week: 6, weeks: 12, startDate: '2026-11-06', reports: [
+        WeekReport(weekNo: 6, state: 'upcoming', due: '2026-12-11', feedback: null),
+        WeekReport(weekNo: 5, state: 'submitted', due: '2026-12-04', feedback: null),
+        WeekReport(weekNo: 4, state: 'accepted', due: '2026-11-27', feedback: 'Good work'),
+      ]),
+    ],
+  );
+  Object? skillsError;
+  @override
+  Future<SkillsData?> skills(String token) async {
+    if (skillsError != null) throw skillsError!;
+    return skillsData;
   }
 
   /// What Notifications shows (board M13); none by default so other screens draw no badge.
