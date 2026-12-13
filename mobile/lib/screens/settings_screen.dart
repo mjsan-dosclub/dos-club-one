@@ -104,7 +104,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           padding: const EdgeInsets.all(pagePadding),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('Settings', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w600, letterSpacing: -0.52)),
-            const SizedBox(height: pageGap - 8),
+            const SizedBox(height: pageGap),
             section('Security'),
             const SizedBox(height: pageGap),
             group([
