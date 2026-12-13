@@ -157,7 +157,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
               ],
               if (_unreachable) ...[
                 const SizedBox(height: 16),
-                // TODO(QUESTION) OQ-332: wording is mine, the board has no state for a failed save.
+                // DC-307: wording accepted; the board has no state for a failed save.
                 const InfoBanner(danger: true, title: 'Not saved', body: 'Could not save. Check your connection and try again.'),
               ],
               const SizedBox(height: 16),
