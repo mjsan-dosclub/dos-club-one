@@ -9,11 +9,12 @@ import '../core/widgets.dart';
 import '../home/home_controller.dart';
 import 'loading_screen.dart';
 
-/// Board M31 (More). Rows whose screens are not built yet (Passport, Tips and hall of fame, Notifications, Billing) are drawn as on the board and do nothing yet (DC-289).
+/// Board M31 (More). Rows whose screens are not built yet (Passport, Tips and hall of fame, Notifications) are drawn as on the board and do nothing yet (DC-289).
 class MoreTab extends ConsumerWidget {
-  const MoreTab({super.key, required this.onCertificates, required this.onSettings, required this.onProfile});
+  const MoreTab({super.key, required this.onCertificates, required this.onSettings, required this.onProfile, required this.onBilling});
   final VoidCallback onCertificates;
   final VoidCallback onProfile;
+  final VoidCallback onBilling;
   final VoidCallback onSettings;
 
   @override
@@ -88,7 +89,7 @@ class MoreTab extends ConsumerWidget {
                 row(OneIconShape.passport, 'Passport'),
                 row(OneIconShape.star, 'Tips and hall of fame'),
                 row(OneIconShape.bell, 'Notifications'),
-                row(OneIconShape.card, 'Billing', sub: 'Membership and payments'),
+                if (d.hasBilling) row(OneIconShape.card, 'Billing', sub: 'Membership and payments', onTap: onBilling),
                 row(OneIconShape.person, 'My profile', last: true, onTap: onProfile),
               ]),
               const SizedBox(height: pageGap),

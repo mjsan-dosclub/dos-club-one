@@ -1,10 +1,11 @@
 /// What `/api/mobile/home` returns for board M08. Times are ISO instants; the app shows them in India time.
 class HomeData {
-  const HomeData({required this.name, required this.chapter, required this.next, required this.certificatesReady, required this.recent});
+  const HomeData({required this.name, required this.chapter, required this.next, required this.certificatesReady, required this.recent, this.hasBilling = true});
   final String name;
   final HomeChapter chapter;
   final NextSession? next;
   final int certificatesReady;
+  final bool hasBilling; // false for a student whose college pays: no Billing (board M29)
   final List<RecentSession> recent;
 
   factory HomeData.fromJson(Map<String, dynamic> j) => HomeData(
@@ -12,6 +13,7 @@ class HomeData {
         chapter: HomeChapter.fromJson(j['chapter'] as Map<String, dynamic>),
         next: j['next'] == null ? null : NextSession.fromJson(j['next'] as Map<String, dynamic>),
         certificatesReady: (j['certificates'] as Map<String, dynamic>)['ready'] as int,
+        hasBilling: j['hasBilling'] as bool? ?? true,
         recent: [for (final r in j['recent'] as List<dynamic>) RecentSession.fromJson(r as Map<String, dynamic>)],
       );
 }

@@ -291,7 +291,7 @@ class OneTopBar extends StatelessWidget {
   }
 }
 
-enum PillTone { green, blue, amber, neutral }
+enum PillTone { green, blue, amber, red, neutral }
 
 /// Small status chip (DESIGN-SPEC section 4): mono 11, letter-spacing .03em, padding 4 x 10, fully round.
 class OnePill extends StatelessWidget {
@@ -306,6 +306,7 @@ class OnePill extends StatelessWidget {
       PillTone.green => (c.green, c.greenWash),
       PillTone.blue => (c.blue, c.blueWash),
       PillTone.amber => (c.amber, c.amberWash),
+      PillTone.red => (c.red, c.redWash),
       PillTone.neutral => (c.muted, c.track),
     };
     return Container(

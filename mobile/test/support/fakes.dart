@@ -9,6 +9,7 @@ import 'package:one/auth/auth_controller.dart';
 import 'package:one/auth/auth_models.dart';
 import 'package:one/auth/browser_sign_in.dart';
 import 'package:one/auth/one_api.dart';
+import 'package:one/billing/billing_models.dart';
 import 'package:one/certificates/certificates_models.dart';
 import 'package:one/events/events_models.dart';
 import 'package:one/home/home_models.dart';
@@ -90,6 +91,42 @@ class FakeApi implements OneApi {
   Future<CertificatesData> certificates(String token) async {
     if (certificatesError != null) throw certificatesError!;
     return certData;
+  }
+
+  /// What Billing shows (board M29); null = no Billing; [billingError] fails the load; [receiptFor] is the receipt address (null = refused).
+  BillingData? billingData = const BillingData(
+    status: 'active',
+    start: '2026-12-15',
+    lastDay: '2027-12-14',
+    due: '2027-12-15',
+    state: 'renew',
+    renewedUntil: null,
+    price: 1000,
+    priceOn: null,
+    gatewayPercent: 3,
+    idCardApprovedOn: '2026-12-02',
+    open: true,
+    opensOn: '2027-11-15',
+    renewUrl: 'https://one.example.test/renew',
+    history: [
+      BillingPayment(id: 'p1', on: '2026-12-15', price: 1000, status: 'PAID', kind: 'joining', receipt: true),
+      BillingPayment(id: 'p2', on: '2027-12-03', price: 1000, status: 'CONFIRMING', kind: 'renewal', receipt: false),
+      BillingPayment(id: 'p3', on: '2027-12-01', price: 1000, status: 'NOT_PAID', kind: 'renewal', receipt: false),
+    ],
+  );
+  Object? billingError;
+  Uri? receiptFor = Uri.parse('https://one.example.test/api/mobile/receipt-file?id=x');
+  List<String> receiptAsked = [];
+  @override
+  Future<BillingData?> billing(String token) async {
+    if (billingError != null) throw billingError!;
+    return billingData;
+  }
+
+  @override
+  Future<Uri?> receiptLink(String token, String paymentId) async {
+    receiptAsked.add(paymentId);
+    return receiptFor;
   }
 
   /// What My profile shows (board M30); [profileError] fails the load; [saveResult] is the server's answer to Save changes; [saved] lists what was sent.

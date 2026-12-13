@@ -2,16 +2,18 @@ import "server-only";
 import { eventStart } from "@/lib/events/time";
 import { joinOpensAt } from "@/lib/student-sessions";
 import { listMemberCertificates } from "@/server/certificates";
+import { isOwnMember } from "@/server/billing-view";
 import { homeData } from "@/server/student-sessions";
 
 const iso = (ms: number | null) => (ms === null ? null : new Date(ms).toISOString());
 
 /** Everything the app's Home (board M08) shows, from the same functions as the web Home. Times are ISO instants; the app shows them in India time (DC-156). */
 export async function mobileHome(memberId: string, now = Date.now()) {
-  const [h, certs] = await Promise.all([homeData(memberId, now), listMemberCertificates(memberId)]);
+  const [h, certs, hasBilling] = await Promise.all([homeData(memberId, now), listMemberCertificates(memberId), isOwnMember(memberId)]);
   const n = h.next;
   return {
     name: h.name,
+    hasBilling, // a member whose college pays has no Billing (board M29)
     chapter: { name: h.chapter.name, validUntil: h.chapter.validUntil, week: Math.max(0, Math.min(52, h.chapter.week)), graceDaysLeft: h.grace?.daysLeft ?? null },
     next: n
       ? {
