@@ -128,6 +128,15 @@ class LockController extends Notifier<LockState> {
     state = state.copyWith(prefs: next, setupProblem: false);
   }
 
+  /// Settings (M32) "Clear saved data on this phone": back to the factory choices, lock off, still signed in.
+  /// The offer (M06) is not shown again straight away: the student has just seen the lock choices here.
+  Future<void> clearChoices() async {
+    await _store.clear();
+    const next = LockPrefs(offered: true);
+    await _store.write(next);
+    state = const LockState(loaded: true, prefs: next);
+  }
+
   /// Signing out or being signed out: the next account starts without a lock.
   Future<void> reset() async {
     await _store.clear();

@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:one/app.dart';
 import 'package:one/auth/auth_controller.dart';
+import 'package:one/core/theme_choice.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:one/core/links.dart';
 import 'package:one/core/tokens.dart';
 import 'package:one/core/widgets.dart';
@@ -25,6 +27,7 @@ void main() {
     t.view.physicalSize = const Size(390 * 3, 1400 * 3);
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
+    SharedPreferences.setMockInitialValues({});
     api = FakeApi();
     store = MemoryLockStore(prefs);
     device = FakeDeviceAuth();
@@ -38,6 +41,7 @@ void main() {
           opened.add(u);
           return true;
         }),
+        appVersionProvider.overrideWith((ref) async => '1.4.2'),
         ...lockOverrides(prefs: prefs, store: store, device: device),
       ],
       child: OneApp(themeMode: mode),
@@ -123,6 +127,40 @@ void main() {
     await t.tap(find.text('Sign out of this device'));
     await t.pumpAndSettle();
     expect(api.loggedOut, 'tok-1');
+  });
+
+  testWidgets('Clear saved data on this phone clears the lock choices, keeps the sign-in and says so', (t) async {
+    await open(t);
+    await t.ensureVisible(find.text('Clear saved data on this phone'));
+    await t.tap(find.text('Clear saved data on this phone'));
+    await t.pumpAndSettle();
+    expect(store.cleared, isTrue);
+    expect(api.loggedOut, isNull);
+    expect(find.text('Saved data cleared'), findsOneWidget);
+    expect(t.widget<OneSwitch>(find.byType(OneSwitch).first).value, isFalse);
+  });
+
+  testWidgets('Version shows the app version', (t) async {
+    await open(t);
+    await t.scrollUntilVisible(find.text('1.4.2'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('1.4.2'), findsOneWidget);
+  });
+
+  testWidgets('Theme cycles Match my phone, Light, Dark, is saved and changes the colours at once', (t) async {
+    await open(t);
+    await t.ensureVisible(find.text('Theme'));
+    expect(find.text('Match my phone'), findsOneWidget);
+    await t.tap(find.text('Theme'));
+    await t.pumpAndSettle();
+    expect(find.text('Light'), findsOneWidget);
+    expect((await SharedPreferences.getInstance()).getString('theme.mode'), 'light');
+    await t.tap(find.text('Theme'));
+    await t.pumpAndSettle();
+    expect((await SharedPreferences.getInstance()).getString('theme.mode'), 'dark');
+    expect(t.widget<Text>(find.text('You can use one device at a time')).style!.color, OneColors.dark.muted);
+    await t.tap(find.text('Theme'));
+    await t.pumpAndSettle();
+    expect((await SharedPreferences.getInstance()).getString('theme.mode'), isNull);
   });
 
   testWidgets('dark mode uses the dark tokens', (t) async {

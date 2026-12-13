@@ -1,3 +1,4 @@
+import 'core/theme_choice.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -88,7 +89,7 @@ class _OneAppState extends ConsumerState<OneApp> with WidgetsBindingObserver {
       debugShowCheckedModeBanner: false,
       theme: oneTheme(Brightness.light),
       darkTheme: oneTheme(Brightness.dark),
-      themeMode: widget.themeMode,
+      themeMode: ref.watch(themeChoiceProvider) ?? widget.themeMode,
       home: !_splashDone
           ? const SplashScreen()
           : switch (auth.status) {

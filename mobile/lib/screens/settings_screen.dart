@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../auth/auth_controller.dart';
 import '../core/icons.dart';
 import '../core/links.dart';
+import '../core/theme_choice.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../lock/lock_controller.dart';
@@ -11,16 +12,26 @@ import '../lock/lock_prefs.dart';
 
 /// Board M32 (Settings). Working: App lock, Lock after, Sign out of this device, Terms and Privacy (DC-290).
 /// The rest is drawn as on the board and does nothing yet: it needs a server or a screen that does not exist.
-class SettingsScreen extends ConsumerWidget {
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key, required this.onBack});
   final VoidCallback onBack;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  bool _cleared = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final onBack = widget.onBack;
     final c = OneColors.of(context);
     final lock = ref.watch(lockProvider);
     final lockCtl = ref.read(lockProvider.notifier);
     final on = lock.prefs.enabled;
+    final theme = ref.watch(themeChoiceProvider);
+    final version = ref.watch(appVersionProvider).asData?.value ?? '';
 
     Widget section(String t) => Padding(padding: const EdgeInsets.only(top: 6), child: Text(t, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)));
 
@@ -115,7 +126,7 @@ class SettingsScreen extends ConsumerWidget {
             const SizedBox(height: pageGap),
             section('Appearance'),
             const SizedBox(height: pageGap),
-            group([row(OneIconShape.star, 'Theme', sub: 'Match my phone', chevron: false, last: true, trailing: Text('Light, Dark, Match my phone', style: TextStyle(fontSize: 13, color: c.muted)))]),
+            group([row(OneIconShape.star, 'Theme', sub: ThemeChoice.label(theme), chevron: false, last: true, onTap: () => ref.read(themeChoiceProvider.notifier).next(), trailing: Text('Light, Dark, Match my phone', style: TextStyle(fontSize: 13, color: c.muted)))]),
             const SizedBox(height: pageGap),
             section('Notifications'),
             const SizedBox(height: pageGap),
@@ -130,15 +141,23 @@ class SettingsScreen extends ConsumerWidget {
             group([
               fact('App and data on this phone', ''),
               const SizedBox(height: 12),
-              const OneButton('Clear saved data on this phone'),
+              OneButton('Clear saved data on this phone', onPressed: () async {
+                await ref.read(lockProvider.notifier).clearChoices();
+                if (mounted) setState(() => _cleared = true);
+              }),
               const SizedBox(height: 8),
               Align(alignment: Alignment.centerLeft, child: Text('Certificates and your record stay in your account. Only copies kept on this phone are removed.', style: TextStyle(fontSize: 12.5, color: c.muted))),
             ], vertical: 16),
+            if (_cleared) ...[
+              const SizedBox(height: pageGap),
+              // TODO(QUESTION) OQ-279: wording is mine, the board has no state after clearing.
+              const InfoBanner(title: 'Saved data cleared', body: 'You are still signed in. The app lock is off until you turn it on again.'),
+            ],
             const SizedBox(height: pageGap),
             section('About'),
             const SizedBox(height: pageGap),
             group([
-              fact('Version', ''),
+              fact('Version', version),
               row(OneIconShape.card, 'Terms and Privacy', onTap: () => ref.read(linkOpenerProvider)(OneLinks.terms)),
               row(OneIconShape.person, 'Request your data'),
               row(OneIconShape.signOut, 'Delete my account', chevron: false, last: true),
