@@ -132,6 +132,8 @@ abstract class OneApi {
   Future<HackDetail?> hackathon(String token, String id);
   Future<TeamData> team(String token, String? hackathonId);
   Future<ConnectData> connect(String token);
+  Future<ItemSaveResult> requestAction(String token, String id, String action);
+  Future<ItemSaveResult> reportRequest(String token, String id, String reason);
   Future<SavedData> savedHacks(String token);
   Future<ZingProfileData> zingProfile(String token);
 
@@ -752,6 +754,26 @@ class HttpOneApi implements OneApi {
 
   @override
   Future<TeamData> team(String token, String? hackathonId) => _read(hackathonId == null ? '/api/mobile/hackathons/team' : '/api/mobile/hackathons/team?h=${Uri.encodeQueryComponent(hackathonId)}', token, TeamData.fromJson);
+
+  @override
+  Future<ItemSaveResult> requestAction(String token, String id, String action) async {
+    try {
+      final r = await _http.post(_u('/api/mobile/hackathons/requests/$id'), headers: {'authorization': 'Bearer $token', 'content-type': 'application/json'}, body: jsonEncode({'action': action}));
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> reportRequest(String token, String id, String reason) async {
+    try {
+      final r = await _http.post(_u('/api/mobile/hackathons/requests/$id/report'), headers: {'authorization': 'Bearer $token', 'content-type': 'application/json'}, body: jsonEncode({'reason': reason}));
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
 
   @override
   Future<ConnectData> connect(String token) => _read('/api/mobile/hackathons/connect', token, ConnectData.fromJson);

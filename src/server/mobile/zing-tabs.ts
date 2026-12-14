@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { todayInIndia } from "@/lib/chapter";
-import { LIMITS, TRAVEL } from "@/lib/validation/zing";
+import { LIMITS, REPORT_REASONS, TRAVEL } from "@/lib/validation/zing";
 import { myConnections, teamMatches } from "@/server/team";
 import { activeInterests, ahaPicks, getZing, GROUPS, savedHackathons, type HackCard } from "@/server/zing";
 
@@ -42,6 +42,7 @@ export async function mobileConnect(memberId: string) {
     limits: { openRequests: LIMITS.openRequests, perDay: LIMITS.perDay, expiryDays: LIMITS.expiryDays },
     limitReached: open >= LIMITS.openRequests,
     openCount: open,
+    reportReasons: Object.entries(REPORT_REASONS).map(([key, label]) => ({ key, label })),
     sent: c.sent.map((s) => ({ id: s.id, label: s.label, hackathon: s.hackathon, pending: s.state === "PENDING" })),
     received: c.received,
     connected: c.connected,

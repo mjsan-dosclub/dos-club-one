@@ -68,8 +68,9 @@ class Connection {
 }
 
 class ConnectData {
-  const ConnectData({required this.webUrl, required this.openRequests, required this.perDay, required this.expiryDays, required this.limitReached, required this.openCount, required this.sent, required this.received, required this.connected});
+  const ConnectData({required this.webUrl, required this.openRequests, required this.perDay, required this.expiryDays, required this.limitReached, required this.openCount, required this.sent, required this.received, required this.connected, this.reportReasons = const []});
   final String webUrl;
+  final List<({String key, String label})> reportReasons; // why a request can be reported, from the server
   final int openRequests, perDay, expiryDays, openCount;
   final bool limitReached;
   final List<SentRequest> sent;
@@ -84,6 +85,7 @@ class ConnectData {
       expiryDays: l['expiryDays'] as int,
       limitReached: j['limitReached'] as bool,
       openCount: j['openCount'] as int,
+      reportReasons: [for (final r in ((j['reportReasons'] as List<dynamic>?) ?? const [])) (key: (r as Map<String, dynamic>)['key'] as String, label: r['label'] as String)],
       sent: _list(j['sent'], (s) => SentRequest(id: s['id'] as String, label: s['label'] as String, hackathon: s['hackathon'] as String, pending: s['pending'] as bool)),
       received: _list(j['received'], (s) => ReceivedRequest(id: s['id'] as String, hackathon: s['hackathon'] as String, role: s['role'] as String?, brings: s['brings'] as String?, took: s['took'] as String)),
       connected: _list(j['connected'], (s) => Connection(id: s['id'] as String, name: s['name'] as String, college: s['college'] as String?, linkedin: s['linkedin'] as String, github: s['github'] as String, discord: s['discord'] as String, hackathon: s['hackathon'] as String)),

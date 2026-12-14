@@ -7,6 +7,7 @@ import 'package:one/auth/one_api.dart';
 import 'package:one/core/links.dart';
 import 'package:one/core/widgets.dart';
 import 'package:one/hackathons/zing_models.dart';
+import 'package:one/skills/tools_models.dart';
 
 import '../support/fakes.dart';
 import '../support/fonts.dart';
@@ -133,11 +134,79 @@ void main() {
       'No phone number or email', 'Connect on LinkedIn, GitHub or Discord. Phone numbers and emails are never shared.', 'Fair use, so nobody gets spammed', 'Proposed limits. The club team can change them in settings.',
       'Open requests you can have', '3 at a time', 'Requests you can send per day', 'An unanswered request', 'Expires after 7 days, with no reminder to them', 'After Not now', 'You cannot ask the same member again for this event', 'After a Block', 'They never see you, and you never see them', 'Reports', 'Reviewed by the club team; repeat offenders lose matching',
     ]);
-    await tapText(t, 'Accept');
     await tapText(t, 'LinkedIn ↗');
     await tapText(t, 'GitHub ↗');
+    expect(opened.map((u) => u.toString()), ['https://linkedin.com/in/aarav', 'https://github.com/aarav'], reason: 'only the connection links open a browser (DC-333)');
+  });
+
+  testWidgets('M22 Accept, Not now and Cancel request act in the app and say it is done (DC-333)', (t) async {
+    for (final (label, action, notice) in [
+      ('Accept', 'accept', "Accepted. You now see each other's name, college and links."),
+      ('Not now', 'decline', 'Declined.'),
+      ('Cancel request', 'cancel', 'Request cancelled.'),
+    ]) {
+      await t.pumpWidget(const SizedBox());
+      await start(t, 'Find your team');
+      await tapText(t, 'See my requests');
+      await tapText(t, label);
+      expect(api.requestActions.single, (id: action == 'cancel' ? 's1' : 'r1', action: action), reason: label);
+      expect(find.text(notice), findsOneWidget, reason: label);
+    }
+    expect(opened, isEmpty);
+  });
+
+  testWidgets('M22 Block and Remove connection ask a second time, naming what happens, and Go back sends nothing', (t) async {
+    await start(t, 'Find your team');
+    await tapText(t, 'See my requests');
+    await tapText(t, 'Block');
+    expect(find.text('Block this member? They never see you, and you never see them.'), findsOneWidget);
+    expect(api.requestActions, isEmpty);
+    await tapText(t, 'Go back');
+    expect(api.requestActions, isEmpty);
+    await tapText(t, 'Block');
+    await tapText(t, 'Yes, block');
+    expect(api.requestActions.single, (id: 'r1', action: 'block'));
+    expect(find.text('Blocked. They never see you, and you never see them.'), findsOneWidget);
+    await tapText(t, 'Remove connection');
+    expect(find.text("Remove this connection? You will no longer see each other's links."), findsOneWidget);
+    await tapText(t, 'Yes, remove connection');
+    expect(api.requestActions.last, (id: 'c1', action: 'remove'));
+    expect(find.text('Connection removed.'), findsOneWidget);
+  });
+
+  testWidgets('M22 Report this request: choose a reason, Report and block, and the private-report line', (t) async {
+    await start(t, 'Find your team');
+    await tapText(t, 'See my requests');
     await tapText(t, 'Report this request');
-    expect(opened.map((u) => u.toString()), ['https://one.example.test/zing/connect', 'https://linkedin.com/in/aarav', 'https://github.com/aarav', 'https://one.example.test/zing/connect']);
+    expect(find.text('What went wrong?'), findsOneWidget);
+    for (final x in ['Asked for a phone number or photo', 'Pressure or harassment', 'Spam or off-topic message', 'Rude or unsafe behaviour', 'Something else']) {
+      expect(find.text(x), findsOneWidget, reason: x);
+    }
+    await tapText(t, 'Report and block');
+    expect(find.text('Choose what went wrong. Nothing was changed.'), findsOneWidget, reason: 'a reason is needed first');
+    expect(api.reportsMade, isEmpty);
+    await tapText(t, 'Pressure or harassment');
+    await tapText(t, 'Report and block');
+    expect(api.reportsMade.single, (id: 'r1', reason: 'HARASSMENT'));
+    expect(find.text('Reported and blocked. Reports are private; the other person is not told who reported.'), findsOneWidget);
+    expect(opened, isEmpty);
+  });
+
+  testWidgets('M22 every kind of failure says what happened, why and what to do, and keeps the card', (t) async {
+    final cases = <(ItemSaveResult, String)>[
+      (const ItemSaveResult(ok: false, failure: ItemFailure.refused, message: 'This request is no longer open.'), 'This request is no longer open. Nothing was changed.'),
+      (const ItemSaveResult(ok: false, failure: ItemFailure.server), 'Something went wrong on our side. Nothing was changed. Try again in a moment. If it keeps happening, write to DOS Club.'),
+      (const ItemSaveResult(ok: false, failure: ItemFailure.unreachable), 'We could not reach DOS Club One. Nothing was changed. Check your connection, then try again.'),
+    ];
+    for (final (result, body) in cases) {
+      await t.pumpWidget(const SizedBox());
+      await start(t, 'Find your team', setup: (a) => a.toolResult = result);
+      await tapText(t, 'See my requests');
+      await tapText(t, 'Accept');
+      expect(find.text('Not done'), findsWidgets, reason: body);
+      expect(find.text(body), findsOneWidget, reason: body);
+      expect(find.text('Accept'), findsOneWidget, reason: 'the request stays so the student can try again');
+    }
   });
 
   testWidgets('M22 Back returns to Find your team; the pills go to their panes', (t) async {
