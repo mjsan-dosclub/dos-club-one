@@ -25,6 +25,7 @@ import 'package:one/events/events_models.dart';
 import 'package:one/home/home_models.dart';
 import 'package:one/profile/profile_models.dart';
 import 'package:one/registration/registration_models.dart';
+import 'package:one/skills/accomplishments_models.dart';
 import 'package:one/skills/certifications_models.dart';
 import 'package:one/skills/education_models.dart';
 import 'package:one/skills/internships_models.dart';
@@ -279,6 +280,7 @@ class FakeApi implements OneApi {
       ProfileRow(id: 'skills', title: 'Skills', sub: 'Skills and levels from the ontology', percent: 100, count: 9, verb: 'Edit'),
       ProfileRow(id: 'projects', title: 'Projects', sub: 'What you built', percent: 100, count: 2, verb: 'Add project'),
       ProfileRow(id: 'internships', title: 'Internships', sub: 'Where you worked', percent: 100, count: 1, verb: 'Add internship'),
+      ProfileRow(id: 'accomplishments', title: 'Accomplishments', sub: 'Awards and achievements', percent: 0, count: 0, verb: 'Add'),
       ProfileRow(id: 'certifications', title: 'Certifications', sub: 'Courses and credentials', percent: 0, count: 0, verb: 'Add'),
       ProfileRow(id: 'tools', title: 'Tools', sub: 'Software you use', percent: 100, count: 2, verb: 'Add'),
       ProfileRow(id: 'resume', title: 'Resume', sub: 'Upload or build a resume', percent: 0, count: null, verb: 'Upload'),
@@ -441,6 +443,31 @@ class FakeApi implements OneApi {
   Future<ProfileData> profile(String token) async {
     if (profileError != null) throw profileError!;
     return profileData;
+  }
+
+  /// Accomplishments (DC-318): the list, what was saved or deleted, and the answer to a change.
+  AccomplishmentsData accomplishmentsData = const AccomplishmentsData(
+    max: 20,
+    types: [NamedValue(value: 'AWARD', label: 'Award / scholarship'), NamedValue(value: 'HACKATHON', label: 'Hackathon / competition'), NamedValue(value: 'PUBLICATION', label: 'Publication / paper'), NamedValue(value: 'OPEN_SOURCE', label: 'Open-source contribution'), NamedValue(value: 'VOLUNTEERING', label: 'Volunteering / leadership'), NamedValue(value: 'OTHER', label: 'Other')],
+    items: [
+      AccomplishmentEntry(id: 'a1', type: 'HACKATHON', title: 'Winner, Smart India Hackathon 2026', issuer: 'Ministry of Education', date: '2026-09-12', url: 'https://example.test/sih', description: 'Led a team of six to build a bus tracking app.'),
+      AccomplishmentEntry(id: 'a2', type: 'AWARD', title: 'Merit scholarship', issuer: null, date: null, url: null, description: null),
+    ],
+  );
+  List<(String?, AccomplishmentInput)> accomplishmentsSaved = [];
+  List<String> accomplishmentsDeleted = [];
+  @override
+  Future<AccomplishmentsData> accomplishments(String token) async => accomplishmentsData;
+  @override
+  Future<ItemSaveResult> saveAccomplishment(String token, {String? id, required AccomplishmentInput input}) async {
+    accomplishmentsSaved.add((id, input));
+    return toolResult;
+  }
+
+  @override
+  Future<ItemSaveResult> deleteAccomplishment(String token, String id) async {
+    accomplishmentsDeleted.add(id);
+    return toolResult;
   }
 
   /// Certifications (DC-317): the list, what was saved or deleted, and the answer to a change.
