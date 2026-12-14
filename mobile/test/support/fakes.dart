@@ -110,6 +110,15 @@ class FakeApi implements OneApi {
   Object? certificatesError;
   Uri? linkFor = Uri.parse('https://one.example.test/api/mobile/certificate-file?id=x');
   List<String> linkAsked = [];
+  /// Names confirmed from the phone (DC-334); the answer is toolResult. On success the next load shows the name confirmed.
+  List<String> namesConfirmed = [];
+  @override
+  Future<ItemSaveResult> confirmCertificateName(String token, String name) async {
+    namesConfirmed.add(name);
+    if (toolResult.ok) certData = CertificatesData(nameConfirmed: true, confirmNameUrl: certData.confirmNameUrl, linkedinHelpUrl: certData.linkedinHelpUrl, certificates: certData.certificates, pending: certData.pending);
+    return toolResult;
+  }
+
   @override
   Future<CertificatesData> certificates(String token) async {
     if (certificatesError != null) throw certificatesError!;
