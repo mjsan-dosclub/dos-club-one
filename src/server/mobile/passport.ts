@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { isPassportId, passportCheckUrl } from "@/lib/passport";
 import { blindId } from "@/server/auth/crypto";
 import { HttpError } from "@/server/http";
-import { getPassport } from "@/server/passport";
+import { getPassport, lookupPassport } from "@/server/passport";
 import { buildPassportPdf } from "@/server/passport-pdf";
 
 const origin = () => (process.env.APP_ORIGIN ?? "").replace(/\/$/, "");
@@ -54,3 +54,11 @@ export async function passportFileFor(q: URLSearchParams, now = Date.now()) {
 }
 
 export const passportPdf = (r: { memberId: string }) => buildPassportPdf(r.memberId);
+
+/** What anyone who scans the QR code on the member's PDF sees (the web's Passport check, board 88): only the status, the ID and the issue date, read live. Own passport only (DC-335). */
+export async function mobilePassportStatus(memberId: string, now = new Date()) {
+  const p = await getPassport(memberId, now);
+  const found = await lookupPassport(p.passportId, now);
+  if (!found) throw new HttpError(404, "We could not find this passport.");
+  return found;
+}

@@ -89,3 +89,6 @@ export function toCsv(header: string[], rows: unknown[][]): string {
   const lines = [header.map(csvSafe).join(","), ...rows.map((r) => r.map(csvSafe).join(","))];
   return "﻿" + lines.join("\r\n") + "\r\n";
 }
+
+/** Today in India (IST) as YYYY-MM-DD. Same zone as todayInIndia in chapter.ts, kept here so shared forms do not load the phone-number library. */
+export const istToday = (now = new Date()) => now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });

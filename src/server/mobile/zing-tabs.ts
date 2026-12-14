@@ -1,9 +1,9 @@
 import { db } from "@/lib/db";
 import { todayInIndia } from "@/lib/chapter";
-import { LIMITS, TRAVEL } from "@/lib/validation/zing";
-import { myConnections, teamMatches } from "@/server/team";
+import { LIMITS, REPORT_REASONS, TRAVEL } from "@/lib/validation/zing";
 import { HttpError } from "@/server/http";
-import { activeInterests, ahaPicks, getZing, GROUPS, saveZing, savedHackathons, type HackCard } from "@/server/zing";
+import { myConnections, sendRequest, teamMatches } from "@/server/team";
+import { activeInterests, ahaPicks, getZing, GROUPS, saveZing, savedHackathons, setAlert, type HackCard } from "@/server/zing";
 
 // Boards M19 (Zing profile), M21 (Find your team), M22 (Requests) and M23 (Saved and alerts) for the phone. Read only (DC-304): sending, accepting, blocking, saving and editing stay on the website, which holds the one set of rules.
 const origin = () => (process.env.APP_ORIGIN ?? "").replace(/\/$/, "");
@@ -30,7 +30,7 @@ export async function mobileTeam(memberId: string, h?: string | null) {
     others: options.filter((o) => o.id !== chosen.id).map((o) => ({ id: o.id, title: o.title })),
     off: m.off,
     total: m.total,
-    picks: m.picks.map((p) => ({ label: p.label, matched: p.matched, needed: p.needed, canTake: p.canTake, evidence: p.evidence })),
+    picks: m.picks.map((p) => ({ token: p.token, label: p.label, matched: p.matched, needed: p.needed, canTake: p.canTake, evidence: p.evidence })),
   };
 }
 
@@ -43,6 +43,7 @@ export async function mobileConnect(memberId: string) {
     limits: { openRequests: LIMITS.openRequests, perDay: LIMITS.perDay, expiryDays: LIMITS.expiryDays },
     limitReached: open >= LIMITS.openRequests,
     openCount: open,
+    reportReasons: Object.entries(REPORT_REASONS).map(([key, label]) => ({ key, label })),
     sent: c.sent.map((s) => ({ id: s.id, label: s.label, hackathon: s.hackathon, pending: s.state === "PENDING" })),
     received: c.received,
     connected: c.connected,
@@ -105,4 +106,35 @@ export async function mobileSaveZingProfile(memberId: string, body: unknown) {
   };
   for (const k of FIELDS) raw[k] = typeof b[k] === "string" ? b[k] : undefined;
   await saveZing(memberId, raw);
+}
+
+/** Turn "use my answers" or "show my masked card" on or off (DC-331). The whole saved profile goes back through the web's own `saveZing` with only these two changed, so the same rule applies: matching needs LinkedIn, GitHub and Discord first. */
+export async function mobileSetConsent(memberId: string, body: unknown) {
+  const b = (body && typeof body === "object" ? body : {}) as { useAnswers?: unknown; showCard?: unknown };
+  const given = (["useAnswers", "showCard"] as const).filter((k) => b[k] !== undefined);
+  if (!given.length || given.some((k) => typeof b[k] !== "boolean")) throw new HttpError(422, "Choose on or off.");
+  const [{ zing, interestIds }, active] = await Promise.all([getZing(memberId), activeInterests()]);
+  const activeIds = new Set(active.map((i) => i.id)); // a hidden interest the member already follows is kept by saveZing itself
+  await saveZing(memberId, {
+    interestIds: interestIds.filter((id) => activeIds.has(id)),
+    skills: zing?.skills ?? undefined, tech: zing?.tech ?? undefined, rolesHave: zing?.rolesHave ?? undefined, rolesLearn: zing?.rolesLearn ?? undefined,
+    contribution: zing?.contribution ?? undefined, city: zing?.city ?? undefined, travel: zing?.travel ?? undefined,
+    linkedin: zing?.linkedin ?? undefined, github: zing?.github ?? undefined, discord: zing?.discord ?? undefined,
+    useAnswers: b.useAnswers ?? !!zing?.useAnswers,
+    showCard: b.showCard ?? !!zing?.showCard,
+  });
+}
+
+/** Turn one push alert on or off (DC-329): the web's own `setAlert`, so the same six switches and the same refusal for any other key. */
+export async function mobileSetAlert(memberId: string, body: unknown) {
+  const b = (body && typeof body === "object" ? body : {}) as { key?: unknown; on?: unknown };
+  if (typeof b.key !== "string" || typeof b.on !== "boolean") throw new HttpError(422, "Unknown alert.");
+  await setAlert(memberId, b.key, b.on);
+}
+
+/** Ask one suggested member to join your team (DC-328): the web's own `sendRequest`, with its limits and checks. The token is the masked one from the picks. */
+export async function mobileSendTeamRequest(memberId: string, body: unknown) {
+  const b = (body && typeof body === "object" ? body : {}) as { hackathonId?: unknown; token?: unknown };
+  if (typeof b.hackathonId !== "string" || typeof b.token !== "string" || !b.token) throw new HttpError(400, "Choose a teammate from your matches");
+  await sendRequest(memberId, b.hackathonId, b.token);
 }

@@ -195,7 +195,7 @@ class _AccomplishmentsScreenState extends ConsumerState<AccomplishmentsScreen> {
         Padding(padding: const EdgeInsets.only(bottom: 16), child: OneField(label: 'Type', required: true, error: _errors['type'], child: OneSelect<String>(value: _type, options: ['', for (final t in d.types) t.value], labelOf: d.typeLabel, onChanged: (v) => setState(() => _type = v)))),
         _text('Title', _title, 'title', required: true, hint: 'e.g. Winner, Smart India Hackathon 2026'),
         _text('Organiser / publisher', _issuer, 'issuer'),
-        Padding(padding: const EdgeInsets.only(bottom: 16), child: DatePick(label: 'Date', day: _dd, month: _dm, year: _dy, error: _errors['date'], onChanged: (dd, m, y) => setState(() {
+        Padding(padding: const EdgeInsets.only(bottom: 16), child: DatePick(label: 'Date', day: _dd, month: _dm, year: _dy, yearList: pastYears(), error: _errors['date'], onChanged: (dd, m, y) => setState(() {
           _dd = dd;
           _dm = m;
           _dy = y;

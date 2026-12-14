@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/format.dart';
 import '../core/failure_banner.dart';
 import '../core/fields.dart';
 import '../core/tokens.dart';
@@ -27,6 +28,7 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
   bool _formOpen = false, _saving = false, _confirmDelete = false, _deleting = false;
   String? _editingId, _notice, _message;
   String _type = 'ACADEMIC';
+  bool _endCleared = false; // the finish was cleared because a later start made it earlier than the start (DC-323)
   String _sm = '', _sy = '', _em = '', _ey = ''; // month "01".."12" and year, or '' when not set
   List<String> _skills = [];
   Map<String, String> _errors = {};
@@ -58,6 +60,7 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
       _message = null;
       _failure = ItemFailure.none;
       _confirmDelete = false;
+      _endCleared = false;
       _notice = null;
     });
   }
@@ -190,15 +193,23 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
         const SizedBox(height: 16),
         OneField(label: 'Link (GitHub, demo…)', error: _errors['url'], child: OneInput(controller: _url, keyboardType: TextInputType.url, invalid: _errors.containsKey('url'), placeholder: 'https://github.com/…', semanticsLabel: 'Link')),
         const SizedBox(height: 16),
-        MonthPick(label: 'Started', month: _sm, year: _sy, error: _errors['startMonth'], onChanged: (m, y) => setState(() {
+        MonthPick(label: 'Started', month: _sm, year: _sy, error: _errors['startMonth'], maxMonth: istMonth(), onChanged: (m, y) => setState(() {
           _sm = m;
           _sy = y;
+          _endCleared = false;
+          if (_sm.isNotEmpty && _sy.isNotEmpty && _em.isNotEmpty && _ey.isNotEmpty && monthValue(_em, _ey).compareTo(monthValue(_sm, _sy)) < 0) {
+            _em = '';
+            _ey = '';
+            _endCleared = true;
+          }
         })),
         const SizedBox(height: 16),
-        MonthPick(label: 'Finished (blank = ongoing)', month: _em, year: _ey, error: _errors['endMonth'], onChanged: (m, y) => setState(() {
+        MonthPick(label: 'Finished (blank = ongoing)', month: _em, year: _ey, error: _errors['endMonth'], minMonth: _sm.isNotEmpty && _sy.isNotEmpty ? monthValue(_sm, _sy) : (_sy.isNotEmpty ? '$_sy-01' : null), maxMonth: istMonth(), onChanged: (m, y) => setState(() {
+          _endCleared = false;
           _em = m;
           _ey = y;
         })),
+        if (_endCleared) Padding(padding: const EdgeInsets.only(bottom: 16), child: Text('Finished was cleared because it was before the new start. Choose it again.', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))),
         const SizedBox(height: 16),
         OneField(label: 'What did you build and what was your part?', required: true, error: _errors['description'], child: OneInput(controller: _desc, lines: 5, maxLength: 1000, invalid: _errors.containsKey('description'), semanticsLabel: 'What did you build and what was your part')),
         const SizedBox(height: 16),

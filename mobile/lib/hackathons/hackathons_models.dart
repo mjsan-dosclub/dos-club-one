@@ -6,6 +6,8 @@ class HackCard {
   final bool beginner, saved;
   final List<String> reasons;
 
+  HackCard withSaved(bool v) => HackCard(id: id, title: title, organizer: organizer, format: format, formatLabel: formatLabel, regStatus: regStatus, regLabel: regLabel, startsOn: startsOn, endsOn: endsOn, regDeadline: regDeadline, city: city, beginner: beginner, saved: v, reasons: reasons);
+
   factory HackCard.fromJson(Map<String, dynamic> j) => HackCard(
         id: j['id'] as String,
         title: j['title'] as String,

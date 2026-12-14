@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../auth/auth_controller.dart';
 import '../auth/one_api.dart';
 import '../core/links.dart';
+import '../skills/tools_models.dart' show ItemFailure, ItemSaveResult;
 import 'certificates_models.dart';
 
 final certificatesProvider = AsyncNotifierProvider<CertificatesController, CertificatesData>(CertificatesController.new);
@@ -27,6 +28,15 @@ class CertificatesController extends AsyncNotifier<CertificatesData> {
     } on Object {
       // the error is in `state`; the screen shows it
     }
+  }
+
+  /// Confirm the name printed on certificates (DC-334). On success the list is read again, so the page shows it confirmed.
+  Future<ItemSaveResult> confirmName(String name) async {
+    final token = await ref.read(sessionStoreProvider).read();
+    if (token == null) return const ItemSaveResult(ok: false, failure: ItemFailure.session);
+    final r = await ref.read(apiProvider).confirmCertificateName(token, name);
+    if (r.ok) await refresh();
+    return r;
   }
 
   /// PDF or PNG: asks the server for a five-minute address and opens it in the phone's browser, which downloads the file. False when it could not.
