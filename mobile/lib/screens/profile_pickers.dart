@@ -56,15 +56,16 @@ class MonthPick extends StatelessWidget {
 
 /// A day, month and year chosen from three lists (DC-317). Each is '' when not set; [month] and [day] are two digits.
 class DatePick extends StatelessWidget {
-  const DatePick({super.key, required this.label, required this.day, required this.month, required this.year, required this.onChanged, this.error});
+  const DatePick({super.key, required this.label, required this.day, required this.month, required this.year, required this.onChanged, this.error, this.yearList});
   final String label;
   final String day, month, year;
   final String? error;
+  final List<String>? yearList; // the years to choose from; 2040 down to 1990 when not given
   final void Function(String day, String month, String year) onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final years = [for (var v = 2040; v >= 1990; v--) '$v'];
+    final years = yearList ?? [for (var v = 2040; v >= 1990; v--) '$v'];
     return OneField(
       label: label,
       error: error,
