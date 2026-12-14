@@ -7,6 +7,7 @@ import 'package:one/auth/one_api.dart';
 import 'package:one/core/links.dart';
 import 'package:one/core/tokens.dart';
 import 'package:one/hackathons/hackathons_models.dart';
+import 'package:one/skills/tools_models.dart';
 
 import '../support/fakes.dart';
 import '../support/fonts.dart';
@@ -58,19 +59,50 @@ void main() {
     expect(find.text('View and plan'), findsNWidgets(2));
   });
 
-  testWidgets('Edit interests and Open team match go to their panes; the bookmark opens the website', (t) async {
+  testWidgets('Edit interests and Open team match go to their panes', (t) async {
     await start(t);
     await t.tap(find.text('Edit interests'));
     await t.pumpAndSettle();
     expect(find.text('What lights you up?'), findsOneWidget);
     await t.tap(find.text('Aha picks'));
     await t.pumpAndSettle();
-    await t.tap(find.bySemanticsLabel('Saved'));
     await t.ensureVisible(find.text('Open team match'));
     await t.tap(find.text('Open team match'));
     await t.pumpAndSettle();
     expect(find.text('Your best matches'), findsOneWidget);
-    expect(opened.map((u) => u.toString()), ['https://one.example.test/zing/plan/h2']);
+    expect(opened, isEmpty);
+  });
+
+  testWidgets('the bookmark saves and unsaves in the app, and the tile shows the saved state (DC-330)', (t) async {
+    await start(t);
+    expect(find.bySemanticsLabel('Saved'), findsOneWidget);
+    expect(find.bySemanticsLabel('Save'), findsOneWidget);
+    await t.tap(find.bySemanticsLabel('Save'));
+    await t.pumpAndSettle();
+    expect(api.savesSent.single, (hackathonId: 'h1', on: true));
+    expect(find.bySemanticsLabel('Saved'), findsNWidgets(2));
+    await t.tap(find.bySemanticsLabel('Saved').first);
+    await t.pumpAndSettle();
+    expect(api.savesSent.last, (hackathonId: 'h1', on: false));
+    expect(find.bySemanticsLabel('Save'), findsOneWidget);
+    expect(opened, isEmpty, reason: 'the website is not opened');
+  });
+
+  testWidgets('a failed save puts the bookmark back and says what happened, why and what to do', (t) async {
+    final cases = <(ItemSaveResult, String, String)>[
+      (const ItemSaveResult(ok: false, failure: ItemFailure.refused, message: 'This hackathon is no longer listed.'), 'Not saved', 'This hackathon is no longer listed. Nothing was changed.'),
+      (const ItemSaveResult(ok: false, failure: ItemFailure.server), 'Not saved', 'Something went wrong on our side. Nothing was changed. Try again in a moment. If it keeps happening, write to DOS Club.'),
+      (const ItemSaveResult(ok: false, failure: ItemFailure.unreachable), 'Not saved', 'We could not reach DOS Club One. Nothing was changed. Check your connection, then try again.'),
+    ];
+    for (final (result, title, body) in cases) {
+      await t.pumpWidget(const SizedBox());
+      await start(t, setup: (a) => a.toolResult = result);
+      await t.tap(find.bySemanticsLabel('Save'));
+      await t.pumpAndSettle();
+      expect(find.text(title), findsWidgets, reason: body);
+      expect(find.text(body), findsOneWidget, reason: body);
+      expect(find.bySemanticsLabel('Save'), findsOneWidget, reason: 'the bookmark is back to unsaved');
+    }
   });
 
   testWidgets('M24 no interests, no match and could-not-load states', (t) async {

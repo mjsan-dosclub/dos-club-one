@@ -238,6 +238,17 @@ class FakeApi implements OneApi {
     return teamData;
   }
 
+  /// Saving a hackathon (DC-330): what was sent; a success flips the saved flag in the picks. The answer is toolResult.
+  List<({String hackathonId, bool on})> savesSent = [];
+  @override
+  Future<ItemSaveResult> saveHackathon(String token, {required String hackathonId, required bool on}) async {
+    savesSent.add((hackathonId: hackathonId, on: on));
+    if (toolResult.ok) {
+      hackData = HackathonsData(webUrl: hackData.webUrl, interests: hackData.interests, picks: [for (final p in hackData.picks) p.id == hackathonId ? p.withSaved(on) : p]);
+    }
+    return toolResult;
+  }
+
   @override
   Future<ConnectData> connect(String token) async {
     if (connectError != null) throw connectError!;

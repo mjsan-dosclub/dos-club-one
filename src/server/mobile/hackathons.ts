@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
-import { ahaPicks, getZing, hackathonPlan, type HackCard } from "@/server/zing";
+import { HttpError } from "@/server/http";
+import { ahaPicks, getZing, hackathonPlan, toggleSave, type HackCard } from "@/server/zing";
 
 const origin = () => (process.env.APP_ORIGIN ?? "").replace(/\/$/, "");
 
@@ -37,4 +38,11 @@ export async function mobileHackathon(memberId: string, id: string) {
     rewards: e.rewards.map((r) => ({ label: r.label, details: r.details ?? null })),
     ended,
   };
+}
+
+/** Save or unsave one hackathon (DC-330): the web's own `toggleSave`, so only an approved hackathon can be saved and a missing one gets the same message. */
+export async function mobileSaveHackathon(memberId: string, body: unknown) {
+  const b = (body && typeof body === "object" ? body : {}) as { hackathonId?: unknown; on?: unknown };
+  if (typeof b.hackathonId !== "string" || !/^[0-9a-f-]{36}$/i.test(b.hackathonId) || typeof b.on !== "boolean") throw new HttpError(404, "This hackathon is no longer listed.");
+  await toggleSave(memberId, b.hackathonId, b.on);
 }
