@@ -1,0 +1,102 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../core/fields.dart';
+import '../core/tokens.dart';
+import '../core/widgets.dart';
+import '../skills/skill_levels_models.dart' show CatalogSkill;
+
+const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec']; // as the web writes them (en-IN)
+
+/// "Jun 2026", from "2026-06"; empty when not set.
+String fmtMonth(String? m) {
+  if (m == null || !RegExp(r'^\d{4}-\d{2}$').hasMatch(m)) return '';
+  return '${monthNames[int.parse(m.substring(5)) - 1]} ${m.substring(0, 4)}';
+}
+
+/// "Jun 2026 – Sep 2026", or "Jun 2026 – Present" while ongoing (the web's wording).
+String monthRange(String? start, String? end) => '${fmtMonth(start)}${start != null ? ' – ' : ''}${end != null ? fmtMonth(end) : (start != null ? 'Present' : '')}';
+
+/// "YYYY-MM" when both are chosen; a half-chosen month is sent as it is so the server answers "Use month and year".
+String monthValue(String month, String year) => month.isEmpty && year.isEmpty ? '' : '$year-$month';
+
+/// A month and a year chosen from two lists (DC-314, DC-316). [month] is "01".."12" and [year] a year, or '' when not set.
+class MonthPick extends StatelessWidget {
+  const MonthPick({super.key, required this.label, required this.month, required this.year, required this.onChanged, this.required = false, this.error});
+  final String label;
+  final String month, year;
+  final bool required;
+  final String? error;
+  final void Function(String month, String year) onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final years = [for (var v = 2040; v >= 1990; v--) '$v'];
+    return OneField(
+      label: label,
+      required: required,
+      error: error,
+      child: Row(children: [
+        Expanded(child: OneSelect<String>(value: month, options: ['', for (var i = 1; i <= 12; i++) i.toString().padLeft(2, '0')], labelOf: (v) => v.isEmpty ? 'Month' : monthNames[int.parse(v) - 1], onChanged: (v) => onChanged(v, year))),
+        const SizedBox(width: 10),
+        Expanded(child: OneSelect<String>(value: year, options: ['', ...years], labelOf: (v) => v.isEmpty ? 'Year' : v, onChanged: (v) => onChanged(month, v))),
+      ]),
+    );
+  }
+}
+
+/// Pick up to [max] skills by searching the catalog; chosen skills show as names with a cross to remove them (DC-314, DC-316).
+class SkillPicker extends StatefulWidget {
+  const SkillPicker({super.key, required this.label, required this.catalog, required this.selected, required this.onChanged, this.max = 10, this.error});
+  final String label;
+  final List<CatalogSkill> catalog;
+  final List<String> selected;
+  final int max;
+  final String? error;
+  final ValueChanged<List<String>> onChanged;
+  @override
+  State<SkillPicker> createState() => _SkillPickerState();
+}
+
+class _SkillPickerState extends State<SkillPicker> {
+  final _search = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _search.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = OneColors.of(context);
+    final q = _search.text.trim().toLowerCase();
+    final matches = q.isEmpty ? <CatalogSkill>[] : widget.catalog.where((s) => !widget.selected.contains(s.code) && (s.name.toLowerCase().contains(q) || s.code.toLowerCase() == q)).take(6).toList();
+    String nameOf(String code) => widget.catalog.firstWhere((s) => s.code == code, orElse: () => CatalogSkill(code: code, name: code, category: '')).name;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      OneField(label: widget.label, error: widget.error, child: OneInput(controller: _search, placeholder: 'Search, e.g. Python', semanticsLabel: 'Search skills')),
+      if (widget.selected.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Wrap(spacing: 8, runSpacing: 6, children: [
+            for (final code in widget.selected) GestureDetector(onTap: () => widget.onChanged([...widget.selected]..remove(code)), child: Text('${nameOf(code)} ✕', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.blue))),
+          ]),
+        ),
+      if (q.isNotEmpty && matches.isEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('No skill matches "${_search.text.trim()}". Try another word.', style: TextStyle(fontSize: 13, color: c.muted))),
+      for (final m in matches)
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            if (widget.selected.length < widget.max) widget.onChanged([...widget.selected, m.code]);
+            _search.clear();
+          },
+          child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text.rich(TextSpan(children: [TextSpan(text: m.name, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)), TextSpan(text: '  ${m.category}', style: TextStyle(fontSize: 12.5, color: c.muted))]))),
+        ),
+    ]);
+  }
+}

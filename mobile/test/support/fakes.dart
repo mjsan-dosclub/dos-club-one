@@ -26,6 +26,7 @@ import 'package:one/home/home_models.dart';
 import 'package:one/profile/profile_models.dart';
 import 'package:one/registration/registration_models.dart';
 import 'package:one/skills/education_models.dart';
+import 'package:one/skills/internships_models.dart';
 import 'package:one/skills/projects_models.dart';
 import 'package:one/skills/skill_levels_models.dart';
 import 'package:one/skills/tools_models.dart';
@@ -276,6 +277,7 @@ class FakeApi implements OneApi {
       ProfileRow(id: 'education', title: 'Education', sub: 'Degree, college, year', percent: 100, count: null, verb: 'Edit'),
       ProfileRow(id: 'skills', title: 'Skills', sub: 'Skills and levels from the ontology', percent: 100, count: 9, verb: 'Edit'),
       ProfileRow(id: 'projects', title: 'Projects', sub: 'What you built', percent: 100, count: 2, verb: 'Add project'),
+      ProfileRow(id: 'internships', title: 'Internships', sub: 'Where you worked', percent: 100, count: 1, verb: 'Add internship'),
       ProfileRow(id: 'certifications', title: 'Certifications', sub: 'Courses and credentials', percent: 0, count: 0, verb: 'Add'),
       ProfileRow(id: 'tools', title: 'Tools', sub: 'Software you use', percent: 100, count: 2, verb: 'Add'),
       ProfileRow(id: 'resume', title: 'Resume', sub: 'Upload or build a resume', percent: 0, count: null, verb: 'Upload'),
@@ -438,6 +440,29 @@ class FakeApi implements OneApi {
   Future<ProfileData> profile(String token) async {
     if (profileError != null) throw profileError!;
     return profileData;
+  }
+
+  /// Internships (DC-316): the list, what was saved or deleted, and the answer to a change.
+  InternshipsData internshipsData = const InternshipsData(
+    max: 10,
+    workModes: [NamedValue(value: 'ONSITE', label: 'On-site'), NamedValue(value: 'HYBRID', label: 'Hybrid'), NamedValue(value: 'REMOTE', label: 'Remote')],
+    catalog: [CatalogSkill(code: 'PY', name: 'Python', category: 'Programming'), CatalogSkill(code: 'SQL', name: 'SQL', category: 'Data'), CatalogSkill(code: 'FIG', name: 'Figma', category: 'Design')],
+    items: [InternshipEntry(id: 'i1', organisation: 'Sample Tech Pvt Ltd', role: 'Software intern', location: 'Chennai', workMode: 'HYBRID', startMonth: '2026-06', endMonth: '2026-08', stipendMonthly: 10000, description: 'Built reports for the support team and fixed small bugs in the portal.', skillCodes: ['PY'])],
+  );
+  List<(String?, InternshipInput)> internshipsSaved = [];
+  List<String> internshipsDeleted = [];
+  @override
+  Future<InternshipsData> internships(String token) async => internshipsData;
+  @override
+  Future<ItemSaveResult> saveInternship(String token, {String? id, required InternshipInput input}) async {
+    internshipsSaved.add((id, input));
+    return toolResult;
+  }
+
+  @override
+  Future<ItemSaveResult> deleteInternship(String token, String id) async {
+    internshipsDeleted.add(id);
+    return toolResult;
   }
 
   /// Education (DC-315): the list, what was saved or deleted, and the answer to a change.

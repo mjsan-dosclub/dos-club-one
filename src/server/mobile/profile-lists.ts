@@ -3,10 +3,11 @@ import { db } from "@/lib/db";
 import { HttpError } from "@/server/http";
 import { ensureStudentForMember } from "@/server/member-student";
 import { addItem, deleteItem, updateItem } from "@/server/profile-sections";
-import { EDUCATION_LABEL, EDUCATION_LEVELS, GRADING, GRADING_LABEL, LIST_LIMITS, type ListKind } from "@/lib/validation/profile";
+import { EDUCATION_LABEL, EDUCATION_LEVELS, GRADING, GRADING_LABEL, LIST_LIMITS, WORK_MODE_LABEL, WORK_MODES, type ListKind } from "@/lib/validation/profile";
+import { skillCatalog } from "@/server/profile";
 
 /** The Skills sections the phone can edit so far (DC-312). Each new section is added here when the owner asks for it. */
-export const MOBILE_LIST_KINDS = ["tools", "education"] as const satisfies readonly ListKind[];
+export const MOBILE_LIST_KINDS = ["tools", "education", "internships"] as const satisfies readonly ListKind[];
 export type MobileListKind = (typeof MOBILE_LIST_KINDS)[number];
 
 export function mobileListKind(raw: string): MobileListKind {
@@ -29,6 +30,16 @@ export async function mobileList(kind: MobileListKind, memberId: string) {
       levels: EDUCATION_LEVELS.map((value) => ({ value, label: EDUCATION_LABEL[value] })),
       gradings: GRADING.map((value) => ({ value, label: GRADING_LABEL[value] })),
       items: rows.map((e) => ({ id: e.id, level: e.level, board: e.board, institution: e.institution, course: e.course, specialization: e.specialization, medium: e.medium, startYear: e.startYear, endYear: e.endYear, ongoing: e.ongoing, gradingSystem: e.gradingSystem, score: e.score })),
+    };
+  }
+  if (kind === "internships") {
+    const [rows, catalog] = await Promise.all([db.studentInternship.findMany({ where: { studentId }, orderBy: { startMonth: "desc" } }), skillCatalog()]);
+    return {
+      kind,
+      max,
+      workModes: WORK_MODES.map((value) => ({ value, label: WORK_MODE_LABEL[value] })),
+      items: rows.map((i) => ({ id: i.id, organisation: i.organisation, role: i.role, location: i.location, workMode: i.workMode, startMonth: i.startMonth, endMonth: i.endMonth, stipendMonthly: i.stipendMonthly, description: i.description, skillCodes: i.skillCodes })),
+      catalog: catalog.map((c) => ({ code: c.code, name: c.name, category: c.subcategory.category.name })),
     };
   }
   const rows = await db.studentTool.findMany({ where: { studentId }, orderBy: { name: "asc" } });
