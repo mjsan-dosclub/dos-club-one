@@ -290,6 +290,15 @@ class FakeApi implements OneApi {
     return savedData;
   }
 
+  /// Privacy switches (DC-331): what was sent; a success changes the profile. The answer is toolResult.
+  List<({bool? useAnswers, bool? showCard})> consentSet = [];
+  @override
+  Future<ItemSaveResult> setZingConsent(String token, {bool? useAnswers, bool? showCard}) async {
+    consentSet.add((useAnswers: useAnswers, showCard: showCard));
+    if (toolResult.ok) zingData = zingData.withConsent(useAnswers: useAnswers, showCard: showCard);
+    return toolResult;
+  }
+
   @override
   Future<ZingProfileData> zingProfile(String token) async {
     if (zingError != null) throw zingError!;

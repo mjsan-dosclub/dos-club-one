@@ -433,3 +433,4 @@
 - 14 Dec 2026 Save and unsave a hackathon from its bookmark in the phone app (DC-330): PUT /api/mobile/hackathons/saves; mobile-hackathon-save.test.ts (3), hackathons_screen_test updated (+2).
 - 14 Dec 2026 Find teammates and Request to join my team in the phone app (DC-328): POST /api/mobile/hackathons/requests; mobile-team-request.test.ts (3), zing_panes_test + hackathons_screen_test updated.
 - 14 Dec 2026 Push alert switches and Remind me before the deadline in the phone app (DC-329): PUT /api/mobile/hackathons/alerts; mobile-zing-alerts.test.ts (3), zing_panes_test + hackathons_screen_test updated.
+- 14 Dec 2026 Privacy switches on the Zing profile in the phone app (DC-331): PUT /api/mobile/hackathons/profile/consent; mobile-zing-consent.test.ts (3), zing_panes_test (+3). Owner direction DC-332 logged.

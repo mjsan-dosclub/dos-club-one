@@ -419,11 +419,50 @@ class _SavedPaneState extends ConsumerState<SavedPane> {
 
 // ---------------------------------------------------------------- M19 Zing profile
 
-class ProfilePane extends ConsumerWidget {
+class ProfilePane extends ConsumerStatefulWidget {
   const ProfilePane({super.key});
+  @override
+  ConsumerState<ProfilePane> createState() => _ProfilePaneState();
+}
+
+class _ProfilePaneState extends ConsumerState<ProfilePane> {
+  final Map<String, bool> _pending = {}; // the switch shows the new value while it is being saved
+  String? _message;
+  ItemFailure _failure = ItemFailure.none;
+
+  /// Turn one privacy switch on or off (DC-331). A refusal (for example matching needs LinkedIn, GitHub and Discord first) puts the switch back and says why.
+  Future<void> _setConsent(String key, bool on) async {
+    setState(() {
+      _pending[key] = on;
+      _message = null;
+      _failure = ItemFailure.none;
+    });
+    final token = await ref.read(sessionStoreProvider).read();
+    final r = token == null
+        ? const ItemSaveResult(ok: false, failure: ItemFailure.session)
+        : await ref.read(apiProvider).setZingConsent(token, useAnswers: key == 'useAnswers' ? on : null, showCard: key == 'showCard' ? on : null);
+    if (r.ok) {
+      try {
+        ref.invalidate(zingProfileProvider);
+        await ref.read(zingProfileProvider.future);
+      } on Object {
+        // the pane shows its own load error
+      }
+    }
+    if (!mounted) return;
+    if (r.failure == ItemFailure.session) Future.microtask(() => ref.read(authProvider.notifier).restore());
+    setState(() {
+      _pending.remove(key);
+      if (!r.ok) {
+        final field = r.fields.values.isEmpty ? null : r.fields.values.first;
+        _message = r.message ?? field;
+        _failure = r.failure == ItemFailure.none ? ItemFailure.unreachable : (r.failure == ItemFailure.fields ? ItemFailure.refused : r.failure);
+      }
+    });
+  }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final c = OneColors.of(context);
     return _async(ref.watch(zingProfileProvider), () => ref.invalidate(zingProfileProvider), (d) {
       void web([String path = '/profile']) => ref.read(linkOpenerProvider)(Uri.parse('${d.webUrl}$path'));
@@ -437,7 +476,7 @@ class ProfilePane extends ConsumerWidget {
       Widget field(String label, String value, String placeholder, {bool required = false, String? hint}) => OneField(label: label, required: required, hint: hint, child: box(value, placeholder));
       Widget fields(List<Widget> items) => Column(children: [for (var i = 0; i < items.length; i++) ...[if (i > 0) const SizedBox(height: 14), items[i]]]);
       const shown = 'Shown to a member only after you accept their request.';
-      Widget consent(String title, String? hint, bool on) => Container(
+      Widget consent(String key, String title, String? hint, bool on) => Container(
             padding: const EdgeInsets.symmetric(vertical: 12),
             decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.border))),
             child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -448,7 +487,7 @@ class ProfilePane extends ConsumerWidget {
                 ]),
               ),
               const SizedBox(width: 14),
-              OneSwitch(value: on, label: title, onChanged: (_) => web()),
+              OneSwitch(value: _pending[key] ?? on, label: title, onChanged: _pending.containsKey(key) ? (_) {} : (v) => _setConsent(key, v)),
             ]),
           );
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: _gap([
@@ -490,8 +529,9 @@ class ProfilePane extends ConsumerWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('Privacy and consent', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
               Padding(padding: const EdgeInsets.only(top: 2), child: Text('Both are off until you turn them on. You can change them at any time.', style: TextStyle(fontSize: 13, color: c.muted))),
-              consent('Use my answers to suggest hackathons and teammates', 'The AI sees your interests and skills, never your name, email or phone.', d.useAnswers),
-              consent('Let other members see my masked card in team match', null, d.showCard),
+              if (failureBanner(_failure, message: _message, what: 'Not changed', done: 'changed') != null) Padding(padding: const EdgeInsets.only(top: 12), child: failureBanner(_failure, message: _message, what: 'Not changed', done: 'changed')!),
+              consent('useAnswers', 'Use my answers to suggest hackathons and teammates', 'The AI sees your interests and skills, never your name, email or phone.', d.useAnswers),
+              consent('showCard', 'Let other members see my masked card in team match', null, d.showCard),
             ]),
           ),
         ),

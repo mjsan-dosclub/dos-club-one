@@ -3,7 +3,7 @@ import { todayInIndia } from "@/lib/chapter";
 import { LIMITS, TRAVEL } from "@/lib/validation/zing";
 import { HttpError } from "@/server/http";
 import { myConnections, sendRequest, teamMatches } from "@/server/team";
-import { activeInterests, ahaPicks, getZing, GROUPS, savedHackathons, setAlert, type HackCard } from "@/server/zing";
+import { activeInterests, ahaPicks, getZing, GROUPS, saveZing, savedHackathons, setAlert, type HackCard } from "@/server/zing";
 
 // Boards M19 (Zing profile), M21 (Find your team), M22 (Requests) and M23 (Saved and alerts) for the phone. Read only (DC-304): sending, accepting, blocking, saving and editing stay on the website, which holds the one set of rules.
 const origin = () => (process.env.APP_ORIGIN ?? "").replace(/\/$/, "");
@@ -86,6 +86,23 @@ export async function mobileZingProfile(memberId: string) {
     useAnswers: !!zing?.useAnswers,
     showCard: !!zing?.showCard,
   };
+}
+
+/** Turn "use my answers" or "show my masked card" on or off (DC-331). The whole saved profile goes back through the web's own `saveZing` with only these two changed, so the same rule applies: matching needs LinkedIn, GitHub and Discord first. */
+export async function mobileSetConsent(memberId: string, body: unknown) {
+  const b = (body && typeof body === "object" ? body : {}) as { useAnswers?: unknown; showCard?: unknown };
+  const given = (["useAnswers", "showCard"] as const).filter((k) => b[k] !== undefined);
+  if (!given.length || given.some((k) => typeof b[k] !== "boolean")) throw new HttpError(422, "Choose on or off.");
+  const [{ zing, interestIds }, active] = await Promise.all([getZing(memberId), activeInterests()]);
+  const activeIds = new Set(active.map((i) => i.id)); // a hidden interest the member already follows is kept by saveZing itself
+  await saveZing(memberId, {
+    interestIds: interestIds.filter((id) => activeIds.has(id)),
+    skills: zing?.skills ?? undefined, tech: zing?.tech ?? undefined, rolesHave: zing?.rolesHave ?? undefined, rolesLearn: zing?.rolesLearn ?? undefined,
+    contribution: zing?.contribution ?? undefined, city: zing?.city ?? undefined, travel: zing?.travel ?? undefined,
+    linkedin: zing?.linkedin ?? undefined, github: zing?.github ?? undefined, discord: zing?.discord ?? undefined,
+    useAnswers: b.useAnswers ?? !!zing?.useAnswers,
+    showCard: b.showCard ?? !!zing?.showCard,
+  });
 }
 
 /** Turn one push alert on or off (DC-329): the web's own `setAlert`, so the same six switches and the same refusal for any other key. */

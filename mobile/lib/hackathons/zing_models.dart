@@ -133,6 +133,11 @@ class ZingProfileData {
   final List<InterestGroup> interests;
   final List<({String key, String label})> travelOptions;
   final bool useAnswers, showCard;
+
+  ZingProfileData withConsent({bool? useAnswers, bool? showCard}) => ZingProfileData(
+        webUrl: webUrl, interests: interests, skills: skills, tech: tech, rolesHave: rolesHave, rolesLearn: rolesLearn, contribution: contribution, city: city, travel: travel, travelOptions: travelOptions,
+        linkedin: linkedin, github: github, discord: discord, useAnswers: useAnswers ?? this.useAnswers, showCard: showCard ?? this.showCard);
+
   factory ZingProfileData.fromJson(Map<String, dynamic> j) => ZingProfileData(
         webUrl: j['webUrl'] as String,
         interests: _groups(j['interests']),
