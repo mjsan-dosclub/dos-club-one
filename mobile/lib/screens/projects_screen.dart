@@ -9,17 +9,10 @@ import '../skills/projects_controller.dart';
 import '../skills/projects_models.dart';
 import '../skills/tools_models.dart' show ItemFailure, ItemSaveResult;
 import 'loading_screen.dart';
+import 'profile_pickers.dart';
 
-const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec']; // as the web writes them (en-IN)
-
-/// "Jun 2026", from "2026-06"; empty when not set.
-String _fmtMonth(String? m) {
-  if (m == null || !RegExp(r'^\d{4}-\d{2}$').hasMatch(m)) return '';
-  return '${_months[int.parse(m.substring(5)) - 1]} ${m.substring(0, 4)}';
-}
-
-/// "Jun 2026 – Sep 2026", or "Jun 2026 – Present" while ongoing (the web's wording).
-String projectRange(String? start, String? end) => '${_fmtMonth(start)}${start != null ? ' – ' : ''}${end != null ? _fmtMonth(end) : (start != null ? 'Present' : '')}';
+/// "Jun 2026 – Sept 2026" for a project's dates (kept under this name for the tests).
+String projectRange(String? start, String? end) => monthRange(start, end);
 
 /// Projects, edited on the phone (DC-314, OQ-333). No board draws it: fields, limits and wording are the web's Projects section, in the app's field style.
 class ProjectsScreen extends ConsumerStatefulWidget {
@@ -30,7 +23,7 @@ class ProjectsScreen extends ConsumerStatefulWidget {
 }
 
 class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
-  final _title = TextEditingController(), _role = TextEditingController(), _url = TextEditingController(), _desc = TextEditingController(), _search = TextEditingController();
+  final _title = TextEditingController(), _role = TextEditingController(), _url = TextEditingController(), _desc = TextEditingController();
   bool _formOpen = false, _saving = false, _confirmDelete = false, _deleting = false;
   String? _editingId, _notice, _message;
   String _type = 'ACADEMIC';
@@ -40,14 +33,8 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
   ItemFailure _failure = ItemFailure.none;
 
   @override
-  void initState() {
-    super.initState();
-    _search.addListener(() => setState(() {}));
-  }
-
-  @override
   void dispose() {
-    for (final x in [_title, _role, _url, _desc, _search]) {
+    for (final x in [_title, _role, _url, _desc]) {
       x.dispose();
     }
     super.dispose();
@@ -61,7 +48,6 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
       _role.text = p?.role ?? '';
       _url.text = p?.url ?? '';
       _desc.text = p?.description ?? '';
-      _search.clear();
       _type = p?.projectType ?? 'ACADEMIC';
       _sy = p?.startMonth?.substring(0, 4) ?? '';
       _sm = p?.startMonth?.substring(5) ?? '';
@@ -81,9 +67,6 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
         _editingId = null;
         _confirmDelete = false;
       });
-
-  /// "YYYY-MM" when both are chosen; a half-chosen month is sent as it is so the server answers "Use month and year".
-  String _month(String m, String y) => m.isEmpty && y.isEmpty ? '' : '$y-$m';
 
   void _finish(ItemSaveResult r, {required String done}) {
     if (!mounted) return;
@@ -112,7 +95,7 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
       _message = null;
       _failure = ItemFailure.none;
     });
-    final input = ProjectInput(title: title, projectType: _type, role: _role.text.trim(), url: _url.text.trim(), startMonth: _month(_sm, _sy), endMonth: _month(_em, _ey), description: _desc.text.trim(), skillCodes: _skills);
+    final input = ProjectInput(title: title, projectType: _type, role: _role.text.trim(), url: _url.text.trim(), startMonth: monthValue(_sm, _sy), endMonth: monthValue(_em, _ey), description: _desc.text.trim(), skillCodes: _skills);
     final r = await ref.read(projectsProvider.notifier).save(id: _editingId, input: input);
     _finish(r, done: _editingId == null ? 'Added. $title is on your profile.' : 'Saved. Your changes to $title are on your profile.');
   }
@@ -192,22 +175,7 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
     ]);
   }
 
-  Widget _monthPick(String label, String m, String y, String? error, void Function(String m, String y) set) {
-    final years = [for (var v = 2040; v >= 1990; v--) '$v'];
-    return OneField(
-      label: label,
-      error: error,
-      child: Row(children: [
-        Expanded(child: OneSelect<String>(value: m, options: ['', for (var i = 1; i <= 12; i++) i.toString().padLeft(2, '0')], labelOf: (v) => v.isEmpty ? 'Month' : _months[int.parse(v) - 1], onChanged: (v) => setState(() => set(v, y)))),
-        const SizedBox(width: 10),
-        Expanded(child: OneSelect<String>(value: y, options: ['', ...years], labelOf: (v) => v.isEmpty ? 'Year' : v, onChanged: (v) => setState(() => set(m, v)))),
-      ]),
-    );
-  }
-
   Widget _form(OneColors c, ProjectsData d) {
-    final q = _search.text.trim().toLowerCase();
-    final matches = q.isEmpty ? <dynamic>[] : d.catalog.where((s) => !_skills.contains(s.code) && (s.name.toLowerCase().contains(q) || s.code.toLowerCase() == q)).take(6).toList();
     final banner = failureBanner(_failure, message: _message, what: _deleting ? 'Not deleted' : 'Not saved', done: _deleting ? 'deleted' : 'saved');
     return OneCard(
       padding: 18,
@@ -222,37 +190,19 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
         const SizedBox(height: 16),
         OneField(label: 'Link (GitHub, demo…)', error: _errors['url'], child: OneInput(controller: _url, keyboardType: TextInputType.url, invalid: _errors.containsKey('url'), placeholder: 'https://github.com/…', semanticsLabel: 'Link')),
         const SizedBox(height: 16),
-        _monthPick('Started', _sm, _sy, _errors['startMonth'], (m, y) {
+        MonthPick(label: 'Started', month: _sm, year: _sy, error: _errors['startMonth'], onChanged: (m, y) => setState(() {
           _sm = m;
           _sy = y;
-        }),
+        })),
         const SizedBox(height: 16),
-        _monthPick('Finished (blank = ongoing)', _em, _ey, _errors['endMonth'], (m, y) {
+        MonthPick(label: 'Finished (blank = ongoing)', month: _em, year: _ey, error: _errors['endMonth'], onChanged: (m, y) => setState(() {
           _em = m;
           _ey = y;
-        }),
+        })),
         const SizedBox(height: 16),
         OneField(label: 'What did you build and what was your part?', required: true, error: _errors['description'], child: OneInput(controller: _desc, lines: 5, maxLength: 1000, invalid: _errors.containsKey('description'), semanticsLabel: 'What did you build and what was your part')),
         const SizedBox(height: 16),
-        OneField(label: 'Skills used (up to 10)', error: _errors['skillCodes'], child: OneInput(controller: _search, placeholder: 'Search, e.g. Python', semanticsLabel: 'Search skills')),
-        if (_skills.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Wrap(spacing: 8, runSpacing: 6, children: [
-              for (final code in _skills)
-                GestureDetector(onTap: () => setState(() => _skills = [..._skills]..remove(code)), child: Text('${d.skillName(code)} ✕', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.blue))),
-            ]),
-          ),
-        if (q.isNotEmpty && matches.isEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('No skill matches "${_search.text.trim()}". Try another word.', style: TextStyle(fontSize: 13, color: c.muted))),
-        for (final m in matches)
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => setState(() {
-              if (_skills.length < 10) _skills = [..._skills, m.code as String];
-              _search.clear();
-            }),
-            child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text.rich(TextSpan(children: [TextSpan(text: m.name as String, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)), TextSpan(text: '  ${m.category}', style: TextStyle(fontSize: 12.5, color: c.muted))]))),
-          ),
+        SkillPicker(label: 'Skills used (up to 10)', catalog: d.catalog, selected: _skills, error: _errors['skillCodes'], onChanged: (v) => setState(() => _skills = v)),
         const SizedBox(height: 16),
         OneButton(_saving && !_deleting ? 'Saving' : 'Save', kind: OneButtonKind.primary, onPressed: _saving ? null : _save),
         const SizedBox(height: 10),
