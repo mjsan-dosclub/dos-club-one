@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/format.dart';
 import '../core/failure_banner.dart';
 import '../core/fields.dart';
 import '../core/tokens.dart';
@@ -24,6 +25,7 @@ class _InternshipsScreenState extends ConsumerState<InternshipsScreen> {
   bool _formOpen = false, _saving = false, _confirmDelete = false, _deleting = false;
   String? _editingId, _notice, _message;
   String _mode = '';
+  bool _endCleared = false; // the finish was cleared because a later start made it earlier than the start (DC-323)
   String _sm = '', _sy = '', _em = '', _ey = ''; // month "01".."12" and year, or '' when not set
   List<String> _skills = [];
   Map<String, String> _errors = {};
@@ -56,6 +58,7 @@ class _InternshipsScreenState extends ConsumerState<InternshipsScreen> {
       _message = null;
       _failure = ItemFailure.none;
       _confirmDelete = false;
+      _endCleared = false;
       _notice = null;
     });
   }
@@ -187,14 +190,22 @@ class _InternshipsScreenState extends ConsumerState<InternshipsScreen> {
         _text('Role / title', _role, 'role', required: true),
         _text('Location', _location, 'location'),
         Padding(padding: const EdgeInsets.only(bottom: 16), child: OneField(label: 'Work mode', error: _errors['workMode'], child: OneSelect<String>(value: _mode, options: ['', for (final t in d.workModes) t.value], labelOf: d.workModeLabel, onChanged: (v) => setState(() => _mode = v)))),
-        Padding(padding: const EdgeInsets.only(bottom: 16), child: MonthPick(label: 'Started', required: true, month: _sm, year: _sy, error: _errors['startMonth'], onChanged: (m, y) => setState(() {
+        Padding(padding: const EdgeInsets.only(bottom: 16), child: MonthPick(label: 'Started', required: true, month: _sm, year: _sy, error: _errors['startMonth'], maxMonth: istMonth(), onChanged: (m, y) => setState(() {
           _sm = m;
           _sy = y;
+          _endCleared = false;
+          if (_sm.isNotEmpty && _sy.isNotEmpty && _em.isNotEmpty && _ey.isNotEmpty && monthValue(_em, _ey).compareTo(monthValue(_sm, _sy)) < 0) {
+            _em = '';
+            _ey = '';
+            _endCleared = true;
+          }
         }))),
-        Padding(padding: const EdgeInsets.only(bottom: 16), child: MonthPick(label: 'Ended (blank = ongoing)', month: _em, year: _ey, error: _errors['endMonth'], onChanged: (m, y) => setState(() {
+        Padding(padding: const EdgeInsets.only(bottom: 16), child: MonthPick(label: 'Ended (blank = ongoing)', month: _em, year: _ey, error: _errors['endMonth'], minMonth: _sm.isNotEmpty && _sy.isNotEmpty ? monthValue(_sm, _sy) : (_sy.isNotEmpty ? '$_sy-01' : null), maxMonth: istMonth(), onChanged: (m, y) => setState(() {
+          _endCleared = false;
           _em = m;
           _ey = y;
         }))),
+        if (_endCleared) Padding(padding: const EdgeInsets.only(bottom: 16), child: Text('Ended was cleared because it was before the new start. Choose it again.', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))),
         _text('Stipend per month (₹, optional)', _stipend, 'stipendMonthly', type: TextInputType.number, digits: true, max: 7),
         Padding(padding: const EdgeInsets.only(bottom: 16), child: OneField(label: 'What did you do?', required: true, error: _errors['description'], child: OneInput(controller: _desc, lines: 5, maxLength: 1500, invalid: _errors.containsKey('description'), semanticsLabel: 'What did you do'))),
         Padding(padding: const EdgeInsets.only(bottom: 16), child: SkillPicker(label: 'Skills used', catalog: d.catalog, selected: _skills, error: _errors['skillCodes'], onChanged: (v) => setState(() => _skills = v))),
