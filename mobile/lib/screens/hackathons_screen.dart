@@ -430,7 +430,7 @@ class _DetailBody extends ConsumerWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('Build your team for this event', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
           Padding(padding: const EdgeInsets.only(top: 2, bottom: 10), child: Text('Up to three suggested teammates, matched on skills and interests. Names stay hidden until they accept.', style: TextStyle(fontSize: 13, color: c.muted))),
-          OneButton('Find teammates', kind: OneButtonKind.primary, onPressed: () => open('${d.webUrl}/team?h=${k.id}')),
+          OneButton('Find teammates', kind: OneButtonKind.primary, onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (ctx) => _TeamForEvent(hackathonId: k.id, onBack: () => Navigator.of(ctx).pop())))),
         ]),
       ),
       gap,
@@ -462,5 +462,36 @@ class _DetailBody extends ConsumerWidget {
         const _StateCard(label: 'Registration closed', title: 'Registration is closed', body: 'You can still read the plan and bookmark it for next year.'),
       ],
     ]);
+  }
+}
+
+/// Find teammates for one hackathon, opened from its page (DC-328): the Find your team pane for that event, inside the app.
+class _TeamForEvent extends StatelessWidget {
+  const _TeamForEvent({required this.hackathonId, required this.onBack});
+  final String hackathonId;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = OneColors.of(context);
+    return Scaffold(
+      backgroundColor: c.bg,
+      body: SafeArea(
+        child: Column(children: [
+          OneTopBar(title: 'Find teammates', onBack: onBack),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(pagePadding),
+              child: TeamPane(
+                initialHackathon: hackathonId,
+                onProfile: onBack,
+                onPicks: onBack,
+                onRequests: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (ctx) => ConnectScreen(onBack: () => Navigator.of(ctx).pop(), onPane: (_) => Navigator.of(ctx).pop()))),
+              ),
+            ),
+          ),
+        ]),
+      ),
+    );
   }
 }

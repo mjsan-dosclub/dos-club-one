@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../certificates/certificates_controller.dart';
 import '../certificates/certificates_models.dart';
 import '../core/format.dart';
-import '../core/links.dart';
 import '../core/theme.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';

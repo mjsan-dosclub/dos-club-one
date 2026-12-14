@@ -431,3 +431,4 @@
 - 14 Dec 2026 Certificates help link replaced by the web's own steps sentence in the phone app (DC-336); certificates_screen_test updated (help link test now expects the sentence and no browser).
 - 14 Dec 2026 Public status page inside the phone app (DC-335, OQ-343): GET /api/mobile/passport/status; mobile-passport-status.test.ts (3), passport_screen_test (+1 changed, +1 new).
 - 14 Dec 2026 Save and unsave a hackathon from its bookmark in the phone app (DC-330): PUT /api/mobile/hackathons/saves; mobile-hackathon-save.test.ts (3), hackathons_screen_test updated (+2).
+- 14 Dec 2026 Find teammates and Request to join my team in the phone app (DC-328): POST /api/mobile/hackathons/requests; mobile-team-request.test.ts (3), zing_panes_test + hackathons_screen_test updated.
