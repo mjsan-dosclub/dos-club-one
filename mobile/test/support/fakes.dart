@@ -431,6 +431,16 @@ class FakeApi implements OneApi {
     return passportData;
   }
 
+  Object? passportStatusError;
+  int passportStatusAsked = 0;
+  PassportStatusInfo passportStatusInfo = const PassportStatusInfo(status: 'active', passportId: 'DOSCLUB-PASS-7K4Q-9M2X', issuedAt: '2026-12-04T08:00:00.000Z');
+  @override
+  Future<PassportStatusInfo> passportStatus(String token) async {
+    passportStatusAsked++;
+    if (passportStatusError != null) throw passportStatusError!;
+    return passportStatusInfo;
+  }
+
   @override
   Future<Uri?> passportFileLink(String token) async {
     passportFileAsked++;

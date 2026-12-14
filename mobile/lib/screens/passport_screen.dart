@@ -2,13 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/format.dart';
-import '../core/links.dart';
 import '../core/theme.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../passport/passport_controller.dart';
 import '../passport/passport_models.dart';
 import 'loading_screen.dart';
+import 'passport_status_screen.dart';
 
 /// Board M25 (Passport). The same data as the web page. Download PDF and Open public status page open the phone's browser (DC-296).
 class PassportScreen extends ConsumerWidget {
@@ -143,7 +143,9 @@ class _BodyState extends ConsumerState<_Body> {
               ]),
             ),
           const SizedBox(height: 8),
-          OneButton('Open public status page', onPressed: () => ref.read(linkOpenerProvider)(Uri.parse(d.statusUrl))),
+          OneButton('Open public status page', onPressed: () {
+            Navigator.of(context).push(MaterialPageRoute<void>(builder: (ctx) => PassportStatusScreen(onBack: () => Navigator.of(ctx).pop())));
+          }),
         ]),
       ),
       const SizedBox(height: pageGap),
