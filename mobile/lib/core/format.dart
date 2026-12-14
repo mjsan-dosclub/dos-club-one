@@ -4,6 +4,12 @@ const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 
 
 DateTime _ist(DateTime utc) => utc.toUtc().add(_istOffset);
 
+/// Now in India (IST), whatever zone the phone is set to. The year and month pickers use it to stop at "this month".
+DateTime istNow([DateTime? now]) => _ist(now ?? DateTime.now());
+
+/// This month in India as "YYYY-MM".
+String istMonth([DateTime? now]) { final t = istNow(now); return '${t.year}-${t.month.toString().padLeft(2, '0')}'; }
+
 /// "7:42 PM" from an ISO time such as 2026-12-13T14:12:00.000Z.
 String istTime(String iso) {
   final t = _ist(DateTime.parse(iso));

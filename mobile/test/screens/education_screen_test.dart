@@ -82,9 +82,9 @@ void main() {
     await pick(t, 0, 'Class 10');
     await t.enterText(f.at(0), 'Sample School');
     await t.enterText(f.at(1), 'CBSE');
-    await t.enterText(f.at(5), '2019'); // Start year
-    await t.enterText(f.at(6), '2021'); // End / passing year
-    await t.enterText(f.at(7), '88.5'); // Score
+    await pick(t, 1, '2019'); // Start year, from a list
+    await pick(t, 2, '2021'); // End / passing year, from a list
+    await t.enterText(f.at(5), '88.5'); // Score
     await tapText(t, 'Save');
     final (id, input) = api.educationSaved.single;
     expect(id, isNull);
@@ -95,6 +95,54 @@ void main() {
     expect(input.gradingSystem, 'PERCENTAGE');
     expect(input.ongoing, false);
     expect(find.text('Added. Class 10 at Sample School is on your profile.'), findsOneWidget);
+  });
+
+  testWidgets('labels and placeholders follow the level; the fields stay the same (DC-323)', (t) async {
+    await open(t);
+    await tapText(t, 'Add education');
+    await pick(t, 0, 'Class 10');
+    for (final x in ['School', 'Board', 'Course (optional)', 'Main subjects (optional)', 'e.g. Matriculation', 'e.g. Maths and Science']) {
+      expect(find.textContaining(x, findRichText: true), findsWidgets, reason: x);
+    }
+    await pick(t, 0, 'Class 12');
+    expect(find.textContaining('Group / stream (optional)', findRichText: true), findsWidgets);
+    expect(find.text('e.g. Science, Commerce'), findsWidgets);
+    await pick(t, 0, 'Graduation (UG)');
+    for (final x in ['College / institute', 'Board / university', 'Course / degree', 'Specialisation', 'e.g. B.E.', 'e.g. Anna University']) {
+      expect(find.textContaining(x, findRichText: true), findsWidgets, reason: x);
+    }
+    await pick(t, 0, 'Post-graduation (PG)');
+    expect(find.text('e.g. M.E., MBA'), findsWidgets);
+  });
+
+  testWidgets('years stop at this year; a future passing year needs Currently studying (DC-323)', (t) async {
+    await open(t);
+    await tapText(t, 'Add education');
+    final now = DateTime.now().toUtc().add(const Duration(hours: 5, minutes: 30)).year;
+    Future<List<String>> years(int nth) async {
+      await t.ensureVisible(find.byType(PopupMenuButton<String>).at(nth));
+      await t.tap(find.byType(PopupMenuButton<String>).at(nth));
+      await t.pumpAndSettle();
+      final out = [for (final w in t.widgetList<PopupMenuItem<String>>(find.byType(PopupMenuItem<String>))) (w.value ?? '')];
+      await t.tapAt(const Offset(5, 5));
+      await t.pumpAndSettle();
+      return out.where((v) => v.length == 4).toList();
+    }
+    expect((await years(1)).first, '$now');
+    expect((await years(2)).first, '$now');
+    await tapText(t, 'Currently studying');
+    expect((await years(2)).first, '${now + 8}');
+  });
+
+  testWidgets('moving the start past the passing year clears it and says why (DC-323)', (t) async {
+    await open(t);
+    await tapText(t, 'Add education');
+    await pick(t, 1, '2019');
+    await pick(t, 2, '2021');
+    await pick(t, 1, '2023');
+    expect(find.textContaining('End / passing year was cleared because it was before the new start.'), findsOneWidget);
+    await tapText(t, 'Save');
+    expect(api.educationSaved.single.$2.endYear, '');
   });
 
   testWidgets('"Currently studying" is sent as true', (t) async {

@@ -28,6 +28,7 @@ import 'package:one/profile/profile_models.dart';
 import 'package:one/registration/registration_models.dart';
 import 'package:one/skills/about_models.dart';
 import 'package:one/skills/week_report_models.dart';
+import 'package:one/skills/target_role_models.dart';
 import 'package:one/skills/accomplishments_models.dart';
 import 'package:one/skills/certifications_models.dart';
 import 'package:one/skills/education_models.dart';
@@ -290,7 +291,8 @@ class FakeApi implements OneApi {
       ProfileRow(id: 'tools', title: 'Tools', sub: 'Software you use', percent: 100, count: 2, verb: 'Add'),
       ProfileRow(id: 'resume', title: 'Resume', sub: 'Upload or build a resume', percent: 0, count: null, verb: 'Upload'),
     ],
-    gaps: [GapLine(name: 'SQL', needed: 'Intermediate', you: null), GapLine(name: 'Excel', needed: 'Advanced', you: 'Beginner')],
+    gaps: [GapLine(code: 'SQL', name: 'SQL', needed: 'Intermediate', you: null, neededLevel: 3, youLevel: 0), GapLine(code: 'XLS', name: 'Excel', needed: 'Advanced', you: 'Beginner', neededLevel: 4, youLevel: 1)],
+    levels: [CareerLevel(n: 1, name: 'Beginner'), CareerLevel(n: 2, name: 'Basic'), CareerLevel(n: 3, name: 'Intermediate'), CareerLevel(n: 4, name: 'Advanced'), CareerLevel(n: 5, name: 'Expert'), CareerLevel(n: 6, name: 'Master')],
     roadmap: [RoadStep(text: 'Learn spreadsheets', done: true), RoadStep(text: 'Learn SQL basics', done: false)],
     sessions: [PlanSession(id: 24, episode: 24, title: 'Data in the open'), PlanSession(id: 26, episode: 26, title: 'SQL for everyone')],
     internships: [
@@ -457,6 +459,23 @@ class FakeApi implements OneApi {
   Future<ReportSent> sendReport(String token, {required String assignmentId, required int weekNo, required String note, required String fileName, required Uint8List bytes}) async {
     reportsSent.add((assignmentId: assignmentId, weekNo: weekNo, note: note, fileName: fileName, size: bytes.length));
     return reportAnswer;
+  }
+
+  /// Target role (DC-325): the role now set, the roles every search finds, the words asked and the roles saved (null = cleared).
+  TargetRoleData targetRoleData = const TargetRoleData(current: RoleChoice(id: 'r1', name: 'Software Engineer', category: ''), query: '', roles: [RoleChoice(id: 'r1', name: 'Software Engineer', category: 'Engineering'), RoleChoice(id: 'r2', name: 'QA / SDET Engineer', category: 'Quality'), RoleChoice(id: 'r3', name: 'UX Designer', category: 'Design')]);
+  List<String> targetRoleQueries = [];
+  List<String?> targetRoleSaved = [];
+  @override
+  Future<TargetRoleData> targetRole(String token, String query) async {
+    targetRoleQueries.add(query);
+    final q = query.trim().toLowerCase();
+    return TargetRoleData(current: targetRoleData.current, query: query, roles: [for (final r in targetRoleData.roles) if (q.isEmpty || r.name.toLowerCase().contains(q) || (q == 'tester' && r.id == 'r2')) r]);
+  }
+
+  @override
+  Future<ItemSaveResult> saveTargetRole(String token, String? roleId) async {
+    targetRoleSaved.add(roleId);
+    return toolResult;
   }
 
   /// Headline and summary (DC-320): what is on record, what was saved, and the answer to a change.
