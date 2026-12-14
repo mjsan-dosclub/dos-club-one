@@ -9,8 +9,8 @@ class TeamEvent {
 }
 
 class TeamPick {
-  const TeamPick({required this.label, required this.matched, required this.needed, required this.canTake, required this.skills, required this.hackathonCount, this.hackathonLast, required this.clubSessions, required this.sharedInterests});
-  final String label;
+  const TeamPick({this.token = '', required this.label, required this.matched, required this.needed, required this.canTake, required this.skills, required this.hackathonCount, this.hackathonLast, required this.clubSessions, required this.sharedInterests});
+  final String token, label; // token is the masked id the server accepts for a request (DC-328)
   final int matched, needed, hackathonCount, clubSessions;
   final List<String> canTake, skills, sharedInterests;
   final String? hackathonLast;
@@ -18,6 +18,7 @@ class TeamPick {
     final e = j['evidence'] as Map<String, dynamic>;
     final h = e['hackathons'] as Map<String, dynamic>;
     return TeamPick(
+      token: j['token'] as String? ?? '',
       label: j['label'] as String,
       matched: j['matched'] as int,
       needed: j['needed'] as int,

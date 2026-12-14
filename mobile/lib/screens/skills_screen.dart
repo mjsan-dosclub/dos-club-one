@@ -10,6 +10,9 @@ import '../skills/skills_controller.dart';
 import '../skills/skills_models.dart';
 import 'loading_screen.dart';
 import 'registration_screen.dart';
+import 'week_report_screen.dart';
+import 'target_role_screen.dart';
+import 'gap_level_screen.dart';
 import 'about_screen.dart';
 import 'accomplishments_screen.dart';
 import 'personal_screen.dart';
@@ -151,6 +154,32 @@ BoxDecoration _list(OneColors c) => BoxDecoration(color: c.card, border: Border.
 
 PillTone _levelTone(String? level) => level == null ? PillTone.amber : (level == 'Beginner' ? PillTone.neutral : PillTone.blue);
 
+/// The weekly report is sent from the app (DC-327); the list is read again when the student comes back.
+void _openWeekReport(BuildContext context, WidgetRef ref, InternshipItem p, WeekReport w) {
+  Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (ctx) => WeekReportScreen(program: p, week: w, onBack: () => Navigator.of(ctx).pop())))
+      .then((_) => ref.read(skillsProvider.notifier).refresh());
+}
+
+/// Skills with levels is edited in the app (DC-313); "Add to my skills" on a suggestion opens it too (DC-326).
+void _openLevels(BuildContext context, WidgetRef ref) {
+  Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (ctx) => SkillLevelsScreen(onBack: () => Navigator.of(ctx).pop())))
+      .then((_) => ref.read(skillsProvider.notifier).refresh());
+}
+
+void _openTargetRole(BuildContext context, WidgetRef ref) {
+  Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (ctx) => TargetRoleScreen(onBack: () => Navigator.of(ctx).pop())))
+      .then((_) => ref.read(skillsProvider.notifier).refresh());
+}
+
+void _openGapLevel(BuildContext context, WidgetRef ref, SkillsData d, GapLine g) {
+  Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (ctx) => GapLevelScreen(gap: g, levels: d.levels, onBack: () => Navigator.of(ctx).pop())))
+      .then((_) => ref.read(skillsProvider.notifier).refresh());
+}
+
 void _openWeb(WidgetRef ref, SkillsData d, String path) => ref.read(linkOpenerProvider)(Uri.parse('${d.webUrl}$path'));
 
 // ---- M14 My record ----
@@ -200,7 +229,7 @@ class _Record extends ConsumerWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(s.title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
               Padding(padding: const EdgeInsets.only(top: 2, bottom: 10), child: Text(s.body, style: TextStyle(fontSize: 13, color: c.muted))),
-              OneButton('Add to my skills', onPressed: () => _openWeb(ref, d, '/profile')),
+              OneButton('Add to my skills', onPressed: () => _openLevels(context, ref)),
             ]),
           ),
           _gap(),
@@ -287,12 +316,6 @@ class _ProfilePane extends ConsumerWidget {
         .then((_) => ref.read(skillsProvider.notifier).refresh());
   }
 
-  void _openLevels(BuildContext context, WidgetRef ref) {
-    Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (ctx) => SkillLevelsScreen(onBack: () => Navigator.of(ctx).pop())))
-        .then((_) => ref.read(skillsProvider.notifier).refresh());
-  }
-
   void _openTools(BuildContext context, WidgetRef ref) {
     Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (ctx) => ToolsScreen(onBack: () => Navigator.of(ctx).pop())))
@@ -376,7 +399,7 @@ class _Career extends ConsumerWidget {
           const MonoLabel('Target role'),
           GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: () => _openWeb(ref, d, '/career-plan'),
+            onTap: () => _openTargetRole(context, ref),
             child: Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -411,7 +434,7 @@ class _Career extends ConsumerWidget {
                           Text(d.gaps[i].name, style: const TextStyle(fontWeight: FontWeight.w600)),
                           Text('Needed: ${d.gaps[i].needed} · You: ${d.gaps[i].you ?? 'None'}', style: TextStyle(fontSize: 12.5, color: c.muted)),
                         ]),
-                        GestureDetector(onTap: () => _openWeb(ref, d, '/career-plan'), child: Text('Update', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: c.blue))),
+                        GestureDetector(onTap: d.gaps[i].code.isEmpty ? () => _openWeb(ref, d, '/career-plan') : () => _openGapLevel(context, ref, d, d.gaps[i]), child: Text('Update', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: c.blue))),
                         i == d.gaps.length - 1,
                       ),
                   ]),
@@ -525,7 +548,7 @@ class _Internships extends ConsumerWidget {
         ),
         if (p.startDate != null && _target(p) != null) ...[
           _gap(),
-          OneButton('Submit week ${_target(p)!.weekNo} report', kind: OneButtonKind.primary, onPressed: () => _openWeb(ref, d, '/internships')),
+          OneButton('Submit week ${_target(p)!.weekNo} report', kind: OneButtonKind.primary, onPressed: p.id.isEmpty ? () => _openWeb(ref, d, '/internships') : () => _openWeekReport(context, ref, p, _target(p)!)),
         ],
         _gap(),
       ],

@@ -77,7 +77,26 @@ void main() {
     expect(find.textContaining('7 members'), findsOneWidget);
     expect(find.textContaining('Mzt'), findsNothing);
     await tapText(t, 'Request to join my team');
-    expect(opened.single.toString(), 'https://one.example.test/zing/team?h=h1');
+    expect(opened, isEmpty, reason: 'the request is sent in the app (DC-328)');
+    expect(api.teamRequestsSent.single, (hackathonId: 'h1', pickToken: 'tok-a1'));
+    expect(find.text('Request sent. We will tell you when they reply.'), findsOneWidget);
+  });
+
+  testWidgets('M21 a refused or failed request says what happened, why and what to do, and sends nothing twice', (t) async {
+    final cases = <(ItemSaveResult, String, String)>[
+      (const ItemSaveResult(ok: false, failure: ItemFailure.refused, message: 'You have 3 open requests. Wait for a reply or cancel one to send another.'), 'Not sent', 'You have 3 open requests. Wait for a reply or cancel one to send another. Nothing was changed.'),
+      (const ItemSaveResult(ok: false, failure: ItemFailure.server), 'Not sent', 'Something went wrong on our side. Nothing was changed. Try again in a moment. If it keeps happening, write to DOS Club.'),
+      (const ItemSaveResult(ok: false, failure: ItemFailure.unreachable), 'Not sent', 'We could not reach DOS Club One. Nothing was changed. Check your connection, then try again.'),
+    ];
+    for (final (result, title, body) in cases) {
+      await t.pumpWidget(const SizedBox());
+      await start(t, 'Find your team', setup: (a) => a.toolResult = result);
+      await tapText(t, 'Request to join my team');
+      expect(find.text(title), findsWidgets, reason: body);
+      expect(find.text(body), findsOneWidget, reason: body);
+      expect(find.text('Request sent. We will tell you when they reply.'), findsNothing);
+      expect(find.text('Request to join my team'), findsNWidgets(2), reason: 'both matches stay so the student can try again');
+    }
   });
 
   testWidgets('M21 Change event asks for the other event', (t) async {
@@ -170,8 +189,28 @@ void main() {
     await tapText(t, 'Health');
     expect(find.byType(OneSwitch), findsNWidgets(6));
     await t.ensureVisible(find.byType(OneSwitch).at(3));
+    expect(opened.map((u) => u.toString()), ['https://one.example.test/zing/saved'], reason: 'the interest chip still opens the website');
+    final before = t.widget<OneSwitch>(find.byType(OneSwitch).at(3)).value;
     await t.tap(find.byType(OneSwitch).at(3));
-    expect(opened.map((u) => u.toString()), ['https://one.example.test/zing/saved', 'https://one.example.test/zing/saved']);
+    await t.pumpAndSettle();
+    expect(api.alertsSet.single, (key: 'alertWeekly', on: !before));
+    expect(opened.length, 1, reason: 'the switch is saved in the app (DC-329)');
+  });
+
+  testWidgets('M23 a switch shows the saved value, and a failed change puts it back and says what to do', (t) async {
+    await start(t, 'Saved and alerts');
+    bool value(int i) => t.widget<OneSwitch>(find.byType(OneSwitch).at(i)).value;
+    final first = value(1);
+    await t.ensureVisible(find.byType(OneSwitch).at(1));
+    await t.tap(find.byType(OneSwitch).at(1));
+    await t.pumpAndSettle();
+    expect(value(1), !first, reason: 'read again from the server');
+    api.toolResult = const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    await t.tap(find.byType(OneSwitch).at(1));
+    await t.pumpAndSettle();
+    expect(value(1), !first, reason: 'unchanged after the failure');
+    expect(find.text('Not changed'), findsWidgets);
+    expect(find.text('We could not reach DOS Club One. Nothing was changed. Check your connection, then try again.'), findsOneWidget);
   });
 
   testWidgets('M23 nothing saved, and could not load', (t) async {

@@ -3,7 +3,8 @@ import { timingSafeEqual } from "node:crypto";
 import { db } from "@/lib/db";
 import { isCertificateId, LINKEDIN_ADD_HELP_URL, linkedinDetails } from "@/lib/certificate";
 import { blindId } from "@/server/auth/crypto";
-import { getOwnCertificate, listMemberCertificates } from "@/server/certificates";
+import { confirmCertificateName, getOwnCertificate, listMemberCertificates } from "@/server/certificates";
+import { HttpError } from "@/server/http";
 import { mobileEvents } from "@/server/mobile/events";
 
 const origin = () => (process.env.APP_ORIGIN ?? "").replace(/\/$/, "");
@@ -14,7 +15,7 @@ export const FILE_LINK_MS = 5 * 60 * 1000;
 /** Board M11 (Certificates): the same certificates as the web page, plus sessions still waiting for Zoom's report (the board's third card). */
 export async function mobileCertificates(memberId: string, now = Date.now()) {
   const [m, certs, events] = await Promise.all([
-    db.member.findUnique({ where: { id: memberId }, select: { certificateNameConfirmedAt: true } }),
+    db.member.findUnique({ where: { id: memberId }, select: { name: true, certificateNameConfirmedAt: true } }),
     listMemberCertificates(memberId),
     mobileEvents(memberId, now),
   ]);
@@ -23,6 +24,7 @@ export async function mobileCertificates(memberId: string, now = Date.now()) {
   return {
     nameConfirmed: m?.certificateNameConfirmedAt != null,
     confirmNameUrl: `${origin()}/certificates`,
+    suggestedName: m?.name ?? "",
     linkedinHelpUrl: LINKEDIN_ADD_HELP_URL,
     certificates: certs.map((c) => ({
       id: c.certificateId,
@@ -55,4 +57,11 @@ export async function certificateFileFor(q: URLSearchParams, now = Date.now()) {
   if (want.length !== got.length || !timingSafeEqual(want, got)) return null;
   const c = await db.certificate.findFirst({ where: { certificateId: id, status: "ISSUED" } });
   return c ? Object.assign(c, { kind: c.kind, fileKind: kind }) : null;
+}
+
+/** The student confirms the name printed on their certificates, from the phone (DC-334). The web's own rule: once only, then a Super Admin changes it. */
+export async function mobileConfirmName(memberId: string, body: unknown) {
+  const name = body && typeof body === "object" ? (body as { name?: unknown }).name : undefined;
+  if (typeof name !== "string") throw new HttpError(422, "Enter your name as it should appear on certificates.");
+  await confirmCertificateName(memberId, name);
 }

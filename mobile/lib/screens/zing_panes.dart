@@ -150,21 +150,50 @@ List<Widget> _gap(List<Widget> items) => [for (var i = 0; i < items.length; i++)
 // ---------------------------------------------------------------- M21 Find your team
 
 class TeamPane extends ConsumerStatefulWidget {
-  const TeamPane({super.key, required this.onProfile, required this.onPicks, required this.onRequests});
+  const TeamPane({super.key, required this.onProfile, required this.onPicks, required this.onRequests, this.initialHackathon});
+  final String? initialHackathon; // set when opened from a hackathon's page
   final VoidCallback onProfile, onPicks, onRequests;
   @override
   ConsumerState<TeamPane> createState() => _TeamPaneState();
 }
 
 class _TeamPaneState extends ConsumerState<TeamPane> {
-  String? _h;
+  late String? _h = widget.initialHackathon;
   bool _changing = false;
+  String? _sendingToken, _notice, _message;
+  ItemFailure _failure = ItemFailure.none;
+
+  /// Ask one suggested member (DC-328). The picks and the requests are read again after it is sent.
+  Future<void> _request(String hackathonId, TeamPick p) async {
+    setState(() {
+      _sendingToken = p.token;
+      _notice = null;
+      _message = null;
+      _failure = ItemFailure.none;
+    });
+    final token = await ref.read(sessionStoreProvider).read();
+    final r = token == null ? const ItemSaveResult(ok: false, failure: ItemFailure.session) : await ref.read(apiProvider).sendTeamRequest(token, hackathonId: hackathonId, pickToken: p.token);
+    if (!mounted) return;
+    if (r.failure == ItemFailure.session) Future.microtask(() => ref.read(authProvider.notifier).restore());
+    if (r.ok) {
+      ref.invalidate(teamProvider(_h));
+      ref.invalidate(connectProvider);
+    }
+    setState(() {
+      _sendingToken = null;
+      if (r.ok) {
+        _notice = 'Request sent. We will tell you when they reply.';
+      } else {
+        _message = r.message;
+        _failure = r.failure == ItemFailure.none ? ItemFailure.unreachable : r.failure;
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = OneColors.of(context);
     return _async(ref.watch(teamProvider(_h)), () => ref.invalidate(teamProvider(_h)), (d) {
-      void web(String path) => ref.read(linkOpenerProvider)(Uri.parse('${d.webUrl}$path'));
       final e = d.event;
       if (e == null) {
         return _Msg(label: 'No event yet', title: 'Pick a hackathon first', body: 'Save one that excites you, then come back to meet your team.', button: 'Find your zing', primary: true, onTap: widget.onPicks);
@@ -197,6 +226,8 @@ class _TeamPaneState extends ConsumerState<TeamPane> {
           ]),
         ),
         const SizedBox(height: pageGap),
+        if (_notice != null) ...[InfoBanner(title: 'Done', body: _notice!), const SizedBox(height: pageGap)],
+        if (failureBanner(_failure, message: _message, what: 'Not sent', done: 'sent') != null) ...[failureBanner(_failure, message: _message, what: 'Not sent', done: 'sent')!, const SizedBox(height: pageGap)],
         if (d.off)
           _Msg(label: 'Matching is off', title: 'Team match is switched off', body: 'Turn it on in your zing profile and add your LinkedIn, GitHub and Discord. Nobody sees you while it is off.', button: 'Open zing profile', primary: true, onTap: widget.onProfile)
         else if (d.picks.isEmpty)
@@ -204,7 +235,7 @@ class _TeamPaneState extends ConsumerState<TeamPane> {
         else ...[
           const _Heading('Your best matches', 'Up to three teammates, shown without names. Your request goes to them for a yes or no.'),
           const SizedBox(height: pageGap),
-          for (final p in d.picks) ...[_PickCard(p, onRequest: () => web('/team?h=${e.id}')), const SizedBox(height: pageGap)],
+          for (final p in d.picks) ...[_PickCard(p, sending: _sendingToken == p.token, onRequest: () => _request(e.id, p)), const SizedBox(height: pageGap)],
         ],
         OneCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -227,8 +258,9 @@ class _TeamPaneState extends ConsumerState<TeamPane> {
 }
 
 class _PickCard extends StatelessWidget {
-  const _PickCard(this.p, {required this.onRequest});
+  const _PickCard(this.p, {required this.onRequest, this.sending = false});
   final TeamPick p;
+  final bool sending;
   final VoidCallback onRequest;
   @override
   Widget build(BuildContext context) {
@@ -259,7 +291,7 @@ class _PickCard extends StatelessWidget {
         if (p.clubSessions > 0) found('CLUB', 'Attended ${p.clubSessions} club session${p.clubSessions == 1 ? '' : 's'}'),
         if (p.sharedInterests.isNotEmpty) found('INTEREST', '${p.sharedInterests.take(2).join(', ')}, like you'),
         const SizedBox(height: 12),
-        OneButton('Request to join my team', kind: OneButtonKind.primary, onPressed: onRequest),
+        OneButton(sending ? 'Sending…' : 'Request to join my team', kind: OneButtonKind.primary, onPressed: sending ? null : onRequest),
       ]),
     );
   }
@@ -276,12 +308,49 @@ const _alertCopy = <(String, String, String)>[
   ('dailyCap', 'Daily limit', 'At most 2 pushes a day, the rest wait for the digest'),
 ];
 
-class SavedPane extends ConsumerWidget {
+class SavedPane extends ConsumerStatefulWidget {
   const SavedPane({super.key, required this.onPicks});
   final VoidCallback onPicks;
+  @override
+  ConsumerState<SavedPane> createState() => _SavedPaneState();
+}
+
+class _SavedPaneState extends ConsumerState<SavedPane> {
+  final Map<String, bool> _pending = {}; // the switch shows the new value while it is being saved
+  String? _message;
+  ItemFailure _failure = ItemFailure.none;
+
+  /// Turn one push alert on or off (DC-329). The list is read again when it is saved; a failure puts the switch back and says why.
+  Future<void> _setAlert(String key, bool on) async {
+    setState(() {
+      _pending[key] = on;
+      _message = null;
+      _failure = ItemFailure.none;
+    });
+    final token = await ref.read(sessionStoreProvider).read();
+    final r = token == null ? const ItemSaveResult(ok: false, failure: ItemFailure.session) : await ref.read(apiProvider).setZingAlert(token, key: key, on: on);
+    if (r.ok) {
+      try {
+        ref.invalidate(savedProvider);
+        await ref.read(savedProvider.future);
+      } on Object {
+        // the pane shows its own load error
+      }
+    }
+    if (!mounted) return;
+    if (r.failure == ItemFailure.session) Future.microtask(() => ref.read(authProvider.notifier).restore());
+    setState(() {
+      _pending.remove(key);
+      if (!r.ok) {
+        _message = r.message;
+        _failure = r.failure == ItemFailure.none ? ItemFailure.unreachable : r.failure;
+      }
+    });
+  }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final onPicks = widget.onPicks;
     final c = OneColors.of(context);
     return _async(ref.watch(savedProvider), () => ref.invalidate(savedProvider), (d) {
       void web() => ref.read(linkOpenerProvider)(Uri.parse('${d.webUrl}/saved'));
@@ -325,6 +394,7 @@ class SavedPane extends ConsumerWidget {
         const SizedBox(height: pageGap),
         const _Heading('Push alerts', 'You are in charge. Turn any of these off at any time.'),
         const SizedBox(height: pageGap),
+        if (failureBanner(_failure, message: _message, what: 'Not changed', done: 'changed') != null) ...[failureBanner(_failure, message: _message, what: 'Not changed', done: 'changed')!, const SizedBox(height: pageGap)],
         _RowsCard(children: [
           for (final a in _alertCopy)
             Container(
@@ -338,7 +408,7 @@ class SavedPane extends ConsumerWidget {
                   ]),
                 ),
                 const SizedBox(width: 14),
-                OneSwitch(value: d.alerts[a.$1] ?? false, label: a.$2, onChanged: (_) => web()),
+                OneSwitch(value: _pending[a.$1] ?? d.alerts[a.$1] ?? false, label: a.$2, onChanged: _pending.containsKey(a.$1) ? (_) {} : (v) => _setAlert(a.$1, v)),
               ]),
             ),
         ]),
