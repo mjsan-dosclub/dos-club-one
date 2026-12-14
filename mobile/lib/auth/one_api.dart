@@ -15,6 +15,7 @@ import '../events/events_models.dart';
 import '../home/home_models.dart';
 import '../profile/profile_models.dart';
 import '../registration/registration_models.dart';
+import '../skills/skill_levels_models.dart';
 import '../skills/tools_models.dart';
 import 'auth_models.dart';
 
@@ -57,6 +58,10 @@ abstract class OneApi {
 
   /// Key skills and tools edited on the phone (DC-312). Same failures as [home]; changes answer [ItemSaveResult].
   Future<ToolList> tools(String token);
+
+  /// Skills with levels edited on the phone (DC-313).
+  Future<SkillLevelsData> skillLevels(String token);
+  Future<ItemSaveResult> saveSkillLevel(String token, {required String code, required int level});
   Future<ItemSaveResult> saveTool(String token, {String? id, required ToolInput input});
   Future<ItemSaveResult> deleteTool(String token, String id);
 
@@ -296,6 +301,26 @@ class HttpOneApi implements OneApi {
       return const ProfileSaveResult(ok: false, unreachable: true);
     } on Object {
       return const ProfileSaveResult(ok: false, unreachable: true);
+    }
+  }
+
+  @override
+  Future<SkillLevelsData> skillLevels(String token) async {
+    final body = await _getJson('/api/mobile/skill-levels', token);
+    try {
+      return SkillLevelsData.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> saveSkillLevel(String token, {required String code, required int level}) async {
+    try {
+      final r = await _http.put(_u('/api/mobile/skill-levels'), headers: {'authorization': 'Bearer $token', 'content-type': 'application/json'}, body: jsonEncode({'ratings': [{'code': code, 'level': level}]}));
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
     }
   }
 

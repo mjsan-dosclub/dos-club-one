@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/failure_banner.dart';
 import '../core/fields.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
@@ -100,18 +101,7 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
     _finish(await ref.read(toolsProvider.notifier).delete(_editingId!), done: 'Deleted. $name is removed from your profile.');
   }
 
-  /// What went wrong, why, and what the student can do (the same four causes as on Save changes in My profile).
-  Widget? _failureBanner() {
-    final what = _deleting ? 'Not deleted' : 'Not saved';
-    return switch (_failure) {
-      ItemFailure.none => null,
-      ItemFailure.fields => const InfoBanner(danger: true, title: 'Not saved', body: 'Some details need fixing. Check the fields marked in red, then save again. Nothing was changed.'),
-      ItemFailure.refused => InfoBanner(danger: true, title: what, body: '${_message ?? 'The server did not accept it.'} Nothing was changed.'),
-      ItemFailure.session => InfoBanner(danger: true, title: 'Your session ended', body: 'Nothing was ${_deleting ? 'deleted' : 'saved'}. Sign in again, then try once more.'),
-      ItemFailure.server => InfoBanner(danger: true, title: what, body: 'Something went wrong on our side. Nothing was changed. Try again in a moment. If it keeps happening, write to DOS Club.'),
-      ItemFailure.unreachable => InfoBanner(danger: true, title: what, body: 'We could not reach DOS Club One. Nothing was changed. Check your connection, then try again.'),
-    };
-  }
+  Widget? _failureBanner() => failureBanner(_failure, message: _message, what: _deleting ? 'Not deleted' : 'Not saved', done: _deleting ? 'deleted' : 'saved');
 
   @override
   Widget build(BuildContext context) {
