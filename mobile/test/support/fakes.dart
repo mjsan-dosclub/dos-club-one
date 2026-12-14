@@ -25,6 +25,7 @@ import 'package:one/events/events_models.dart';
 import 'package:one/home/home_models.dart';
 import 'package:one/profile/profile_models.dart';
 import 'package:one/registration/registration_models.dart';
+import 'package:one/skills/projects_models.dart';
 import 'package:one/skills/skill_levels_models.dart';
 import 'package:one/skills/tools_models.dart';
 import 'package:one/auth/session_store.dart';
@@ -435,6 +436,29 @@ class FakeApi implements OneApi {
   Future<ProfileData> profile(String token) async {
     if (profileError != null) throw profileError!;
     return profileData;
+  }
+
+  /// Projects (DC-314): the list, what was saved or deleted, and the answer to a change.
+  ProjectsData projectsData = const ProjectsData(
+    max: 10,
+    types: [ProjectType(value: 'ACADEMIC', label: 'Academic'), ProjectType(value: 'PERSONAL', label: 'Personal'), ProjectType(value: 'INTERNSHIP', label: 'Internship'), ProjectType(value: 'OPEN_SOURCE', label: 'Open source'), ProjectType(value: 'HACKATHON', label: 'Hackathon')],
+    catalog: [CatalogSkill(code: 'PY', name: 'Python', category: 'Programming'), CatalogSkill(code: 'SQL', name: 'SQL', category: 'Data'), CatalogSkill(code: 'FIG', name: 'Figma', category: 'Design')],
+    items: [ProjectItem(id: 'p1', title: 'College event portal', description: 'Built the sign-up and check-in pages for the college events.', url: 'https://github.com/example/portal', skillCodes: ['PY'], projectType: 'ACADEMIC', role: 'Backend developer', startMonth: '2026-06', endMonth: '2026-09')],
+  );
+  List<(String?, ProjectInput)> projectsSaved = [];
+  List<String> projectsDeleted = [];
+  @override
+  Future<ProjectsData> projects(String token) async => projectsData;
+  @override
+  Future<ItemSaveResult> saveProject(String token, {String? id, required ProjectInput input}) async {
+    projectsSaved.add((id, input));
+    return toolResult;
+  }
+
+  @override
+  Future<ItemSaveResult> deleteProject(String token, String id) async {
+    projectsDeleted.add(id);
+    return toolResult;
   }
 
   /// Skills with levels (DC-313).

@@ -10,6 +10,7 @@ import '../skills/skills_controller.dart';
 import '../skills/skills_models.dart';
 import 'loading_screen.dart';
 import 'registration_screen.dart';
+import 'projects_screen.dart';
 import 'skill_levels_screen.dart';
 import 'tools_screen.dart';
 
@@ -238,6 +239,12 @@ class _ProfilePane extends ConsumerWidget {
   final SkillsData d;
 
   /// Key skills and tools are edited here, not on the website (DC-312); the counts are read again when the student comes back.
+  void _openProjects(BuildContext context, WidgetRef ref) {
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (ctx) => ProjectsScreen(onBack: () => Navigator.of(ctx).pop())))
+        .then((_) => ref.read(skillsProvider.notifier).refresh());
+  }
+
   void _openLevels(BuildContext context, WidgetRef ref) {
     Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (ctx) => SkillLevelsScreen(onBack: () => Navigator.of(ctx).pop())))
@@ -274,7 +281,7 @@ class _ProfilePane extends ConsumerWidget {
               final (label, tone) = status(r);
               return GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: r.id == 'tools' ? () => _openTools(context, ref) : r.id == 'skills' ? () => _openLevels(context, ref) : () => _openWeb(ref, d, '/profile'),
+                onTap: r.id == 'tools' ? () => _openTools(context, ref) : r.id == 'skills' ? () => _openLevels(context, ref) : r.id == 'projects' ? () => _openProjects(context, ref) : () => _openWeb(ref, d, '/profile'),
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 13),
                   decoration: BoxDecoration(border: i == d.sections.length - 1 ? null : Border(bottom: BorderSide(color: c.border))),
