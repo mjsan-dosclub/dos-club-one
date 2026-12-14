@@ -25,6 +25,7 @@ import 'package:one/events/events_models.dart';
 import 'package:one/home/home_models.dart';
 import 'package:one/profile/profile_models.dart';
 import 'package:one/registration/registration_models.dart';
+import 'package:one/skills/about_models.dart';
 import 'package:one/skills/accomplishments_models.dart';
 import 'package:one/skills/certifications_models.dart';
 import 'package:one/skills/education_models.dart';
@@ -277,6 +278,7 @@ class FakeApi implements OneApi {
     completeness: 70,
     sections: [
       ProfileRow(id: 'personal', title: 'Personal details', sub: 'Name, contact, location', percent: 100, count: null, verb: 'Edit'),
+      ProfileRow(id: 'about', title: 'Headline & summary', sub: 'Your one-line pitch and summary', percent: 50, count: null, verb: 'Edit'),
       ProfileRow(id: 'education', title: 'Education', sub: 'Degree, college, year', percent: 100, count: null, verb: 'Edit'),
       ProfileRow(id: 'skills', title: 'Skills', sub: 'Skills and levels from the ontology', percent: 100, count: 9, verb: 'Edit'),
       ProfileRow(id: 'projects', title: 'Projects', sub: 'What you built', percent: 100, count: 2, verb: 'Add project'),
@@ -444,6 +446,17 @@ class FakeApi implements OneApi {
   Future<ProfileData> profile(String token) async {
     if (profileError != null) throw profileError!;
     return profileData;
+  }
+
+  /// Headline and summary (DC-320): what is on record, what was saved, and the answer to a change.
+  AboutData aboutData = const AboutData(headline: 'Final-year CSE student skilled in Python', summary: 'I build small tools for my college club.', maxHeadline: 250, maxSummary: 2000);
+  List<AboutInput> aboutSaved = [];
+  @override
+  Future<AboutData> about(String token) async => aboutData;
+  @override
+  Future<ItemSaveResult> saveAbout(String token, AboutInput input) async {
+    aboutSaved.add(input);
+    return toolResult;
   }
 
   /// Personal details (DC-319): what is on record, what was saved, and the answer to a change.

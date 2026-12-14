@@ -49,7 +49,7 @@ describe("mobile skills", () => {
     expect(s.career.gaps).toHaveLength(s.target!.gaps);
     expect(s.mySkills).toHaveLength(role.skills.length);
     expect(s.mySkills.filter((k) => k.level !== null).length).toBeGreaterThanOrEqual(1);
-    expect(s.sections.map((r) => r.id)).toEqual(["personal", "education", "skills", "projects", "internships", "certifications", "accomplishments", "tools", "resume"]);
+    expect(s.sections.map((r) => r.id)).toEqual(["personal", "about", "education", "skills", "projects", "internships", "certifications", "accomplishments", "tools", "resume"]);
     expect(s.sections.find((r) => r.id === "tools")!.count).toBe(1);
     expect(s.sections.find((r) => r.id === "resume")!.percent).toBe(0);
     expect(s.completeness).toBeGreaterThanOrEqual(0);

@@ -1,0 +1,28 @@
+import { errorResponse } from "@/server/http";
+import { mobileSaveAbout, mobileAbout } from "@/server/mobile/about";
+import { bearerToken, resolveMobileSession } from "@/server/mobile/token";
+
+const noStore = { "Cache-Control": "no-store" };
+
+/** The student's headline and summary (DC-320). */
+export async function GET(req: Request) {
+  const me = await resolveMobileSession(bearerToken(req));
+  if (!me) return Response.json({ reason: "invalid" }, { status: 401, headers: noStore });
+  try {
+    return Response.json(await mobileAbout(me.memberId), { headers: noStore });
+  } catch (e) {
+    return errorResponse(e);
+  }
+}
+
+/** Save the student's headline and summary. Refusals come back as { error, fields }. */
+export async function PUT(req: Request) {
+  const me = await resolveMobileSession(bearerToken(req));
+  if (!me) return Response.json({ reason: "invalid" }, { status: 401, headers: noStore });
+  try {
+    await mobileSaveAbout(me.memberId, await req.json().catch(() => ({})), { userAgent: req.headers.get("user-agent") });
+    return Response.json({ ok: true }, { headers: noStore });
+  } catch (e) {
+    return errorResponse(e);
+  }
+}
