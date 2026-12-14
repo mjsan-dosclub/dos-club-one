@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../auth/auth_controller.dart';
+import '../core/failure_banner.dart';
 import '../core/fields.dart';
 import '../core/format.dart';
 import '../core/icons.dart';
@@ -10,6 +12,7 @@ import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../hackathons/zing_controller.dart';
 import '../hackathons/zing_models.dart';
+import '../skills/tools_models.dart' show ItemFailure, ItemSaveResult;
 
 /// Boards M19, M21, M22 and M23 (Hackathons: Find your team, Requests, Saved and alerts, Zing profile).
 /// Read only (DC-304): sending, answering, saving, switching and editing open the website, which holds the one set of rules.
@@ -273,12 +276,50 @@ const _alertCopy = <(String, String, String)>[
   ('dailyCap', 'Daily limit', 'At most 2 pushes a day, the rest wait for the digest'),
 ];
 
-class SavedPane extends ConsumerWidget {
+class SavedPane extends ConsumerStatefulWidget {
   const SavedPane({super.key, required this.onPicks});
   final VoidCallback onPicks;
+  @override
+  ConsumerState<SavedPane> createState() => _SavedPaneState();
+}
+
+class _SavedPaneState extends ConsumerState<SavedPane> {
+  VoidCallback get onPicks => widget.onPicks;
+  final Map<String, bool> _following = {}; // interests tapped and being saved: shown at once, put back if refused
+  ItemFailure _failure = ItemFailure.none;
+  String? _message;
+
+  /// Follow or unfollow one interest, in the app (DC-338).
+  Future<void> _follow(String id, bool on) async {
+    setState(() {
+      _following[id] = on;
+      _failure = ItemFailure.none;
+      _message = null;
+    });
+    final token = await ref.read(sessionStoreProvider).read();
+    final r = token == null ? const ItemSaveResult(ok: false, failure: ItemFailure.session) : await ref.read(apiProvider).setFollow(token, id, on);
+    if (r.ok) {
+      ref.invalidate(zingProfileProvider);
+      ref.invalidate(savedProvider);
+      try {
+        await ref.read(savedProvider.future);
+      } on Object {
+        // the pane shows its own error
+      }
+    }
+    if (!mounted) return;
+    if (r.failure == ItemFailure.session) Future.microtask(() => ref.read(authProvider.notifier).restore());
+    setState(() {
+      _following.remove(id);
+      if (!r.ok) {
+        _message = r.message ?? (r.fields.values.isEmpty ? null : r.fields.values.first);
+        _failure = r.failure == ItemFailure.none ? ItemFailure.unreachable : (r.failure == ItemFailure.fields ? ItemFailure.refused : r.failure);
+      }
+    });
+  }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final c = OneColors.of(context);
     return _async(ref.watch(savedProvider), () => ref.invalidate(savedProvider), (d) {
       void web() => ref.read(linkOpenerProvider)(Uri.parse('${d.webUrl}/saved'));
@@ -310,12 +351,13 @@ class SavedPane extends ConsumerWidget {
         const SizedBox(height: pageGap),
         const _Heading('Interests you follow', 'Follow a theme or tech and every new matching hackathon is pushed to you.'),
         const SizedBox(height: pageGap),
+        if (failureBanner(_failure, message: _message, what: 'Not changed', done: 'changed') != null) ...[failureBanner(_failure, message: _message, what: 'Not changed', done: 'changed')!, const SizedBox(height: pageGap)],
         OneCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             for (var i = 0; i < d.interests.length; i++) ...[
               if (i > 0) const SizedBox(height: 10),
               MonoLabel(d.interests[i].label),
-              Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, runSpacing: 8, children: [for (final it in d.interests[i].items) ZingChip(it.name, on: it.on, onTap: web)])),
+              Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, runSpacing: 8, children: [for (final it in d.interests[i].items) ZingChip(it.name, on: _following[it.id] ?? it.on, onTap: () => _follow(it.id, !(_following[it.id] ?? it.on)))])),
             ],
           ]),
         ),

@@ -7,6 +7,7 @@ import 'package:one/auth/one_api.dart';
 import 'package:one/core/links.dart';
 import 'package:one/core/widgets.dart';
 import 'package:one/hackathons/zing_models.dart';
+import 'package:one/skills/tools_models.dart';
 
 import '../support/fakes.dart';
 import '../support/fonts.dart';
@@ -166,11 +167,41 @@ void main() {
       'Interests you follow', 'Follow a theme or tech and every new matching hackathon is pushed to you.', 'THEMES', '✓ Social good', 'Health', 'TECH', '✓ AI and ML', 'Push alerts', 'You are in charge. Turn any of these off at any time.',
       'New hackathon that matches me', 'The moment one is approved', 'Deadline reminder for saved ones', '3 days and 1 day before', 'Intro requests and replies', 'From the team match', 'Weekly picks', 'One short digest on Sunday', 'Quiet hours', 'No pushes from 10 PM to 8 AM', 'Daily limit', 'At most 2 pushes a day, the rest wait for the digest',
     ]);
-    await tapText(t, 'Health');
     expect(find.byType(OneSwitch), findsNWidgets(6));
     await t.ensureVisible(find.byType(OneSwitch).at(3));
     await t.tap(find.byType(OneSwitch).at(3));
-    expect(opened.map((u) => u.toString()), ['https://one.example.test/zing/saved', 'https://one.example.test/zing/saved']);
+    expect(opened.map((u) => u.toString()), ['https://one.example.test/zing/saved'], reason: 'the alert switches still open the website; the chips do not');
+  });
+
+  testWidgets('M23 tapping an interest follows or unfollows it in the app and shows it (DC-338)', (t) async {
+    await start(t, 'Saved and alerts');
+    await t.ensureVisible(find.text('Health'));
+    await t.tap(find.text('Health'));
+    await t.pumpAndSettle();
+    expect(api.followed.single, (id: 'i2', on: true));
+    expect(find.text('✓ Health'), findsOneWidget);
+    await t.tap(find.text('✓ Social good'));
+    await t.pumpAndSettle();
+    expect(api.followed.last, (id: 'i1', on: false));
+    expect(opened, isEmpty, reason: 'the website is not opened');
+  });
+
+  testWidgets('M23 a refused follow puts the chip back and says what to do', (t) async {
+    final cases = <(ItemSaveResult, String)>[
+      (const ItemSaveResult(ok: false, failure: ItemFailure.refused, message: 'Pick interests from the lists.'), 'Pick interests from the lists. Nothing was changed.'),
+      (const ItemSaveResult(ok: false, failure: ItemFailure.server), 'Something went wrong on our side. Nothing was changed. Try again in a moment. If it keeps happening, write to DOS Club.'),
+      (const ItemSaveResult(ok: false, failure: ItemFailure.unreachable), 'We could not reach DOS Club One. Nothing was changed. Check your connection, then try again.'),
+    ];
+    for (final (result, body) in cases) {
+      await t.pumpWidget(const SizedBox());
+      await start(t, 'Saved and alerts', setup: (a) => a.toolResult = result);
+      await t.ensureVisible(find.text('Health'));
+      await t.tap(find.text('Health'));
+      await t.pumpAndSettle();
+      expect(find.text(body), findsOneWidget, reason: body);
+      expect(find.text('Health'), findsOneWidget, reason: 'the chip is back to off');
+      expect(find.text('✓ Health'), findsNothing);
+    }
   });
 
   testWidgets('M23 nothing saved, and could not load', (t) async {

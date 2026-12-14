@@ -244,6 +244,22 @@ class FakeApi implements OneApi {
     return connectData;
   }
 
+  /// Interests followed or unfollowed from Saved and alerts (DC-338); the answer is toolResult.
+  List<({String id, bool on})> followed = [];
+  @override
+  Future<ItemSaveResult> setFollow(String token, String interestId, bool on) async {
+    followed.add((id: interestId, on: on));
+    if (toolResult.ok) {
+      savedData = SavedData(
+        webUrl: savedData.webUrl,
+        saved: savedData.saved,
+        alerts: savedData.alerts,
+        interests: [for (final g in savedData.interests) InterestGroup(label: g.label, items: [for (final i in g.items) InterestChip(id: i.id, name: i.name, on: i.id == interestId ? on : i.on)])],
+      );
+    }
+    return toolResult;
+  }
+
   @override
   Future<SavedData> savedHacks(String token) async {
     if (savedError != null) throw savedError!;
