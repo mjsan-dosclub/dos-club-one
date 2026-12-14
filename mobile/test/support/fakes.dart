@@ -197,6 +197,7 @@ class FakeApi implements OneApi {
   Object? teamError;
   String? teamAsked;
   ConnectData connectData = const ConnectData(
+    reportReasons: [(key: 'PHONE_OR_PHOTO', label: 'Asked for a phone number or photo'), (key: 'HARASSMENT', label: 'Pressure or harassment'), (key: 'SPAM', label: 'Spam or off-topic message'), (key: 'UNSAFE', label: 'Rude or unsafe behaviour'), (key: 'OTHER', label: 'Something else')],
     webUrl: 'https://one.example.test/zing',
     openRequests: 3,
     perDay: 5,
@@ -248,6 +249,21 @@ class FakeApi implements OneApi {
     teamAsked = hackathonId;
     if (teamError != null) throw teamError!;
     return teamData;
+  }
+
+  /// Requests page actions (DC-333): what was sent, and the answer (toolResult).
+  List<({String id, String action})> requestActions = [];
+  List<({String id, String reason})> reportsMade = [];
+  @override
+  Future<ItemSaveResult> requestAction(String token, String id, String action) async {
+    requestActions.add((id: id, action: action));
+    return toolResult;
+  }
+
+  @override
+  Future<ItemSaveResult> reportRequest(String token, String id, String reason) async {
+    reportsMade.add((id: id, reason: reason));
+    return toolResult;
   }
 
   /// Asking a suggested teammate (DC-328): what was sent, and the answer (toolResult).
