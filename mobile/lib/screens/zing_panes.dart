@@ -10,6 +10,7 @@ import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../hackathons/zing_controller.dart';
 import '../hackathons/zing_models.dart';
+import 'zing_profile_edit_screen.dart';
 
 /// Boards M19, M21, M22 and M23 (Hackathons: Find your team, Requests, Saved and alerts, Zing profile).
 /// Read only (DC-304): sending, answering, saving, switching and editing open the website, which holds the one set of rules.
@@ -354,13 +355,17 @@ class ProfilePane extends ConsumerWidget {
     final c = OneColors.of(context);
     return _async(ref.watch(zingProfileProvider), () => ref.invalidate(zingProfileProvider), (d) {
       void web([String path = '/profile']) => ref.read(linkOpenerProvider)(Uri.parse('${d.webUrl}$path'));
-      Widget box(String value, String placeholder) => Container(
+      void edit() => Navigator.of(context).push(MaterialPageRoute<void>(builder: (ctx) => ZingProfileEditScreen(initial: d, onBack: () => Navigator.of(ctx).pop())));
+      Widget box(String value, String placeholder) => GestureDetector(
+            onTap: edit,
+            behavior: HitTestBehavior.opaque,
+            child: Container(
             width: double.infinity,
             constraints: const BoxConstraints(minHeight: 46),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
             decoration: BoxDecoration(color: c.card, border: Border.all(color: c.border), borderRadius: BorderRadius.circular(12)),
             child: Text(value.isEmpty ? placeholder : value, style: TextStyle(fontSize: 15, color: value.isEmpty ? c.muted : c.ink)),
-          );
+          ));
       Widget field(String label, String value, String placeholder, {bool required = false, String? hint}) => OneField(label: label, required: required, hint: hint, child: box(value, placeholder));
       Widget fields(List<Widget> items) => Column(children: [for (var i = 0; i < items.length; i++) ...[if (i > 0) const SizedBox(height: 14), items[i]]]);
       const shown = 'Shown to a member only after you accept their request.';
@@ -386,7 +391,7 @@ class ProfilePane extends ConsumerWidget {
             for (var i = 0; i < d.interests.length; i++) ...[
               if (i > 0) const SizedBox(height: 12),
               MonoLabel(d.interests[i].label),
-              Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, runSpacing: 8, children: [for (final it in d.interests[i].items) ZingChip(it.name, on: it.on, onTap: web)])),
+              Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, runSpacing: 8, children: [for (final it in d.interests[i].items) ZingChip(it.name, on: it.on, onTap: edit)])),
             ],
           ]),
         ),
@@ -401,7 +406,7 @@ class ProfilePane extends ConsumerWidget {
           field('Your city', d.city, 'Chennai'),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const MonoLabel('Travel flexibility'),
-            Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, runSpacing: 8, children: [for (final t in d.travelOptions) ZingChip(t.label, on: d.travel == t.key, onTap: web)])),
+            Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, runSpacing: 8, children: [for (final t in d.travelOptions) ZingChip(t.label, on: d.travel == t.key, onTap: edit)])),
           ]),
         ])),
         _Section('Online profiles', 'All three are required to turn on matching. If you do not have one yet, create it first.', fields([
@@ -422,7 +427,7 @@ class ProfilePane extends ConsumerWidget {
             ]),
           ),
         ),
-        OneButton('Edit on the website', onPressed: web),
+        OneButton('Edit profile', kind: OneButtonKind.primary, onPressed: edit),
       ]));
     });
   }

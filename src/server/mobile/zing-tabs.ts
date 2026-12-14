@@ -2,7 +2,8 @@ import { db } from "@/lib/db";
 import { todayInIndia } from "@/lib/chapter";
 import { LIMITS, TRAVEL } from "@/lib/validation/zing";
 import { myConnections, teamMatches } from "@/server/team";
-import { activeInterests, ahaPicks, getZing, GROUPS, savedHackathons, type HackCard } from "@/server/zing";
+import { HttpError } from "@/server/http";
+import { activeInterests, ahaPicks, getZing, GROUPS, saveZing, savedHackathons, type HackCard } from "@/server/zing";
 
 // Boards M19 (Zing profile), M21 (Find your team), M22 (Requests) and M23 (Saved and alerts) for the phone. Read only (DC-304): sending, accepting, blocking, saving and editing stay on the website, which holds the one set of rules.
 const origin = () => (process.env.APP_ORIGIN ?? "").replace(/\/$/, "");
@@ -85,4 +86,23 @@ export async function mobileZingProfile(memberId: string) {
     useAnswers: !!zing?.useAnswers,
     showCard: !!zing?.showCard,
   };
+}
+
+const FIELDS = ["skills", "tech", "rolesHave", "rolesLearn", "contribution", "city", "travel", "linkedin", "github", "discord"] as const;
+
+/**
+ * Save the whole Zing profile from the phone (DC-337): the web's own `saveZing`, so the same rules and messages apply.
+ * The two switches keep what is saved when the phone does not send them.
+ */
+export async function mobileSaveZingProfile(memberId: string, body: unknown) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) throw new HttpError(400, "Invalid JSON body");
+  const b = body as Record<string, unknown>;
+  const { zing } = await getZing(memberId);
+  const raw: Record<string, unknown> = {
+    interestIds: Array.isArray(b.interestIds) ? b.interestIds : [],
+    useAnswers: typeof b.useAnswers === "boolean" ? b.useAnswers : !!zing?.useAnswers,
+    showCard: typeof b.showCard === "boolean" ? b.showCard : !!zing?.showCard,
+  };
+  for (const k of FIELDS) raw[k] = typeof b[k] === "string" ? b[k] : undefined;
+  await saveZing(memberId, raw);
 }

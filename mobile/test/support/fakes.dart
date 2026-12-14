@@ -250,6 +250,14 @@ class FakeApi implements OneApi {
     return savedData;
   }
 
+  /// Zing profiles saved from the phone (DC-337); the answer is toolResult.
+  List<ZingProfileInput> zingSaved = [];
+  @override
+  Future<ItemSaveResult> saveZingProfile(String token, ZingProfileInput input) async {
+    zingSaved.add(input);
+    return toolResult;
+  }
+
   @override
   Future<ZingProfileData> zingProfile(String token) async {
     if (zingError != null) throw zingError!;

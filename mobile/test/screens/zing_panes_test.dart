@@ -7,11 +7,12 @@ import 'package:one/auth/one_api.dart';
 import 'package:one/core/links.dart';
 import 'package:one/core/widgets.dart';
 import 'package:one/hackathons/zing_models.dart';
+import 'package:one/skills/tools_models.dart';
 
 import '../support/fakes.dart';
 import '../support/fonts.dart';
 
-/// Boards M19, M21, M22 and M23 (Hackathons: Find your team, Requests, Saved and alerts, Zing profile), DC-304. Read only; changes open the website.
+/// Boards M19, M21, M22 and M23 (Hackathons: Find your team, Requests, Saved and alerts, Zing profile), DC-304. Read only except the profile editor (DC-337).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(loadAppFonts);
@@ -191,14 +192,78 @@ void main() {
       'I can build the interface.', 'Shown on your match card. 8 to 800 characters.', 'Travel', 'Tell us how far you can go.', 'Your city', 'Chennai', 'TRAVEL FLEXIBILITY', 'Remote only', '✓ Near my city', 'Anywhere in India',
       'Online profiles', 'All three are required to turn on matching. If you do not have one yet, create it first.', 'https://linkedin.com/in/...', 'https://github.com/...', 'yourname', 'Your hackathon history',
       'We read this from Skills, My profile, Accomplishments. Add every hackathon you took part in there so matches can see what you have done.', 'Open accomplishments', 'Privacy and consent', 'Both are off until you turn them on. You can change them at any time.',
-      'Use my answers to suggest hackathons and teammates', 'The AI sees your interests and skills, never your name, email or phone.', 'Let other members see my masked card in team match', 'Edit on the website',
+      'Use my answers to suggest hackathons and teammates', 'The AI sees your interests and skills, never your name, email or phone.', 'Let other members see my masked card in team match', 'Edit profile',
     ]);
     expect(find.text('Shown to a member only after you accept their request.'), findsNWidgets(3));
     expect(find.textContaining('What you can contribute'), findsWidgets);
     await tapText(t, 'Open accomplishments');
-    await tapText(t, 'Edit on the website');
-    await tapText(t, 'Health');
-    expect(opened.map((u) => u.toString()), ['https://one.example.test/student/profile', 'https://one.example.test/zing/profile', 'https://one.example.test/zing/profile']);
+    expect(opened.map((u) => u.toString()), ['https://one.example.test/student/profile']);
+  });
+
+  Finder typed(String v) => find.byWidgetPredicate((w) => w is EditableText && w.controller.text == v);
+
+  testWidgets('M19 Edit profile, a chip and a field open the in-app editor, never the website (DC-337)', (t) async {
+    for (final open in ['Edit profile', '✓ Near my city', 'Chennai', 'Health']) {
+      await t.pumpWidget(const SizedBox());
+      await start(t, 'Zing profile');
+      final n = opened.length;
+      await t.ensureVisible(find.text(open).first);
+      await tapText(t, open);
+      expect(find.text('Edit Zing profile'), findsOneWidget, reason: open);
+      expect(find.text('Save profile'), findsOneWidget, reason: open);
+      expect(opened.length, n, reason: open);
+    }
+  });
+
+  testWidgets('M19 the editor starts from what is saved, saves every field, and says it is saved', (t) async {
+    await start(t, 'Zing profile');
+    await tapText(t, 'Edit profile');
+    expect(typed('React, research, prototyping'), findsOneWidget);
+    await t.ensureVisible(find.text('Health').first);
+    await t.tap(find.text('Health').first);
+    await t.tap(find.text('✓ Social good').first);
+    await t.pump();
+    await t.ensureVisible(find.text('Anywhere in India').first);
+    await t.tap(find.text('Anywhere in India').first);
+    await t.enterText(typed('Chennai'), 'Madurai');
+    await t.pump();
+    await t.ensureVisible(find.text('Save profile'));
+    await t.tap(find.text('Save profile'));
+    await t.pumpAndSettle();
+    final sent = api.zingSaved.single;
+    expect(sent.city, 'Madurai');
+    expect(sent.travel, 'ANYWHERE');
+    expect(sent.interestIds.toSet(), {'i2', 'i9'}, reason: 'Health picked, Social good dropped, the other pick kept');
+    expect(sent.skills, 'React, research, prototyping');
+    expect(find.text('Profile saved. Your picks refresh within a minute.'), findsOneWidget);
+  });
+
+  testWidgets('M19 a refused save shows the web message on its field, keeps what was typed, and says what to do', (t) async {
+    await start(t, 'Zing profile', setup: (a) => a.toolResult = const ItemSaveResult(ok: false, failure: ItemFailure.fields, fields: {'linkedin': 'LinkedIn profile: use a link like https://linkedin.com/in/yourname'}));
+    await tapText(t, 'Edit profile');
+    await t.ensureVisible(find.text('Save profile'));
+    await t.tap(find.text('Save profile'));
+    await t.pumpAndSettle();
+    expect(find.text('LinkedIn profile: use a link like https://linkedin.com/in/yourname'), findsOneWidget);
+    expect(find.text('Some details need fixing. Check the fields marked in red, then save again. Nothing was changed.'), findsOneWidget);
+    expect(typed('React, research, prototyping'), findsOneWidget, reason: 'typed text stays');
+  });
+
+  testWidgets('M19 every other kind of failure says what happened, why and what to do', (t) async {
+    final cases = <(ItemSaveResult, String)>[
+      (const ItemSaveResult(ok: false, failure: ItemFailure.refused, message: 'Pick interests from the lists.'), 'Pick interests from the lists. Nothing was changed.'),
+      (const ItemSaveResult(ok: false, failure: ItemFailure.server), 'Something went wrong on our side. Nothing was changed. Try again in a moment. If it keeps happening, write to DOS Club.'),
+      (const ItemSaveResult(ok: false, failure: ItemFailure.unreachable), 'We could not reach DOS Club One. Nothing was changed. Check your connection, then try again.'),
+    ];
+    for (final (result, body) in cases) {
+      await t.pumpWidget(const SizedBox());
+      await start(t, 'Zing profile', setup: (a) => a.toolResult = result);
+      await tapText(t, 'Edit profile');
+      await t.ensureVisible(find.text('Save profile'));
+      await t.tap(find.text('Save profile'));
+      await t.pumpAndSettle();
+      expect(find.text(body), findsOneWidget, reason: body);
+    }
   });
 
   testWidgets('M19 shows saved profile links and consent already on', (t) async {

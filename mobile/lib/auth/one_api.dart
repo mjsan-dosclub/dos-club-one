@@ -134,6 +134,7 @@ abstract class OneApi {
   Future<ConnectData> connect(String token);
   Future<SavedData> savedHacks(String token);
   Future<ZingProfileData> zingProfile(String token);
+  Future<ItemSaveResult> saveZingProfile(String token, ZingProfileInput input);
 
   /// Board M13 (DC-299). Same failures as [home].
   Future<NotesData> notifications(String token);
@@ -761,6 +762,16 @@ class HttpOneApi implements OneApi {
 
   @override
   Future<ZingProfileData> zingProfile(String token) => _read('/api/mobile/hackathons/profile', token, ZingProfileData.fromJson);
+
+  @override
+  Future<ItemSaveResult> saveZingProfile(String token, ZingProfileInput input) async {
+    try {
+      final r = await _http.put(_u('/api/mobile/hackathons/profile'), headers: {'authorization': 'Bearer $token', 'content-type': 'application/json'}, body: jsonEncode(input.toJson()));
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
 
   @override
   Future<SkillsData?> skills(String token) async {
