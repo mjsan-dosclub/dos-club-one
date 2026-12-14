@@ -7,6 +7,7 @@ import 'package:one/auth/one_api.dart';
 import 'package:one/core/links.dart';
 import 'package:one/core/widgets.dart';
 import 'package:one/hackathons/zing_models.dart';
+import 'package:one/skills/tools_models.dart';
 
 import '../support/fakes.dart';
 import '../support/fonts.dart';
@@ -199,6 +200,50 @@ void main() {
     await tapText(t, 'Edit on the website');
     await tapText(t, 'Health');
     expect(opened.map((u) => u.toString()), ['https://one.example.test/student/profile', 'https://one.example.test/zing/profile', 'https://one.example.test/zing/profile']);
+  });
+
+  testWidgets('M19 the two privacy switches save in the app and the screen shows the saved value (DC-331)', (t) async {
+    await start(t, 'Zing profile');
+    final n = opened.length;
+    bool value(int i) => t.widget<OneSwitch>(find.byType(OneSwitch).at(i)).value;
+    expect(find.byType(OneSwitch), findsNWidgets(2));
+    await t.ensureVisible(find.byType(OneSwitch).at(0));
+    await t.tap(find.byType(OneSwitch).at(0));
+    await t.pumpAndSettle();
+    expect(api.consentSet.single, (useAnswers: !false, showCard: null));
+    expect(value(0), true);
+    await t.ensureVisible(find.byType(OneSwitch).at(1));
+    await t.tap(find.byType(OneSwitch).at(1));
+    await t.pumpAndSettle();
+    expect(api.consentSet.last, (useAnswers: null, showCard: true));
+    expect(value(1), true);
+    expect(opened.length, n, reason: 'the website is not opened');
+  });
+
+  testWidgets('M19 a refused switch goes back and says what to do, in the web words', (t) async {
+    await start(t, 'Zing profile', setup: (a) => a.toolResult = const ItemSaveResult(ok: false, failure: ItemFailure.fields, fields: {'linkedin': 'Add your LinkedIn, GitHub and Discord to turn on matching.'}));
+    await t.ensureVisible(find.byType(OneSwitch).at(0));
+    await t.tap(find.byType(OneSwitch).at(0));
+    await t.pumpAndSettle();
+    expect(t.widget<OneSwitch>(find.byType(OneSwitch).at(0)).value, false);
+    expect(find.text('Not changed'), findsWidgets);
+    expect(find.text('Add your LinkedIn, GitHub and Discord to turn on matching. Nothing was changed.'), findsOneWidget);
+  });
+
+  testWidgets('M19 every other kind of failure says what happened, why and what to do', (t) async {
+    final cases = <(ItemSaveResult, String)>[
+      (const ItemSaveResult(ok: false, failure: ItemFailure.server), 'Something went wrong on our side. Nothing was changed. Try again in a moment. If it keeps happening, write to DOS Club.'),
+      (const ItemSaveResult(ok: false, failure: ItemFailure.unreachable), 'We could not reach DOS Club One. Nothing was changed. Check your connection, then try again.'),
+    ];
+    for (final (result, body) in cases) {
+      await t.pumpWidget(const SizedBox());
+      await start(t, 'Zing profile', setup: (a) => a.toolResult = result);
+      await t.ensureVisible(find.byType(OneSwitch).at(1));
+      await t.tap(find.byType(OneSwitch).at(1));
+      await t.pumpAndSettle();
+      expect(find.text(body), findsOneWidget, reason: body);
+      expect(t.widget<OneSwitch>(find.byType(OneSwitch).at(1)).value, false);
+    }
   });
 
   testWidgets('M19 shows saved profile links and consent already on', (t) async {
