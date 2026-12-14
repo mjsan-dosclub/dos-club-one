@@ -80,3 +80,11 @@ class PassportData {
     );
   }
 }
+
+/// `/api/mobile/passport/status`: what anyone who scans the QR code on the PDF sees (the web's Passport check, board 88). No name, no personal data.
+class PassportStatusInfo {
+  const PassportStatusInfo({required this.status, required this.passportId, required this.issuedAt});
+  final String status; // active | deactivated | expired
+  final String passportId, issuedAt; // issuedAt is an ISO instant
+  factory PassportStatusInfo.fromJson(Map<String, dynamic> j) => PassportStatusInfo(status: j['status'] as String, passportId: j['passportId'] as String, issuedAt: j['issuedAt'] as String);
+}
