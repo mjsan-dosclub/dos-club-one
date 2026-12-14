@@ -28,6 +28,7 @@ import 'package:one/registration/registration_models.dart';
 import 'package:one/skills/accomplishments_models.dart';
 import 'package:one/skills/certifications_models.dart';
 import 'package:one/skills/education_models.dart';
+import 'package:one/skills/personal_models.dart';
 import 'package:one/skills/internships_models.dart';
 import 'package:one/skills/projects_models.dart';
 import 'package:one/skills/skill_levels_models.dart';
@@ -443,6 +444,26 @@ class FakeApi implements OneApi {
   Future<ProfileData> profile(String token) async {
     if (profileError != null) throw profileError!;
     return profileData;
+  }
+
+  /// Personal details (DC-319): what is on record, what was saved, and the answer to a change.
+  PersonalData personalData = const PersonalData(
+    genders: [NamedValue(value: 'MALE', label: 'Male'), NamedValue(value: 'FEMALE', label: 'Female'), NamedValue(value: 'OTHER', label: 'Other'), NamedValue(value: 'PREFER_NOT_TO_SAY', label: 'Prefer not to say')],
+    records: [NamedValue(value: 'Meena Ramesh', label: 'Name'), NamedValue(value: 'meena.r@college.example.test', label: 'Email'), NamedValue(value: '9000000091', label: 'Mobile'), NamedValue(value: 'Sample College of Engineering', label: 'College'), NamedValue(value: 'B.E. · CSE', label: 'Degree'), NamedValue(value: '2029', label: 'Graduating')],
+    gender: 'FEMALE',
+    dateOfBirth: '2004-06-15',
+    city: 'Chennai',
+    state: 'Tamil Nadu',
+    hometown: 'Madurai',
+    languages: [LanguageEntry(name: 'English', read: true, write: true, speak: true), LanguageEntry(name: 'Tamil', read: true, write: false, speak: true)],
+  );
+  List<PersonalInput> personalSaved = [];
+  @override
+  Future<PersonalData> personal(String token) async => personalData;
+  @override
+  Future<ItemSaveResult> savePersonal(String token, PersonalInput input) async {
+    personalSaved.add(input);
+    return toolResult;
   }
 
   /// Accomplishments (DC-318): the list, what was saved or deleted, and the answer to a change.

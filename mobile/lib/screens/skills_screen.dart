@@ -11,6 +11,7 @@ import '../skills/skills_models.dart';
 import 'loading_screen.dart';
 import 'registration_screen.dart';
 import 'accomplishments_screen.dart';
+import 'personal_screen.dart';
 import 'certifications_screen.dart';
 import 'education_screen.dart';
 import 'internships_screen.dart';
@@ -243,6 +244,12 @@ class _ProfilePane extends ConsumerWidget {
   final SkillsData d;
 
   /// Key skills and tools are edited here, not on the website (DC-312); the counts are read again when the student comes back.
+  void _openPersonal(BuildContext context, WidgetRef ref) {
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (ctx) => PersonalScreen(onBack: () => Navigator.of(ctx).pop())))
+        .then((_) => ref.read(skillsProvider.notifier).refresh());
+  }
+
   void _openAccomplishments(BuildContext context, WidgetRef ref) {
     Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (ctx) => AccomplishmentsScreen(onBack: () => Navigator.of(ctx).pop())))
@@ -309,7 +316,7 @@ class _ProfilePane extends ConsumerWidget {
               final (label, tone) = status(r);
               return GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: r.id == 'tools' ? () => _openTools(context, ref) : r.id == 'skills' ? () => _openLevels(context, ref) : r.id == 'projects' ? () => _openProjects(context, ref) : r.id == 'education' ? () => _openEducation(context, ref) : r.id == 'internships' ? () => _openInternships(context, ref) : r.id == 'certifications' ? () => _openCertifications(context, ref) : r.id == 'accomplishments' ? () => _openAccomplishments(context, ref) : () => _openWeb(ref, d, '/profile'),
+                onTap: r.id == 'tools' ? () => _openTools(context, ref) : r.id == 'skills' ? () => _openLevels(context, ref) : r.id == 'projects' ? () => _openProjects(context, ref) : r.id == 'education' ? () => _openEducation(context, ref) : r.id == 'internships' ? () => _openInternships(context, ref) : r.id == 'certifications' ? () => _openCertifications(context, ref) : r.id == 'accomplishments' ? () => _openAccomplishments(context, ref) : r.id == 'personal' ? () => _openPersonal(context, ref) : () => _openWeb(ref, d, '/profile'),
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 13),
                   decoration: BoxDecoration(border: i == d.sections.length - 1 ? null : Border(bottom: BorderSide(color: c.border))),
