@@ -22,8 +22,9 @@ class PendingCertificate {
 }
 
 class CertificatesData {
-  const CertificatesData({required this.nameConfirmed, required this.confirmNameUrl, required this.linkedinHelpUrl, required this.certificates, required this.pending});
+  const CertificatesData({required this.nameConfirmed, required this.confirmNameUrl, required this.linkedinHelpUrl, required this.certificates, required this.pending, this.suggestedName = ''});
   final bool nameConfirmed;
+  final String suggestedName; // the member's name, offered when confirming
   final String confirmNameUrl;
   final String linkedinHelpUrl;
   final List<CertificateItem> certificates;
@@ -32,6 +33,7 @@ class CertificatesData {
   factory CertificatesData.fromJson(Map<String, dynamic> j) => CertificatesData(
         nameConfirmed: j['nameConfirmed'] as bool,
         confirmNameUrl: j['confirmNameUrl'] as String,
+        suggestedName: (j['suggestedName'] as String?) ?? '',
         linkedinHelpUrl: j['linkedinHelpUrl'] as String,
         certificates: [
           for (final c in j['certificates'] as List<dynamic>)

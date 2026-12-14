@@ -38,3 +38,15 @@ class PassportController extends AsyncNotifier<PassportData> {
     return ref.read(linkOpenerProvider)(url);
   }
 }
+
+/// The public Passport check for the member's own passport (DC-335). Read again each time the screen opens.
+final passportStatusProvider = FutureProvider.autoDispose<PassportStatusInfo>((ref) async {
+  final token = await ref.read(sessionStoreProvider).read();
+  if (token == null) throw const HomeUnauthorized();
+  try {
+    return await ref.read(apiProvider).passportStatus(token);
+  } on HomeUnauthorized {
+    Future.microtask(() => ref.read(authProvider.notifier).restore());
+    rethrow;
+  }
+});

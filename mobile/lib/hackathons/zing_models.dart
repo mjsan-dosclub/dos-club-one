@@ -9,8 +9,8 @@ class TeamEvent {
 }
 
 class TeamPick {
-  const TeamPick({required this.label, required this.matched, required this.needed, required this.canTake, required this.skills, required this.hackathonCount, this.hackathonLast, required this.clubSessions, required this.sharedInterests});
-  final String label;
+  const TeamPick({this.token = '', required this.label, required this.matched, required this.needed, required this.canTake, required this.skills, required this.hackathonCount, this.hackathonLast, required this.clubSessions, required this.sharedInterests});
+  final String token, label; // token is the masked id the server accepts for a request (DC-328)
   final int matched, needed, hackathonCount, clubSessions;
   final List<String> canTake, skills, sharedInterests;
   final String? hackathonLast;
@@ -18,6 +18,7 @@ class TeamPick {
     final e = j['evidence'] as Map<String, dynamic>;
     final h = e['hackathons'] as Map<String, dynamic>;
     return TeamPick(
+      token: j['token'] as String? ?? '',
       label: j['label'] as String,
       matched: j['matched'] as int,
       needed: j['needed'] as int,
@@ -134,6 +135,11 @@ class ZingProfileData {
   final List<InterestGroup> interests;
   final List<({String key, String label})> travelOptions;
   final bool useAnswers, showCard;
+
+  ZingProfileData withConsent({bool? useAnswers, bool? showCard}) => ZingProfileData(
+        webUrl: webUrl, interests: interests, skills: skills, tech: tech, rolesHave: rolesHave, rolesLearn: rolesLearn, contribution: contribution, city: city, travel: travel, travelOptions: travelOptions,
+        linkedin: linkedin, github: github, discord: discord, useAnswers: useAnswers ?? this.useAnswers, showCard: showCard ?? this.showCard);
+
   factory ZingProfileData.fromJson(Map<String, dynamic> j) => ZingProfileData(
         webUrl: j['webUrl'] as String,
         interests: _groups(j['interests']),
