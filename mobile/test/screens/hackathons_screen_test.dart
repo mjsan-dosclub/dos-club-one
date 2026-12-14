@@ -162,7 +162,9 @@ void main() {
     await t.ensureVisible(find.text('Open official page ↗'));
     await t.tap(find.text('Open official page ↗'));
     await t.tap(find.text('Remind me before the deadline'));
-    expect(opened.map((u) => u.toString()), ['https://organizer.example.test/one', 'https://one.example.test/zing/saved']);
+    await t.pumpAndSettle();
+    expect(find.text('Deadline reminder for saved ones'), findsOneWidget, reason: 'opens Saved and alerts in the app (DC-329)');
+    expect(opened.map((u) => u.toString()), ['https://organizer.example.test/one']);
   });
 
   testWidgets('M20 back returns to the picks; closed event shows the closed card', (t) async {

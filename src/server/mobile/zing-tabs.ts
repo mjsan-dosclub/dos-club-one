@@ -3,7 +3,7 @@ import { todayInIndia } from "@/lib/chapter";
 import { LIMITS, TRAVEL } from "@/lib/validation/zing";
 import { HttpError } from "@/server/http";
 import { myConnections, sendRequest, teamMatches } from "@/server/team";
-import { activeInterests, ahaPicks, getZing, GROUPS, savedHackathons, type HackCard } from "@/server/zing";
+import { activeInterests, ahaPicks, getZing, GROUPS, savedHackathons, setAlert, type HackCard } from "@/server/zing";
 
 // Boards M19 (Zing profile), M21 (Find your team), M22 (Requests) and M23 (Saved and alerts) for the phone. Read only (DC-304): sending, accepting, blocking, saving and editing stay on the website, which holds the one set of rules.
 const origin = () => (process.env.APP_ORIGIN ?? "").replace(/\/$/, "");
@@ -86,6 +86,13 @@ export async function mobileZingProfile(memberId: string) {
     useAnswers: !!zing?.useAnswers,
     showCard: !!zing?.showCard,
   };
+}
+
+/** Turn one push alert on or off (DC-329): the web's own `setAlert`, so the same six switches and the same refusal for any other key. */
+export async function mobileSetAlert(memberId: string, body: unknown) {
+  const b = (body && typeof body === "object" ? body : {}) as { key?: unknown; on?: unknown };
+  if (typeof b.key !== "string" || typeof b.on !== "boolean") throw new HttpError(422, "Unknown alert.");
+  await setAlert(memberId, b.key, b.on);
 }
 
 /** Ask one suggested member to join your team (DC-328): the web's own `sendRequest`, with its limits and checks. The token is the masked one from the picks. */

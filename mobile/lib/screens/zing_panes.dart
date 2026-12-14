@@ -308,12 +308,49 @@ const _alertCopy = <(String, String, String)>[
   ('dailyCap', 'Daily limit', 'At most 2 pushes a day, the rest wait for the digest'),
 ];
 
-class SavedPane extends ConsumerWidget {
+class SavedPane extends ConsumerStatefulWidget {
   const SavedPane({super.key, required this.onPicks});
   final VoidCallback onPicks;
+  @override
+  ConsumerState<SavedPane> createState() => _SavedPaneState();
+}
+
+class _SavedPaneState extends ConsumerState<SavedPane> {
+  final Map<String, bool> _pending = {}; // the switch shows the new value while it is being saved
+  String? _message;
+  ItemFailure _failure = ItemFailure.none;
+
+  /// Turn one push alert on or off (DC-329). The list is read again when it is saved; a failure puts the switch back and says why.
+  Future<void> _setAlert(String key, bool on) async {
+    setState(() {
+      _pending[key] = on;
+      _message = null;
+      _failure = ItemFailure.none;
+    });
+    final token = await ref.read(sessionStoreProvider).read();
+    final r = token == null ? const ItemSaveResult(ok: false, failure: ItemFailure.session) : await ref.read(apiProvider).setZingAlert(token, key: key, on: on);
+    if (r.ok) {
+      try {
+        ref.invalidate(savedProvider);
+        await ref.read(savedProvider.future);
+      } on Object {
+        // the pane shows its own load error
+      }
+    }
+    if (!mounted) return;
+    if (r.failure == ItemFailure.session) Future.microtask(() => ref.read(authProvider.notifier).restore());
+    setState(() {
+      _pending.remove(key);
+      if (!r.ok) {
+        _message = r.message;
+        _failure = r.failure == ItemFailure.none ? ItemFailure.unreachable : r.failure;
+      }
+    });
+  }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final onPicks = widget.onPicks;
     final c = OneColors.of(context);
     return _async(ref.watch(savedProvider), () => ref.invalidate(savedProvider), (d) {
       void web() => ref.read(linkOpenerProvider)(Uri.parse('${d.webUrl}/saved'));
@@ -357,6 +394,7 @@ class SavedPane extends ConsumerWidget {
         const SizedBox(height: pageGap),
         const _Heading('Push alerts', 'You are in charge. Turn any of these off at any time.'),
         const SizedBox(height: pageGap),
+        if (failureBanner(_failure, message: _message, what: 'Not changed', done: 'changed') != null) ...[failureBanner(_failure, message: _message, what: 'Not changed', done: 'changed')!, const SizedBox(height: pageGap)],
         _RowsCard(children: [
           for (final a in _alertCopy)
             Container(
@@ -370,7 +408,7 @@ class SavedPane extends ConsumerWidget {
                   ]),
                 ),
                 const SizedBox(width: 14),
-                OneSwitch(value: d.alerts[a.$1] ?? false, label: a.$2, onChanged: (_) => web()),
+                OneSwitch(value: _pending[a.$1] ?? d.alerts[a.$1] ?? false, label: a.$2, onChanged: _pending.containsKey(a.$1) ? (_) {} : (v) => _setAlert(a.$1, v)),
               ]),
             ),
         ]),

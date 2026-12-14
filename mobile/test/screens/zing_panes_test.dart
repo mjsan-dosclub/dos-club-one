@@ -189,8 +189,28 @@ void main() {
     await tapText(t, 'Health');
     expect(find.byType(OneSwitch), findsNWidgets(6));
     await t.ensureVisible(find.byType(OneSwitch).at(3));
+    expect(opened.map((u) => u.toString()), ['https://one.example.test/zing/saved'], reason: 'the interest chip still opens the website');
+    final before = t.widget<OneSwitch>(find.byType(OneSwitch).at(3)).value;
     await t.tap(find.byType(OneSwitch).at(3));
-    expect(opened.map((u) => u.toString()), ['https://one.example.test/zing/saved', 'https://one.example.test/zing/saved']);
+    await t.pumpAndSettle();
+    expect(api.alertsSet.single, (key: 'alertWeekly', on: !before));
+    expect(opened.length, 1, reason: 'the switch is saved in the app (DC-329)');
+  });
+
+  testWidgets('M23 a switch shows the saved value, and a failed change puts it back and says what to do', (t) async {
+    await start(t, 'Saved and alerts');
+    bool value(int i) => t.widget<OneSwitch>(find.byType(OneSwitch).at(i)).value;
+    final first = value(1);
+    await t.ensureVisible(find.byType(OneSwitch).at(1));
+    await t.tap(find.byType(OneSwitch).at(1));
+    await t.pumpAndSettle();
+    expect(value(1), !first, reason: 'read again from the server');
+    api.toolResult = const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    await t.tap(find.byType(OneSwitch).at(1));
+    await t.pumpAndSettle();
+    expect(value(1), !first, reason: 'unchanged after the failure');
+    expect(find.text('Not changed'), findsWidgets);
+    expect(find.text('We could not reach DOS Club One. Nothing was changed. Check your connection, then try again.'), findsOneWidget);
   });
 
   testWidgets('M23 nothing saved, and could not load', (t) async {
