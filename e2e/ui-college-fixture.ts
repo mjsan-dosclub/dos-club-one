@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { scriptClient } from "../prisma/client-for-scripts";
+import { freeEpisodes } from "./episode-clean";
 
 // Run with tsx by the College design specs: one College admin with a signed-in session, a chapter, a few fake students and sessions. Prints TOKEN:<admin session token>.
 const TEST_DB = process.env.TEST_DATABASE_URL ?? "postgresql://dos:dos-local-only@127.0.0.1:54329/dos_test";
@@ -24,12 +25,7 @@ async function main() {
   const admin = await db.adminUser.create({ data: { email, name: "Dr. Sample", role: "COLLEGE_ADMIN", passwordHash: "x", totpEnabled: true } });
   await db.chapterAdmin.create({ data: { adminUserId: admin.id, chapterId: chapter.id } });
   const people: [string, string, "ACTIVE" | "INVITED" | "DEACTIVATED", string][] = [["Meena Ramesh", "meena.r", "ACTIVE", "3rd year"], ["Arun K.", "arun.k", "ACTIVE", "2nd year"], ["Divya S.", "divya.s", "ACTIVE", "3rd year"], ["Karthik P.", "karthik.p", "INVITED", "4th year"], ["Sana M.", "sana.m", "ACTIVE", "1st year"], ["Rohit V.", "rohit.v", "ACTIVE", "2nd year"], ["Priya N.", "priya.n", "DEACTIVATED", "3rd year"]];
-  const old = await db.osfEpisodes.findMany({ where: { title: { in: ["Git workflows", "Testing basics", "Reading real code", "Pull request reviews"] } }, select: { id: true } });
-  const oldIds = old.map((e) => e.id);
-  await db.osfAttendanceParticipants.deleteMany({ where: { episode_id: { in: oldIds } } });
-  await db.osfEpisodeRegistrations.deleteMany({ where: { episode_id: { in: oldIds } } });
-  await db.osfAttendanceSyncs.deleteMany({ where: { episode_id: { in: oldIds } } });
-  await db.osfEpisodes.deleteMany({ where: { id: { in: oldIds } } });
+  await freeEpisodes(db, { titles: ["Git workflows", "Testing basics", "Reading real code", "Pull request reviews"], numbers: [9918, 9919, 9920, 9921] });
   const eps: number[] = [];
   for (const [i, d] of ["2026-11-13", "2026-11-20", "2026-11-27"].entries()) {
     const e = await db.osfEpisodes.create({ data: { episode_number: 9918 + i, title: ["Git workflows", "Testing basics", "Reading real code"][i]!, event_date: new Date(`${d}T00:00:00Z`), event_time: "7:00 PM - 8:00 PM" } });

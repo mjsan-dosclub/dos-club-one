@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
+import { freeEpisodes } from "./episode-clean";
 import { scriptClient } from "../prisma/client-for-scripts";
 
 // Run with tsx by the My progress design spec (canvas board 1): one fake student of a college chapter with 20 held Fridays,
@@ -17,6 +18,9 @@ async function main() {
   await db.osfEpisodeRegistrations.deleteMany({ where: eps });
   await db.osfEpisodes.deleteMany({ where: { title: { startsWith: "Fx Progress " } } });
   await db.osfStudents.deleteMany({ where: { email } });
+  // The specs share one database: episodes other specs left in this student's term would count as held, so free them first (the others set up their own).
+  const others = await db.osfEpisodes.findMany({ where: { NOT: { title: { startsWith: "Fx Progress " } }, event_date: { gte: new Date(`${day(-160)}T00:00:00Z`) } }, select: { episode_number: true } });
+  await freeEpisodes(db, { numbers: others.flatMap((e) => (e.episode_number === null ? [] : [e.episode_number])) });
   const degree = await db.degree.findFirstOrThrow();
   const department = await db.department.findFirstOrThrow();
   const ch = await db.chapter.create({ data: { kind: "COLLEGE", name: "Fx Progress College", seats: 10, startsOn: new Date(day(-150)), endsOn: new Date(day(214)) } });

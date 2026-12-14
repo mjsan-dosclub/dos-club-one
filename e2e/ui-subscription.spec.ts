@@ -80,7 +80,7 @@ test("DSC-36 the choice: Confirm waits for exactly the seat count; save; confirm
   await expect(confirm).toBeEnabled();
   await confirm.click();
   await expect(page.locator(".cs-state .one-eyebrow")).toHaveText("Renewed");
-  await expect(page.locator(".cs-state")).toContainText("3 students keep access.");
+  await expect(page.locator(".cs-state")).toContainText("6 students keep access."); // all six still have access until the new term starts; only then do the 3 not kept drop out (DC-203)
   await page.screenshot({ path: "docs/shots/96b-built.png", fullPage: true });
 });
 

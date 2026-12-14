@@ -72,7 +72,7 @@ test("ADM-STU-03 full profile matches board 103 B and is logged", async ({ page,
   expect.soft(await style(page, ".stp-meta-k", ["font-size", "color"])).toEqual({ "font-size": "13px", color: MUTED });
   expect.soft(await style(page, ".stp-head .one-badge", ["font-size", "padding-top", "padding-left", "border-radius", "color", "background-color"])).toEqual({ "font-size": "11px", "padding-top": "4px", "padding-left": "10px", "border-radius": "999px", color: GREEN, "background-color": "rgb(230, 243, 231)" });
   await expect(page.getByRole("link", { name: "Back to Students" })).toBeVisible();
-  await expect(page.locator(".stp-actions .one-btn")).toHaveText(["Edit details", "Change status", "Deactivate sign-in", "Move to Recycle bin"]);
+  await expect(page.locator(".stp-actions .one-btn")).toHaveText(["Edit details", "Change status", "Reset registration", "Deactivate sign-in", "Move to Recycle bin"]);
   expect.soft(await style(page, ".stp-actions", ["margin-top", "column-gap", "flex-wrap"])).toEqual({ "margin-top": "14px", "column-gap": "10px", "flex-wrap": "wrap" });
   expect.soft(await style(page, ".stp-actions .one-btn", ["height", "background-color", "color", ...Object.keys(BTN)], 0)).toEqual({ height: "41px", "background-color": GREEN, color: WHITE, ...BTN });
   expect.soft(await style(page, ".stp-actions .one-btn", ["background-color", "color", "border-top-color"], 1)).toEqual({ "background-color": WHITE, color: INK, "border-top-color": BORDER });
@@ -169,12 +169,18 @@ test("ADM-STU-04 actions: edit, status, deactivate and undo, recycle bin", async
   await expect(page.locator(".sl-state-t")).toHaveText("We could not find this student");
 });
 
-test("ADM-STU-03 admin and viewer cannot open the Super Admin profile", async ({ browser }) => {
+test("ADM-STU-03 an admin sees only the name and the Hackathon check (DC-261); a viewer cannot open the profile", async ({ browser }) => {
   for (const role of ["ADMIN", "VIEWER"] as const) {
     const ctx = await browser.newContext({ storageState: `e2e/.auth/${role}.json` });
     const p = await ctx.newPage();
     await p.goto("/students/DOS-2026-00001");
-    await expect(p.locator(".stp-name")).toHaveCount(0);
+    if (role === "ADMIN") {
+      await expect(p.locator(".stp-name")).toHaveCount(1);
+      await expect(p.locator(".stp-actions")).toHaveCount(0); // none of the Super Admin actions
+      await expect(p.locator(".stp-card", { has: p.getByText("Activity", { exact: true }) })).toHaveCount(0); // none of the profile data
+    } else {
+      await expect(p.locator(".stp-name")).toHaveCount(0);
+    }
     await ctx.close();
   }
 });

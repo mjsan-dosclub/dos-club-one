@@ -30,10 +30,10 @@ test("DSC-34 Billing matches board 99 at 1280px; the receipt downloads for a pai
   await expect(page.locator(".bl-title")).toHaveText("DOS Club individual, 52 weeks");
   expect.soft(await style(page, ".bl-title", ["font-size", "font-weight"])).toEqual({ "font-size": "20px", "font-weight": "600" });
   await expect(page.locator(".bl-head .one-badge")).toHaveText("Active");
-  await expect(page.locator(".bl-row > span:first-child")).toHaveText(["Term", "Renewal due", "Renewal price", "Payment gateway charge", "Student ID card"]);
-  await expect(page.locator(".bl-row").nth(2)).toHaveText("Renewal priceRs 1000, without GST");
+  await expect(page.locator(".bl-row > span:first-child")).toHaveText(["Term", "Renewal due", /^Renewal price on \d{1,2} \w{3,4} 20\d\d$/, "Payment gateway charge", "Student ID card"]);
+  await expect(page.locator(".bl-row").nth(2)).toHaveText(/^Renewal price on \d{1,2} \w{3,4} 20\d\dRs 1000, without GST$/);
   await expect(page.locator(".bl-row").nth(3)).toHaveText("Payment gateway charge3% of the price, added on the payment page");
-  await expect(page.locator(".bl-row").nth(4)).toHaveText(/^Student ID cardApproved on \d{1,2} \w{3} 20\d\d$/);
+  await expect(page.locator(".bl-row").nth(4)).toHaveText(/^Student ID cardApproved on \d{1,2} \w{3,4} 20\d\d$/);
   expect.soft(await style(page, ".bl-row", ["padding-top", "font-size", "border-top-color", "column-gap"])).toEqual({ "padding-top": "10px", "font-size": "13.5px", "border-top-color": BORDER, "column-gap": "12px" });
   expect.soft(await style(page, ".bl-row > span:last-child", ["font-weight"])).toEqual({ "font-weight": "500" });
   expect.soft(await style(page, ".bl-btns .one-btn", ["height", ...Object.keys(BTN), "background-color", "color"])).toEqual({ height: "41px", ...BTN, "background-color": GREEN, color: WHITE });
