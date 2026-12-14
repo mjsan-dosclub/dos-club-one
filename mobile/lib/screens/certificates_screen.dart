@@ -8,6 +8,7 @@ import '../core/links.dart';
 import '../core/theme.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
+import 'confirm_name_screen.dart';
 import 'loading_screen.dart';
 
 /// Board M11 (Certificates). Shown inside the signed-in shell with More selected, as on the board.
@@ -48,9 +49,11 @@ class _Body extends ConsumerWidget {
       Text('Every session you attended for 40 minutes or more.', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted)),
       const SizedBox(height: pageGap),
       if (!d.nameConfirmed) ...[
-        InfoBanner(title: 'Confirm the name on your certificates', body: 'Check how your name will be printed. This is done on the website.'),
+        InfoBanner(title: 'Confirm the name on your certificates', body: 'Check how your name will be printed.'),
         const SizedBox(height: 8),
-        OneButton('Confirm name on the website', onPressed: () => ref.read(linkOpenerProvider)(Uri.parse(d.confirmNameUrl))),
+        OneButton('Confirm name', onPressed: () {
+          Navigator.of(context).push(MaterialPageRoute<void>(builder: (ctx) => ConfirmNameScreen(suggested: d.suggestedName, onBack: () => Navigator.of(ctx).pop())));
+        }),
         const SizedBox(height: pageGap),
       ],
       if (d.certificates.isEmpty && d.pending.isEmpty)
@@ -123,10 +126,7 @@ class _CertCardState extends ConsumerState<_CertCard> {
                   SelectableText(r.value, style: const TextStyle(fontSize: 14)),
                 ]),
               ),
-            InkWell(
-              onTap: () => ref.read(linkOpenerProvider)(Uri.parse(widget.helpUrl)),
-              child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Align(alignment: Alignment.centerLeft, child: Text('How to add it on LinkedIn', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.blue)))),
-            ),
+            Padding(padding: const EdgeInsets.only(top: 4, bottom: 4), child: Text('Open your LinkedIn profile, choose Add profile section, then Licenses & certifications, and paste these values.', style: TextStyle(fontSize: 13, height: 1.5, color: c.muted))),
           ],
         ],
       ]),
