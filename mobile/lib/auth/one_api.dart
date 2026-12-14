@@ -57,6 +57,7 @@ abstract class OneApi {
 
   /// Board M11. Same failures as [home].
   Future<CertificatesData> certificates(String token);
+  Future<ItemSaveResult> confirmCertificateName(String token, String name);
 
   /// Board M30 and Save changes (DC-293). Same failures as [home]; saving answers [ProfileSaveResult].
   Future<ProfileData> profile(String token);
@@ -301,6 +302,16 @@ class HttpOneApi implements OneApi {
       return r.statusCode == 200;
     } on Exception {
       return false;
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> confirmCertificateName(String token, String name) async {
+    try {
+      final r = await _http.put(_u('/api/mobile/certificates/name'), headers: {'authorization': 'Bearer $token', 'content-type': 'application/json'}, body: jsonEncode({'name': name}));
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
     }
   }
 
