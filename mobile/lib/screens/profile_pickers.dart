@@ -16,6 +16,16 @@ String fmtMonth(String? m) {
 /// "Jun 2026 – Sep 2026", or "Jun 2026 – Present" while ongoing (the web's wording).
 String monthRange(String? start, String? end) => '${fmtMonth(start)}${start != null ? ' – ' : ''}${end != null ? fmtMonth(end) : (start != null ? 'Present' : '')}';
 
+/// "Jun 2026", from "2026-06-15"; empty when not set (the web's certification dates).
+String fmtDay(String? d) => d != null && d.length >= 7 ? fmtMonth(d.substring(0, 7)) : '';
+
+/// "YYYY-MM-DD" when day, month and year are all chosen, '' when none is, and null when only some are (the screen then asks for all three).
+String? dayValue(String day, String month, String year) {
+  if (day.isEmpty && month.isEmpty && year.isEmpty) return '';
+  if (day.isEmpty || month.isEmpty || year.isEmpty) return null;
+  return '$year-$month-$day';
+}
+
 /// "YYYY-MM" when both are chosen; a half-chosen month is sent as it is so the server answers "Use month and year".
 String monthValue(String month, String year) => month.isEmpty && year.isEmpty ? '' : '$year-$month';
 
@@ -39,6 +49,31 @@ class MonthPick extends StatelessWidget {
         Expanded(child: OneSelect<String>(value: month, options: ['', for (var i = 1; i <= 12; i++) i.toString().padLeft(2, '0')], labelOf: (v) => v.isEmpty ? 'Month' : monthNames[int.parse(v) - 1], onChanged: (v) => onChanged(v, year))),
         const SizedBox(width: 10),
         Expanded(child: OneSelect<String>(value: year, options: ['', ...years], labelOf: (v) => v.isEmpty ? 'Year' : v, onChanged: (v) => onChanged(month, v))),
+      ]),
+    );
+  }
+}
+
+/// A day, month and year chosen from three lists (DC-317). Each is '' when not set; [month] and [day] are two digits.
+class DatePick extends StatelessWidget {
+  const DatePick({super.key, required this.label, required this.day, required this.month, required this.year, required this.onChanged, this.error});
+  final String label;
+  final String day, month, year;
+  final String? error;
+  final void Function(String day, String month, String year) onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final years = [for (var v = 2040; v >= 1990; v--) '$v'];
+    return OneField(
+      label: label,
+      error: error,
+      child: Row(children: [
+        Expanded(child: OneSelect<String>(value: day, options: ['', for (var i = 1; i <= 31; i++) i.toString().padLeft(2, '0')], labelOf: (v) => v.isEmpty ? 'Day' : '${int.parse(v)}', onChanged: (v) => onChanged(v, month, year))),
+        const SizedBox(width: 8),
+        Expanded(child: OneSelect<String>(value: month, options: ['', for (var i = 1; i <= 12; i++) i.toString().padLeft(2, '0')], labelOf: (v) => v.isEmpty ? 'Month' : monthNames[int.parse(v) - 1], onChanged: (v) => onChanged(day, v, year))),
+        const SizedBox(width: 8),
+        Expanded(child: OneSelect<String>(value: year, options: ['', ...years], labelOf: (v) => v.isEmpty ? 'Year' : v, onChanged: (v) => onChanged(day, month, v))),
       ]),
     );
   }

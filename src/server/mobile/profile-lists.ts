@@ -7,7 +7,7 @@ import { EDUCATION_LABEL, EDUCATION_LEVELS, GRADING, GRADING_LABEL, LIST_LIMITS,
 import { skillCatalog } from "@/server/profile";
 
 /** The Skills sections the phone can edit so far (DC-312). Each new section is added here when the owner asks for it. */
-export const MOBILE_LIST_KINDS = ["tools", "education", "internships"] as const satisfies readonly ListKind[];
+export const MOBILE_LIST_KINDS = ["tools", "education", "internships", "certifications"] as const satisfies readonly ListKind[];
 export type MobileListKind = (typeof MOBILE_LIST_KINDS)[number];
 
 export function mobileListKind(raw: string): MobileListKind {
@@ -30,6 +30,16 @@ export async function mobileList(kind: MobileListKind, memberId: string) {
       levels: EDUCATION_LEVELS.map((value) => ({ value, label: EDUCATION_LABEL[value] })),
       gradings: GRADING.map((value) => ({ value, label: GRADING_LABEL[value] })),
       items: rows.map((e) => ({ id: e.id, level: e.level, board: e.board, institution: e.institution, course: e.course, specialization: e.specialization, medium: e.medium, startYear: e.startYear, endYear: e.endYear, ongoing: e.ongoing, gradingSystem: e.gradingSystem, score: e.score })),
+    };
+  }
+  if (kind === "certifications") {
+    const [rows, catalog] = await Promise.all([db.studentCertification.findMany({ where: { studentId }, orderBy: [{ issueDate: "desc" }, { createdAt: "desc" }] }), skillCatalog()]);
+    const day = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : null);
+    return {
+      kind,
+      max,
+      items: rows.map((c) => ({ id: c.id, name: c.name, issuer: c.issuer, issueDate: day(c.issueDate), expiryDate: day(c.expiryDate), noExpiry: c.noExpiry, credentialId: c.credentialId, url: c.url, skillCodes: c.skillCodes })),
+      catalog: catalog.map((s) => ({ code: s.code, name: s.name, category: s.subcategory.category.name })),
     };
   }
   if (kind === "internships") {

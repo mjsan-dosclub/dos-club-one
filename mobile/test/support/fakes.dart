@@ -25,6 +25,7 @@ import 'package:one/events/events_models.dart';
 import 'package:one/home/home_models.dart';
 import 'package:one/profile/profile_models.dart';
 import 'package:one/registration/registration_models.dart';
+import 'package:one/skills/certifications_models.dart';
 import 'package:one/skills/education_models.dart';
 import 'package:one/skills/internships_models.dart';
 import 'package:one/skills/projects_models.dart';
@@ -440,6 +441,31 @@ class FakeApi implements OneApi {
   Future<ProfileData> profile(String token) async {
     if (profileError != null) throw profileError!;
     return profileData;
+  }
+
+  /// Certifications (DC-317): the list, what was saved or deleted, and the answer to a change.
+  CertificationsData certificationsData = const CertificationsData(
+    max: 20,
+    catalog: [CatalogSkill(code: 'PY', name: 'Python', category: 'Programming'), CatalogSkill(code: 'SQL', name: 'SQL', category: 'Data'), CatalogSkill(code: 'FIG', name: 'Figma', category: 'Design')],
+    items: [
+      CertificationEntry(id: 'c1', name: 'Cloud Practitioner', issuer: 'AWS', issueDate: '2026-03-15', expiryDate: '2029-03-15', noExpiry: false, credentialId: 'ABC-123', url: 'https://example.test/verify/abc', skillCodes: ['PY']),
+      CertificationEntry(id: 'c2', name: 'Python for Everybody', issuer: 'NPTEL', issueDate: '2025-11-01', expiryDate: null, noExpiry: true, credentialId: null, url: null, skillCodes: []),
+    ],
+  );
+  List<(String?, CertificationInput)> certificationsSaved = [];
+  List<String> certificationsDeleted = [];
+  @override
+  Future<CertificationsData> certifications(String token) async => certificationsData;
+  @override
+  Future<ItemSaveResult> saveCertification(String token, {String? id, required CertificationInput input}) async {
+    certificationsSaved.add((id, input));
+    return toolResult;
+  }
+
+  @override
+  Future<ItemSaveResult> deleteCertification(String token, String id) async {
+    certificationsDeleted.add(id);
+    return toolResult;
   }
 
   /// Internships (DC-316): the list, what was saved or deleted, and the answer to a change.
