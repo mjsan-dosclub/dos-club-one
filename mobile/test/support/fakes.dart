@@ -25,6 +25,7 @@ import 'package:one/events/events_models.dart';
 import 'package:one/home/home_models.dart';
 import 'package:one/profile/profile_models.dart';
 import 'package:one/registration/registration_models.dart';
+import 'package:one/skills/education_models.dart';
 import 'package:one/skills/projects_models.dart';
 import 'package:one/skills/skill_levels_models.dart';
 import 'package:one/skills/tools_models.dart';
@@ -272,6 +273,7 @@ class FakeApi implements OneApi {
     completeness: 70,
     sections: [
       ProfileRow(id: 'personal', title: 'Personal details', sub: 'Name, contact, location', percent: 100, count: null, verb: 'Edit'),
+      ProfileRow(id: 'education', title: 'Education', sub: 'Degree, college, year', percent: 100, count: null, verb: 'Edit'),
       ProfileRow(id: 'skills', title: 'Skills', sub: 'Skills and levels from the ontology', percent: 100, count: 9, verb: 'Edit'),
       ProfileRow(id: 'projects', title: 'Projects', sub: 'What you built', percent: 100, count: 2, verb: 'Add project'),
       ProfileRow(id: 'certifications', title: 'Certifications', sub: 'Courses and credentials', percent: 0, count: 0, verb: 'Add'),
@@ -436,6 +438,32 @@ class FakeApi implements OneApi {
   Future<ProfileData> profile(String token) async {
     if (profileError != null) throw profileError!;
     return profileData;
+  }
+
+  /// Education (DC-315): the list, what was saved or deleted, and the answer to a change.
+  EducationData educationData = const EducationData(
+    max: 8,
+    levels: [NamedValue(value: 'CLASS_10', label: 'Class 10'), NamedValue(value: 'CLASS_12', label: 'Class 12'), NamedValue(value: 'DIPLOMA', label: 'Diploma'), NamedValue(value: 'UG', label: 'Graduation (UG)'), NamedValue(value: 'PG', label: 'Post-graduation (PG)'), NamedValue(value: 'DOCTORATE', label: 'Doctorate'), NamedValue(value: 'OTHER', label: 'Other')],
+    gradings: [NamedValue(value: 'PERCENTAGE', label: 'Percentage'), NamedValue(value: 'CGPA_10', label: 'CGPA (out of 10)'), NamedValue(value: 'CGPA_4', label: 'CGPA (out of 4)'), NamedValue(value: 'PASS', label: 'Pass / Fail')],
+    items: [
+      EducationItem(id: 'e1', level: 'UG', institution: 'Sample College of Engineering', board: 'Anna University', course: 'B.E.', specialization: 'Computer Science', medium: null, startYear: 2025, endYear: 2029, ongoing: true, gradingSystem: 'CGPA_10', score: 8.4),
+      EducationItem(id: 'e2', level: 'CLASS_12', institution: 'Sample Higher Secondary School', board: 'State Board', course: null, specialization: null, medium: 'English', startYear: 2023, endYear: 2025, ongoing: false, gradingSystem: 'PERCENTAGE', score: 91.5),
+    ],
+  );
+  List<(String?, EducationInput)> educationSaved = [];
+  List<String> educationDeleted = [];
+  @override
+  Future<EducationData> education(String token) async => educationData;
+  @override
+  Future<ItemSaveResult> saveEducation(String token, {String? id, required EducationInput input}) async {
+    educationSaved.add((id, input));
+    return toolResult;
+  }
+
+  @override
+  Future<ItemSaveResult> deleteEducation(String token, String id) async {
+    educationDeleted.add(id);
+    return toolResult;
   }
 
   /// Projects (DC-314): the list, what was saved or deleted, and the answer to a change.
