@@ -49,10 +49,32 @@ async function seedOne() {
   await db.$disconnect();
 }
 
+/**
+ * `npm run db:seed:dev hackathons`: fake people, hackathons, requests and reports to try Connect (accept, decline, block, report) locally.
+ * Adds or resets only its own rows. Prints a sign-in for the demo student (Ravi Kumar): a website cookie, or with `hackathons phone` a phone token.
+ * A student has one session at a time, so the two are never printed together. Needs `--conditions=react-server` like `one`.
+ */
+async function seedHackathons() {
+  const { seedHackathonDemo } = await import("../tests/fixtures/hackathon-demo");
+  const { createMemberSession } = await import("../src/server/identity/session");
+  const { MOBILE_SESSION_MS } = await import("../src/server/mobile/token");
+  const db = scriptClient();
+  const s = await seedHackathonDemo(db);
+  console.log("Demo student: Ravi Kumar (ravi@example.test). 15 sample members, 3 hackathons, 8 requests, 3 reports.");
+  if (process.argv[3] === "phone") {
+    console.log(`Phone token (Authorization: Bearer ...): ${await createMemberSession(s.viewerId, { ttlMs: MOBILE_SESSION_MS })}`);
+  } else {
+    console.log("Website (paste in the browser console, then open /zing/connect):");
+    console.log(`  document.cookie = "dos_member_session=${await createMemberSession(s.viewerId)}; path=/"`);
+  }
+  await db.$disconnect();
+}
+
 async function main() {
   const url = process.env.DATABASE_URL ?? "";
   if (!/@(localhost|127\.0\.0\.1)[:/]/.test(url)) throw new Error("seed.dev refuses to run against a non-local DATABASE_URL");
   if (process.argv[2] === "one") return seedOne();
+  if (process.argv[2] === "hackathons") return seedHackathons();
   const count = Number(process.argv[2] ?? 300);
   const db = scriptClient();
   await seedBase(db);
