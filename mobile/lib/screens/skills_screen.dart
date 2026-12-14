@@ -10,6 +10,7 @@ import '../skills/skills_controller.dart';
 import '../skills/skills_models.dart';
 import 'loading_screen.dart';
 import 'registration_screen.dart';
+import 'week_report_screen.dart';
 import 'about_screen.dart';
 import 'accomplishments_screen.dart';
 import 'personal_screen.dart';
@@ -150,6 +151,13 @@ Widget _h(String t, {String? sub, required OneColors c}) => Padding(
 BoxDecoration _list(OneColors c) => BoxDecoration(color: c.card, border: Border.all(color: c.border), borderRadius: BorderRadius.circular(16), boxShadow: const [BoxShadow(color: Color(0x0D10222B), blurRadius: 24, offset: Offset(0, 8))]);
 
 PillTone _levelTone(String? level) => level == null ? PillTone.amber : (level == 'Beginner' ? PillTone.neutral : PillTone.blue);
+
+/// The weekly report is sent from the app (DC-327); the list is read again when the student comes back.
+void _openWeekReport(BuildContext context, WidgetRef ref, InternshipItem p, WeekReport w) {
+  Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (ctx) => WeekReportScreen(program: p, week: w, onBack: () => Navigator.of(ctx).pop())))
+      .then((_) => ref.read(skillsProvider.notifier).refresh());
+}
 
 void _openWeb(WidgetRef ref, SkillsData d, String path) => ref.read(linkOpenerProvider)(Uri.parse('${d.webUrl}$path'));
 
@@ -525,7 +533,7 @@ class _Internships extends ConsumerWidget {
         ),
         if (p.startDate != null && _target(p) != null) ...[
           _gap(),
-          OneButton('Submit week ${_target(p)!.weekNo} report', kind: OneButtonKind.primary, onPressed: () => _openWeb(ref, d, '/internships')),
+          OneButton('Submit week ${_target(p)!.weekNo} report', kind: OneButtonKind.primary, onPressed: p.id.isEmpty ? () => _openWeb(ref, d, '/internships') : () => _openWeekReport(context, ref, p, _target(p)!)),
         ],
         _gap(),
       ],

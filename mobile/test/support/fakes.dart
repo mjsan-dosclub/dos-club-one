@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -26,6 +27,7 @@ import 'package:one/home/home_models.dart';
 import 'package:one/profile/profile_models.dart';
 import 'package:one/registration/registration_models.dart';
 import 'package:one/skills/about_models.dart';
+import 'package:one/skills/week_report_models.dart';
 import 'package:one/skills/accomplishments_models.dart';
 import 'package:one/skills/certifications_models.dart';
 import 'package:one/skills/education_models.dart';
@@ -292,7 +294,7 @@ class FakeApi implements OneApi {
     roadmap: [RoadStep(text: 'Learn spreadsheets', done: true), RoadStep(text: 'Learn SQL basics', done: false)],
     sessions: [PlanSession(id: 24, episode: 24, title: 'Data in the open'), PlanSession(id: 26, episode: 26, title: 'SQL for everyone')],
     internships: [
-      InternshipItem(title: 'Data Analyst Intern', company: 'Sample Company', mentor: 'Sample Mentor', week: 6, weeks: 12, startDate: '2026-11-06', reports: [
+      InternshipItem(id: 'a1b2c3d4-0000-4000-8000-000000000001', title: 'Data Analyst Intern', company: 'Sample Company', mentor: 'Sample Mentor', week: 6, weeks: 12, startDate: '2026-11-06', reports: [
         WeekReport(weekNo: 6, state: 'upcoming', due: '2026-12-11', feedback: null),
         WeekReport(weekNo: 5, state: 'submitted', due: '2026-12-04', feedback: null),
         WeekReport(weekNo: 4, state: 'accepted', due: '2026-11-27', feedback: 'Good work'),
@@ -446,6 +448,15 @@ class FakeApi implements OneApi {
   Future<ProfileData> profile(String token) async {
     if (profileError != null) throw profileError!;
     return profileData;
+  }
+
+  /// Weekly report (DC-327): what was sent, and the answer.
+  List<({String assignmentId, int weekNo, String note, String fileName, int size})> reportsSent = [];
+  ReportSent reportAnswer = const ReportSent(ItemSaveResult(ok: true));
+  @override
+  Future<ReportSent> sendReport(String token, {required String assignmentId, required int weekNo, required String note, required String fileName, required Uint8List bytes}) async {
+    reportsSent.add((assignmentId: assignmentId, weekNo: weekNo, note: note, fileName: fileName, size: bytes.length));
+    return reportAnswer;
   }
 
   /// Headline and summary (DC-320): what is on record, what was saved, and the answer to a change.
