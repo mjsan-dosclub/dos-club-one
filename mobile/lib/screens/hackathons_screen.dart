@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/failure_banner.dart';
 import '../core/format.dart';
 import '../core/icons.dart';
 import '../core/links.dart';
@@ -10,6 +11,7 @@ import '../core/widgets.dart';
 import '../hackathons/hackathons_controller.dart';
 import '../hackathons/hackathons_models.dart';
 import '../hackathons/zing_controller.dart';
+import '../skills/tools_models.dart' show ItemFailure;
 import 'loading_screen.dart';
 import 'zing_panes.dart';
 
@@ -27,6 +29,27 @@ class HackathonsTab extends ConsumerStatefulWidget {
 class _HackathonsTabState extends ConsumerState<HackathonsTab> {
   int _pane = 0;
   bool _requests = false;
+  final Map<String, bool> _saving = {}; // the bookmark shows the new state while it is being saved
+  String? _saveMessage;
+  ItemFailure _saveFailure = ItemFailure.none;
+
+  /// Save or unsave a pick from its bookmark (DC-330). A failure puts the bookmark back and says why.
+  Future<void> _toggleSave(String id, bool on) async {
+    setState(() {
+      _saving[id] = on;
+      _saveMessage = null;
+      _saveFailure = ItemFailure.none;
+    });
+    final r = await ref.read(hackathonsProvider.notifier).setSaved(id, on);
+    if (!mounted) return;
+    setState(() {
+      _saving.remove(id);
+      if (!r.ok) {
+        _saveMessage = r.message;
+        _saveFailure = r.failure == ItemFailure.none ? ItemFailure.unreachable : r.failure;
+      }
+    });
+  }
 
   static const _subs = ['We find the hackathons and the people.', 'We find the hackathons and the people.', 'We tell you about new ones that fit, never too often.', 'We find the hackathons and the people.'];
 
@@ -83,7 +106,6 @@ class _HackathonsTabState extends ConsumerState<HackathonsTab> {
     if (d == null) {
       body = data.hasError ? _StateCard(label: 'Could not load', title: 'We could not load your picks', danger: true, body: 'Nothing was lost. Your interests are safe.', button: 'Try again', primary: true, onTap: ref.read(hackathonsProvider.notifier).refresh) : const _Skeleton();
     } else {
-      void web(String path) => ref.read(linkOpenerProvider)(Uri.parse('${d.webUrl}$path'));
       body = RefreshIndicator(
         onRefresh: ref.read(hackathonsProvider.notifier).refresh,
         child: SingleChildScrollView(
@@ -124,11 +146,13 @@ class _HackathonsTabState extends ConsumerState<HackathonsTab> {
             ] else if (d.picks.isEmpty) ...[
               _StateCard(label: 'No match right now', title: 'Nothing fits this week', body: 'We will push you the moment a new hackathon matches. Add more interests to see more.', button: 'Edit interests', primary: false, onTap: () => setState(() => _pane = 3)),
               const SizedBox(height: pageGap),
-            ] else
+            ] else ...[
+              if (failureBanner(_saveFailure, message: _saveMessage, what: 'Not saved', done: 'changed') != null) ...[failureBanner(_saveFailure, message: _saveMessage, what: 'Not saved', done: 'changed')!, const SizedBox(height: pageGap)],
               for (final p in d.picks) ...[
-                _Tile(p, onOpen: () => widget.onOpen(p.id), onSave: () => web('/plan/${p.id}')),
+                _Tile(p, saved: _saving[p.id] ?? p.saved, onOpen: () => widget.onOpen(p.id), onSave: _saving.containsKey(p.id) ? () {} : () => _toggleSave(p.id, !(_saving[p.id] ?? p.saved))),
                 const SizedBox(height: pageGap),
               ],
+            ],
             OneCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const MonoLabel('Your first hackathon, in three small steps'),
@@ -182,7 +206,8 @@ class _Step extends StatelessWidget {
 PillTone _regTone(String s) => s == 'OPEN' ? PillTone.green : PillTone.blue;
 
 class _Tile extends StatelessWidget {
-  const _Tile(this.p, {required this.onOpen, required this.onSave});
+  const _Tile(this.p, {required this.saved, required this.onOpen, required this.onSave});
+  final bool saved;
   final HackCard p;
   final VoidCallback onOpen, onSave;
   @override
@@ -199,8 +224,8 @@ class _Tile extends StatelessWidget {
           ),
           Semantics(
             button: true,
-            label: p.saved ? 'Saved' : 'Save',
-            child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onSave, child: OneIcon(OneIconShape.bookmark, size: 22, color: p.saved ? c.green : c.muted)),
+            label: saved ? 'Saved' : 'Save',
+            child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onSave, child: OneIcon(OneIconShape.bookmark, size: 22, color: saved ? c.green : c.muted)),
           ),
         ]),
         Padding(
@@ -405,7 +430,7 @@ class _DetailBody extends ConsumerWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('Build your team for this event', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
           Padding(padding: const EdgeInsets.only(top: 2, bottom: 10), child: Text('Up to three suggested teammates, matched on skills and interests. Names stay hidden until they accept.', style: TextStyle(fontSize: 13, color: c.muted))),
-          OneButton('Find teammates', kind: OneButtonKind.primary, onPressed: () => open('${d.webUrl}/team?h=${k.id}')),
+          OneButton('Find teammates', kind: OneButtonKind.primary, onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (ctx) => _TeamForEvent(hackathonId: k.id, onBack: () => Navigator.of(ctx).pop())))),
         ]),
       ),
       gap,
@@ -454,6 +479,37 @@ class _SavedForEvent extends StatelessWidget {
         child: Column(children: [
           OneTopBar(title: 'Saved and alerts', onBack: onBack),
           Expanded(child: SingleChildScrollView(padding: const EdgeInsets.all(pagePadding), child: SavedPane(onPicks: onBack))),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Find teammates for one hackathon, opened from its page (DC-328): the Find your team pane for that event, inside the app.
+class _TeamForEvent extends StatelessWidget {
+  const _TeamForEvent({required this.hackathonId, required this.onBack});
+  final String hackathonId;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = OneColors.of(context);
+    return Scaffold(
+      backgroundColor: c.bg,
+      body: SafeArea(
+        child: Column(children: [
+          OneTopBar(title: 'Find teammates', onBack: onBack),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(pagePadding),
+              child: TeamPane(
+                initialHackathon: hackathonId,
+                onProfile: onBack,
+                onPicks: onBack,
+                onRequests: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (ctx) => ConnectScreen(onBack: () => Navigator.of(ctx).pop(), onPane: (_) => Navigator.of(ctx).pop()))),
+              ),
+            ),
+          ),
         ]),
       ),
     );

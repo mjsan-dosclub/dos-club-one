@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { todayInIndia } from "@/lib/chapter";
 import { LIMITS, TRAVEL } from "@/lib/validation/zing";
 import { HttpError } from "@/server/http";
-import { myConnections, teamMatches } from "@/server/team";
+import { myConnections, sendRequest, teamMatches } from "@/server/team";
 import { activeInterests, ahaPicks, getZing, GROUPS, savedHackathons, setAlert, type HackCard } from "@/server/zing";
 
 // Boards M19 (Zing profile), M21 (Find your team), M22 (Requests) and M23 (Saved and alerts) for the phone. Read only (DC-304): sending, accepting, blocking, saving and editing stay on the website, which holds the one set of rules.
@@ -30,7 +30,7 @@ export async function mobileTeam(memberId: string, h?: string | null) {
     others: options.filter((o) => o.id !== chosen.id).map((o) => ({ id: o.id, title: o.title })),
     off: m.off,
     total: m.total,
-    picks: m.picks.map((p) => ({ label: p.label, matched: p.matched, needed: p.needed, canTake: p.canTake, evidence: p.evidence })),
+    picks: m.picks.map((p) => ({ token: p.token, label: p.label, matched: p.matched, needed: p.needed, canTake: p.canTake, evidence: p.evidence })),
   };
 }
 
@@ -93,4 +93,11 @@ export async function mobileSetAlert(memberId: string, body: unknown) {
   const b = (body && typeof body === "object" ? body : {}) as { key?: unknown; on?: unknown };
   if (typeof b.key !== "string" || typeof b.on !== "boolean") throw new HttpError(422, "Unknown alert.");
   await setAlert(memberId, b.key, b.on);
+}
+
+/** Ask one suggested member to join your team (DC-328): the web's own `sendRequest`, with its limits and checks. The token is the masked one from the picks. */
+export async function mobileSendTeamRequest(memberId: string, body: unknown) {
+  const b = (body && typeof body === "object" ? body : {}) as { hackathonId?: unknown; token?: unknown };
+  if (typeof b.hackathonId !== "string" || typeof b.token !== "string" || !b.token) throw new HttpError(400, "Choose a teammate from your matches");
+  await sendRequest(memberId, b.hackathonId, b.token);
 }

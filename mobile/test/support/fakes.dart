@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -26,6 +27,8 @@ import 'package:one/home/home_models.dart';
 import 'package:one/profile/profile_models.dart';
 import 'package:one/registration/registration_models.dart';
 import 'package:one/skills/about_models.dart';
+import 'package:one/skills/week_report_models.dart';
+import 'package:one/skills/target_role_models.dart';
 import 'package:one/skills/accomplishments_models.dart';
 import 'package:one/skills/certifications_models.dart';
 import 'package:one/skills/education_models.dart';
@@ -107,6 +110,15 @@ class FakeApi implements OneApi {
   Object? certificatesError;
   Uri? linkFor = Uri.parse('https://one.example.test/api/mobile/certificate-file?id=x');
   List<String> linkAsked = [];
+  /// Names confirmed from the phone (DC-334); the answer is toolResult. On success the next load shows the name confirmed.
+  List<String> namesConfirmed = [];
+  @override
+  Future<ItemSaveResult> confirmCertificateName(String token, String name) async {
+    namesConfirmed.add(name);
+    if (toolResult.ok) certData = CertificatesData(nameConfirmed: true, confirmNameUrl: certData.confirmNameUrl, linkedinHelpUrl: certData.linkedinHelpUrl, certificates: certData.certificates, pending: certData.pending);
+    return toolResult;
+  }
+
   @override
   Future<CertificatesData> certificates(String token) async {
     if (certificatesError != null) throw certificatesError!;
@@ -178,8 +190,8 @@ class FakeApi implements OneApi {
     off: false,
     total: 7,
     picks: [
-      TeamPick(label: 'Member A1', matched: 3, needed: 4, canTake: ['Backend', 'Python'], skills: ['Python', 'SQL'], hackathonCount: 2, hackathonLast: 'Sep 2026', clubSessions: 0, sharedInterests: ['Education']),
-      TeamPick(label: 'Member B7', matched: 2, needed: 4, canTake: ['UI/UX'], skills: ['Figma'], hackathonCount: 1, hackathonLast: 'Oct 2026', clubSessions: 9, sharedInterests: []),
+      TeamPick(token: 'tok-a1', label: 'Member A1', matched: 3, needed: 4, canTake: ['Backend', 'Python'], skills: ['Python', 'SQL'], hackathonCount: 2, hackathonLast: 'Sep 2026', clubSessions: 0, sharedInterests: ['Education']),
+      TeamPick(token: 'tok-b7', label: 'Member B7', matched: 2, needed: 4, canTake: ['UI/UX'], skills: ['Figma'], hackathonCount: 1, hackathonLast: 'Oct 2026', clubSessions: 9, sharedInterests: []),
     ],
   );
   Object? teamError;
@@ -236,6 +248,25 @@ class FakeApi implements OneApi {
     teamAsked = hackathonId;
     if (teamError != null) throw teamError!;
     return teamData;
+  }
+
+  /// Asking a suggested teammate (DC-328): what was sent, and the answer (toolResult).
+  List<({String hackathonId, String pickToken})> teamRequestsSent = [];
+  @override
+  Future<ItemSaveResult> sendTeamRequest(String token, {required String hackathonId, required String pickToken}) async {
+    teamRequestsSent.add((hackathonId: hackathonId, pickToken: pickToken));
+    return toolResult;
+  }
+
+  /// Saving a hackathon (DC-330): what was sent; a success flips the saved flag in the picks. The answer is toolResult.
+  List<({String hackathonId, bool on})> savesSent = [];
+  @override
+  Future<ItemSaveResult> saveHackathon(String token, {required String hackathonId, required bool on}) async {
+    savesSent.add((hackathonId: hackathonId, on: on));
+    if (toolResult.ok) {
+      hackData = HackathonsData(webUrl: hackData.webUrl, interests: hackData.interests, picks: [for (final p in hackData.picks) p.id == hackathonId ? p.withSaved(on) : p]);
+    }
+    return toolResult;
   }
 
   @override
@@ -297,11 +328,12 @@ class FakeApi implements OneApi {
       ProfileRow(id: 'tools', title: 'Tools', sub: 'Software you use', percent: 100, count: 2, verb: 'Add'),
       ProfileRow(id: 'resume', title: 'Resume', sub: 'Upload or build a resume', percent: 0, count: null, verb: 'Upload'),
     ],
-    gaps: [GapLine(name: 'SQL', needed: 'Intermediate', you: null), GapLine(name: 'Excel', needed: 'Advanced', you: 'Beginner')],
+    gaps: [GapLine(code: 'SQL', name: 'SQL', needed: 'Intermediate', you: null, neededLevel: 3, youLevel: 0), GapLine(code: 'XLS', name: 'Excel', needed: 'Advanced', you: 'Beginner', neededLevel: 4, youLevel: 1)],
+    levels: [CareerLevel(n: 1, name: 'Beginner'), CareerLevel(n: 2, name: 'Basic'), CareerLevel(n: 3, name: 'Intermediate'), CareerLevel(n: 4, name: 'Advanced'), CareerLevel(n: 5, name: 'Expert'), CareerLevel(n: 6, name: 'Master')],
     roadmap: [RoadStep(text: 'Learn spreadsheets', done: true), RoadStep(text: 'Learn SQL basics', done: false)],
     sessions: [PlanSession(id: 24, episode: 24, title: 'Data in the open'), PlanSession(id: 26, episode: 26, title: 'SQL for everyone')],
     internships: [
-      InternshipItem(title: 'Data Analyst Intern', company: 'Sample Company', mentor: 'Sample Mentor', week: 6, weeks: 12, startDate: '2026-11-06', reports: [
+      InternshipItem(id: 'a1b2c3d4-0000-4000-8000-000000000001', title: 'Data Analyst Intern', company: 'Sample Company', mentor: 'Sample Mentor', week: 6, weeks: 12, startDate: '2026-11-06', reports: [
         WeekReport(weekNo: 6, state: 'upcoming', due: '2026-12-11', feedback: null),
         WeekReport(weekNo: 5, state: 'submitted', due: '2026-12-04', feedback: null),
         WeekReport(weekNo: 4, state: 'accepted', due: '2026-11-27', feedback: 'Good work'),
@@ -440,6 +472,16 @@ class FakeApi implements OneApi {
     return passportData;
   }
 
+  Object? passportStatusError;
+  int passportStatusAsked = 0;
+  PassportStatusInfo passportStatusInfo = const PassportStatusInfo(status: 'active', passportId: 'DOSCLUB-PASS-7K4Q-9M2X', issuedAt: '2026-12-04T08:00:00.000Z');
+  @override
+  Future<PassportStatusInfo> passportStatus(String token) async {
+    passportStatusAsked++;
+    if (passportStatusError != null) throw passportStatusError!;
+    return passportStatusInfo;
+  }
+
   @override
   Future<Uri?> passportFileLink(String token) async {
     passportFileAsked++;
@@ -455,6 +497,32 @@ class FakeApi implements OneApi {
   Future<ProfileData> profile(String token) async {
     if (profileError != null) throw profileError!;
     return profileData;
+  }
+
+  /// Weekly report (DC-327): what was sent, and the answer.
+  List<({String assignmentId, int weekNo, String note, String fileName, int size})> reportsSent = [];
+  ReportSent reportAnswer = const ReportSent(ItemSaveResult(ok: true));
+  @override
+  Future<ReportSent> sendReport(String token, {required String assignmentId, required int weekNo, required String note, required String fileName, required Uint8List bytes}) async {
+    reportsSent.add((assignmentId: assignmentId, weekNo: weekNo, note: note, fileName: fileName, size: bytes.length));
+    return reportAnswer;
+  }
+
+  /// Target role (DC-325): the role now set, the roles every search finds, the words asked and the roles saved (null = cleared).
+  TargetRoleData targetRoleData = const TargetRoleData(current: RoleChoice(id: 'r1', name: 'Software Engineer', category: ''), query: '', roles: [RoleChoice(id: 'r1', name: 'Software Engineer', category: 'Engineering'), RoleChoice(id: 'r2', name: 'QA / SDET Engineer', category: 'Quality'), RoleChoice(id: 'r3', name: 'UX Designer', category: 'Design')]);
+  List<String> targetRoleQueries = [];
+  List<String?> targetRoleSaved = [];
+  @override
+  Future<TargetRoleData> targetRole(String token, String query) async {
+    targetRoleQueries.add(query);
+    final q = query.trim().toLowerCase();
+    return TargetRoleData(current: targetRoleData.current, query: query, roles: [for (final r in targetRoleData.roles) if (q.isEmpty || r.name.toLowerCase().contains(q) || (q == 'tester' && r.id == 'r2')) r]);
+  }
+
+  @override
+  Future<ItemSaveResult> saveTargetRole(String token, String? roleId) async {
+    targetRoleSaved.add(roleId);
+    return toolResult;
   }
 
   /// Headline and summary (DC-320): what is on record, what was saved, and the answer to a change.
