@@ -428,3 +428,4 @@
 - 14 Dec 2026 Suggested for you: Add to my skills opens the in-app Skill levels screen, not the website (DC-326); skills_screen_test updated.
 - 14 Dec 2026 Weekly report from the phone (DC-327): Week N report screen with file picker, POST /api/mobile/internships/[id]/reports; mobile-week-report.test.ts (5), week_report_screen_test (8), skills_screen_test updated; file_picker added.
 - 14 Dec 2026 Confirm certificate name in the phone app (DC-334, OQ-342): PUT /api/mobile/certificates/name; mobile-certificate-name.test.ts (4), certificates_screen_test (name tests replaced by 2). M11 banner copy changed, differences list: banner text and button label differ from the board by owner direction.
+- 14 Dec 2026 Certificates help link replaced by the web's own steps sentence in the phone app (DC-336); certificates_screen_test updated (help link test now expects the sentence and no browser).

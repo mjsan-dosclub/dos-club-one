@@ -126,10 +126,7 @@ class _CertCardState extends ConsumerState<_CertCard> {
                   SelectableText(r.value, style: const TextStyle(fontSize: 14)),
                 ]),
               ),
-            InkWell(
-              onTap: () => ref.read(linkOpenerProvider)(Uri.parse(widget.helpUrl)),
-              child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Align(alignment: Alignment.centerLeft, child: Text('How to add it on LinkedIn', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.blue)))),
-            ),
+            Padding(padding: const EdgeInsets.only(top: 4, bottom: 4), child: Text('Open your LinkedIn profile, choose Add profile section, then Licenses & certifications, and paste these values.', style: TextStyle(fontSize: 13, height: 1.5, color: c.muted))),
           ],
         ],
       ]),

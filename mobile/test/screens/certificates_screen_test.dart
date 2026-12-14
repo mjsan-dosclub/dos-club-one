@@ -85,14 +85,15 @@ void main() {
     expect(find.text('Could not open the PNG. Please try again.'), findsOneWidget);
   });
 
-  testWidgets('Add to LinkedIn shows the details to paste and the help link', (t) async {
+  testWidgets('Add to LinkedIn shows the details to paste and the steps, inside the app (DC-336)', (t) async {
     await open(t);
     await t.tap(find.text('Add to LinkedIn'));
     await t.pumpAndSettle();
     expect(find.text('CREDENTIAL ID'), findsOneWidget);
     expect(find.text('OSF-AAAA-BBBB-2220'), findsOneWidget);
-    await t.tap(find.text('How to add it on LinkedIn'));
-    expect(opened.single.toString(), 'https://www.linkedin.com/help/linkedin/answer/a567169');
+    expect(find.text('Open your LinkedIn profile, choose Add profile section, then Licenses & certifications, and paste these values.'), findsOneWidget);
+    expect(find.text('How to add it on LinkedIn'), findsNothing, reason: 'no link to LinkedIn\'s help page');
+    expect(opened, isEmpty);
   });
 
   const unconfirmed = CertificatesData(nameConfirmed: false, confirmNameUrl: 'https://one.example.test/certificates', suggestedName: 'Meena Kumari', linkedinHelpUrl: 'x', certificates: [], pending: []);
