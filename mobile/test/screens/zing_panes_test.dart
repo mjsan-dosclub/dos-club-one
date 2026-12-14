@@ -7,6 +7,7 @@ import 'package:one/auth/one_api.dart';
 import 'package:one/core/links.dart';
 import 'package:one/core/widgets.dart';
 import 'package:one/hackathons/zing_models.dart';
+import 'package:one/screens/accomplishments_screen.dart';
 
 import '../support/fakes.dart';
 import '../support/fonts.dart';
@@ -195,10 +196,22 @@ void main() {
     ]);
     expect(find.text('Shown to a member only after you accept their request.'), findsNWidgets(3));
     expect(find.textContaining('What you can contribute'), findsWidgets);
-    await tapText(t, 'Open accomplishments');
     await tapText(t, 'Edit on the website');
     await tapText(t, 'Health');
-    expect(opened.map((u) => u.toString()), ['https://one.example.test/student/profile', 'https://one.example.test/zing/profile', 'https://one.example.test/zing/profile']);
+    expect(opened.map((u) => u.toString()), ['https://one.example.test/zing/profile', 'https://one.example.test/zing/profile']);
+  });
+
+  testWidgets('M19 Open accomplishments opens the Accomplishments screen inside the app and Back returns (DC-339)', (t) async {
+    await start(t, 'Zing profile');
+    await t.ensureVisible(find.text('Open accomplishments'));
+    await t.tap(find.text('Open accomplishments'));
+    await t.pumpAndSettle();
+    expect(opened, isEmpty, reason: 'the website is not opened');
+    expect(find.byType(AccomplishmentsScreen), findsOneWidget);
+    await t.tap(find.bySemanticsLabel('Back'));
+    await t.pumpAndSettle();
+    expect(find.byType(AccomplishmentsScreen), findsNothing);
+    expect(find.text('Open accomplishments'), findsOneWidget);
   });
 
   testWidgets('M19 shows saved profile links and consent already on', (t) async {

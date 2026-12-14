@@ -10,6 +10,7 @@ import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../hackathons/zing_controller.dart';
 import '../hackathons/zing_models.dart';
+import 'accomplishments_screen.dart';
 
 /// Boards M19, M21, M22 and M23 (Hackathons: Find your team, Requests, Saved and alerts, Zing profile).
 /// Read only (DC-304): sending, answering, saving, switching and editing open the website, which holds the one set of rules.
@@ -409,7 +410,7 @@ class ProfilePane extends ConsumerWidget {
           field('GitHub profile', d.github, 'https://github.com/...', required: true, hint: shown),
           field('Discord username', d.discord, 'yourname', required: true, hint: shown),
         ])),
-        _Section('Your hackathon history', 'We read this from Skills, My profile, Accomplishments. Add every hackathon you took part in there so matches can see what you have done.', OneButton('Open accomplishments', onPressed: () => ref.read(linkOpenerProvider)(Uri.parse('${d.webUrl.replaceFirst(RegExp(r'/zing$'), '')}/student/profile')))),
+        _Section('Your hackathon history', 'We read this from Skills, My profile, Accomplishments. Add every hackathon you took part in there so matches can see what you have done.', OneButton('Open accomplishments', onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (ctx) => AccomplishmentsScreen(onBack: () => Navigator.of(ctx).pop()))))),
         OneCard(
           padding: 0,
           child: Padding(
