@@ -41,7 +41,7 @@ describe("mobile Key skills and tools", () => {
     expect((await add(null, { name: "Python" })).status).toBe(401);
     const { token } = await fixture("meena.r@college.example.test", "9000000021");
     expect((await list(token, "projects")).status).toBe(404);
-    expect((await add(token, { name: "Python" }, "education")).status).toBe(404);
+    expect((await add(token, { name: "Python" }, "internships")).status).toBe(404);
   });
 
   it("adds, lists, changes and deletes a tool, and the web sees the same rows with an audit row each", async () => {

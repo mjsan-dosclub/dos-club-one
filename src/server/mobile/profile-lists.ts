@@ -3,10 +3,10 @@ import { db } from "@/lib/db";
 import { HttpError } from "@/server/http";
 import { ensureStudentForMember } from "@/server/member-student";
 import { addItem, deleteItem, updateItem } from "@/server/profile-sections";
-import { LIST_LIMITS, type ListKind } from "@/lib/validation/profile";
+import { EDUCATION_LABEL, EDUCATION_LEVELS, GRADING, GRADING_LABEL, LIST_LIMITS, type ListKind } from "@/lib/validation/profile";
 
 /** The Skills sections the phone can edit so far (DC-312). Each new section is added here when the owner asks for it. */
-export const MOBILE_LIST_KINDS = ["tools"] as const satisfies readonly ListKind[];
+export const MOBILE_LIST_KINDS = ["tools", "education"] as const satisfies readonly ListKind[];
 export type MobileListKind = (typeof MOBILE_LIST_KINDS)[number];
 
 export function mobileListKind(raw: string): MobileListKind {
@@ -21,6 +21,16 @@ const actor = (memberId: string) => `student:${memberId}`; // the same actor tex
 export async function mobileList(kind: MobileListKind, memberId: string) {
   const studentId = await ensureStudentForMember(memberId);
   const max = LIST_LIMITS[kind];
+  if (kind === "education") {
+    const rows = await db.studentEducation.findMany({ where: { studentId }, orderBy: [{ endYear: "desc" }, { createdAt: "desc" }] });
+    return {
+      kind,
+      max,
+      levels: EDUCATION_LEVELS.map((value) => ({ value, label: EDUCATION_LABEL[value] })),
+      gradings: GRADING.map((value) => ({ value, label: GRADING_LABEL[value] })),
+      items: rows.map((e) => ({ id: e.id, level: e.level, board: e.board, institution: e.institution, course: e.course, specialization: e.specialization, medium: e.medium, startYear: e.startYear, endYear: e.endYear, ongoing: e.ongoing, gradingSystem: e.gradingSystem, score: e.score })),
+    };
+  }
   const rows = await db.studentTool.findMany({ where: { studentId }, orderBy: { name: "asc" } });
   return { kind, max, items: rows.map((t) => ({ id: t.id, name: t.name, version: t.version, experienceMonths: t.experienceMonths, lastUsedYear: t.lastUsedYear })) };
 }
