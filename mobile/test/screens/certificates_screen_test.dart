@@ -5,6 +5,7 @@ import 'package:one/app.dart';
 import 'package:one/auth/auth_controller.dart';
 import 'package:one/auth/one_api.dart';
 import 'package:one/certificates/certificates_models.dart';
+import 'package:one/skills/tools_models.dart';
 import 'package:one/core/links.dart';
 import 'package:one/events/events_models.dart';
 import 'package:one/core/tokens.dart';
@@ -94,12 +95,49 @@ void main() {
     expect(opened.single.toString(), 'https://www.linkedin.com/help/linkedin/answer/a567169');
   });
 
-  testWidgets('a name not yet confirmed points to the website', (t) async {
-    await open(t, setup: (a) => a.certData = const CertificatesData(nameConfirmed: false, confirmNameUrl: 'https://one.example.test/certificates', linkedinHelpUrl: 'x', certificates: [], pending: []));
+  const unconfirmed = CertificatesData(nameConfirmed: false, confirmNameUrl: 'https://one.example.test/certificates', suggestedName: 'Meena Kumari', linkedinHelpUrl: 'x', certificates: [], pending: []);
+
+  testWidgets('a name not yet confirmed is confirmed in the app, with the member name filled in (DC-334)', (t) async {
+    await open(t, setup: (a) => a.certData = unconfirmed);
     expect(find.text('Confirm the name on your certificates'), findsOneWidget);
-    await t.tap(find.text('Confirm name on the website'));
-    expect(opened.single.toString(), 'https://one.example.test/certificates');
-    expect(find.text('Your certificates appear here after each session you attend for 40 minutes or more.'), findsOneWidget);
+    expect(find.text('Check how your name will be printed.'), findsOneWidget);
+    expect(find.text('Confirm name on the website'), findsNothing);
+    await t.tap(find.text('Confirm name'));
+    await t.pumpAndSettle();
+    expect(find.text('Confirm the name for your certificates'), findsOneWidget);
+    expect(find.text('This is printed on every certificate, in capitals. Check the spelling: after you confirm it, only a Super Admin can change it.'), findsOneWidget);
+    expect(find.text('Meena Kumari'), findsOneWidget);
+    await t.enterText(find.byType(EditableText), 'Meena Kumari R');
+    await t.tap(find.text('Confirm name').last);
+    await t.pumpAndSettle();
+    expect(api.namesConfirmed.single, 'Meena Kumari R');
+    expect(find.text('Name confirmed. It is printed on your certificates.'), findsOneWidget);
+    await t.tap(find.text('Back to certificates'));
+    await t.pumpAndSettle();
+    expect(find.text('Confirm the name on your certificates'), findsNothing, reason: 'the banner goes once the name is confirmed');
+    expect(opened, isEmpty);
+  });
+
+  testWidgets('a failed confirm keeps what was typed and says what to do', (t) async {
+    final cases = <(ItemSaveResult, String)>[
+      (const ItemSaveResult(ok: false, failure: ItemFailure.refused, message: 'Use letters, spaces, dots, hyphens and apostrophes only.'), 'Use letters, spaces, dots, hyphens and apostrophes only. Nothing was changed.'),
+      (const ItemSaveResult(ok: false, failure: ItemFailure.server), 'Something went wrong on our side. Nothing was changed. Try again in a moment. If it keeps happening, write to DOS Club.'),
+      (const ItemSaveResult(ok: false, failure: ItemFailure.unreachable), 'We could not reach DOS Club One. Nothing was changed. Check your connection, then try again.'),
+    ];
+    for (final (result, body) in cases) {
+      await t.pumpWidget(const SizedBox());
+      await open(t, setup: (a) {
+        a.certData = unconfirmed;
+        a.toolResult = result;
+      });
+      await t.tap(find.text('Confirm name'));
+      await t.pumpAndSettle();
+      await t.enterText(find.byType(EditableText), 'Meena 42');
+      await t.tap(find.text('Confirm name').last);
+      await t.pumpAndSettle();
+      expect(find.text(body), findsOneWidget, reason: body);
+      expect(find.text('Meena 42'), findsOneWidget, reason: 'the typed name stays');
+    }
   });
 
   testWidgets('no connection shows its card and Try again loads the list; Back returns to Home', (t) async {
