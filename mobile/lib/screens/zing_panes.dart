@@ -316,16 +316,49 @@ class SavedPane extends ConsumerStatefulWidget {
 }
 
 class _SavedPaneState extends ConsumerState<SavedPane> {
+  VoidCallback get onPicks => widget.onPicks;
+  final Map<String, bool> _following = {}; // interests tapped and being saved: shown at once, put back if refused
   final Map<String, bool> _pending = {}; // the switch shows the new value while it is being saved
-  String? _message;
   ItemFailure _failure = ItemFailure.none;
+  String? _message;
+  ItemFailure _alertFailure = ItemFailure.none; // the alert switches keep their own message, apart from the interest chips
+  String? _alertMessage;
+
+  /// Follow or unfollow one interest, in the app (DC-338).
+  Future<void> _follow(String id, bool on) async {
+    setState(() {
+      _following[id] = on;
+      _failure = ItemFailure.none;
+      _message = null;
+    });
+    final token = await ref.read(sessionStoreProvider).read();
+    final r = token == null ? const ItemSaveResult(ok: false, failure: ItemFailure.session) : await ref.read(apiProvider).setFollow(token, id, on);
+    if (r.ok) {
+      ref.invalidate(zingProfileProvider);
+      ref.invalidate(savedProvider);
+      try {
+        await ref.read(savedProvider.future);
+      } on Object {
+        // the pane shows its own error
+      }
+    }
+    if (!mounted) return;
+    if (r.failure == ItemFailure.session) Future.microtask(() => ref.read(authProvider.notifier).restore());
+    setState(() {
+      _following.remove(id);
+      if (!r.ok) {
+        _message = r.message ?? (r.fields.values.isEmpty ? null : r.fields.values.first);
+        _failure = r.failure == ItemFailure.none ? ItemFailure.unreachable : (r.failure == ItemFailure.fields ? ItemFailure.refused : r.failure);
+      }
+    });
+  }
 
   /// Turn one push alert on or off (DC-329). The list is read again when it is saved; a failure puts the switch back and says why.
   Future<void> _setAlert(String key, bool on) async {
     setState(() {
       _pending[key] = on;
-      _message = null;
-      _failure = ItemFailure.none;
+      _alertMessage = null;
+      _alertFailure = ItemFailure.none;
     });
     final token = await ref.read(sessionStoreProvider).read();
     final r = token == null ? const ItemSaveResult(ok: false, failure: ItemFailure.session) : await ref.read(apiProvider).setZingAlert(token, key: key, on: on);
@@ -342,18 +375,16 @@ class _SavedPaneState extends ConsumerState<SavedPane> {
     setState(() {
       _pending.remove(key);
       if (!r.ok) {
-        _message = r.message;
-        _failure = r.failure == ItemFailure.none ? ItemFailure.unreachable : r.failure;
+        _alertMessage = r.message;
+        _alertFailure = r.failure == ItemFailure.none ? ItemFailure.unreachable : r.failure;
       }
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final onPicks = widget.onPicks;
     final c = OneColors.of(context);
     return _async(ref.watch(savedProvider), () => ref.invalidate(savedProvider), (d) {
-      void web() => ref.read(linkOpenerProvider)(Uri.parse('${d.webUrl}/saved'));
       Widget saved() {
         if (d.saved.isEmpty) return _Msg(label: 'Nothing saved', title: 'No bookmarks yet', body: 'Tap the bookmark on any hackathon to keep it here.', button: 'Find your zing', primary: true, onTap: onPicks);
         return _RowsCard(children: [
@@ -382,19 +413,20 @@ class _SavedPaneState extends ConsumerState<SavedPane> {
         const SizedBox(height: pageGap),
         const _Heading('Interests you follow', 'Follow a theme or tech and every new matching hackathon is pushed to you.'),
         const SizedBox(height: pageGap),
+        if (failureBanner(_failure, message: _message, what: 'Not changed', done: 'changed') != null) ...[failureBanner(_failure, message: _message, what: 'Not changed', done: 'changed')!, const SizedBox(height: pageGap)],
         OneCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             for (var i = 0; i < d.interests.length; i++) ...[
               if (i > 0) const SizedBox(height: 10),
               MonoLabel(d.interests[i].label),
-              Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, runSpacing: 8, children: [for (final it in d.interests[i].items) ZingChip(it.name, on: it.on, onTap: web)])),
+              Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, runSpacing: 8, children: [for (final it in d.interests[i].items) ZingChip(it.name, on: _following[it.id] ?? it.on, onTap: () => _follow(it.id, !(_following[it.id] ?? it.on)))])),
             ],
           ]),
         ),
         const SizedBox(height: pageGap),
         const _Heading('Push alerts', 'You are in charge. Turn any of these off at any time.'),
         const SizedBox(height: pageGap),
-        if (failureBanner(_failure, message: _message, what: 'Not changed', done: 'changed') != null) ...[failureBanner(_failure, message: _message, what: 'Not changed', done: 'changed')!, const SizedBox(height: pageGap)],
+        if (failureBanner(_alertFailure, message: _alertMessage, what: 'Not changed', done: 'changed') != null) ...[failureBanner(_alertFailure, message: _alertMessage, what: 'Not changed', done: 'changed')!, const SizedBox(height: pageGap)],
         _RowsCard(children: [
           for (final a in _alertCopy)
             Container(

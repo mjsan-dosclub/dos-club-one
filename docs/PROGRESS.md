@@ -435,3 +435,4 @@
 - 14 Dec 2026 Push alert switches and Remind me before the deadline in the phone app (DC-329): PUT /api/mobile/hackathons/alerts; mobile-zing-alerts.test.ts (3), zing_panes_test + hackathons_screen_test updated.
 - 14 Dec 2026 Privacy switches on the Zing profile in the phone app (DC-331): PUT /api/mobile/hackathons/profile/consent; mobile-zing-consent.test.ts (3), zing_panes_test (+3). Owner direction DC-332 logged.
 - 14 Dec 2026 Requests page acts in the phone app (DC-333, OQ-341): requests/[id] and requests/[id]/report routes; mobile-request-actions.test.ts (6), zing_panes_test (+4, Connect test changed to expect no website for actions).
+- 14 Dec 2026 Interests you follow chips on Saved and alerts work in the phone app (DC-338): PUT /api/mobile/hackathons/interests; mobile-follow-interests.test.ts (3), zing_panes_test (+2 new, 1 changed).
