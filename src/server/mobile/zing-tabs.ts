@@ -89,6 +89,25 @@ export async function mobileZingProfile(memberId: string) {
   };
 }
 
+const FIELDS = ["skills", "tech", "rolesHave", "rolesLearn", "contribution", "city", "travel", "linkedin", "github", "discord"] as const;
+
+/**
+ * Save the whole Zing profile from the phone (DC-337): the web's own `saveZing`, so the same rules and messages apply.
+ * The two switches keep what is saved when the phone does not send them.
+ */
+export async function mobileSaveZingProfile(memberId: string, body: unknown) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) throw new HttpError(400, "Invalid JSON body");
+  const b = body as Record<string, unknown>;
+  const { zing } = await getZing(memberId);
+  const raw: Record<string, unknown> = {
+    interestIds: Array.isArray(b.interestIds) ? b.interestIds : [],
+    useAnswers: typeof b.useAnswers === "boolean" ? b.useAnswers : !!zing?.useAnswers,
+    showCard: typeof b.showCard === "boolean" ? b.showCard : !!zing?.showCard,
+  };
+  for (const k of FIELDS) raw[k] = typeof b[k] === "string" ? b[k] : undefined;
+  await saveZing(memberId, raw);
+}
+
 /** Turn "use my answers" or "show my masked card" on or off (DC-331). The whole saved profile goes back through the web's own `saveZing` with only these two changed, so the same rule applies: matching needs LinkedIn, GitHub and Discord first. */
 export async function mobileSetConsent(memberId: string, body: unknown) {
   const b = (body && typeof body === "object" ? body : {}) as { useAnswers?: unknown; showCard?: unknown };

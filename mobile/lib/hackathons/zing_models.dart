@@ -158,3 +158,24 @@ class ZingProfileData {
         showCard: j['showCard'] as bool,
       );
 }
+
+/// What the phone sends to save the Zing profile (DC-337). The two privacy switches are not sent: the server keeps what is saved.
+class ZingProfileInput {
+  const ZingProfileInput({required this.interestIds, required this.skills, required this.tech, required this.rolesHave, required this.rolesLearn, required this.contribution, required this.city, required this.travel, required this.linkedin, required this.github, required this.discord});
+  final List<String> interestIds;
+  final String skills, tech, rolesHave, rolesLearn, contribution, city, linkedin, github, discord;
+  final String? travel;
+  Map<String, dynamic> toJson() => {
+        'interestIds': interestIds,
+        'skills': skills,
+        'tech': tech,
+        'rolesHave': rolesHave,
+        'rolesLearn': rolesLearn,
+        'contribution': contribution,
+        'city': city,
+        'travel': ?travel,
+        'linkedin': linkedin,
+        'github': github,
+        'discord': discord,
+      };
+}

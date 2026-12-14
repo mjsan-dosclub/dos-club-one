@@ -436,3 +436,4 @@
 - 14 Dec 2026 Privacy switches on the Zing profile in the phone app (DC-331): PUT /api/mobile/hackathons/profile/consent; mobile-zing-consent.test.ts (3), zing_panes_test (+3). Owner direction DC-332 logged.
 - 14 Dec 2026 Requests page acts in the phone app (DC-333, OQ-341): requests/[id] and requests/[id]/report routes; mobile-request-actions.test.ts (6), zing_panes_test (+4, Connect test changed to expect no website for actions).
 - 14 Dec 2026 Interests you follow chips on Saved and alerts work in the phone app (DC-338): PUT /api/mobile/hackathons/interests; mobile-follow-interests.test.ts (3), zing_panes_test (+2 new, 1 changed).
+- 14 Dec 2026 Zing profile edited inside the phone app (DC-337, OQ-344): PUT /api/mobile/hackathons/profile; mobile-zing-profile-save.test.ts (5), zing_panes_test (+4 new, 1 changed). Board M19 difference: button reads Edit profile, by owner direction.

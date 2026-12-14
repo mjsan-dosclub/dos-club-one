@@ -322,6 +322,14 @@ class FakeApi implements OneApi {
     return savedData;
   }
 
+  /// Zing profiles saved from the phone (DC-337); the answer is toolResult.
+  List<ZingProfileInput> zingSaved = [];
+  @override
+  Future<ItemSaveResult> saveZingProfile(String token, ZingProfileInput input) async {
+    zingSaved.add(input);
+    return toolResult;
+  }
+
   /// Privacy switches (DC-331): what was sent; a success changes the profile. The answer is toolResult.
   List<({bool? useAnswers, bool? showCard})> consentSet = [];
   @override
