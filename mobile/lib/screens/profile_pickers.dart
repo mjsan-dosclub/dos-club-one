@@ -1,3 +1,4 @@
+import '../core/format.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/fields.dart';
@@ -30,29 +31,49 @@ String? dayValue(String day, String month, String year) {
 String monthValue(String month, String year) => month.isEmpty && year.isEmpty ? '' : '$year-$month';
 
 /// A month and a year chosen from two lists (DC-314, DC-316). [month] is "01".."12" and [year] a year, or '' when not set.
+/// [minMonth] and [maxMonth] ("YYYY-MM") limit the lists (DC-323): years outside them are not offered, and in the first or last year only the allowed months are.
+/// A month that is no longer allowed after the year changes is cleared.
 class MonthPick extends StatelessWidget {
-  const MonthPick({super.key, required this.label, required this.month, required this.year, required this.onChanged, this.required = false, this.error});
+  const MonthPick({super.key, required this.label, required this.month, required this.year, required this.onChanged, this.required = false, this.error, this.minMonth, this.maxMonth});
   final String label;
   final String month, year;
   final bool required;
   final String? error;
+  final String? minMonth, maxMonth;
   final void Function(String month, String year) onChanged;
+
+  static int _y(String? ym) => ym == null ? 0 : int.parse(ym.substring(0, 4));
+  static int _m(String? ym) => ym == null ? 0 : int.parse(ym.substring(5, 7));
+
+  /// The months allowed in [y]: all twelve unless [y] is the first or last year of the limits.
+  List<String> monthsFor(String y) {
+    final yy = int.tryParse(y);
+    var lo = 1, hi = 12;
+    if (yy != null && minMonth != null && yy == _y(minMonth)) lo = _m(minMonth);
+    if (yy != null && maxMonth != null && yy == _y(maxMonth)) hi = _m(maxMonth);
+    return [for (var i = lo; i <= hi; i++) i.toString().padLeft(2, '0')];
+  }
 
   @override
   Widget build(BuildContext context) {
-    final years = [for (var v = 2040; v >= 1990; v--) '$v'];
+    final top = maxMonth == null ? 2040 : _y(maxMonth), bottom = minMonth == null ? 1990 : _y(minMonth);
+    final years = [for (var v = top; v >= bottom; v--) '$v'];
+    final months = monthsFor(year);
     return OneField(
       label: label,
       required: required,
       error: error,
       child: Row(children: [
-        Expanded(child: OneSelect<String>(value: month, options: ['', for (var i = 1; i <= 12; i++) i.toString().padLeft(2, '0')], labelOf: (v) => v.isEmpty ? 'Month' : monthNames[int.parse(v) - 1], onChanged: (v) => onChanged(v, year))),
+        Expanded(child: OneSelect<String>(value: months.contains(month) ? month : '', options: ['', ...months], labelOf: (v) => v.isEmpty ? 'Month' : monthNames[int.parse(v) - 1], onChanged: (v) => onChanged(v, year))),
         const SizedBox(width: 10),
-        Expanded(child: OneSelect<String>(value: year, options: ['', ...years], labelOf: (v) => v.isEmpty ? 'Year' : v, onChanged: (v) => onChanged(month, v))),
+        Expanded(child: OneSelect<String>(value: years.contains(year) ? year : '', options: ['', ...years], labelOf: (v) => v.isEmpty ? 'Year' : v, onChanged: (v) => onChanged(monthsFor(v).contains(month) ? month : '', v))),
       ]),
     );
   }
 }
+
+/// Years from this year in India back to 1990, newest first: for dates that cannot be in the future (DC-323).
+List<String> pastYears() => [for (var v = istNow().year; v >= 1990; v--) '$v'];
 
 /// A day, month and year chosen from three lists (DC-317). Each is '' when not set; [month] and [day] are two digits.
 class DatePick extends StatelessWidget {

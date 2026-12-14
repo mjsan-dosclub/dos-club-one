@@ -55,7 +55,8 @@ export async function mobileSkills(memberId: string, now = new Date()) {
       { id: "resume", title: "Resume", sub: "Upload or build a resume", percent: profile.resume ? 100 : 0, count: null, verb: "Upload" },
     ],
     career: {
-      gaps: g.rows.filter((r) => r.gap > 0).map((r) => ({ name: r.name, needed: lvl(r.required), you: r.current > 0 ? lvl(r.current) : null })),
+      gaps: g.rows.filter((r) => r.gap > 0).map((r) => ({ code: r.code, name: r.name, needed: lvl(r.required), you: r.current > 0 ? lvl(r.current) : null, neededLevel: r.required, youLevel: r.current })),
+      levels: levels.map((l) => ({ n: l.n, name: l.name })),
       roadmap: (t?.roadmap ?? []).map((r) => ({ text: r.whatYouDo, done: r.levelNum <= avg })),
       // Recommended sessions: the next two upcoming sessions, as on the web (its OQ-147: the board gives no rule).
       sessions: sessions.filter((s) => s.upcoming).reverse().slice(0, 2).map((s) => ({ id: s.id, episode: s.episode_number, title: s.title })),
