@@ -28,10 +28,18 @@ class ProfileRow {
 }
 
 class GapLine {
-  const GapLine({required this.name, required this.needed, required this.you});
-  final String name, needed;
+  const GapLine({required this.name, required this.needed, required this.you, this.code = '', this.neededLevel = 0, this.youLevel = 0});
+  final String name, needed, code;
   final String? you;
-  factory GapLine.fromJson(Map<String, dynamic> j) => GapLine(name: j['name'] as String, needed: j['needed'] as String, you: j['you'] as String?);
+  final int neededLevel, youLevel; // 0 = none yet; the level numbers behind [needed] and [you]
+  factory GapLine.fromJson(Map<String, dynamic> j) => GapLine(name: j['name'] as String, needed: j['needed'] as String, you: j['you'] as String?, code: j['code'] as String? ?? '', neededLevel: (j['neededLevel'] as num?)?.toInt() ?? 0, youLevel: (j['youLevel'] as num?)?.toInt() ?? 0);
+}
+
+/// A skill level and its name, from the career data (1 to 6).
+class CareerLevel {
+  const CareerLevel({required this.n, required this.name});
+  final int n;
+  final String name;
 }
 
 class RoadStep {
@@ -75,7 +83,7 @@ class InternshipItem {
 }
 
 class SkillsData {
-  const SkillsData({required this.webUrl, required this.newRoles, required this.suggested, required this.target, required this.mySkills, required this.completeness, required this.sections, required this.gaps, required this.roadmap, required this.sessions, required this.internships});
+  const SkillsData({required this.webUrl, required this.newRoles, required this.suggested, required this.target, required this.mySkills, required this.completeness, required this.sections, required this.gaps, this.levels = const [], required this.roadmap, required this.sessions, required this.internships});
   final String webUrl;
   final int newRoles, completeness;
   final List<Suggestion> suggested;
@@ -83,6 +91,7 @@ class SkillsData {
   final List<SkillLine> mySkills;
   final List<ProfileRow> sections;
   final List<GapLine> gaps;
+  final List<CareerLevel> levels;
   final List<RoadStep> roadmap;
   final List<PlanSession> sessions;
   final List<InternshipItem> internships;
@@ -98,6 +107,7 @@ class SkillsData {
       completeness: (j['completeness'] as num).toInt(),
       sections: [for (final s in (j['sections'] as List)) ProfileRow.fromJson(s as Map<String, dynamic>)],
       gaps: [for (final s in (career['gaps'] as List)) GapLine.fromJson(s as Map<String, dynamic>)],
+      levels: [for (final l in ((career['levels'] as List?) ?? const [])) CareerLevel(n: ((l as Map<String, dynamic>)['n'] as num).toInt(), name: l['name'] as String)],
       roadmap: [for (final s in (career['roadmap'] as List)) RoadStep.fromJson(s as Map<String, dynamic>)],
       sessions: [for (final s in (career['sessions'] as List)) PlanSession.fromJson(s as Map<String, dynamic>)],
       internships: [for (final s in (j['internships'] as List)) InternshipItem.fromJson(s as Map<String, dynamic>)],

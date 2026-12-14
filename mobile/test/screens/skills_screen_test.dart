@@ -53,7 +53,7 @@ void main() {
 
   SkillsData copy(SkillsData d, {SkillTarget? target, bool noTarget = false, int? newRoles, List<Suggestion>? suggested, List<InternshipItem>? internships, List<PlanSession>? sessions, List<GapLine>? gaps}) => SkillsData(
         webUrl: d.webUrl, newRoles: newRoles ?? d.newRoles, suggested: suggested ?? d.suggested, target: noTarget ? null : (target ?? d.target), mySkills: d.mySkills, completeness: d.completeness, sections: d.sections,
-        gaps: gaps ?? d.gaps, roadmap: d.roadmap, sessions: sessions ?? d.sessions, internships: internships ?? d.internships);
+        gaps: gaps ?? d.gaps, levels: d.levels, roadmap: d.roadmap, sessions: sessions ?? d.sessions, internships: internships ?? d.internships);
 
   testWidgets('M14 My record shows readiness, suggestions, skills and profile completeness', (t) async {
     await start(t);
@@ -104,12 +104,26 @@ void main() {
       expect(find.text(text, findRichText: true), findsWidgets, reason: text);
     }
     expect(find.textContaining('62% ready. 5 skills to close.', findRichText: true), findsOneWidget);
-    await t.tap(find.text('Update').first);
-    await t.pump();
-    expect(opened.single.toString(), 'https://one.example.test/student/career-plan');
     await t.tap(find.text('EP 24 · Data in the open'));
     await t.pumpAndSettle();
     expect(find.text('Event'), findsWidgets);
+  });
+
+  testWidgets('M16 Update on a gap and the target role card open screens in the app, not the website (DC-325)', (t) async {
+    await start(t);
+    await pane(t, 'Career plan');
+    await t.tap(find.text('Update').first);
+    await t.pumpAndSettle();
+    expect(find.text('The role needs Intermediate. Choose the level you have today.'), findsOneWidget);
+    expect(find.text('Save level'), findsOneWidget);
+    expect(opened, isEmpty);
+    t.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await t.pumpAndSettle();
+    await t.tap(find.text('Change ▾'));
+    await t.pumpAndSettle();
+    expect(find.text("The job you're aiming for"), findsOneWidget);
+    expect(find.text('Save role'), findsOneWidget);
+    expect(opened, isEmpty);
   });
 
   testWidgets('M16 with no target role and no gaps', (t) async {

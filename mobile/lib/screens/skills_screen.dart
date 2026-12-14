@@ -10,6 +10,8 @@ import '../skills/skills_controller.dart';
 import '../skills/skills_models.dart';
 import 'loading_screen.dart';
 import 'registration_screen.dart';
+import 'target_role_screen.dart';
+import 'gap_level_screen.dart';
 import 'about_screen.dart';
 import 'accomplishments_screen.dart';
 import 'personal_screen.dart';
@@ -150,6 +152,18 @@ Widget _h(String t, {String? sub, required OneColors c}) => Padding(
 BoxDecoration _list(OneColors c) => BoxDecoration(color: c.card, border: Border.all(color: c.border), borderRadius: BorderRadius.circular(16), boxShadow: const [BoxShadow(color: Color(0x0D10222B), blurRadius: 24, offset: Offset(0, 8))]);
 
 PillTone _levelTone(String? level) => level == null ? PillTone.amber : (level == 'Beginner' ? PillTone.neutral : PillTone.blue);
+
+void _openTargetRole(BuildContext context, WidgetRef ref) {
+  Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (ctx) => TargetRoleScreen(onBack: () => Navigator.of(ctx).pop())))
+      .then((_) => ref.read(skillsProvider.notifier).refresh());
+}
+
+void _openGapLevel(BuildContext context, WidgetRef ref, SkillsData d, GapLine g) {
+  Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (ctx) => GapLevelScreen(gap: g, levels: d.levels, onBack: () => Navigator.of(ctx).pop())))
+      .then((_) => ref.read(skillsProvider.notifier).refresh());
+}
 
 void _openWeb(WidgetRef ref, SkillsData d, String path) => ref.read(linkOpenerProvider)(Uri.parse('${d.webUrl}$path'));
 
@@ -376,7 +390,7 @@ class _Career extends ConsumerWidget {
           const MonoLabel('Target role'),
           GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: () => _openWeb(ref, d, '/career-plan'),
+            onTap: () => _openTargetRole(context, ref),
             child: Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -411,7 +425,7 @@ class _Career extends ConsumerWidget {
                           Text(d.gaps[i].name, style: const TextStyle(fontWeight: FontWeight.w600)),
                           Text('Needed: ${d.gaps[i].needed} · You: ${d.gaps[i].you ?? 'None'}', style: TextStyle(fontSize: 12.5, color: c.muted)),
                         ]),
-                        GestureDetector(onTap: () => _openWeb(ref, d, '/career-plan'), child: Text('Update', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: c.blue))),
+                        GestureDetector(onTap: d.gaps[i].code.isEmpty ? () => _openWeb(ref, d, '/career-plan') : () => _openGapLevel(context, ref, d, d.gaps[i]), child: Text('Update', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: c.blue))),
                         i == d.gaps.length - 1,
                       ),
                   ]),

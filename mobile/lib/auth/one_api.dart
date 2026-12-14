@@ -16,6 +16,7 @@ import '../home/home_models.dart';
 import '../profile/profile_models.dart';
 import '../registration/registration_models.dart';
 import '../skills/about_models.dart';
+import '../skills/target_role_models.dart';
 import '../skills/accomplishments_models.dart';
 import '../skills/certifications_models.dart';
 import '../skills/education_models.dart';
@@ -68,6 +69,8 @@ abstract class OneApi {
 
   /// Headline and summary edited on the phone (DC-320).
   Future<AboutData> about(String token);
+  Future<TargetRoleData> targetRole(String token, String query);
+  Future<ItemSaveResult> saveTargetRole(String token, String? roleId);
   Future<ItemSaveResult> saveAbout(String token, AboutInput input);
 
   /// Personal details edited on the phone (DC-319).
@@ -341,6 +344,26 @@ class HttpOneApi implements OneApi {
       return const ProfileSaveResult(ok: false, unreachable: true);
     } on Object {
       return const ProfileSaveResult(ok: false, unreachable: true);
+    }
+  }
+
+  @override
+  Future<TargetRoleData> targetRole(String token, String query) async {
+    final body = await _getJson('/api/mobile/target-role?q=${Uri.encodeQueryComponent(query)}', token);
+    try {
+      return TargetRoleData.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> saveTargetRole(String token, String? roleId) async {
+    try {
+      final r = await _http.put(_u('/api/mobile/target-role'), headers: {'authorization': 'Bearer $token', 'content-type': 'application/json'}, body: jsonEncode({'roleId': roleId}));
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
     }
   }
 
