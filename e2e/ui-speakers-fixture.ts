@@ -8,6 +8,8 @@ async function main() {
   const out = execSync("npx tsx e2e/ui-admin-fixture.ts", { env: { ...process.env, DATABASE_URL: TEST_DB }, encoding: "utf8" });
   const token = out.match(/TOKEN:(\S+)/)![1]!;
   const db = scriptClient(TEST_DB);
+  const keep = ["open_source", "cloud", "data_and_analytics", "digital_skills"]; // the page lists every active domain: drop what other specs added
+  await db.osfDomains.deleteMany({ where: { key: { notIn: keep } } }).catch(() => db.osfDomains.updateMany({ where: { key: { notIn: keep } }, data: { is_active: false } }));
   for (const [i, [key, label]] of ([["open_source", "Open Source"], ["cloud", "Cloud"], ["data_and_analytics", "Data and Analytics"], ["digital_skills", "Digital Skills"]] as const).entries())
     await db.osfDomains.upsert({ where: { key }, update: { label, is_active: true, sort: i }, create: { key, label, sort: i, is_active: true } });
   await db.osfSpeakers.deleteMany({ where: { OR: [{ id: { in: [900001, 900002, 900003] } }, { name: { in: ["Sample Speaker", "Speaker B", "Speaker C"] } }] } }); // high ids: the OSF picture list never matches them
