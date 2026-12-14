@@ -12,7 +12,7 @@ test.describe("Students datatable (E2E)", () => {
     await expect(rows).toHaveCount(50);
     await page.getByRole("button", { name: "Next" }).click();
     await expect(page.getByTestId("result-count")).toContainText("page 2 of 3");
-    await choose(page, "Chapter", { index: 1 });
+    await choose(page, "Chapter", { label: "Demo University" }, true); // a chapter with students (index 1 can be the common chapter, which has none)
     await expect(page.getByTestId("result-count")).toContainText("page 1 of");
     // Restore the saved preference and wait until the server has it, so later tests start from 25 rows.
     const saved = page.waitForResponse((r) => r.url().endsWith("/api/me/table-prefs") && r.request().method() === "PUT" && r.ok());

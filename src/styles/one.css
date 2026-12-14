@@ -126,7 +126,7 @@
 .ops-group { font-family: var(--font-code); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin: 16px 0 6px 12px; }
 .ops-item { display: block; padding: 8px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 500; color: var(--text); text-decoration: none; }
 .ops-item:hover { background: var(--bg); }
-.ops-item-active { font-weight: 600; background: var(--one-green-tint); color: var(--dos-primary-dark); }
+.ops-item-active { font-weight: 600; background: var(--one-green-tint); color: var(--one-green-ink); }
 .ops-main { flex: 1; padding: 26px 34px; min-width: 0; }
 .ops-pagehead { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
 .ops-pagehead h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; font-weight: 600; }

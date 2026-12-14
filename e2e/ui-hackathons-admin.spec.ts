@@ -31,7 +31,7 @@ async function shell(page: Page) {
   expect.soft(await style(page, ".ops-aside", ["width", "padding-top", "padding-left", "border-right-color"])).toEqual({ width: "228px", "padding-top": "6px", "padding-left": "14px", "border-right-color": BORDER });
   expect.soft(await style(page, ".ops-group", ["font-size", "letter-spacing", "text-transform", "color", "margin-top"])).toEqual({ "font-size": "10.5px", "letter-spacing": "1.26px", "text-transform": "uppercase", color: MUTED, "margin-top": "16px" });
   expect.soft(await style(page, ".ops-item:not(.ops-item-active)", ["padding-top", "padding-left", "border-radius", "font-size", "font-weight", "color"])).toEqual({ "padding-top": "8px", "padding-left": "12px", "border-radius": "10px", "font-size": "13.5px", "font-weight": "500", color: INK });
-  expect.soft(await style(page, ".ops-item-active", ["font-weight", "color", "background-color"])).toEqual({ "font-weight": "600", color: GREEN, "background-color": GREEN_WASH });
+  expect.soft(await style(page, ".ops-item-active", ["font-weight", "color", "background-color"])).toEqual({ "font-weight": "600", color: GREEN_INK, "background-color": GREEN_WASH });
   expect.soft(await style(page, ".ops-main", ["padding-top", "padding-left"])).toEqual({ "padding-top": "26px", "padding-left": "34px" });
   expect.soft(await style(page, ".ops-pagehead h1, .ops-main > header .page-title", ["font-size", "font-weight", "letter-spacing", "margin-top", "color"])).toEqual({ "font-size": "28px", "font-weight": "600", "letter-spacing": "-0.56px", "margin-top": "0px", color: INK });
   expect.soft(await style(page, ".ops-pagehead", ["margin-bottom", "align-items"])).toEqual({ "margin-bottom": "18px", "align-items": "flex-end" });
