@@ -200,7 +200,7 @@ class _CertificationsScreenState extends ConsumerState<CertificationsScreen> {
         const SizedBox(height: 12),
         _text('Certification name', _name, 'name', required: true),
         _text('Issued by', _issuer, 'issuer', required: true, hint: 'e.g. NPTEL, AWS, Google'),
-        Padding(padding: const EdgeInsets.only(bottom: 16), child: DatePick(label: 'Issue date', day: _id, month: _im, year: _iy, error: _errors['issueDate'], onChanged: (dd, m, y) => setState(() {
+        Padding(padding: const EdgeInsets.only(bottom: 16), child: DatePick(label: 'Issue date', day: _id, month: _im, year: _iy, yearList: pastYears(), error: _errors['issueDate'], onChanged: (dd, m, y) => setState(() {
           _id = dd;
           _im = m;
           _iy = y;
