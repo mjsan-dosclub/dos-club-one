@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { cleanText, parseDateInput } from "@/lib/normalize";
+import { cleanText, istToday, parseDateInput } from "@/lib/normalize";
 import { GENDERS } from "@/lib/validation/student";
 
 // One schema per profile section (PRF-3), shared by the student UI and the API.
@@ -45,6 +45,12 @@ const url = z.preprocess(
   }, "Must be a web link starting with https://").nullable(),
 ).optional();
 const year = (label: string) => z.preprocess((v) => (cleanText(v) === "" ? null : Number(v)), z.number({ error: `${label} must be a year` }).int().min(1990, `${label} looks wrong`).max(2040, `${label} looks wrong`).nullable()).optional();
+/** A start or finish month (YYYY-MM) cannot be after this month in India (IST). */
+const futureMonths = (start: string | null | undefined, end: string | null | undefined, ctx: z.RefinementCtx) => {
+  const now = istToday().slice(0, 7);
+  if (start && start > now) ctx.addIssue({ code: "custom", path: ["startMonth"], message: "Start is in the future. Choose this month or earlier." });
+  if (end && end > now) ctx.addIssue({ code: "custom", path: ["endMonth"], message: "End is in the future. Leave it blank if it is still going on." });
+};
 const skillCodes = z.array(z.string().max(10)).max(10, "Up to 10 skills").default([]);
 
 export const personalSchema = z
@@ -80,6 +86,9 @@ export const educationSchema = z
     if (max !== null && e.score != null && e.score > max) ctx.addIssue({ code: "custom", path: ["score"], message: `Score can't be more than ${max}` });
     if (e.gradingSystem !== "PASS" && (e.score === null || e.score === undefined) && !e.ongoing) ctx.addIssue({ code: "custom", path: ["score"], message: "Enter your score (or mark as ongoing)" });
     if (e.startYear && e.endYear && e.endYear < e.startYear) ctx.addIssue({ code: "custom", path: ["endYear"], message: "End year is before start year" });
+    const thisYear = Number(istToday().slice(0, 4));
+    if (e.startYear && e.startYear > thisYear) ctx.addIssue({ code: "custom", path: ["startYear"], message: `Start year is in the future. Choose ${thisYear} or earlier.` });
+    if (e.endYear && e.endYear > thisYear && !e.ongoing) ctx.addIssue({ code: "custom", path: ["endYear"], message: `End year is in the future. Tick "Currently studying" if you have not finished yet.` });
   });
 
 export const internshipSchema = z
@@ -95,7 +104,8 @@ export const internshipSchema = z
     skillCodes,
   })
   .strict()
-  .refine((i) => !i.endMonth || i.endMonth >= i.startMonth, { path: ["endMonth"], message: "End is before start" });
+  .refine((i) => !i.endMonth || i.endMonth >= i.startMonth, { path: ["endMonth"], message: "End is before start" })
+  .superRefine((i, ctx) => futureMonths(i.startMonth, i.endMonth, ctx));
 
 export const certificationSchema = z
   .object({
@@ -109,7 +119,8 @@ export const certificationSchema = z
     skillCodes,
   })
   .strict()
-  .refine((c) => !c.issueDate || !c.expiryDate || c.expiryDate >= c.issueDate, { path: ["expiryDate"], message: "Expiry is before issue date" });
+  .refine((c) => !c.issueDate || !c.expiryDate || c.expiryDate >= c.issueDate, { path: ["expiryDate"], message: "Expiry is before issue date" })
+  .refine((c) => !c.issueDate || c.issueDate <= istToday(), { path: ["issueDate"], message: "Issue date is in the future. Choose today or earlier." });
 
 export const accomplishmentSchema = z
   .object({
@@ -120,7 +131,8 @@ export const accomplishmentSchema = z
     url,
     description: optTxt(1000),
   })
-  .strict();
+  .strict()
+  .refine((a) => !a.date || a.date <= istToday(), { path: ["date"], message: "Date is in the future. Choose today or earlier." });
 
 export const toolSchema = z
   .object({
@@ -155,7 +167,8 @@ export const projectDetailSchema = z
     endMonth: month,
   })
   .strict()
-  .refine((p) => !p.startMonth || !p.endMonth || p.endMonth >= p.startMonth, { path: ["endMonth"], message: "End is before start" });
+  .refine((p) => !p.startMonth || !p.endMonth || p.endMonth >= p.startMonth, { path: ["endMonth"], message: "End is before start" })
+  .superRefine((p, ctx) => futureMonths(p.startMonth, p.endMonth, ctx));
 
 export const LIST_KINDS = ["education", "internships", "certifications", "accomplishments", "tools"] as const;
 export type ListKind = (typeof LIST_KINDS)[number];
