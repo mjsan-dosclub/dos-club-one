@@ -427,7 +427,7 @@ class _DetailBody extends ConsumerWidget {
           Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('You register with the organizer. We remind you before the deadline.', style: TextStyle(fontSize: 13, color: c.muted))),
           OneButton('Open official page ↗', kind: OneButtonKind.primary, onPressed: () => open(d.officialUrl)),
           const SizedBox(height: 8),
-          OneButton('Remind me before the deadline', onPressed: () => open('${d.webUrl}/saved')),
+          OneButton('Remind me before the deadline', onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (ctx) => _SavedForEvent(onBack: () => Navigator.of(ctx).pop())))),
         ]),
       ),
       gap,
@@ -437,5 +437,25 @@ class _DetailBody extends ConsumerWidget {
         const _StateCard(label: 'Registration closed', title: 'Registration is closed', body: 'You can still read the plan and bookmark it for next year.'),
       ],
     ]);
+  }
+}
+
+/// Saved and alerts, opened from a hackathon's page (DC-329): the shortlist and the deadline reminder switch, inside the app.
+class _SavedForEvent extends StatelessWidget {
+  const _SavedForEvent({required this.onBack});
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = OneColors.of(context);
+    return Scaffold(
+      backgroundColor: c.bg,
+      body: SafeArea(
+        child: Column(children: [
+          OneTopBar(title: 'Saved and alerts', onBack: onBack),
+          Expanded(child: SingleChildScrollView(padding: const EdgeInsets.all(pagePadding), child: SavedPane(onPicks: onBack))),
+        ]),
+      ),
+    );
   }
 }

@@ -244,6 +244,15 @@ class FakeApi implements OneApi {
     return connectData;
   }
 
+  /// Push alert switches (DC-329): what was sent; a success changes the saved data, the answer is toolResult.
+  List<({String key, bool on})> alertsSet = [];
+  @override
+  Future<ItemSaveResult> setZingAlert(String token, {required String key, required bool on}) async {
+    alertsSet.add((key: key, on: on));
+    if (toolResult.ok) savedData = SavedData(webUrl: savedData.webUrl, saved: savedData.saved, interests: savedData.interests, alerts: {...savedData.alerts, key: on});
+    return toolResult;
+  }
+
   @override
   Future<SavedData> savedHacks(String token) async {
     if (savedError != null) throw savedError!;
