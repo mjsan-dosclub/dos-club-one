@@ -71,15 +71,39 @@ void main() {
     expect(find.text('Load 20 more'), findsNothing);
   });
 
-  testWidgets('Download PDF asks for a link and opens it; the status page opens the website', (t) async {
+  testWidgets('Download PDF asks for a link and opens it; the status page opens inside the app (DC-335)', (t) async {
     await open(t);
     await t.tap(find.text('Download PDF'));
     await t.pumpAndSettle();
     expect(api.passportFileAsked, 1);
     expect(opened.single.toString(), contains('/api/mobile/passport-file'));
+    final n = opened.length;
     await t.tap(find.text('Open public status page'));
-    await t.pump();
-    expect(opened.last.toString(), 'https://osf.example.test/verify/passport/DOSCLUB-PASS-7K4Q-9M2X');
+    await t.pumpAndSettle();
+    expect(opened.length, n, reason: 'no browser opens');
+    expect(api.passportStatusAsked, 1);
+    for (final x in ['Passport check', 'Shows whether a DOS Club passport is still valid.', 'Active', 'This passport is valid', 'The student is a current member of DOS Club.', 'PASSPORT ID', 'DOSCLUB-PASS-7K4Q-9M2X', 'ISSUED', '4 Dec 2026', 'This page shows no name and no personal data.']) {
+      expect(find.text(x), findsOneWidget, reason: x);
+    }
+    await t.tap(find.bySemanticsLabel('Back'));
+    await t.pumpAndSettle();
+    expect(find.text('Open public status page'), findsOneWidget);
+  });
+
+  testWidgets('the status page shows Expired and Deactivated in the web wording, and an unreachable server offers a retry', (t) async {
+    for (final (status, head, text) in [('expired', 'This passport has expired', 'The chapter term has ended.'), ('deactivated', 'This passport is no longer valid', 'The membership behind it has ended.')]) {
+      await t.pumpWidget(const SizedBox());
+      await open(t, setup: (a) => a.passportStatusInfo = PassportStatusInfo(status: status, passportId: 'DOSCLUB-PASS-7K4Q-9M2X', issuedAt: '2026-12-04T08:00:00.000Z'));
+      await t.tap(find.text('Open public status page'));
+      await t.pumpAndSettle();
+      expect(find.text(head), findsOneWidget, reason: status);
+      expect(find.text(text), findsOneWidget, reason: status);
+    }
+    await t.pumpWidget(const SizedBox());
+    await open(t, setup: (a) => a.passportStatusError = const HomeUnavailable());
+    await t.tap(find.text('Open public status page'));
+    await t.pumpAndSettle();
+    expect(find.text('Try again'), findsOneWidget);
   });
 
   testWidgets('a refused download says so', (t) async {

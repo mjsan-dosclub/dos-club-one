@@ -153,6 +153,7 @@ abstract class OneApi {
 
   /// Board M25 (DC-296). Same failures as [home].
   Future<PassportData> passport(String token);
+  Future<PassportStatusInfo> passportStatus(String token);
 
   /// A five-minute address for the student's own Passport PDF; null when the server refused (a required section is missing).
   Future<Uri?> passportFileLink(String token);
@@ -869,6 +870,16 @@ class HttpOneApi implements OneApi {
     final body = await _getJson('/api/mobile/passport', token);
     try {
       return PassportData.fromJson(body! as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<PassportStatusInfo> passportStatus(String token) async {
+    final body = await _getJson('/api/mobile/passport/status', token);
+    try {
+      return PassportStatusInfo.fromJson(body! as Map<String, dynamic>);
     } on Object {
       throw const HomeUnavailable();
     }
