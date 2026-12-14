@@ -3,11 +3,11 @@ import { db } from "@/lib/db";
 import { HttpError } from "@/server/http";
 import { ensureStudentForMember } from "@/server/member-student";
 import { addItem, deleteItem, updateItem } from "@/server/profile-sections";
-import { EDUCATION_LABEL, EDUCATION_LEVELS, GRADING, GRADING_LABEL, LIST_LIMITS, WORK_MODE_LABEL, WORK_MODES, type ListKind } from "@/lib/validation/profile";
+import { ACCOMPLISHMENT_LABEL, ACCOMPLISHMENT_TYPES, EDUCATION_LABEL, EDUCATION_LEVELS, GRADING, GRADING_LABEL, LIST_LIMITS, WORK_MODE_LABEL, WORK_MODES, type ListKind } from "@/lib/validation/profile";
 import { skillCatalog } from "@/server/profile";
 
 /** The Skills sections the phone can edit so far (DC-312). Each new section is added here when the owner asks for it. */
-export const MOBILE_LIST_KINDS = ["tools", "education", "internships", "certifications"] as const satisfies readonly ListKind[];
+export const MOBILE_LIST_KINDS = ["tools", "education", "internships", "certifications", "accomplishments"] as const satisfies readonly ListKind[];
 export type MobileListKind = (typeof MOBILE_LIST_KINDS)[number];
 
 export function mobileListKind(raw: string): MobileListKind {
@@ -30,6 +30,15 @@ export async function mobileList(kind: MobileListKind, memberId: string) {
       levels: EDUCATION_LEVELS.map((value) => ({ value, label: EDUCATION_LABEL[value] })),
       gradings: GRADING.map((value) => ({ value, label: GRADING_LABEL[value] })),
       items: rows.map((e) => ({ id: e.id, level: e.level, board: e.board, institution: e.institution, course: e.course, specialization: e.specialization, medium: e.medium, startYear: e.startYear, endYear: e.endYear, ongoing: e.ongoing, gradingSystem: e.gradingSystem, score: e.score })),
+    };
+  }
+  if (kind === "accomplishments") {
+    const rows = await db.studentAccomplishment.findMany({ where: { studentId }, orderBy: [{ date: "desc" }, { createdAt: "desc" }] });
+    return {
+      kind,
+      max,
+      types: ACCOMPLISHMENT_TYPES.map((value) => ({ value, label: ACCOMPLISHMENT_LABEL[value] })),
+      items: rows.map((a) => ({ id: a.id, type: a.type, title: a.title, issuer: a.issuer, date: a.date ? a.date.toISOString().slice(0, 10) : null, url: a.url, description: a.description })),
     };
   }
   if (kind === "certifications") {
