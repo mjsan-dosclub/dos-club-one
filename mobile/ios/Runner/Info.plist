@@ -9,7 +9,7 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>Open DOS Club One with Face ID.</string>
 	<key>CFBundleDisplayName</key>
-	<string>One</string>
+	<string>DOS Club ONE</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

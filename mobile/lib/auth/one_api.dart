@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -16,6 +17,8 @@ import '../home/home_models.dart';
 import '../profile/profile_models.dart';
 import '../registration/registration_models.dart';
 import '../skills/about_models.dart';
+import '../skills/week_report_models.dart';
+import '../skills/target_role_models.dart';
 import '../skills/accomplishments_models.dart';
 import '../skills/certifications_models.dart';
 import '../skills/education_models.dart';
@@ -54,6 +57,7 @@ abstract class OneApi {
 
   /// Board M11. Same failures as [home].
   Future<CertificatesData> certificates(String token);
+  Future<ItemSaveResult> confirmCertificateName(String token, String name);
 
   /// Board M30 and Save changes (DC-293). Same failures as [home]; saving answers [ProfileSaveResult].
   Future<ProfileData> profile(String token);
@@ -68,6 +72,9 @@ abstract class OneApi {
 
   /// Headline and summary edited on the phone (DC-320).
   Future<AboutData> about(String token);
+  Future<ReportSent> sendReport(String token, {required String assignmentId, required int weekNo, required String note, required String fileName, required Uint8List bytes});
+  Future<TargetRoleData> targetRole(String token, String query);
+  Future<ItemSaveResult> saveTargetRole(String token, String? roleId);
   Future<ItemSaveResult> saveAbout(String token, AboutInput input);
 
   /// Personal details edited on the phone (DC-319).
@@ -132,9 +139,15 @@ abstract class OneApi {
   Future<HackDetail?> hackathon(String token, String id);
   Future<TeamData> team(String token, String? hackathonId);
   Future<ConnectData> connect(String token);
+  Future<ItemSaveResult> requestAction(String token, String id, String action);
+  Future<ItemSaveResult> reportRequest(String token, String id, String reason);
+  Future<ItemSaveResult> sendTeamRequest(String token, {required String hackathonId, required String pickToken});
+  Future<ItemSaveResult> saveHackathon(String token, {required String hackathonId, required bool on});
   Future<SavedData> savedHacks(String token);
   Future<ItemSaveResult> setFollow(String token, String interestId, bool on);
+  Future<ItemSaveResult> setZingAlert(String token, {required String key, required bool on});
   Future<ZingProfileData> zingProfile(String token);
+  Future<ItemSaveResult> setZingConsent(String token, {bool? useAnswers, bool? showCard});
 
   /// Board M13 (DC-299). Same failures as [home].
   Future<NotesData> notifications(String token);
@@ -147,6 +160,7 @@ abstract class OneApi {
 
   /// Board M25 (DC-296). Same failures as [home].
   Future<PassportData> passport(String token);
+  Future<PassportStatusInfo> passportStatus(String token);
 
   /// A five-minute address for the student's own Passport PDF; null when the server refused (a required section is missing).
   Future<Uri?> passportFileLink(String token);
@@ -300,6 +314,16 @@ class HttpOneApi implements OneApi {
   }
 
   @override
+  Future<ItemSaveResult> confirmCertificateName(String token, String name) async {
+    try {
+      final r = await _http.put(_u('/api/mobile/certificates/name'), headers: {'authorization': 'Bearer $token', 'content-type': 'application/json'}, body: jsonEncode({'name': name}));
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
+
+  @override
   Future<CertificatesData> certificates(String token) async {
     final body = await _getJson('/api/mobile/certificates', token);
     try {
@@ -342,6 +366,50 @@ class HttpOneApi implements OneApi {
       return const ProfileSaveResult(ok: false, unreachable: true);
     } on Object {
       return const ProfileSaveResult(ok: false, unreachable: true);
+    }
+  }
+
+  @override
+  Future<ReportSent> sendReport(String token, {required String assignmentId, required int weekNo, required String note, required String fileName, required Uint8List bytes}) async {
+    try {
+      final req = http.MultipartRequest('POST', _u('/api/mobile/internships/$assignmentId/reports'))
+        ..headers['authorization'] = 'Bearer $token'
+        ..fields['weekNo'] = '$weekNo'
+        ..fields['note'] = note
+        ..files.add(http.MultipartFile.fromBytes('file', bytes, filename: fileName));
+      final r = await http.Response.fromStream(await _http.send(req));
+      final result = _itemResult(r.statusCode, r.body);
+      var late = false;
+      if (result.ok) {
+        try {
+          late = (jsonDecode(r.body) as Map<String, dynamic>)['late'] == true;
+        } on Object {
+          late = false;
+        }
+      }
+      return ReportSent(result, late: late);
+    } on Object {
+      return const ReportSent(ItemSaveResult(ok: false, failure: ItemFailure.unreachable));
+    }
+  }
+
+  @override
+  Future<TargetRoleData> targetRole(String token, String query) async {
+    final body = await _getJson('/api/mobile/target-role?q=${Uri.encodeQueryComponent(query)}', token);
+    try {
+      return TargetRoleData.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> saveTargetRole(String token, String? roleId) async {
+    try {
+      final r = await _http.put(_u('/api/mobile/target-role'), headers: {'authorization': 'Bearer $token', 'content-type': 'application/json'}, body: jsonEncode({'roleId': roleId}));
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
     }
   }
 
@@ -755,6 +823,46 @@ class HttpOneApi implements OneApi {
   Future<TeamData> team(String token, String? hackathonId) => _read(hackathonId == null ? '/api/mobile/hackathons/team' : '/api/mobile/hackathons/team?h=${Uri.encodeQueryComponent(hackathonId)}', token, TeamData.fromJson);
 
   @override
+  Future<ItemSaveResult> requestAction(String token, String id, String action) async {
+    try {
+      final r = await _http.post(_u('/api/mobile/hackathons/requests/$id'), headers: {'authorization': 'Bearer $token', 'content-type': 'application/json'}, body: jsonEncode({'action': action}));
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> sendTeamRequest(String token, {required String hackathonId, required String pickToken}) async {
+    try {
+      final r = await _http.post(_u('/api/mobile/hackathons/requests'), headers: {'authorization': 'Bearer $token', 'content-type': 'application/json'}, body: jsonEncode({'hackathonId': hackathonId, 'token': pickToken}));
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> reportRequest(String token, String id, String reason) async {
+    try {
+      final r = await _http.post(_u('/api/mobile/hackathons/requests/$id/report'), headers: {'authorization': 'Bearer $token', 'content-type': 'application/json'}, body: jsonEncode({'reason': reason}));
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> saveHackathon(String token, {required String hackathonId, required bool on}) async {
+    try {
+      final r = await _http.put(_u('/api/mobile/hackathons/saves'), headers: {'authorization': 'Bearer $token', 'content-type': 'application/json'}, body: jsonEncode({'hackathonId': hackathonId, 'on': on}));
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
+
+  @override
   Future<ConnectData> connect(String token) => _read('/api/mobile/hackathons/connect', token, ConnectData.fromJson);
 
   @override
@@ -768,7 +876,27 @@ class HttpOneApi implements OneApi {
   }
 
   @override
+  Future<ItemSaveResult> setZingAlert(String token, {required String key, required bool on}) async {
+    try {
+      final r = await _http.put(_u('/api/mobile/hackathons/alerts'), headers: {'authorization': 'Bearer $token', 'content-type': 'application/json'}, body: jsonEncode({'key': key, 'on': on}));
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
+
+  @override
   Future<SavedData> savedHacks(String token) => _read('/api/mobile/hackathons/saved', token, SavedData.fromJson);
+
+  @override
+  Future<ItemSaveResult> setZingConsent(String token, {bool? useAnswers, bool? showCard}) async {
+    try {
+      final r = await _http.put(_u('/api/mobile/hackathons/profile/consent'), headers: {'authorization': 'Bearer $token', 'content-type': 'application/json'}, body: jsonEncode({'useAnswers': ?useAnswers, 'showCard': ?showCard}));
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
 
   @override
   Future<ZingProfileData> zingProfile(String token) => _read('/api/mobile/hackathons/profile', token, ZingProfileData.fromJson);
@@ -819,6 +947,16 @@ class HttpOneApi implements OneApi {
     final body = await _getJson('/api/mobile/passport', token);
     try {
       return PassportData.fromJson(body! as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<PassportStatusInfo> passportStatus(String token) async {
+    final body = await _getJson('/api/mobile/passport/status', token);
+    try {
+      return PassportStatusInfo.fromJson(body! as Map<String, dynamic>);
     } on Object {
       throw const HomeUnavailable();
     }
