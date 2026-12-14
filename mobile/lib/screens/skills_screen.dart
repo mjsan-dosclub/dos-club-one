@@ -151,6 +151,13 @@ BoxDecoration _list(OneColors c) => BoxDecoration(color: c.card, border: Border.
 
 PillTone _levelTone(String? level) => level == null ? PillTone.amber : (level == 'Beginner' ? PillTone.neutral : PillTone.blue);
 
+/// Skills with levels is edited in the app (DC-313); "Add to my skills" on a suggestion opens it too (DC-326).
+void _openLevels(BuildContext context, WidgetRef ref) {
+  Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (ctx) => SkillLevelsScreen(onBack: () => Navigator.of(ctx).pop())))
+      .then((_) => ref.read(skillsProvider.notifier).refresh());
+}
+
 void _openWeb(WidgetRef ref, SkillsData d, String path) => ref.read(linkOpenerProvider)(Uri.parse('${d.webUrl}$path'));
 
 // ---- M14 My record ----
@@ -200,7 +207,7 @@ class _Record extends ConsumerWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(s.title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
               Padding(padding: const EdgeInsets.only(top: 2, bottom: 10), child: Text(s.body, style: TextStyle(fontSize: 13, color: c.muted))),
-              OneButton('Add to my skills', onPressed: () => _openWeb(ref, d, '/profile')),
+              OneButton('Add to my skills', onPressed: () => _openLevels(context, ref)),
             ]),
           ),
           _gap(),
@@ -284,12 +291,6 @@ class _ProfilePane extends ConsumerWidget {
   void _openProjects(BuildContext context, WidgetRef ref) {
     Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (ctx) => ProjectsScreen(onBack: () => Navigator.of(ctx).pop())))
-        .then((_) => ref.read(skillsProvider.notifier).refresh());
-  }
-
-  void _openLevels(BuildContext context, WidgetRef ref) {
-    Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (ctx) => SkillLevelsScreen(onBack: () => Navigator.of(ctx).pop())))
         .then((_) => ref.read(skillsProvider.notifier).refresh());
   }
 

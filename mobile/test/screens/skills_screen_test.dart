@@ -68,11 +68,14 @@ void main() {
     expect(t.widget<Text>(find.text('Your skills, mapped to real roles. Keep them current to see your readiness.')).style!.fontSize, 13.5);
   });
 
-  testWidgets('Add to my skills opens the website; Open career plan switches pane', (t) async {
+  testWidgets('Add to my skills opens Skills with levels in the app (DC-326); Open career plan switches pane', (t) async {
     await start(t);
     await t.tap(find.text('Add to my skills').first);
-    await t.pump();
-    expect(opened.single.toString(), 'https://one.example.test/student/profile');
+    await t.pumpAndSettle();
+    expect(opened, isEmpty);
+    expect(find.text('Choose the level you have today'), findsOneWidget);
+    t.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await t.pumpAndSettle();
     await t.tap(find.text('Open career plan'));
     await t.pumpAndSettle();
     expect(find.text('Pick a target role. We show what to learn next.'), findsOneWidget);
