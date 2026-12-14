@@ -37,7 +37,7 @@ BoxDecoration _box(OneColors c, {bool locked = false, bool bad = false}) =>
 
 /// The text box of board M30: min 46 high, radius 12, padding 13/14, text 15.
 class OneInput extends StatelessWidget {
-  const OneInput({super.key, required this.controller, this.focusNode, this.keyboardType, this.digitsOnly = false, this.maxLength, this.prefix, this.invalid = false, this.semanticsLabel, this.placeholder});
+  const OneInput({super.key, required this.controller, this.focusNode, this.keyboardType, this.digitsOnly = false, this.maxLength, this.prefix, this.invalid = false, this.semanticsLabel, this.placeholder, this.lines = 1});
   final TextEditingController controller;
   final FocusNode? focusNode;
   final TextInputType? keyboardType;
@@ -47,6 +47,7 @@ class OneInput extends StatelessWidget {
   final bool invalid;
   final String? semanticsLabel;
   final String? placeholder; // board M03: "10-digit number"
+  final int lines; // more than 1 makes a taller box for longer text (Projects, DC-314)
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +64,9 @@ class OneInput extends StatelessWidget {
             child: TextField(
               controller: controller,
               focusNode: focusNode,
-              keyboardType: keyboardType,
+              keyboardType: lines > 1 ? TextInputType.multiline : keyboardType,
+              minLines: lines,
+              maxLines: lines,
               maxLength: maxLength,
               inputFormatters: [if (digitsOnly) FilteringTextInputFormatter.digitsOnly],
               style: TextStyle(fontSize: 15, color: c.ink),

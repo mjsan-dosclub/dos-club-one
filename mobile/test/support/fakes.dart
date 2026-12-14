@@ -25,6 +25,15 @@ import 'package:one/events/events_models.dart';
 import 'package:one/home/home_models.dart';
 import 'package:one/profile/profile_models.dart';
 import 'package:one/registration/registration_models.dart';
+import 'package:one/skills/about_models.dart';
+import 'package:one/skills/accomplishments_models.dart';
+import 'package:one/skills/certifications_models.dart';
+import 'package:one/skills/education_models.dart';
+import 'package:one/skills/personal_models.dart';
+import 'package:one/skills/internships_models.dart';
+import 'package:one/skills/projects_models.dart';
+import 'package:one/skills/skill_levels_models.dart';
+import 'package:one/skills/tools_models.dart';
 import 'package:one/auth/session_store.dart';
 
 class MemoryStore implements SessionStore {
@@ -269,9 +278,14 @@ class FakeApi implements OneApi {
     completeness: 70,
     sections: [
       ProfileRow(id: 'personal', title: 'Personal details', sub: 'Name, contact, location', percent: 100, count: null, verb: 'Edit'),
+      ProfileRow(id: 'about', title: 'Headline & summary', sub: 'Your one-line pitch and summary', percent: 50, count: null, verb: 'Edit'),
+      ProfileRow(id: 'education', title: 'Education', sub: 'Degree, college, year', percent: 100, count: null, verb: 'Edit'),
       ProfileRow(id: 'skills', title: 'Skills', sub: 'Skills and levels from the ontology', percent: 100, count: 9, verb: 'Edit'),
       ProfileRow(id: 'projects', title: 'Projects', sub: 'What you built', percent: 100, count: 2, verb: 'Add project'),
+      ProfileRow(id: 'internships', title: 'Internships', sub: 'Where you worked', percent: 100, count: 1, verb: 'Add internship'),
+      ProfileRow(id: 'accomplishments', title: 'Accomplishments', sub: 'Awards and achievements', percent: 0, count: 0, verb: 'Add'),
       ProfileRow(id: 'certifications', title: 'Certifications', sub: 'Courses and credentials', percent: 0, count: 0, verb: 'Add'),
+      ProfileRow(id: 'tools', title: 'Tools', sub: 'Software you use', percent: 100, count: 2, verb: 'Add'),
       ProfileRow(id: 'resume', title: 'Resume', sub: 'Upload or build a resume', percent: 0, count: null, verb: 'Upload'),
     ],
     gaps: [GapLine(name: 'SQL', needed: 'Intermediate', you: null), GapLine(name: 'Excel', needed: 'Advanced', you: 'Beginner')],
@@ -432,6 +446,193 @@ class FakeApi implements OneApi {
   Future<ProfileData> profile(String token) async {
     if (profileError != null) throw profileError!;
     return profileData;
+  }
+
+  /// Headline and summary (DC-320): what is on record, what was saved, and the answer to a change.
+  AboutData aboutData = const AboutData(headline: 'Final-year CSE student skilled in Python', summary: 'I build small tools for my college club.', maxHeadline: 250, maxSummary: 2000);
+  List<AboutInput> aboutSaved = [];
+  @override
+  Future<AboutData> about(String token) async => aboutData;
+  @override
+  Future<ItemSaveResult> saveAbout(String token, AboutInput input) async {
+    aboutSaved.add(input);
+    return toolResult;
+  }
+
+  /// Personal details (DC-319): what is on record, what was saved, and the answer to a change.
+  PersonalData personalData = const PersonalData(
+    genders: [NamedValue(value: 'MALE', label: 'Male'), NamedValue(value: 'FEMALE', label: 'Female'), NamedValue(value: 'OTHER', label: 'Other'), NamedValue(value: 'PREFER_NOT_TO_SAY', label: 'Prefer not to say')],
+    records: [NamedValue(value: 'Meena Ramesh', label: 'Name'), NamedValue(value: 'meena.r@college.example.test', label: 'Email'), NamedValue(value: '9000000091', label: 'Mobile'), NamedValue(value: 'Sample College of Engineering', label: 'College'), NamedValue(value: 'B.E. · CSE', label: 'Degree'), NamedValue(value: '2029', label: 'Graduating')],
+    gender: 'FEMALE',
+    dateOfBirth: '2004-06-15',
+    city: 'Chennai',
+    state: 'Tamil Nadu',
+    hometown: 'Madurai',
+    languages: [LanguageEntry(name: 'English', read: true, write: true, speak: true), LanguageEntry(name: 'Tamil', read: true, write: false, speak: true)],
+  );
+  List<PersonalInput> personalSaved = [];
+  @override
+  Future<PersonalData> personal(String token) async => personalData;
+  @override
+  Future<ItemSaveResult> savePersonal(String token, PersonalInput input) async {
+    personalSaved.add(input);
+    return toolResult;
+  }
+
+  /// Accomplishments (DC-318): the list, what was saved or deleted, and the answer to a change.
+  AccomplishmentsData accomplishmentsData = const AccomplishmentsData(
+    max: 20,
+    types: [NamedValue(value: 'AWARD', label: 'Award / scholarship'), NamedValue(value: 'HACKATHON', label: 'Hackathon / competition'), NamedValue(value: 'PUBLICATION', label: 'Publication / paper'), NamedValue(value: 'OPEN_SOURCE', label: 'Open-source contribution'), NamedValue(value: 'VOLUNTEERING', label: 'Volunteering / leadership'), NamedValue(value: 'OTHER', label: 'Other')],
+    items: [
+      AccomplishmentEntry(id: 'a1', type: 'HACKATHON', title: 'Winner, Smart India Hackathon 2026', issuer: 'Ministry of Education', date: '2026-09-12', url: 'https://example.test/sih', description: 'Led a team of six to build a bus tracking app.'),
+      AccomplishmentEntry(id: 'a2', type: 'AWARD', title: 'Merit scholarship', issuer: null, date: null, url: null, description: null),
+    ],
+  );
+  List<(String?, AccomplishmentInput)> accomplishmentsSaved = [];
+  List<String> accomplishmentsDeleted = [];
+  @override
+  Future<AccomplishmentsData> accomplishments(String token) async => accomplishmentsData;
+  @override
+  Future<ItemSaveResult> saveAccomplishment(String token, {String? id, required AccomplishmentInput input}) async {
+    accomplishmentsSaved.add((id, input));
+    return toolResult;
+  }
+
+  @override
+  Future<ItemSaveResult> deleteAccomplishment(String token, String id) async {
+    accomplishmentsDeleted.add(id);
+    return toolResult;
+  }
+
+  /// Certifications (DC-317): the list, what was saved or deleted, and the answer to a change.
+  CertificationsData certificationsData = const CertificationsData(
+    max: 20,
+    catalog: [CatalogSkill(code: 'PY', name: 'Python', category: 'Programming'), CatalogSkill(code: 'SQL', name: 'SQL', category: 'Data'), CatalogSkill(code: 'FIG', name: 'Figma', category: 'Design')],
+    items: [
+      CertificationEntry(id: 'c1', name: 'Cloud Practitioner', issuer: 'AWS', issueDate: '2026-03-15', expiryDate: '2029-03-15', noExpiry: false, credentialId: 'ABC-123', url: 'https://example.test/verify/abc', skillCodes: ['PY']),
+      CertificationEntry(id: 'c2', name: 'Python for Everybody', issuer: 'NPTEL', issueDate: '2025-11-01', expiryDate: null, noExpiry: true, credentialId: null, url: null, skillCodes: []),
+    ],
+  );
+  List<(String?, CertificationInput)> certificationsSaved = [];
+  List<String> certificationsDeleted = [];
+  @override
+  Future<CertificationsData> certifications(String token) async => certificationsData;
+  @override
+  Future<ItemSaveResult> saveCertification(String token, {String? id, required CertificationInput input}) async {
+    certificationsSaved.add((id, input));
+    return toolResult;
+  }
+
+  @override
+  Future<ItemSaveResult> deleteCertification(String token, String id) async {
+    certificationsDeleted.add(id);
+    return toolResult;
+  }
+
+  /// Internships (DC-316): the list, what was saved or deleted, and the answer to a change.
+  InternshipsData internshipsData = const InternshipsData(
+    max: 10,
+    workModes: [NamedValue(value: 'ONSITE', label: 'On-site'), NamedValue(value: 'HYBRID', label: 'Hybrid'), NamedValue(value: 'REMOTE', label: 'Remote')],
+    catalog: [CatalogSkill(code: 'PY', name: 'Python', category: 'Programming'), CatalogSkill(code: 'SQL', name: 'SQL', category: 'Data'), CatalogSkill(code: 'FIG', name: 'Figma', category: 'Design')],
+    items: [InternshipEntry(id: 'i1', organisation: 'Sample Tech Pvt Ltd', role: 'Software intern', location: 'Chennai', workMode: 'HYBRID', startMonth: '2026-06', endMonth: '2026-08', stipendMonthly: 10000, description: 'Built reports for the support team and fixed small bugs in the portal.', skillCodes: ['PY'])],
+  );
+  List<(String?, InternshipInput)> internshipsSaved = [];
+  List<String> internshipsDeleted = [];
+  @override
+  Future<InternshipsData> internships(String token) async => internshipsData;
+  @override
+  Future<ItemSaveResult> saveInternship(String token, {String? id, required InternshipInput input}) async {
+    internshipsSaved.add((id, input));
+    return toolResult;
+  }
+
+  @override
+  Future<ItemSaveResult> deleteInternship(String token, String id) async {
+    internshipsDeleted.add(id);
+    return toolResult;
+  }
+
+  /// Education (DC-315): the list, what was saved or deleted, and the answer to a change.
+  EducationData educationData = const EducationData(
+    max: 8,
+    levels: [NamedValue(value: 'CLASS_10', label: 'Class 10'), NamedValue(value: 'CLASS_12', label: 'Class 12'), NamedValue(value: 'DIPLOMA', label: 'Diploma'), NamedValue(value: 'UG', label: 'Graduation (UG)'), NamedValue(value: 'PG', label: 'Post-graduation (PG)'), NamedValue(value: 'DOCTORATE', label: 'Doctorate'), NamedValue(value: 'OTHER', label: 'Other')],
+    gradings: [NamedValue(value: 'PERCENTAGE', label: 'Percentage'), NamedValue(value: 'CGPA_10', label: 'CGPA (out of 10)'), NamedValue(value: 'CGPA_4', label: 'CGPA (out of 4)'), NamedValue(value: 'PASS', label: 'Pass / Fail')],
+    items: [
+      EducationItem(id: 'e1', level: 'UG', institution: 'Sample College of Engineering', board: 'Anna University', course: 'B.E.', specialization: 'Computer Science', medium: null, startYear: 2025, endYear: 2029, ongoing: true, gradingSystem: 'CGPA_10', score: 8.4),
+      EducationItem(id: 'e2', level: 'CLASS_12', institution: 'Sample Higher Secondary School', board: 'State Board', course: null, specialization: null, medium: 'English', startYear: 2023, endYear: 2025, ongoing: false, gradingSystem: 'PERCENTAGE', score: 91.5),
+    ],
+  );
+  List<(String?, EducationInput)> educationSaved = [];
+  List<String> educationDeleted = [];
+  @override
+  Future<EducationData> education(String token) async => educationData;
+  @override
+  Future<ItemSaveResult> saveEducation(String token, {String? id, required EducationInput input}) async {
+    educationSaved.add((id, input));
+    return toolResult;
+  }
+
+  @override
+  Future<ItemSaveResult> deleteEducation(String token, String id) async {
+    educationDeleted.add(id);
+    return toolResult;
+  }
+
+  /// Projects (DC-314): the list, what was saved or deleted, and the answer to a change.
+  ProjectsData projectsData = const ProjectsData(
+    max: 10,
+    types: [ProjectType(value: 'ACADEMIC', label: 'Academic'), ProjectType(value: 'PERSONAL', label: 'Personal'), ProjectType(value: 'INTERNSHIP', label: 'Internship'), ProjectType(value: 'OPEN_SOURCE', label: 'Open source'), ProjectType(value: 'HACKATHON', label: 'Hackathon')],
+    catalog: [CatalogSkill(code: 'PY', name: 'Python', category: 'Programming'), CatalogSkill(code: 'SQL', name: 'SQL', category: 'Data'), CatalogSkill(code: 'FIG', name: 'Figma', category: 'Design')],
+    items: [ProjectItem(id: 'p1', title: 'College event portal', description: 'Built the sign-up and check-in pages for the college events.', url: 'https://github.com/example/portal', skillCodes: ['PY'], projectType: 'ACADEMIC', role: 'Backend developer', startMonth: '2026-06', endMonth: '2026-09')],
+  );
+  List<(String?, ProjectInput)> projectsSaved = [];
+  List<String> projectsDeleted = [];
+  @override
+  Future<ProjectsData> projects(String token) async => projectsData;
+  @override
+  Future<ItemSaveResult> saveProject(String token, {String? id, required ProjectInput input}) async {
+    projectsSaved.add((id, input));
+    return toolResult;
+  }
+
+  @override
+  Future<ItemSaveResult> deleteProject(String token, String id) async {
+    projectsDeleted.add(id);
+    return toolResult;
+  }
+
+  /// Skills with levels (DC-313).
+  SkillLevelsData levelsData = const SkillLevelsData(
+    levels: [LevelName(n: 1, name: 'Awareness'), LevelName(n: 2, name: 'Beginner'), LevelName(n: 3, name: 'Working'), LevelName(n: 4, name: 'Proficient'), LevelName(n: 5, name: 'Advanced'), LevelName(n: 6, name: 'Expert')],
+    skills: [MySkill(code: 'PY', name: 'Python', self: 3, verified: 4), MySkill(code: 'SQL', name: 'SQL', self: 2, verified: null)],
+    catalog: [CatalogSkill(code: 'PY', name: 'Python', category: 'Programming'), CatalogSkill(code: 'SQL', name: 'SQL', category: 'Data'), CatalogSkill(code: 'FIG', name: 'Figma', category: 'Design'), CatalogSkill(code: 'AWS', name: 'AWS', category: 'Cloud')],
+  );
+  List<(String, int)> levelsSaved = [];
+  @override
+  Future<SkillLevelsData> skillLevels(String token) async => levelsData;
+  @override
+  Future<ItemSaveResult> saveSkillLevel(String token, {required String code, required int level}) async {
+    levelsSaved.add((code, level));
+    return toolResult;
+  }
+
+  /// Key skills and tools (DC-312): the list, what was saved or deleted, and the answer to a change.
+  List<ToolItem> toolItems = [const ToolItem(id: 't1', name: 'Python', version: '3.12', experienceMonths: 18, lastUsedYear: 2026), const ToolItem(id: 't2', name: 'Git', version: null, experienceMonths: 0, lastUsedYear: null)];
+  ItemSaveResult toolResult = const ItemSaveResult(ok: true);
+  List<(String?, ToolInput)> toolsSaved = [];
+  List<String> toolsDeleted = [];
+  @override
+  Future<ToolList> tools(String token) async => ToolList(items: toolItems, max: 30);
+  @override
+  Future<ItemSaveResult> saveTool(String token, {String? id, required ToolInput input}) async {
+    toolsSaved.add((id, input));
+    return toolResult;
+  }
+
+  @override
+  Future<ItemSaveResult> deleteTool(String token, String id) async {
+    toolsDeleted.add(id);
+    return toolResult;
   }
 
   /// Board M03: what the form shows, what was sent, and the answer to Save and continue.

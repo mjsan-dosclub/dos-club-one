@@ -15,6 +15,15 @@ import '../events/events_models.dart';
 import '../home/home_models.dart';
 import '../profile/profile_models.dart';
 import '../registration/registration_models.dart';
+import '../skills/about_models.dart';
+import '../skills/accomplishments_models.dart';
+import '../skills/certifications_models.dart';
+import '../skills/education_models.dart';
+import '../skills/personal_models.dart';
+import '../skills/internships_models.dart';
+import '../skills/projects_models.dart';
+import '../skills/skill_levels_models.dart';
+import '../skills/tools_models.dart';
 import 'auth_models.dart';
 
 /// The `/api/mobile` routes (DC-265, DC-270). The server address comes from the build, never from code:
@@ -53,6 +62,48 @@ abstract class OneApi {
   /// Board M03 (DC-306): what the first-time form needs, and saving it. Same failures as [home].
   Future<RegistrationForm> registrationForm(String token);
   Future<RegistrationResult> register(String token, RegistrationInput input);
+
+  /// Key skills and tools edited on the phone (DC-312). Same failures as [home]; changes answer [ItemSaveResult].
+  Future<ToolList> tools(String token);
+
+  /// Headline and summary edited on the phone (DC-320).
+  Future<AboutData> about(String token);
+  Future<ItemSaveResult> saveAbout(String token, AboutInput input);
+
+  /// Personal details edited on the phone (DC-319).
+  Future<PersonalData> personal(String token);
+  Future<ItemSaveResult> savePersonal(String token, PersonalInput input);
+
+  /// Accomplishments edited on the phone (DC-318).
+  Future<AccomplishmentsData> accomplishments(String token);
+  Future<ItemSaveResult> saveAccomplishment(String token, {String? id, required AccomplishmentInput input});
+  Future<ItemSaveResult> deleteAccomplishment(String token, String id);
+
+  /// Certifications edited on the phone (DC-317).
+  Future<CertificationsData> certifications(String token);
+  Future<ItemSaveResult> saveCertification(String token, {String? id, required CertificationInput input});
+  Future<ItemSaveResult> deleteCertification(String token, String id);
+
+  /// Internships edited on the phone (DC-316).
+  Future<InternshipsData> internships(String token);
+  Future<ItemSaveResult> saveInternship(String token, {String? id, required InternshipInput input});
+  Future<ItemSaveResult> deleteInternship(String token, String id);
+
+  /// Education edited on the phone (DC-315).
+  Future<EducationData> education(String token);
+  Future<ItemSaveResult> saveEducation(String token, {String? id, required EducationInput input});
+  Future<ItemSaveResult> deleteEducation(String token, String id);
+
+  /// Projects edited on the phone (DC-314).
+  Future<ProjectsData> projects(String token);
+  Future<ItemSaveResult> saveProject(String token, {String? id, required ProjectInput input});
+  Future<ItemSaveResult> deleteProject(String token, String id);
+
+  /// Skills with levels edited on the phone (DC-313).
+  Future<SkillLevelsData> skillLevels(String token);
+  Future<ItemSaveResult> saveSkillLevel(String token, {required String code, required int level});
+  Future<ItemSaveResult> saveTool(String token, {String? id, required ToolInput input});
+  Future<ItemSaveResult> deleteTool(String token, String id);
 
   /// Board M29 (DC-295). Null when the student has no Billing (the college pays). Same failures as [home].
   Future<BillingData?> billing(String token);
@@ -290,6 +341,278 @@ class HttpOneApi implements OneApi {
       return const ProfileSaveResult(ok: false, unreachable: true);
     } on Object {
       return const ProfileSaveResult(ok: false, unreachable: true);
+    }
+  }
+
+  @override
+  Future<AboutData> about(String token) async {
+    final body = await _getJson('/api/mobile/about', token);
+    try {
+      return AboutData.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> saveAbout(String token, AboutInput input) async {
+    try {
+      final r = await _http.put(_u('/api/mobile/about'), headers: {'authorization': 'Bearer $token', 'content-type': 'application/json'}, body: jsonEncode(input.toJson()));
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
+
+  @override
+  Future<PersonalData> personal(String token) async {
+    final body = await _getJson('/api/mobile/personal', token);
+    try {
+      return PersonalData.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> savePersonal(String token, PersonalInput input) async {
+    try {
+      final r = await _http.put(_u('/api/mobile/personal'), headers: {'authorization': 'Bearer $token', 'content-type': 'application/json'}, body: jsonEncode(input.toJson()));
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
+
+  @override
+  Future<AccomplishmentsData> accomplishments(String token) async {
+    final body = await _getJson('/api/mobile/profile-lists/accomplishments', token);
+    try {
+      return AccomplishmentsData.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> saveAccomplishment(String token, {String? id, required AccomplishmentInput input}) async {
+    try {
+      final headers = {'authorization': 'Bearer $token', 'content-type': 'application/json'};
+      final r = id == null
+          ? await _http.post(_u('/api/mobile/profile-lists/accomplishments'), headers: headers, body: jsonEncode(input.toJson()))
+          : await _http.put(_u('/api/mobile/profile-lists/accomplishments/$id'), headers: headers, body: jsonEncode(input.toJson()));
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> deleteAccomplishment(String token, String id) async {
+    try {
+      final r = await _http.delete(_u('/api/mobile/profile-lists/accomplishments/$id'), headers: {'authorization': 'Bearer $token'});
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
+
+  @override
+  Future<CertificationsData> certifications(String token) async {
+    final body = await _getJson('/api/mobile/profile-lists/certifications', token);
+    try {
+      return CertificationsData.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> saveCertification(String token, {String? id, required CertificationInput input}) async {
+    try {
+      final headers = {'authorization': 'Bearer $token', 'content-type': 'application/json'};
+      final r = id == null
+          ? await _http.post(_u('/api/mobile/profile-lists/certifications'), headers: headers, body: jsonEncode(input.toJson()))
+          : await _http.put(_u('/api/mobile/profile-lists/certifications/$id'), headers: headers, body: jsonEncode(input.toJson()));
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> deleteCertification(String token, String id) async {
+    try {
+      final r = await _http.delete(_u('/api/mobile/profile-lists/certifications/$id'), headers: {'authorization': 'Bearer $token'});
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
+
+  @override
+  Future<InternshipsData> internships(String token) async {
+    final body = await _getJson('/api/mobile/profile-lists/internships', token);
+    try {
+      return InternshipsData.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> saveInternship(String token, {String? id, required InternshipInput input}) async {
+    try {
+      final headers = {'authorization': 'Bearer $token', 'content-type': 'application/json'};
+      final r = id == null
+          ? await _http.post(_u('/api/mobile/profile-lists/internships'), headers: headers, body: jsonEncode(input.toJson()))
+          : await _http.put(_u('/api/mobile/profile-lists/internships/$id'), headers: headers, body: jsonEncode(input.toJson()));
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> deleteInternship(String token, String id) async {
+    try {
+      final r = await _http.delete(_u('/api/mobile/profile-lists/internships/$id'), headers: {'authorization': 'Bearer $token'});
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
+
+  @override
+  Future<EducationData> education(String token) async {
+    final body = await _getJson('/api/mobile/profile-lists/education', token);
+    try {
+      return EducationData.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> saveEducation(String token, {String? id, required EducationInput input}) async {
+    try {
+      final headers = {'authorization': 'Bearer $token', 'content-type': 'application/json'};
+      final r = id == null
+          ? await _http.post(_u('/api/mobile/profile-lists/education'), headers: headers, body: jsonEncode(input.toJson()))
+          : await _http.put(_u('/api/mobile/profile-lists/education/$id'), headers: headers, body: jsonEncode(input.toJson()));
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> deleteEducation(String token, String id) async {
+    try {
+      final r = await _http.delete(_u('/api/mobile/profile-lists/education/$id'), headers: {'authorization': 'Bearer $token'});
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
+
+  @override
+  Future<ProjectsData> projects(String token) async {
+    final body = await _getJson('/api/mobile/projects', token);
+    try {
+      return ProjectsData.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> saveProject(String token, {String? id, required ProjectInput input}) async {
+    try {
+      final headers = {'authorization': 'Bearer $token', 'content-type': 'application/json'};
+      final r = id == null
+          ? await _http.post(_u('/api/mobile/projects'), headers: headers, body: jsonEncode(input.toJson()))
+          : await _http.put(_u('/api/mobile/projects/$id'), headers: headers, body: jsonEncode(input.toJson()));
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> deleteProject(String token, String id) async {
+    try {
+      final r = await _http.delete(_u('/api/mobile/projects/$id'), headers: {'authorization': 'Bearer $token'});
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
+
+  @override
+  Future<SkillLevelsData> skillLevels(String token) async {
+    final body = await _getJson('/api/mobile/skill-levels', token);
+    try {
+      return SkillLevelsData.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> saveSkillLevel(String token, {required String code, required int level}) async {
+    try {
+      final r = await _http.put(_u('/api/mobile/skill-levels'), headers: {'authorization': 'Bearer $token', 'content-type': 'application/json'}, body: jsonEncode({'ratings': [{'code': code, 'level': level}]}));
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
+
+  @override
+  Future<ToolList> tools(String token) async {
+    final body = await _getJson('/api/mobile/profile-lists/tools', token);
+    try {
+      return ToolList.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  ItemSaveResult _itemResult(int status, String body) {
+    if (status == 200 || status == 201) return const ItemSaveResult(ok: true);
+    if (status == 401) return const ItemSaveResult(ok: false, failure: ItemFailure.session);
+    if (status >= 500) return const ItemSaveResult(ok: false, failure: ItemFailure.server);
+    try {
+      final j = jsonDecode(body) as Map<String, dynamic>;
+      final f = j['fields'];
+      final fields = {if (f is Map<String, dynamic>) for (final e in f.entries) e.key: '${e.value}'};
+      return ItemSaveResult(ok: false, fields: fields, message: j['error'] as String?, failure: fields.isNotEmpty ? ItemFailure.fields : ItemFailure.refused);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.server);
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> saveTool(String token, {String? id, required ToolInput input}) async {
+    try {
+      final headers = {'authorization': 'Bearer $token', 'content-type': 'application/json'};
+      final r = id == null
+          ? await _http.post(_u('/api/mobile/profile-lists/tools'), headers: headers, body: jsonEncode(input.toJson()))
+          : await _http.put(_u('/api/mobile/profile-lists/tools/$id'), headers: headers, body: jsonEncode(input.toJson()));
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> deleteTool(String token, String id) async {
+    try {
+      final r = await _http.delete(_u('/api/mobile/profile-lists/tools/$id'), headers: {'authorization': 'Bearer $token'});
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
     }
   }
 
