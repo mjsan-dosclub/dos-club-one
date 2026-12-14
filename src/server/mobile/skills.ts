@@ -44,6 +44,7 @@ export async function mobileSkills(memberId: string, now = new Date()) {
     completeness: profile.completeness,
     sections: [
       row("personal", "Personal details", "Name, contact, location", ["personal"], "Edit", null),
+      row("about", "Headline & summary", "Your one-line pitch and summary", ["headline", "summary"], "Edit", null),
       row("education", "Education", "Degree, college, year", ["education"], "Edit", null),
       row("skills", "Skills", "Skills and levels from the ontology", ["skills"], "Edit", rated),
       row("projects", "Projects", "What you built", ["projects"], "Add project", profile.projects.length),
