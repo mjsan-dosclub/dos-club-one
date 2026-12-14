@@ -15,6 +15,7 @@ import '../events/events_models.dart';
 import '../home/home_models.dart';
 import '../profile/profile_models.dart';
 import '../registration/registration_models.dart';
+import '../skills/tools_models.dart';
 import 'auth_models.dart';
 
 /// The `/api/mobile` routes (DC-265, DC-270). The server address comes from the build, never from code:
@@ -53,6 +54,11 @@ abstract class OneApi {
   /// Board M03 (DC-306): what the first-time form needs, and saving it. Same failures as [home].
   Future<RegistrationForm> registrationForm(String token);
   Future<RegistrationResult> register(String token, RegistrationInput input);
+
+  /// Key skills and tools edited on the phone (DC-312). Same failures as [home]; changes answer [ItemSaveResult].
+  Future<ToolList> tools(String token);
+  Future<ItemSaveResult> saveTool(String token, {String? id, required ToolInput input});
+  Future<ItemSaveResult> deleteTool(String token, String id);
 
   /// Board M29 (DC-295). Null when the student has no Billing (the college pays). Same failures as [home].
   Future<BillingData?> billing(String token);
@@ -290,6 +296,53 @@ class HttpOneApi implements OneApi {
       return const ProfileSaveResult(ok: false, unreachable: true);
     } on Object {
       return const ProfileSaveResult(ok: false, unreachable: true);
+    }
+  }
+
+  @override
+  Future<ToolList> tools(String token) async {
+    final body = await _getJson('/api/mobile/profile-lists/tools', token);
+    try {
+      return ToolList.fromJson(body as Map<String, dynamic>);
+    } on Object {
+      throw const HomeUnavailable();
+    }
+  }
+
+  ItemSaveResult _itemResult(int status, String body) {
+    if (status == 200 || status == 201) return const ItemSaveResult(ok: true);
+    if (status == 401) return const ItemSaveResult(ok: false, failure: ItemFailure.session);
+    if (status >= 500) return const ItemSaveResult(ok: false, failure: ItemFailure.server);
+    try {
+      final j = jsonDecode(body) as Map<String, dynamic>;
+      final f = j['fields'];
+      final fields = {if (f is Map<String, dynamic>) for (final e in f.entries) e.key: '${e.value}'};
+      return ItemSaveResult(ok: false, fields: fields, message: j['error'] as String?, failure: fields.isNotEmpty ? ItemFailure.fields : ItemFailure.refused);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.server);
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> saveTool(String token, {String? id, required ToolInput input}) async {
+    try {
+      final headers = {'authorization': 'Bearer $token', 'content-type': 'application/json'};
+      final r = id == null
+          ? await _http.post(_u('/api/mobile/profile-lists/tools'), headers: headers, body: jsonEncode(input.toJson()))
+          : await _http.put(_u('/api/mobile/profile-lists/tools/$id'), headers: headers, body: jsonEncode(input.toJson()));
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    }
+  }
+
+  @override
+  Future<ItemSaveResult> deleteTool(String token, String id) async {
+    try {
+      final r = await _http.delete(_u('/api/mobile/profile-lists/tools/$id'), headers: {'authorization': 'Bearer $token'});
+      return _itemResult(r.statusCode, r.body);
+    } on Object {
+      return const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
     }
   }
 

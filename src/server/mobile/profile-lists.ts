@@ -1,0 +1,40 @@
+import "server-only";
+import { db } from "@/lib/db";
+import { HttpError } from "@/server/http";
+import { ensureStudentForMember } from "@/server/member-student";
+import { addItem, deleteItem, updateItem } from "@/server/profile-sections";
+import { LIST_LIMITS, type ListKind } from "@/lib/validation/profile";
+
+/** The Skills sections the phone can edit so far (DC-312). Each new section is added here when the owner asks for it. */
+export const MOBILE_LIST_KINDS = ["tools"] as const satisfies readonly ListKind[];
+export type MobileListKind = (typeof MOBILE_LIST_KINDS)[number];
+
+export function mobileListKind(raw: string): MobileListKind {
+  if (!(MOBILE_LIST_KINDS as readonly string[]).includes(raw)) throw new HttpError(404, "Not found");
+  return raw as MobileListKind;
+}
+
+type Meta = { userAgent?: string | null };
+const actor = (memberId: string) => `student:${memberId}`; // the same actor text the web writes for a student
+
+/** The student's items of one section, as the web shows them. */
+export async function mobileList(kind: MobileListKind, memberId: string) {
+  const studentId = await ensureStudentForMember(memberId);
+  const max = LIST_LIMITS[kind];
+  const rows = await db.studentTool.findMany({ where: { studentId }, orderBy: { name: "asc" } });
+  return { kind, max, items: rows.map((t) => ({ id: t.id, name: t.name, version: t.version, experienceMonths: t.experienceMonths, lastUsedYear: t.lastUsedYear })) };
+}
+
+export async function mobileAddItem(kind: MobileListKind, memberId: string, body: unknown, meta: Meta) {
+  const studentId = await ensureStudentForMember(memberId);
+  const row = await addItem(kind, studentId, body, actor(memberId), meta);
+  return { id: row.id };
+}
+
+export async function mobileUpdateItem(kind: MobileListKind, memberId: string, id: string, body: unknown, meta: Meta) {
+  await updateItem(kind, await ensureStudentForMember(memberId), id, body, actor(memberId), meta);
+}
+
+export async function mobileDeleteItem(kind: MobileListKind, memberId: string, id: string, meta: Meta) {
+  await deleteItem(kind, await ensureStudentForMember(memberId), id, actor(memberId), meta);
+}

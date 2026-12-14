@@ -25,6 +25,7 @@ import 'package:one/events/events_models.dart';
 import 'package:one/home/home_models.dart';
 import 'package:one/profile/profile_models.dart';
 import 'package:one/registration/registration_models.dart';
+import 'package:one/skills/tools_models.dart';
 import 'package:one/auth/session_store.dart';
 
 class MemoryStore implements SessionStore {
@@ -272,6 +273,7 @@ class FakeApi implements OneApi {
       ProfileRow(id: 'skills', title: 'Skills', sub: 'Skills and levels from the ontology', percent: 100, count: 9, verb: 'Edit'),
       ProfileRow(id: 'projects', title: 'Projects', sub: 'What you built', percent: 100, count: 2, verb: 'Add project'),
       ProfileRow(id: 'certifications', title: 'Certifications', sub: 'Courses and credentials', percent: 0, count: 0, verb: 'Add'),
+      ProfileRow(id: 'tools', title: 'Tools', sub: 'Software you use', percent: 100, count: 2, verb: 'Add'),
       ProfileRow(id: 'resume', title: 'Resume', sub: 'Upload or build a resume', percent: 0, count: null, verb: 'Upload'),
     ],
     gaps: [GapLine(name: 'SQL', needed: 'Intermediate', you: null), GapLine(name: 'Excel', needed: 'Advanced', you: 'Beginner')],
@@ -432,6 +434,25 @@ class FakeApi implements OneApi {
   Future<ProfileData> profile(String token) async {
     if (profileError != null) throw profileError!;
     return profileData;
+  }
+
+  /// Key skills and tools (DC-312): the list, what was saved or deleted, and the answer to a change.
+  List<ToolItem> toolItems = [const ToolItem(id: 't1', name: 'Python', version: '3.12', experienceMonths: 18, lastUsedYear: 2026), const ToolItem(id: 't2', name: 'Git', version: null, experienceMonths: 0, lastUsedYear: null)];
+  ItemSaveResult toolResult = const ItemSaveResult(ok: true);
+  List<(String?, ToolInput)> toolsSaved = [];
+  List<String> toolsDeleted = [];
+  @override
+  Future<ToolList> tools(String token) async => ToolList(items: toolItems, max: 30);
+  @override
+  Future<ItemSaveResult> saveTool(String token, {String? id, required ToolInput input}) async {
+    toolsSaved.add((id, input));
+    return toolResult;
+  }
+
+  @override
+  Future<ItemSaveResult> deleteTool(String token, String id) async {
+    toolsDeleted.add(id);
+    return toolResult;
   }
 
   /// Board M03: what the form shows, what was sent, and the answer to Save and continue.
