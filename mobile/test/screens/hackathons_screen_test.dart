@@ -123,10 +123,14 @@ void main() {
     }
     expect(find.text('Registration is closed'), findsNothing);
     await t.tap(find.text('Find teammates'));
+    await t.pumpAndSettle();
+    expect(find.text('LOOKING FOR A TEAM FOR'), findsOneWidget, reason: 'opens the team pane in the app (DC-328)');
+    t.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await t.pumpAndSettle();
     await t.ensureVisible(find.text('Open official page ↗'));
     await t.tap(find.text('Open official page ↗'));
     await t.tap(find.text('Remind me before the deadline'));
-    expect(opened.map((u) => u.toString()), ['https://one.example.test/zing/team?h=h1', 'https://organizer.example.test/one', 'https://one.example.test/zing/saved']);
+    expect(opened.map((u) => u.toString()), ['https://organizer.example.test/one', 'https://one.example.test/zing/saved']);
   });
 
   testWidgets('M20 back returns to the picks; closed event shows the closed card', (t) async {

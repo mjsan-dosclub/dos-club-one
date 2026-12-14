@@ -178,8 +178,8 @@ class FakeApi implements OneApi {
     off: false,
     total: 7,
     picks: [
-      TeamPick(label: 'Member A1', matched: 3, needed: 4, canTake: ['Backend', 'Python'], skills: ['Python', 'SQL'], hackathonCount: 2, hackathonLast: 'Sep 2026', clubSessions: 0, sharedInterests: ['Education']),
-      TeamPick(label: 'Member B7', matched: 2, needed: 4, canTake: ['UI/UX'], skills: ['Figma'], hackathonCount: 1, hackathonLast: 'Oct 2026', clubSessions: 9, sharedInterests: []),
+      TeamPick(token: 'tok-a1', label: 'Member A1', matched: 3, needed: 4, canTake: ['Backend', 'Python'], skills: ['Python', 'SQL'], hackathonCount: 2, hackathonLast: 'Sep 2026', clubSessions: 0, sharedInterests: ['Education']),
+      TeamPick(token: 'tok-b7', label: 'Member B7', matched: 2, needed: 4, canTake: ['UI/UX'], skills: ['Figma'], hackathonCount: 1, hackathonLast: 'Oct 2026', clubSessions: 9, sharedInterests: []),
     ],
   );
   Object? teamError;
@@ -236,6 +236,14 @@ class FakeApi implements OneApi {
     teamAsked = hackathonId;
     if (teamError != null) throw teamError!;
     return teamData;
+  }
+
+  /// Asking a suggested teammate (DC-328): what was sent, and the answer (toolResult).
+  List<({String hackathonId, String pickToken})> teamRequestsSent = [];
+  @override
+  Future<ItemSaveResult> sendTeamRequest(String token, {required String hackathonId, required String pickToken}) async {
+    teamRequestsSent.add((hackathonId: hackathonId, pickToken: pickToken));
+    return toolResult;
   }
 
   @override

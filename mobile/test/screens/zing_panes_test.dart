@@ -7,6 +7,7 @@ import 'package:one/auth/one_api.dart';
 import 'package:one/core/links.dart';
 import 'package:one/core/widgets.dart';
 import 'package:one/hackathons/zing_models.dart';
+import 'package:one/skills/tools_models.dart';
 
 import '../support/fakes.dart';
 import '../support/fonts.dart';
@@ -76,7 +77,26 @@ void main() {
     expect(find.textContaining('7 members'), findsOneWidget);
     expect(find.textContaining('Mzt'), findsNothing);
     await tapText(t, 'Request to join my team');
-    expect(opened.single.toString(), 'https://one.example.test/zing/team?h=h1');
+    expect(opened, isEmpty, reason: 'the request is sent in the app (DC-328)');
+    expect(api.teamRequestsSent.single, (hackathonId: 'h1', pickToken: 'tok-a1'));
+    expect(find.text('Request sent. We will tell you when they reply.'), findsOneWidget);
+  });
+
+  testWidgets('M21 a refused or failed request says what happened, why and what to do, and sends nothing twice', (t) async {
+    final cases = <(ItemSaveResult, String, String)>[
+      (const ItemSaveResult(ok: false, failure: ItemFailure.refused, message: 'You have 3 open requests. Wait for a reply or cancel one to send another.'), 'Not sent', 'You have 3 open requests. Wait for a reply or cancel one to send another. Nothing was changed.'),
+      (const ItemSaveResult(ok: false, failure: ItemFailure.server), 'Not sent', 'Something went wrong on our side. Nothing was changed. Try again in a moment. If it keeps happening, write to DOS Club.'),
+      (const ItemSaveResult(ok: false, failure: ItemFailure.unreachable), 'Not sent', 'We could not reach DOS Club One. Nothing was changed. Check your connection, then try again.'),
+    ];
+    for (final (result, title, body) in cases) {
+      await t.pumpWidget(const SizedBox());
+      await start(t, 'Find your team', setup: (a) => a.toolResult = result);
+      await tapText(t, 'Request to join my team');
+      expect(find.text(title), findsWidgets, reason: body);
+      expect(find.text(body), findsOneWidget, reason: body);
+      expect(find.text('Request sent. We will tell you when they reply.'), findsNothing);
+      expect(find.text('Request to join my team'), findsNWidgets(2), reason: 'both matches stay so the student can try again');
+    }
   });
 
   testWidgets('M21 Change event asks for the other event', (t) async {
