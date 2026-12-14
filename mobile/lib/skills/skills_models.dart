@@ -66,12 +66,13 @@ class WeekReport {
 }
 
 class InternshipItem {
-  const InternshipItem({required this.title, required this.company, required this.mentor, required this.week, required this.weeks, required this.startDate, required this.reports});
-  final String title, company;
+  const InternshipItem({this.id = '', required this.title, required this.company, required this.mentor, required this.week, required this.weeks, required this.startDate, required this.reports});
+  final String id, title, company; // id is the assignment the weekly report goes to
   final String? mentor, startDate;
   final int week, weeks;
   final List<WeekReport> reports;
   factory InternshipItem.fromJson(Map<String, dynamic> j) => InternshipItem(
+        id: j['id'] as String? ?? '',
         title: j['title'] as String,
         company: j['company'] as String,
         mentor: j['mentor'] as String?,

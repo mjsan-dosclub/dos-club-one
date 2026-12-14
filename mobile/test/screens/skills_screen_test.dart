@@ -138,15 +138,17 @@ void main() {
     expect(find.text('No upcoming sessions yet.'), findsOneWidget);
   });
 
-  testWidgets('M17 Internships: assignment, weekly reports, Submit opens the website', (t) async {
+  testWidgets('M17 Internships: assignment, weekly reports, Submit opens the report screen', (t) async {
     await start(t);
     await pane(t, 'Internships');
     for (final text in ['Your internship program with DOS Club.', 'CURRENT ASSIGNMENT', 'Data Analyst Intern · Sample Company', 'Week 6 of 12 · Mentor: Sample Mentor', 'Weekly reports', 'Week 6', 'Due Friday', 'Week 5', 'Submitted', 'Week 4', 'Reviewed', 'Coordinator feedback: Good work', 'Submit week 6 report', 'When you finish', 'A completed internship adds to your profile and suggests the skills it used.']) {
       expect(find.text(text), findsWidgets, reason: text);
     }
     await t.tap(find.text('Submit week 6 report'));
-    await t.pump();
-    expect(opened.single.toString(), 'https://one.example.test/student/internships');
+    await t.pumpAndSettle();
+    expect(opened, isEmpty, reason: 'the report is sent in the app (DC-327)');
+    expect(find.text('Week 6 report'), findsWidgets);
+    expect(find.text('Submit report'), findsOneWidget);
   });
 
   testWidgets('M17 with no internship assigned', (t) async {

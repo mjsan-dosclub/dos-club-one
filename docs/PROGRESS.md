@@ -426,3 +426,4 @@
 - 14 Dec 2026 Hackathon demo data (DC-324): seed.dev.ts mode hackathons plus tests/fixtures/hackathon-demo.ts; tests/integration/hackathon-demo-data.test.ts, 6 tests; seen in the browser on /zing/connect as Ravi Kumar (requests to answer with Accept, Not now, Block, Report; one connection with links).
 - 14 Dec 2026 Career plan on the phone (DC-325): Target role screen (search with job words, pick, save, clear) and gap Update screen; /api/mobile/target-role; tests/integration/mobile-target-role.test.ts (6), target_role_screen_test (7), gap_level_screen_test (4), skills_screen_test +1.
 - 14 Dec 2026 Suggested for you: Add to my skills opens the in-app Skill levels screen, not the website (DC-326); skills_screen_test updated.
+- 14 Dec 2026 Weekly report from the phone (DC-327): Week N report screen with file picker, POST /api/mobile/internships/[id]/reports; mobile-week-report.test.ts (5), week_report_screen_test (8), skills_screen_test updated; file_picker added.

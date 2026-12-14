@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -16,6 +17,7 @@ import '../home/home_models.dart';
 import '../profile/profile_models.dart';
 import '../registration/registration_models.dart';
 import '../skills/about_models.dart';
+import '../skills/week_report_models.dart';
 import '../skills/target_role_models.dart';
 import '../skills/accomplishments_models.dart';
 import '../skills/certifications_models.dart';
@@ -69,6 +71,7 @@ abstract class OneApi {
 
   /// Headline and summary edited on the phone (DC-320).
   Future<AboutData> about(String token);
+  Future<ReportSent> sendReport(String token, {required String assignmentId, required int weekNo, required String note, required String fileName, required Uint8List bytes});
   Future<TargetRoleData> targetRole(String token, String query);
   Future<ItemSaveResult> saveTargetRole(String token, String? roleId);
   Future<ItemSaveResult> saveAbout(String token, AboutInput input);
@@ -344,6 +347,30 @@ class HttpOneApi implements OneApi {
       return const ProfileSaveResult(ok: false, unreachable: true);
     } on Object {
       return const ProfileSaveResult(ok: false, unreachable: true);
+    }
+  }
+
+  @override
+  Future<ReportSent> sendReport(String token, {required String assignmentId, required int weekNo, required String note, required String fileName, required Uint8List bytes}) async {
+    try {
+      final req = http.MultipartRequest('POST', _u('/api/mobile/internships/$assignmentId/reports'))
+        ..headers['authorization'] = 'Bearer $token'
+        ..fields['weekNo'] = '$weekNo'
+        ..fields['note'] = note
+        ..files.add(http.MultipartFile.fromBytes('file', bytes, filename: fileName));
+      final r = await http.Response.fromStream(await _http.send(req));
+      final result = _itemResult(r.statusCode, r.body);
+      var late = false;
+      if (result.ok) {
+        try {
+          late = (jsonDecode(r.body) as Map<String, dynamic>)['late'] == true;
+        } on Object {
+          late = false;
+        }
+      }
+      return ReportSent(result, late: late);
+    } on Object {
+      return const ReportSent(ItemSaveResult(ok: false, failure: ItemFailure.unreachable));
     }
   }
 
