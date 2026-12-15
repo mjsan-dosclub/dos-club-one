@@ -438,3 +438,4 @@
 - 14 Dec 2026 Interests you follow chips on Saved and alerts work in the phone app (DC-338): PUT /api/mobile/hackathons/interests; mobile-follow-interests.test.ts (3), zing_panes_test (+2 new, 1 changed).
 - 14 Dec 2026 Zing profile edited inside the phone app (DC-337, OQ-344): PUT /api/mobile/hackathons/profile; mobile-zing-profile-save.test.ts (5), zing_panes_test (+4 new, 1 changed). Board M19 difference: button reads Edit profile, by owner direction.
 - 14 Dec 2026 Open accomplishments on the Zing profile opens the in-app Accomplishments screen (DC-339); zing_panes_test (+1 new, 1 changed).
+- 15 Dec 2026 Fix: Travel flexibility label and chips in the Edit Zing profile screen were pushed to the right of the other fields; each card now stretches its fields to full width. zing_panes_test (+1 new). Checked on the Android emulator. No board covers this screen (board 40 is Create chapter), so no board difference to list.

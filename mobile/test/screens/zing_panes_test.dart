@@ -8,6 +8,7 @@ import 'package:one/core/links.dart';
 import 'package:one/core/widgets.dart';
 import 'package:one/hackathons/zing_models.dart';
 import 'package:one/screens/accomplishments_screen.dart';
+import 'package:one/screens/zing_panes.dart' show ZingChip;
 import 'package:one/skills/tools_models.dart';
 
 import '../support/fakes.dart';
@@ -361,6 +362,16 @@ void main() {
       expect(find.text('Save profile'), findsOneWidget, reason: open);
       expect(opened.length, n, reason: open);
     }
+  });
+
+  testWidgets('M19 the editor lines every field label up on the same left edge, Travel flexibility included', (t) async {
+    await start(t, 'Zing profile');
+    await tapText(t, 'Edit profile');
+    await t.ensureVisible(find.text('Travel flexibility'));
+    final city = t.getTopLeft(find.text('Your city')).dx;
+    expect(t.getTopLeft(find.text('Travel flexibility')).dx, city, reason: 'the label was pushed to the right of the other fields');
+    final chip = find.ancestor(of: find.text('Remote only'), matching: find.byType(ZingChip));
+    expect(t.getTopLeft(chip).dx, city, reason: 'the first chip starts at the same edge');
   });
 
   testWidgets('M19 the editor starts from what is saved, saves every field, and says it is saved', (t) async {
