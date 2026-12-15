@@ -106,7 +106,7 @@ class _ZingProfileEditScreenState extends ConsumerState<ZingProfileEditScreen> {
           error: _errors[key],
           child: OneInput(controller: ctl, placeholder: placeholder, lines: lines, maxLength: max, invalid: _errors.containsKey(key), semanticsLabel: label),
         );
-    Widget stack(List<Widget> items) => Column(children: [for (var i = 0; i < items.length; i++) ...[if (i > 0) const SizedBox(height: 14), items[i]]]);
+    Widget stack(List<Widget> items) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (var i = 0; i < items.length; i++) ...[if (i > 0) const SizedBox(height: 14), items[i]]]);
     const shown = 'Shown to a member only after you accept their request.';
     return Scaffold(
       backgroundColor: c.bg,
