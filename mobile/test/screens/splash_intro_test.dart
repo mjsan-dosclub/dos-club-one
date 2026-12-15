@@ -48,7 +48,7 @@ void main() {
   }
 
   test('SPL-1 the splash pictures are bundled', () {
-    for (final f in ['splash-dark-logo.png', 'splash-light-logo.png']) {
+    for (final f in ['dos-club-one-dark.png', 'splash-light-logo.png']) {
       expect(File('assets/brand/$f').existsSync(), isTrue, reason: f);
     }
   });
@@ -65,7 +65,7 @@ void main() {
     expect([style(t, 'Descience Open Source Club').fontSize, style(t, 'Descience Open Source Club').color], [14, SplashColors.darkSub]);
     expect(lineColor(t), SplashColors.darkLine);
     expect(find.text('An initiative of Touchmark Descience Pvt Ltd'), findsOneWidget);
-    expect(find.image(const AssetImage('assets/brand/splash-dark-logo.png')), findsOneWidget); // the same lockup as the light splash, white ink
+    expect(find.image(const AssetImage('assets/brand/dos-club-one-dark.png')), findsOneWidget); // the owner's sunflare logo
     expect(t.getSize(find.byType(Image)).width, 330);
     final ver = style(t, 'Version 1.4.2');
     expect([ver.fontSize, ver.color], [11, OneColors.dark.muted]);

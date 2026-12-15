@@ -5,7 +5,7 @@ import '../core/theme_choice.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 
-/// Board M35 as restyled by the owner (DC-348): the owner's light logo, in white ink on the dark splash, then the version for reference.
+/// Board M35 as restyled by the owner (DC-348): the owner's light logo on the light splash and the owner's sunflare logo on the dark splash, then the version for reference.
 class SplashScreen extends ConsumerWidget {
   const SplashScreen({super.key});
   @override
@@ -24,7 +24,7 @@ class SplashScreen extends ConsumerWidget {
             children: [
               const Spacer(flex: 260),
               Image.asset(
-                dark ? 'assets/brand/splash-dark-logo.png' : 'assets/brand/splash-light-logo.png',
+                dark ? 'assets/brand/dos-club-one-dark.png' : 'assets/brand/splash-light-logo.png',
                 width: 330,
                 semanticLabel: 'DOS Club ONE',
               ),
