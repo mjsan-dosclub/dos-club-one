@@ -16,4 +16,14 @@ class OneLinks {
 /// Opens an address in the phone's browser or mail app. Replaced by a fake in tests.
 typedef LinkOpener = Future<bool> Function(Uri uri);
 
-final linkOpenerProvider = Provider<LinkOpener>((ref) => (uri) => launchUrl(uri, mode: LaunchMode.externalApplication));
+/// Only a secure web address with a host, or a mail address, may leave the app. Addresses come from the server and from other
+/// members, so anything else (another app's address, a phone or text link, a file, a name and password in the address) is refused.
+bool isOpenableLink(Uri uri) {
+  if (uri.scheme == 'mailto') return uri.path.isNotEmpty;
+  return uri.scheme == 'https' && uri.host.isNotEmpty && uri.userInfo.isEmpty;
+}
+
+/// The opener the app uses: checks the address, then hands it to [launch]. A refused address starts nothing and answers false.
+LinkOpener realLinkOpener(Future<bool> Function(Uri uri) launch) => (uri) async => isOpenableLink(uri) ? launch(uri) : false;
+
+final linkOpenerProvider = Provider<LinkOpener>((ref) => realLinkOpener((uri) => launchUrl(uri, mode: LaunchMode.externalApplication)));
