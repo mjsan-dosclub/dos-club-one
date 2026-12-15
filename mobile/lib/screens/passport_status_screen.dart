@@ -51,7 +51,7 @@ class PassportStatusScreen extends ConsumerWidget {
                   decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(12)),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     const MonoLabel('Passport ID'),
-                    Padding(padding: const EdgeInsets.only(top: 2, bottom: 10), child: Text(d.passportId, style: const TextStyle(fontFamily: monoFont, fontSize: 14, fontWeight: FontWeight.w500))),
+                    Padding(padding: const EdgeInsets.only(top: 2, bottom: 10), child: Text(d.passportId, style: const TextStyle(fontFamily: appFont, fontSize: 14, fontWeight: FontWeight.w500))),
                     const MonoLabel('Issued'),
                     Padding(padding: const EdgeInsets.only(top: 2), child: Text(dayLabel(d.issuedAt), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))),
                   ]),

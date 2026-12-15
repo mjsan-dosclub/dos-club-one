@@ -52,7 +52,7 @@ void main() {
     expect(style(t, 'Meena Ramesh').fontSize, 22);
     expect(style(t, 'Meena Ramesh').fontWeight, FontWeight.w600);
     final id = style(t, 'DOSCLUB-PASS-7K4Q-9M2X');
-    expect([id.fontFamily, id.fontSize, id.fontWeight], [monoFont, 14, FontWeight.w500]);
+    expect([id.fontFamily, id.fontSize, id.fontWeight], [appFont, 14, FontWeight.w500]);
     expect([style(t, 'Member since 4 Dec 2026').fontSize, style(t, 'Member since 4 Dec 2026').color], [12.5, c.muted]);
     final stat = style(t, 'Sessions attended');
     expect([stat.fontSize, stat.fontWeight], [13, FontWeight.w600]);
@@ -62,7 +62,7 @@ void main() {
     final row = style(t, 'EP 20 · Reading real code');
     expect([row.fontSize, row.fontWeight], [14, FontWeight.w600]);
     final cid = t.widget<Text>(find.byWidgetPredicate((w) => w is Text && w.data == 'OSF-EP20-S0001')).style!;
-    expect([cid.fontFamily, cid.fontSize], [monoFont, 12]);
+    expect([cid.fontFamily, cid.fontSize], [appFont, 12]);
     final more = style(t, 'Load 20 more');
     expect([more.fontSize, more.fontWeight, more.color], [13, FontWeight.w600, c.blue]);
     final cards = t.widgetList<OneCard>(find.byType(OneCard)).toList();

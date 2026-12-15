@@ -93,7 +93,7 @@ void main() {
     expect([ttl.fontSize, ttl.fontWeight, ttl.height], [15, FontWeight.w600, 1.3]);
     expect([style(t, 'Session 27 Nov 2026 · Issued 28 Nov').fontSize, style(t, 'Session 27 Nov 2026 · Issued 28 Nov').color], [13, c.muted]);
     final prev = style(t, 'CERTIFICATE PREVIEW');
-    expect([prev.fontFamily, prev.fontSize, prev.letterSpacing, prev.color], [monoFont, 11, 1.1, c.muted]);
+    expect([prev.fontFamily, prev.fontSize, prev.letterSpacing, prev.color], [appFont, 11, 1.1, c.muted]);
     final box = t.widget<Container>(find.ancestor(of: find.text('CERTIFICATE PREVIEW'), matching: find.byType(Container)).first);
     expect(box.constraints!.maxHeight, 150);
     expect((box.decoration as BoxDecoration).borderRadius, BorderRadius.circular(12));

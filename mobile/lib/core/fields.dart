@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'theme.dart';
 import 'tokens.dart';
 
 /// A form field from board M30: label 13/600 with a red star, the box, then a 12 muted hint (or the red error) 5 below.
@@ -57,7 +58,7 @@ class OneInput extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       decoration: _box(c, bad: invalid),
       child: Row(children: [
-        if (prefix != null) Text('$prefix ', style: TextStyle(fontSize: 15, color: c.muted)),
+        if (prefix != null) Text('$prefix ', style: TextStyle(fontFamily: appFont, fontSize: 15, fontWeight: FontWeight.w400, letterSpacing: 0, color: c.muted)),
         Expanded(
           child: Semantics(
             label: semanticsLabel,
@@ -69,9 +70,9 @@ class OneInput extends StatelessWidget {
               maxLines: lines,
               maxLength: maxLength,
               inputFormatters: [if (digitsOnly) FilteringTextInputFormatter.digitsOnly],
-              style: TextStyle(fontSize: 15, color: c.ink),
+              style: TextStyle(fontFamily: appFont, fontSize: 15, fontWeight: FontWeight.w400, letterSpacing: 0, color: c.ink),
               cursorColor: c.green,
-              decoration: InputDecoration(isDense: true, isCollapsed: true, border: InputBorder.none, counterText: '', contentPadding: EdgeInsets.zero, hintText: placeholder, hintStyle: TextStyle(fontSize: 15, color: c.muted)),
+              decoration: InputDecoration(isDense: true, isCollapsed: true, border: InputBorder.none, counterText: '', contentPadding: EdgeInsets.zero, hintText: placeholder, hintStyle: TextStyle(fontFamily: appFont, fontSize: 15, fontWeight: FontWeight.w400, letterSpacing: 0, color: c.muted)),
             ),
           ),
         ),
@@ -95,7 +96,7 @@ class OneReadBox extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       decoration: _box(c, locked: locked),
       child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Expanded(child: Text(value, style: TextStyle(fontSize: 15, color: locked ? c.muted : c.ink))),
+        Expanded(child: Text(value, style: TextStyle(fontFamily: appFont, fontSize: 15, fontWeight: FontWeight.w400, letterSpacing: 0, color: locked ? c.muted : c.ink))),
         if (arrow) Text('▾', style: TextStyle(color: c.muted)),
       ]),
     );
@@ -171,7 +172,7 @@ class OneSegmented<T> extends StatelessWidget {
                 child: Container(
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: o == value ? c.greenFill : null, borderRadius: BorderRadius.circular(999)),
-                  child: Text(labelOf(o), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: o == value ? const Color(0xFFFFFFFF) : c.ink)),
+                  child: Text(labelOf(o), style: TextStyle(fontFamily: appFont, fontSize: 13.5, fontWeight: FontWeight.w600, letterSpacing: 0, color: o == value ? const Color(0xFFFFFFFF) : c.ink)),
                 ),
               ),
             ),
