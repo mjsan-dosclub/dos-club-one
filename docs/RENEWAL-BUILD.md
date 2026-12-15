@@ -17,7 +17,7 @@ Read CLAUDE.md (section 10 binds), docs/DESIGN-SPEC.md, then DC-150, DC-151, DC-
 Nav changes: College admin header gets a sixth tab **Subscription** on boards 19, 20, 21, 85, 89 to 93, 96 (build it into the shared College header). Super Admin Platform menu gets **Renewal reviews** under Chapters (add it to the menu registry). Board 93 banner: the 30-day banner has an "Open Subscription" button.
 
 ## Look (every page, from the boards)
-- Fonts Space Grotesk and JetBrains Mono. h1 32px (student) or 28px (admin), weight 600. Sections 17 to 18px. Body and muted 13px. Table cells 13.5px. Buttons 12.5px mono weight 500.
+- Font Manrope (DC-345; was Space Grotesk and JetBrains Mono). h1 32px (student) or 28px (admin), weight 600. Sections 17 to 18px. Body and muted 13px. Table cells 13.5px. Buttons 12.5px weight 600, spacing 0 (DC-345).
 - Colours only from tokens (DESIGN-SPEC section 2). Primary button green with white text. Disabled button bg #EEF2F4, text #6B7B84.
 - Spacing: main padding 28px 40px, gap 18px between cards, 22px between columns, card padding 22 to 26px, table cells 12px 18px. Copy the exact column widths and alignment from each board.
 - Header with the logo image. Loading, empty and error states exactly as drawn. No alert, confirm or prompt.
