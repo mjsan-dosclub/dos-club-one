@@ -18,8 +18,24 @@ export async function totpQr(secret: string, accountLabel: string) {
 
 export type TotpCheck = { ok: true; step: number } | { ok: false };
 
+/**
+ * Local testing only (DC-354): ONE_LOCAL_2FA_CODE is one fixed six-digit code that passes two-step on this machine. It is ignored on the live site,
+ * on a preview, and whenever DATABASE_URL does not point at this machine, so it can never open a real account.
+ */
+function localBypassOk(clean: string): boolean {
+  const fixed = process.env.ONE_LOCAL_2FA_CODE;
+  if (!fixed || !/^\d{6}$/.test(fixed) || clean !== fixed) return false;
+  if ([process.env.ONE_ENV, process.env.VERCEL_ENV].some((e) => e === "production" || e === "preview")) return false;
+  try {
+    return ["localhost", "127.0.0.1", "::1", "[::1]"].includes(new URL(process.env.DATABASE_URL ?? "").hostname);
+  } catch {
+    return false;
+  }
+}
+
 export async function checkTotp(secret: string, token: string, lastStep: number | null, epochSeconds?: number): Promise<TotpCheck> {
   const clean = String(token ?? "").replace(/\s+/g, "");
+  if (localBypassOk(clean)) return { ok: true, step: (lastStep ?? 0) + 1 };
   if (!/^\d{6}$/.test(clean)) return { ok: false };
   try {
     const r = await verify({
