@@ -1,3 +1,4 @@
+import { memberLimit } from "@/server/mobile/limits";
 import { errorResponse } from "@/server/http";
 import { mobileDeleteItem, mobileListKind, mobileUpdateItem } from "@/server/mobile/profile-lists";
 import { bearerToken, resolveMobileSession } from "@/server/mobile/token";
@@ -8,6 +9,8 @@ type Ctx = { params: Promise<{ kind: string; id: string }> };
 /** Change one item of the signed-in student (another student's id answers 404). */
 export async function PUT(req: Request, ctx: Ctx) {
   const me = await resolveMobileSession(bearerToken(req));
+  const slow = me ? await memberLimit(me.memberId, req) : null;
+  if (slow) return slow;
   if (!me) return Response.json({ reason: "invalid" }, { status: 401, headers: noStore });
   try {
     const { kind, id } = await ctx.params;
@@ -20,6 +23,8 @@ export async function PUT(req: Request, ctx: Ctx) {
 
 export async function DELETE(req: Request, ctx: Ctx) {
   const me = await resolveMobileSession(bearerToken(req));
+  const slow = me ? await memberLimit(me.memberId, req) : null;
+  if (slow) return slow;
   if (!me) return Response.json({ reason: "invalid" }, { status: 401, headers: noStore });
   try {
     const { kind, id } = await ctx.params;
