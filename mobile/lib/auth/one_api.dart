@@ -212,7 +212,13 @@ class HttpOneApi implements OneApi {
     }
   }
 
-  Uri _u(String path, [Map<String, String>? q]) => base.replace(path: path, queryParameters: q);
+  /// Builds an address on the server. A path written with a query ("/api/x?q=1") keeps its question mark as the start of the query;
+  /// `Uri.replace(path:)` alone would turn it into %3F and ask for a page that does not exist (DC-351).
+  Uri _u(String path, [Map<String, String>? q]) {
+    final i = path.indexOf('?');
+    if (i < 0) return base.replace(path: path, queryParameters: q);
+    return base.replace(path: path.substring(0, i), query: path.substring(i + 1));
+  }
 
   @override
   Uri startUrl({required String provider, required String challenge, required String state, String? invite}) =>
