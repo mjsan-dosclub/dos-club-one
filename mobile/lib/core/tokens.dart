@@ -108,3 +108,11 @@ class OneColors extends ThemeExtension<OneColors> {
     );
   }
 }
+
+/// Splash colours (DC-348). The dark splash is the owner's picture; values measured from it. The light splash uses OneColors.
+class SplashColors {
+  static const darkBg = Color(0xFF080F12);
+  static const darkTitle = Color(0xFFF4F8F8);
+  static const darkSub = Color(0xFFAABCC2);
+  static const darkLine = Color(0xFF79C8AF);
+}

@@ -144,11 +144,11 @@ void main() {
       for (final text in ['Descience Open Source Club', 'An initiative of Touchmark Descience Pvt Ltd']) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
-      expect(find.textContaining('DOS Club', findRichText: true), findsWidgets);
-      expect(t.getSize(find.byType(Image)), const Size(132, 132));
-      final title = t.widget<RichText>(find.byWidgetPredicate((w) => w is RichText && w.text.toPlainText() == 'DOS Club One'));
-      expect(title.text.style!.fontSize, 30);
-      expect(title.text.style!.fontWeight, FontWeight.w600);
+      expect(find.text('DOS CLUB ONE'), findsOneWidget);
+      expect(t.getSize(find.byType(Image)).width, 330); // light splash: the owner's light logo (DC-348)
+      final title = t.widget<Text>(find.text('DOS CLUB ONE'));
+      expect(title.style!.fontSize, 19);
+      expect(title.style!.fontWeight, FontWeight.w700);
       await t.pump(const Duration(milliseconds: 1600));
       await t.pumpAndSettle();
       expect(find.byType(SplashScreen), findsNothing);
