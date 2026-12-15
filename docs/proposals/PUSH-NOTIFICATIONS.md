@@ -82,8 +82,12 @@ Each trigger is its own small change with its own test.
 - Q6 ANSWERED: the phone asks for notification permission when the member taps the Settings row.
 - Q7 ANSWERED: push only, no extra email.
 
-## 5. Still open
+## 5. Owner answers, second round (chat, 15 Dec 2026, recorded as DC-347)
 
-- Q8 Do the six session reminders count toward the 2-a-day cap? As answered, one 7 PM session sends up to six (and one the day before), so they cannot all fit inside 2 a day. Proposed: session reminders are outside the cap and the cap counts only the other pushes. Owner to confirm.
-- Q9 Wording of the five new session reminders (1 day, 5 hours, 1 hour, 10 minutes, started). Board M34 draws only one ("EP 21 starts at 7 PM. Join opens at 6:45 PM."). Owner to give the wording or approve a draft.
-- Q10 Do all six go to every registered member, or only those who registered for that session? (Not stated; proposed: only members registered for the session.)
+Owner said "go with your recommendation" on OQ-347:
+- Q8 DECIDED: the six session reminders sit outside the 2-a-day cap; the cap counts only the other pushes. Quiet hours do not stop session reminders (Q4).
+- Q10 DECIDED: session reminders go only to members registered for that session.
+
+## 6. Still open
+
+- Q9 Wording of the five new session reminders (1 day, 5 hours, 1 hour, 10 minutes, started). Board M34 draws only one ("EP 21 starts at 7 PM. Join opens at 6:45 PM."). I made no recommendation because the wording is copy; the owner gives it or asks for a draft. Not blocking: the server and app work can start first.
