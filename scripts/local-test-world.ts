@@ -52,6 +52,8 @@ async function main() {
   const { normaliseEmail } = await import("../src/server/identity/resolve");
   const { ensureStudentForMember } = await import("../src/server/member-student");
   const { newCertificateId } = await import("../src/lib/certificate");
+  const { hashPassword } = await import("../src/server/auth/password");
+  const { randomBytes } = await import("node:crypto");
   const db = scriptClient(LOCAL_URL);
   const r = rng(20261215);
   const pick = <T,>(a: readonly T[]): T => a[Math.floor(r() * a.length)]!;
@@ -71,6 +73,11 @@ async function main() {
   }
   await db.hackathonEvent.deleteMany({ where: { source: "LOCAL_TEST" } });
   await db.osfAttendanceParticipants.deleteMany({ where: { id: { startsWith: "lt-" } } });
+
+  // 2b. A local Super Admin. Its password is made fresh on every run and printed here only; two-step is set up at first sign-in with ONE_LOCAL_2FA_CODE.
+  const adminPassword = randomBytes(9).toString("base64url");
+  const adminData = { name: "Local Test Super Admin", role: "SUPER_ADMIN" as const, passwordHash: await hashPassword(adminPassword), totpEnabled: false, totpSecretEnc: null, failedAttempts: 0, lockedUntil: null, isActive: true, mustChangePassword: false };
+  await db.adminUser.upsert({ where: { email: "lt-super-admin@example.test" }, create: { email: "lt-super-admin@example.test", ...adminData }, update: adminData });
 
   // 3. Chapters.
   const chapters = [];
@@ -184,6 +191,7 @@ async function main() {
   console.log(`\nLocal test world ready in dos_launch: ${members.length} students, ${chapters.length} chapters, ${episodes.length} Friday sessions, ${loaded} hackathons.`);
   console.log("Start the app against it:  DATABASE_URL=" + LOCAL_URL + " ONE_LOCAL_TEST=1 ONE_LOCAL_2FA_CODE=123456 npm run dev");
   console.log("Sign in as a student:      http://localhost:3000/api/dev-login?email=lt-student-01@example.test   (01 to " + String(members.length).padStart(2, "0") + ")");
+  console.log(`Super Admin:               http://localhost:3400/ops/sign-in   user lt-super-admin@example.test   password ${adminPassword}   two-step code 123456 (this run only)`);
   void sessionAt;
   await db.$disconnect();
 }

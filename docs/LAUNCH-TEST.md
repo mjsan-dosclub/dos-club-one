@@ -37,7 +37,7 @@ Three normal windows and three private windows (private windows keep their own c
 | 5 private | http://localhost:3400/api/dev-login?email=lt-student-05@example.test |
 | 6 private | http://localhost:3400/api/dev-login?email=lt-student-06@example.test |
 
-Super Admin: open http://localhost:3400/ops/sign-in (the test admin from the seed; ask for the username if you do not have one).
+Super Admin: open http://localhost:3400/ops/sign-in. User `lt-super-admin@example.test`; the world script prints a fresh password in your terminal each time you run it (it is not saved anywhere). At first sign-in it asks you to set up two-step: scan the code as usual or type `123456` (local machine only).
 
 Scenarios (write down anything odd with the window number and the time):
 1. Each window: Home, Events (register for next Friday), Certificates, Skills, Career plan. Numbers must look real and belong to that student only.
