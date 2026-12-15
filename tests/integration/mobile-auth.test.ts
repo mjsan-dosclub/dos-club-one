@@ -85,6 +85,23 @@ describe("phone session (DC-265, DC-269: 30 days renewed on use, one active sess
     expect(await exchangeHandoff(createHandoffCode(m.id, CHALLENGE), VERIFIER, {})).toBeNull();
   });
 
+  it("SEC-HND-1 a handoff code gives a session once; the same code and verifier a second time give nothing", async () => {
+    const m = await member();
+    const code = createHandoffCode(m.id, CHALLENGE);
+    const first = await exchangeHandoff(code, VERIFIER, {});
+    expect(first?.token).toBeTruthy();
+    expect(await exchangeHandoff(code, VERIFIER, {})).toBeNull();
+    expect(await db.memberSession.count()).toBe(1);
+  });
+
+  it("SEC-HND-2 a refused try (wrong verifier) does not use the code up, and two quick tries with the right one give one session", async () => {
+    const m = await member();
+    const code = createHandoffCode(m.id, CHALLENGE);
+    expect(await exchangeHandoff(code, "y".repeat(43), {})).toBeNull();
+    const [a, b] = await Promise.all([exchangeHandoff(code, VERIFIER, {}), exchangeHandoff(code, VERIFIER, {})]);
+    expect([a, b].filter(Boolean)).toHaveLength(1);
+  });
+
   it("a bad verifier gives no session", async () => {
     const m = await member();
     expect(await exchangeHandoff(createHandoffCode(m.id, CHALLENGE), "y".repeat(43), {})).toBeNull();
