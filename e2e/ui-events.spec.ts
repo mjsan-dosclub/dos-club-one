@@ -15,7 +15,7 @@ const style = (page: Page, selector: string, props: string[], nth = 0): Promise<
   }, [selector, props, nth] as const);
 
 const INK = "rgb(16, 34, 43)", MUTED = "rgb(91, 111, 122)", BORDER = "rgb(220, 229, 234)", GREEN = "rgb(47, 138, 54)", GREEN_TINT = "rgb(230, 243, 231)", WHITE = "rgb(255, 255, 255)", BG = "rgb(244, 247, 249)", BLUE = "rgb(21, 147, 195)", CHIP = "rgb(234, 240, 243)";
-const BTN = { "font-size": "12.5px", "font-weight": "500", "letter-spacing": "0.25px", "border-radius": "999px", "padding-top": "11px", "padding-right": "20px", "padding-bottom": "11px", "padding-left": "20px", height: "41px" };
+const BTN = { "font-size": "12.5px", "font-weight": "600", "letter-spacing": "normal", "border-radius": "999px", "padding-top": "11px", "padding-right": "20px", "padding-bottom": "11px", "padding-left": "20px", height: "41px" };
 const BTN_KEYS = Object.keys(BTN);
 
 test.beforeEach(async ({ page, context }) => {
@@ -116,7 +116,7 @@ test("DSC-12 Create event matches board 24 at 1280px", async ({ page }) => {
   expect.soft(await style(page, "#title", ["font-size", "border-radius", "padding-top", "padding-left", "border-top-color", "background-color", "color"])).toEqual({ "font-size": "14px", "border-radius": "12px", "padding-top": "12px", "padding-left": "14px", "border-top-color": BORDER, "background-color": WHITE, color: INK });
   expect.soft(await style(page, ".cf-help", ["font-size", "color", "margin-top"])).toEqual({ "font-size": "12px", color: MUTED, "margin-top": "5px" });
   expect.soft(await style(page, ".cf-modes", ["column-gap"])).toEqual({ "column-gap": "10px" });
-  expect.soft(await style(page, ".cf-modes label", ["font-size", "letter-spacing", "padding-top", "padding-left", "border-radius", "color", "background-color"])).toEqual({ "font-size": "11px", "letter-spacing": "0.33px", "padding-top": "4px", "padding-left": "10px", "border-radius": "999px", color: GREEN, "background-color": GREEN_TINT });
+  expect.soft(await style(page, ".cf-modes label", ["font-size", "letter-spacing", "padding-top", "padding-left", "border-radius", "color", "background-color"])).toEqual({ "font-size": "11px", "letter-spacing": "normal", "padding-top": "4px", "padding-left": "10px", "border-radius": "999px", color: GREEN, "background-color": GREEN_TINT });
   expect.soft(await style(page, ".cf-modes label", ["color", "background-color"], 1)).toEqual({ color: MUTED, "background-color": CHIP });
   expect.soft(await style(page, ".cf-grid3", ["column-gap"])).toEqual({ "column-gap": "16px" });
   expect.soft(await style(page, ".cf-add", ["column-gap", "align-items"])).toEqual({ "column-gap": "10px", "align-items": "flex-end" });

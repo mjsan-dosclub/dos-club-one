@@ -19,7 +19,7 @@ const BORDER = "rgb(220, 229, 234)";
 
 async function fields(page: Page, scope: string) {
   expect.soft(await style(page, `${scope} .one-field label`, ["font-size", "font-weight", "margin-bottom", "color"])).toEqual({ "font-size": "13px", "font-weight": "600", "margin-bottom": "6px", color: INK });
-  expect.soft(Math.round((await page.locator(`${scope} input.one-input[type=text], ${scope} input.one-input:not([type])`).first().boundingBox())!.height)).toBe(44);
+  expect.soft(Math.round((await page.locator(`${scope} input.one-input[type=text], ${scope} input.one-input:not([type])`).first().boundingBox())!.height)).toBe(45);
   expect.soft(await style(page, `${scope} .one-input`, ["border-radius", "padding-top", "padding-left", "font-size", "background-color", "border-top-color"])).toEqual({ "border-radius": "12px", "padding-top": "12px", "padding-left": "14px", "font-size": "14px", "background-color": "rgb(255, 255, 255)", "border-top-color": BORDER });
 }
 
@@ -40,7 +40,7 @@ test("DSH-02 Super Admin add, review, library and templates match boards 61b, 62
   expect.soft(await style(page, ".hk-set > .one-help", ["font-size", "line-height", "color"])).toEqual({ "font-size": "13px", "line-height": "19.5px", color: MUTED });
   expect.soft(await style(page, ".hk-form .one-check", ["font-size", "color", "column-gap"])).toEqual({ "font-size": "13px", color: INK, "column-gap": "10px" });
   expect.soft(await style(page, ".hk-form .one-check input", ["width", "height"])).toEqual({ width: "16px", height: "16px" });
-  expect.soft(await style(page, ".hk-actions .one-btn", ["font-size", "font-weight", "letter-spacing", "border-radius", "padding-left", "height"])).toMatchObject({ "font-size": "12.5px", "font-weight": "500", "letter-spacing": "0.25px", "border-radius": "999px", "padding-left": "20px" });
+  expect.soft(await style(page, ".hk-actions .one-btn", ["font-size", "font-weight", "letter-spacing", "border-radius", "padding-left", "height"])).toMatchObject({ "font-size": "12.5px", "font-weight": "600", "letter-spacing": "normal", "border-radius": "999px", "padding-left": "20px" });
   expect.soft(await style(page, ".hk-actions", ["column-gap"])).toEqual({ "column-gap": "10px" });
   await page.screenshot({ path: "docs/shots/62-built.png", fullPage: true });
 

@@ -19,7 +19,8 @@
 html { background: var(--bg); color: var(--text); }
 body { font-family: var(--font-body); background: var(--bg); color: var(--text); min-height: 100dvh; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, .display { font-family: var(--font-display); letter-spacing: -0.01em; color: var(--dos-deep); }
-code, .mono { font-family: var(--font-code); }
+code, pre { font-family: var(--font-code); }
+.mono { font-family: var(--font-app); }
 a { color: var(--dos-accent-dark); text-decoration: underline; text-underline-offset: 0.15em; } /* links in text must not rely on colour alone (WCAG 1.4.1) */
 
 /* ── Liquid background ───────────────────────────────────────── */
@@ -68,7 +69,7 @@ html.no-glass .glass, html.no-glass .glass-strong { background: var(--surface); 
 .hint { font-size: 0.78rem; color: var(--text-muted); }
 /* UX-1: identical boxes in Safari, Chrome and Firefox. Safari ignores padding/height on native selects and
    pads date fields differently, so native appearance is turned off and every box gets the same metrics. */
-.input, .select, .textarea { width: 100%; min-height: 2.6rem; padding: 0.55rem 0.85rem; border-radius: var(--r-xl); border: 1px solid var(--stroke); background-color: var(--surface); color: var(--text); font: inherit; font-size: 0.92rem; line-height: 1.35; box-sizing: border-box; -webkit-appearance: none; appearance: none; }
+.input, .select, .textarea { width: 100%; min-height: 2.6rem; padding: 0.55rem 0.85rem; border-radius: var(--r-xl); border: 1px solid var(--stroke); background-color: var(--surface); color: var(--text); font: inherit; font-weight: 400; letter-spacing: normal; font-size: 0.92rem; line-height: 1.35; box-sizing: border-box; -webkit-appearance: none; appearance: none; }
 .select { padding-right: 2.4rem; cursor: pointer; text-overflow: ellipsis; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%230C3346' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.85rem center; background-size: 1rem; }
 .select::-ms-expand { display: none; }
 .input[type="date"], .input[type="month"] { display: block; min-height: 2.6rem; }

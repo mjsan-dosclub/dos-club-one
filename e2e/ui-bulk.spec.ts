@@ -58,7 +58,7 @@ test("DSBK-01 Bulk upload step 1 matches board 79 at 1280px", async ({ page, con
   expect.soft(await style(page, ".bk-drop b", ["font-size", "font-weight"])).toEqual({ "font-size": "16px", "font-weight": "600" });
   expect.soft(await style(page, ".bk-drop p", ["font-size", "line-height", "color"])).toEqual({ "font-size": "13px", "line-height": "19.5px", color: MUTED });
   expect.soft(await style(page, ".bk-drop .bk-btns", ["margin-top", "column-gap", "justify-content"])).toEqual({ "margin-top": "14px", "column-gap": "10px", "justify-content": "center" });
-  expect.soft(await style(page, ".bk-drop .one-btn", ["font-size", "font-weight", "letter-spacing", "border-radius", "padding-top", "padding-left", "background-color", "color"], 0)).toEqual({ "font-size": "12.5px", "font-weight": "500", "letter-spacing": "0.25px", "border-radius": "999px", "padding-top": "11px", "padding-left": "20px", "background-color": GREEN, color: WHITE });
+  expect.soft(await style(page, ".bk-drop .one-btn", ["font-size", "font-weight", "letter-spacing", "border-radius", "padding-top", "padding-left", "background-color", "color"], 0)).toEqual({ "font-size": "12.5px", "font-weight": "600", "letter-spacing": "normal", "border-radius": "999px", "padding-top": "11px", "padding-left": "20px", "background-color": GREEN, color: WHITE });
   expect.soft(await style(page, ".bk-drop .one-btn", ["background-color", "color", "border-top-color"], 1)).toEqual({ "background-color": WHITE, color: INK, "border-top-color": BORDER });
 
   // Cards: Column guide and What happens next

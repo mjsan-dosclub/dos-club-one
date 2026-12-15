@@ -14,7 +14,7 @@ const style = (page: Page, selector: string, props: string[], nth = 0): Promise<
   }, [selector, props, nth] as const);
 
 const INK = "rgb(16, 34, 43)", MUTED = "rgb(91, 111, 122)", BORDER = "rgb(220, 229, 234)", GREEN = "rgb(47, 138, 54)", GREEN_TINT = "rgb(230, 243, 231)", WHITE = "rgb(255, 255, 255)";
-const BTN = { "font-size": "12.5px", "font-weight": "500", "letter-spacing": "0.25px", "border-radius": "999px", "padding-top": "11px", "padding-right": "20px", "padding-bottom": "11px", "padding-left": "20px", height: "41px" };
+const BTN = { "font-size": "12.5px", "font-weight": "600", "letter-spacing": "normal", "border-radius": "999px", "padding-top": "11px", "padding-right": "20px", "padding-bottom": "11px", "padding-left": "20px", height: "41px" };
 const BTN_KEYS = Object.keys(BTN);
 const CARD = (pad: string) => ({ "padding-top": pad, "padding-left": pad, "border-radius": "18px", "border-top-color": BORDER });
 

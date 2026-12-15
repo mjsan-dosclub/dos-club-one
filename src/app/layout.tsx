@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Manrope } from "next/font/google";
 import "./globals.css";
 
-// Fonts verified from descienceosclub.com (docs/FACTS.md F2). Body uses the system-UI stack.
-const spaceGrotesk = Space_Grotesk({ variable: "--font-space-grotesk", subsets: ["latin"] });
-const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
+// One font for the whole web app (owner handoff, DC-345). Loaded once here; every screen reads it through --font-app in tokens.css.
+const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "DOS Club Talent Portal", template: "%s · DOS Club Talent Portal" },
@@ -15,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${spaceGrotesk.variable} ${jetbrains.variable}`}>
+    <html lang="en-IN" className={manrope.variable}>
       <body>
         <div className="liquid-bg" aria-hidden="true">
           <span />

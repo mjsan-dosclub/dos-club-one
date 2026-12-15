@@ -27,12 +27,12 @@ describe("Design spec: shared components", () => {
     expect(rule(".one-shell")).toMatch(/--text-muted: var\(--one-muted\)/);
   });
 
-  it("DSN-02 Button: mono 12.5px, weight 500, .02em, pill, 20px side padding, primary green; disabled is flat, not faded", () => {
+  it("DSN-02 Button: Manrope 12.5px, weight 600, spacing 0, pill, 20px side padding, primary green; disabled is flat, not faded", () => {
     const b = rule(".one-btn");
-    expect(b).toMatch(/font-family: var\(--font-code\)/);
+    expect(b).toMatch(/font-family: var\(--font-app\)/);
     expect(b).toMatch(/font-size: 12\.5px/);
-    expect(b).toMatch(/font-weight: 500/);
-    expect(b).toMatch(/letter-spacing: 0\.02em/);
+    expect(b).toMatch(/font-weight: 600/);
+    expect(b).toMatch(/letter-spacing: 0;/);
     expect(b).toMatch(/border-radius: 999px/);
     expect(b).toMatch(/padding: 0 20px/);
     expect(b).toMatch(/background: var\(--dos-primary-dark\)/);
@@ -53,9 +53,9 @@ describe("Design spec: shared components", () => {
     expect(token("--one-shadow-card")).toBe("0 8px 24px rgb(16 34 43 / 0.05)");
   });
 
-  it("DSN-04 Pill: mono 11px, .03em, 4px 10px, pill radius", () => {
+  it("DSN-04 Pill: Manrope 11px, .03em, 4px 10px, pill radius", () => {
     const p = rule(".one-badge");
-    expect(p).toMatch(/font-family: var\(--font-code\)/);
+    expect(p).toMatch(/font-family: var\(--font-app\)/);
     expect(p).toMatch(/font-size: 11px/);
     expect(p).toMatch(/letter-spacing: 0\.03em/);
     expect(p).toMatch(/padding: 4px 10px/);

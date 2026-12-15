@@ -18,7 +18,7 @@ const style = (page: Page, selector: string, props: string[], nth = 0): Promise<
   }, [selector, props, nth] as const);
 const MUTED = "rgb(91, 111, 122)", BORDER = "rgb(220, 229, 234)", WHITE = "rgb(255, 255, 255)", GREEN = "rgb(47, 138, 54)", INK = "rgb(16, 34, 43)", BLUE = "rgb(21, 147, 195)";
 const SHADOW = "rgba(16, 34, 43, 0.05) 0px 8px 24px 0px";
-const BTN = { "font-size": "12.5px", "font-weight": "500", "letter-spacing": "0.25px", "border-radius": "999px", "padding-top": "11px", "padding-bottom": "11px", "padding-left": "20px", "padding-right": "20px" };
+const BTN = { "font-size": "12.5px", "font-weight": "600", "letter-spacing": "normal", "border-radius": "999px", "padding-top": "11px", "padding-bottom": "11px", "padding-left": "20px", "padding-right": "20px" };
 const login = async (context: import("@playwright/test").BrowserContext, token: string) => context.addCookies([{ name: "dos_session", value: token, url: "http://localhost:3100" }]);
 
 test("ADM-STU-02 preview on a chapter's Students list matches board 103 A", async ({ page, context }) => {
