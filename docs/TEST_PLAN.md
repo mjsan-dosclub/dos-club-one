@@ -665,3 +665,6 @@
 | LTB-02 | Local two-step code unset | Without the variable a wrong code is refused | U |
 | LTB-03 | Local two-step code on live | Never accepted when ONE_ENV or VERCEL_ENV is production or preview | U |
 | LTB-04 | Local two-step code, remote DB | Never accepted when DATABASE_URL is not on this machine | U |
+| LTB-05 | Local-machine guard | ONE_LOCAL_TEST=1 plus a local database plus not live; any other case is false (DC-356) | I |
+| LTB-06 | Local sign-in link off | /api/dev-login is 404 when the machine is not a local test machine | I |
+| LTB-07 | Local sign-in link on | Signs the member in and opens Home; unknown or deactivated members get 404 | I |
