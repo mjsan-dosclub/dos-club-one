@@ -12,6 +12,7 @@ import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../hackathons/zing_controller.dart';
 import '../hackathons/zing_models.dart';
+import 'accomplishments_screen.dart';
 import 'zing_profile_edit_screen.dart';
 import '../skills/tools_models.dart' show ItemFailure, ItemSaveResult;
 
@@ -557,7 +558,7 @@ class _ProfilePaneState extends ConsumerState<ProfilePane> {
           field('GitHub profile', d.github, 'https://github.com/...', required: true, hint: shown),
           field('Discord username', d.discord, 'yourname', required: true, hint: shown),
         ])),
-        _Section('Your hackathon history', 'We read this from Skills, My profile, Accomplishments. Add every hackathon you took part in there so matches can see what you have done.', OneButton('Open accomplishments', onPressed: () => ref.read(linkOpenerProvider)(Uri.parse('${d.webUrl.replaceFirst(RegExp(r'/zing$'), '')}/student/profile')))),
+        _Section('Your hackathon history', 'We read this from Skills, My profile, Accomplishments. Add every hackathon you took part in there so matches can see what you have done.', OneButton('Open accomplishments', onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (ctx) => AccomplishmentsScreen(onBack: () => Navigator.of(ctx).pop()))))),
         OneCard(
           padding: 0,
           child: Padding(
