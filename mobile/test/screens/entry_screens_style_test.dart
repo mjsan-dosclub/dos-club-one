@@ -51,7 +51,7 @@ void main() {
 
   testWidgets('M04 Access stopped', (t) async {
     await open(t, reply: {'status': 'not_enrolled'});
-    await t.tap(find.text('Continue with Google'));
+    await t.tap(find.text('Google'));
     await t.pumpAndSettle();
     final ttl = style(t, 'Your email is not on a roster');
     expect([ttl.fontSize, ttl.fontWeight, ttl.height], [17, FontWeight.w600, 1.3]);
@@ -68,7 +68,7 @@ void main() {
 
   testWidgets('M05 Signed in elsewhere', (t) async {
     await open(t, reply: {'status': 'other_device', 'code': 'good', 'device': 'Chrome on Windows'});
-    await t.tap(find.text('Continue with Google'));
+    await t.tap(find.text('Google'));
     await t.pumpAndSettle();
     final ttl = style(t, 'You are signed in on another device');
     expect([ttl.fontSize, ttl.fontWeight], [20, FontWeight.w600]);

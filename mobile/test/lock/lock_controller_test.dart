@@ -31,6 +31,28 @@ void main() {
 
   final t0 = DateTime.utc(2026, 12, 13, 10);
 
+  group('signing out keeps the lock choice (DC-349)', () {
+    test('after sign out and sign in again the lock is still on and M06 is not offered again', () async {
+      final c = build();
+      final lock = c.read(lockProvider.notifier);
+      await lock.load();
+      await lock.unlock(passcode: false);
+      lock.signedOut();
+      expect(c.read(lockProvider).locked, isFalse);
+      expect(c.read(lockProvider).prefs.enabled, isTrue);
+      expect(store.prefs.enabled, isTrue);
+      expect(c.read(lockProvider).needsOffer, isFalse);
+    });
+
+    test('"Sign in with my account instead" still forgets the lock', () async {
+      final c = build();
+      final lock = c.read(lockProvider.notifier);
+      await lock.load();
+      await lock.signInWithAccount();
+      expect(store.prefs.enabled, isFalse);
+    });
+  });
+
   group('when the app locks (OQ-223: right away, 1 minute, 5 minutes; board default 1 minute)', () {
     test('a cold start is locked when the lock is on, open when it is off', () async {
       final on = build();

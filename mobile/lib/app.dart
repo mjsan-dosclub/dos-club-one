@@ -17,7 +17,9 @@ import 'screens/loading_screen.dart';
 import 'screens/lock_setup_screen.dart';
 import 'screens/locked_screen.dart';
 import 'screens/sign_in_screen.dart';
+import 'screens/intro_screen.dart';
 import 'screens/takeover_screen.dart';
+import 'core/intro_seen.dart';
 
 /// How long the splash (M35) stays before the loading screen (M36) may show. A proposal (OQ-262); tests set it to zero.
 final splashDurationProvider = Provider<Duration>((ref) => const Duration(milliseconds: 1500));
@@ -80,9 +82,10 @@ class _OneAppState extends ConsumerState<OneApp> with WidgetsBindingObserver {
     final auth = ref.watch(authProvider);
     final lock = ref.watch(lockProvider);
     final invite = ref.watch(inviteProvider);
-    // Signed out (by the student, by another device, or after five wrong tries): the next account starts without a lock.
+    final introSeen = ref.watch(introSeenProvider);
+    // Signed out (by the student or by another device): the lock choice stays (DC-349). The fifth wrong try clears it in LockController.signInWithAccount.
     ref.listen(authProvider, (prev, next) {
-      if (prev?.status == AuthStatus.signedIn && next.status != AuthStatus.signedIn) ref.read(lockProvider.notifier).reset();
+      if (prev?.status == AuthStatus.signedIn && next.status != AuthStatus.signedIn) ref.read(lockProvider.notifier).signedOut();
       if (next.status == AuthStatus.signedIn) ref.read(inviteProvider.notifier).close(); // the invitation has been used
     });
     return MaterialApp(
@@ -96,7 +99,13 @@ class _OneAppState extends ConsumerState<OneApp> with WidgetsBindingObserver {
           : switch (auth.status) {
         AuthStatus.starting => const LoadingScreen(),
         AuthStatus.offline => LoadingScreen(offline: true, onRetry: ref.read(authProvider.notifier).restore),
-        AuthStatus.signedOut => invite.ready ? const InviteScreen() : const SignInScreen(),
+        AuthStatus.signedOut => invite.ready
+            ? const InviteScreen()
+            : introSeen == null
+                ? const LoadingScreen()
+                : !introSeen
+                    ? IntroScreen(onDone: ref.read(introSeenProvider.notifier).markSeen)
+                    : const SignInScreen(),
         AuthStatus.signedIn => !lock.loaded
             ? const LoadingScreen()
             : lock.locked

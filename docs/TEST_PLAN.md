@@ -653,3 +653,6 @@
 | BDG-15 | Awards table missing | The progress page still gets its badges, unsaved, and the error is logged | I |
 | BDG-09 | Welcome badge | Earned by signing in to One and nothing else; the first learning badge | U |
 | BDG-16 | Awards table missing, student pages | The hand-given badges show as not given and the page still loads | I |
+| MSS-01 | Phone first screen speakers, no sign-in | Starred shown speakers come back with id, name and picture address only; hidden and unstarred ones and private fields never do | I |
+| MSS-02 | Phone first screen speakers, none starred | An empty list, so the app hides the speaker row | I |
+| MSS-03 | Phone first screen speakers, too many requests | An address over 60 requests a minute gets 429 | I |

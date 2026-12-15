@@ -41,36 +41,77 @@ void main() {
     await t.pumpWidget(app(api, store, FakeBrowser(() => {})));
     await t.pumpAndSettle();
     expect(find.text('Welcome back'), findsOneWidget);
-    expect(find.text('Sign in to DOS Club One'), findsOneWidget);
-    expect(find.text('Continue with Google'), findsOneWidget);
-    expect(find.text('Continue with Microsoft'), findsOneWidget);
-    expect(find.text('Continue with GitHub'), findsOneWidget);
+    expect(find.text('Google'), findsOneWidget);
+    expect(find.text('Microsoft'), findsOneWidget);
+    expect(find.text('GitHub'), findsOneWidget);
     expect(find.text('DOS Club One is invite-only'), findsOneWidget);
     expect(find.textContaining('Need access?', findRichText: true), findsOneWidget);
   });
 
-  testWidgets('measured values match the board: provider button 48 high and pill, card radius 16, page padding 16', (t) async {
+  testWidgets('SIGN-1 first screen (DC-349): provider buttons 48 high, pill, in one line; logo and text at page padding 16', (t) async {
     phone(t);
     await t.pumpWidget(app(api, store, FakeBrowser(() => {})));
     await t.pumpAndSettle();
-    final google = find.ancestor(of: find.text('Continue with Google'), matching: find.byType(Material)).first;
-    expect(t.getSize(google).height, 48);
-    final shape = t.widget<Material>(google).shape as StadiumBorder;
-    expect(shape.side.color, OneColors.light.border);
-    final card = t.widget<Container>(find.descendant(of: find.byType(OneCard), matching: find.byType(Container)).first);
-    final deco = card.decoration! as BoxDecoration;
-    expect(deco.borderRadius, BorderRadius.circular(16));
+    final boxes = [for (final n in ['Google', 'Microsoft', 'GitHub']) find.ancestor(of: find.text(n), matching: find.byType(Material)).first];
+    for (final g in boxes) {
+      expect(t.getSize(g).height, 48);
+      expect(t.getSize(g).width, lessThan(120)); // reduced width, so all three fit in one row
+      expect((t.widget<Material>(g).shape as StadiumBorder).side.color, OneColors.light.border);
+    }
+    expect({for (final g in boxes) t.getTopLeft(g).dy}.length, 1); // same line
     expect(t.getTopLeft(find.byType(BrandLogo)).dx, 16);
     final headline = t.widget<Text>(find.byWidgetPredicate((w) => w is Text && w.textSpan?.toPlainText().startsWith('Your Friday night') == true));
-    expect(headline.style!.fontSize, 34);
-    expect(headline.style!.fontWeight, FontWeight.w600);
+    expect([headline.style!.fontSize, headline.style!.fontWeight], [30, FontWeight.w600]);
+    expect(find.text('Tap to sign in'), findsOneWidget);
+    // The long paragraph and the numbers are gone.
+    expect(find.textContaining('Learn from people'), findsNothing);
+    expect(find.text('registrations'), findsNothing);
+  });
+
+  testWidgets('SIGN-2 first screen shows what is inside: Certificates, Skills, Hackathons', (t) async {
+    phone(t);
+    await t.pumpWidget(app(api, store, FakeBrowser(() => {})));
+    await t.pumpAndSettle();
+    for (final n in ['Certificates', 'Skills', 'Hackathons']) {
+      expect(find.text(n), findsOneWidget, reason: n);
+    }
+    expect(find.text('Every session you attend, verifiable.'), findsOneWidget);
+  });
+
+  testWidgets('SIGN-3 no scrolling and no overflow on tall, normal and short phones', (t) async {
+    for (final h in [932.0, 844.0, 740.0, 667.0, 568.0]) {
+      t.view.physicalSize = Size(390 * 2, h * 2);
+      t.view.devicePixelRatio = 2;
+      await t.pumpWidget(app(api..speakers = const [SignInSpeaker(id: 1, name: 'Ms P Pavana Lakshmi'), SignInSpeaker(id: 2, name: 'Mr Bharathi')], store, FakeBrowser(() => {})));
+      await t.pumpAndSettle();
+      expect(find.byType(SingleChildScrollView), findsNothing, reason: 'height $h');
+      expect(find.byType(Scrollable), findsNothing, reason: 'height $h');
+      expect(t.takeException(), isNull, reason: 'height $h');
+      expect(t.getBottomLeft(find.textContaining('Need access?', findRichText: true)).dy, lessThanOrEqualTo(h), reason: 'height $h');
+    }
+    addTearDown(t.view.reset);
+  });
+
+  testWidgets('SIGN-4 speakers from the server show as round pictures (initials when there is no picture); none means no row', (t) async {
+    phone(t);
+    api.speakers = const [SignInSpeaker(id: 1, name: 'Ms P Pavana Lakshmi'), SignInSpeaker(id: 2, name: 'Mr Bharathi Thangappalam')];
+    await t.pumpWidget(app(api, store, FakeBrowser(() => {})));
+    await t.pumpAndSettle();
+    expect(find.text('Speakers from industry'), findsOneWidget);
+    expect(find.text('PL'), findsOneWidget);
+    expect(find.text('BT'), findsOneWidget);
+    api.speakers = const [];
+    await t.pumpWidget(const SizedBox());
+    await t.pumpWidget(app(api, store, FakeBrowser(() => {})));
+    await t.pumpAndSettle();
+    expect(find.text('Speakers from industry'), findsNothing);
   });
 
   testWidgets('tapping Google starts the browser sign-in and lands on Home', (t) async {
     phone(t);
     await t.pumpWidget(app(api, store, FakeBrowser(() => {'status': 'ok', 'code': 'good'})));
     await t.pumpAndSettle();
-    await t.tap(find.text('Continue with Google'));
+    await t.tap(find.text('Google'));
     await t.pumpAndSettle();
     expect(api.lastProvider, 'google');
     expect(find.text('Hello, Meena'), findsOneWidget);
@@ -80,7 +121,7 @@ void main() {
     phone(t);
     await t.pumpWidget(app(api, store, FakeBrowser(() => {'status': 'error'})));
     await t.pumpAndSettle();
-    await t.tap(find.text('Continue with GitHub'));
+    await t.tap(find.text('GitHub'));
     await t.pumpAndSettle();
     expect(find.text('We could not sign you in'), findsOneWidget);
   });
@@ -111,7 +152,7 @@ void main() {
     phone(t);
     await t.pumpWidget(app(api, store, FakeBrowser(() => {'status': 'other_device', 'code': 'good', 'device': 'Chrome on Windows', 'last': DateTime.now().subtract(const Duration(minutes: 3)).toUtc().toIso8601String()})));
     await t.pumpAndSettle();
-    await t.tap(find.text('Continue with Google'));
+    await t.tap(find.text('Google'));
     await t.pumpAndSettle();
     expect(find.text('You are signed in on another device'), findsOneWidget);
     expect(find.text('Chrome on Windows'), findsOneWidget);
@@ -126,7 +167,7 @@ void main() {
     phone(t);
     await t.pumpWidget(app(api, store, FakeBrowser(() => {'status': 'other_device', 'code': 'good'})));
     await t.pumpAndSettle();
-    await t.tap(find.text('Continue with Google'));
+    await t.tap(find.text('Google'));
     await t.pumpAndSettle();
     await t.tap(find.text('Cancel'));
     await t.pumpAndSettle();
@@ -138,7 +179,7 @@ void main() {
       phone(t);
       await t.pumpWidget(app(api, store, FakeBrowser(() => reply)));
       await t.pumpAndSettle();
-      await t.tap(find.text('Continue with Google'));
+      await t.tap(find.text('Google'));
       await t.pumpAndSettle();
       expect(find.byType(BlockedScreen), findsOneWidget);
     }

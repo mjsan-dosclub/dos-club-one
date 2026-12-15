@@ -168,7 +168,7 @@ void main() {
         await t.tap(find.text(i == 0 ? 'Unlock with fingerprint or face' : 'Try again'));
         await t.pumpAndSettle();
       }
-      expect(find.text('Continue with Google'), findsOneWidget); // back at sign-in
+      expect(find.text('Google'), findsOneWidget); // back at sign-in
       expect(session.token, isNull);
     });
 
@@ -190,7 +190,7 @@ void main() {
       await open(t, prefs: on);
       await t.tap(find.text('Sign in with my account instead'));
       await t.pumpAndSettle();
-      expect(find.text('Continue with Google'), findsOneWidget);
+      expect(find.text('Google'), findsOneWidget);
       expect(store.cleared, isTrue);
     });
 

@@ -75,10 +75,10 @@ void main() {
     expect(find.text('Descience Open Source Club'), findsOneWidget);
     final sub = style(t, 'Descience Open Source Club');
     expect([sub.fontSize, sub.color], [14, c.muted]);
-    final mark = t.getSize(find.byWidgetPredicate((w) => w is Image && w.semanticLabel == 'DOS Club'));
-    expect([mark.width, mark.height], [132, 132]);
-    final title = t.widget<Text>(find.byWidgetPredicate((w) => w is Text && w.textSpan != null && w.textSpan!.toPlainText() == 'DOS Club One'));
-    expect([title.style!.fontSize, title.style!.fontWeight, title.style!.letterSpacing], [30, FontWeight.w600, -0.75]);
+    final logo = t.getSize(find.byWidgetPredicate((w) => w is Image && w.semanticLabel == 'DOS Club ONE'));
+    expect(logo.width, 330); // light splash: the owner's light logo (DC-348)
+    final title = style(t, 'DOS CLUB ONE');
+    expect([title.fontSize, title.fontWeight, title.letterSpacing, title.color], [19, FontWeight.w700, 0.4, c.ink]);
     final foot = style(t, 'An initiative of Touchmark Descience Pvt Ltd');
     expect([foot.fontSize, foot.height, foot.color], [12, 1.5, c.muted]);
     await t.pumpWidget(const SizedBox());

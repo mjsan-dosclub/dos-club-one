@@ -58,6 +58,14 @@ class Granted {
   final DateTime expiresAt;
 }
 
+/// A round speaker picture on the first screen (DC-349): id, name and picture address only.
+class SignInSpeaker {
+  const SignInSpeaker({required this.id, required this.name, this.photo});
+  final int id;
+  final String name;
+  final String? photo;
+}
+
 /// What board M02 shows for an invitation link: the college and the masked email (never the full address).
 class InvitePreview {
   const InvitePreview({required this.college, required this.maskedEmail});

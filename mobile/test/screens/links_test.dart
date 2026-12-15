@@ -52,7 +52,7 @@ void main() {
     phone(t);
     await t.pumpWidget(build({'status': 'not_enrolled'}));
     await t.pumpAndSettle();
-    await t.tap(find.text('Continue with Google'));
+    await t.tap(find.text('Google'));
     await t.pumpAndSettle();
     await t.tap(find.text('Join on OSF'));
     await t.tap(find.text('Contact support'));
@@ -72,7 +72,7 @@ void main() {
       child: const OneApp(themeMode: ThemeMode.light),
     ));
     await t.pumpAndSettle();
-    await t.tap(find.text('Continue with Google'));
+    await t.tap(find.text('Google'));
     await t.pumpAndSettle();
     await t.tap(find.text('Remind me by email'));
     await t.pumpAndSettle();

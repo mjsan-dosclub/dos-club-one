@@ -135,7 +135,8 @@ class BrandLogo extends StatelessWidget {
 }
 
 class ProviderButton extends StatelessWidget {
-  const ProviderButton({super.key, required this.provider, required this.onPressed, this.emphasis = false});
+  const ProviderButton({super.key, required this.provider, required this.onPressed, this.emphasis = false, this.compact = false});
+  final bool compact; // first screen (DC-349): icon and the provider name only, so the three sit in one line
   final String provider; // Google, Microsoft, GitHub
   final bool emphasis; // green border, as on board M02
   final VoidCallback? onPressed;
@@ -158,11 +159,11 @@ class ProviderButton extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48, minWidth: double.infinity),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 20, vertical: 12),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Image.asset('assets/brand/$asset.png', width: 22, height: 22),
-                const SizedBox(width: 12),
-                Text('Continue with $provider', style: TextStyle(fontFamily: appFont, fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 0, color: c.ink)),
+                Image.asset('assets/brand/$asset.png', width: compact ? 18 : 22, height: compact ? 18 : 22),
+                SizedBox(width: compact ? 6 : 12),
+                Text(compact ? provider : 'Continue with $provider', style: TextStyle(fontFamily: appFont, fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 0, color: c.ink)),
               ]),
             ),
           ),

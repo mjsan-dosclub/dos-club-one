@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:one/app.dart' show splashDurationProvider;
+import 'package:one/core/intro_seen.dart';
 import 'package:one/lock/device_auth.dart';
 import 'package:one/lock/lock_controller.dart';
 import 'package:one/lock/lock_prefs.dart';
@@ -802,6 +803,10 @@ class FakeApi implements OneApi {
   @override
   String get host => 'one.example.test';
   InvitePreview? preview = const InvitePreview(college: 'Sample College of Engineering', maskedEmail: 'm*****r@gmail.com');
+  List<SignInSpeaker> speakers = const [];
+  @override
+  Future<List<SignInSpeaker>> signInSpeakers() async => speakers;
+
   String? previewAsked;
   @override
   Future<InvitePreview?> invitePreview(String token) async {
@@ -900,8 +905,9 @@ class FakeDeviceAuth implements DeviceAuth {
 }
 
 /// Lock settings and the phone check for widget tests. The default has been offered already, so tests reach Home.
-List<Override> lockOverrides({Duration splash = Duration.zero, LockPrefs prefs = const LockPrefs(offered: true), FakeDeviceAuth? device, MemoryLockStore? store}) => [
+List<Override> lockOverrides({Duration splash = Duration.zero, bool introSeen = true, LockPrefs prefs = const LockPrefs(offered: true), FakeDeviceAuth? device, MemoryLockStore? store}) => [
       splashDurationProvider.overrideWithValue(splash),
+      introSeenProvider.overrideWith(() => FakeIntroSeen(introSeen)),
       lockPrefsStoreProvider.overrideWithValue(store ?? MemoryLockStore(prefs)),
       deviceAuthProvider.overrideWithValue(device ?? FakeDeviceAuth()),
     ];
@@ -916,4 +922,14 @@ class FakeIdCardPicker implements IdCardPicker {
     asked.add(source);
     return card;
   }
+}
+
+/// The intro-seen flag without the phone's storage.
+class FakeIntroSeen extends IntroSeen {
+  FakeIntroSeen(this.initial);
+  final bool initial;
+  @override
+  bool? build() => initial;
+  @override
+  Future<void> markSeen() async => state = true;
 }
