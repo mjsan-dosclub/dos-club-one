@@ -177,7 +177,8 @@ abstract class OneApi {
 }
 
 class HttpOneApi implements OneApi {
-  HttpOneApi({required this.base, http.Client? client}) : _http = client ?? http.Client();
+  HttpOneApi({required this.base, http.Client? client, this.retryWait = const Duration(milliseconds: 700)}) : _http = client ?? http.Client();
+  final Duration retryWait;
   final Uri base;
   final http.Client _http;
 
@@ -1003,12 +1004,22 @@ class HttpOneApi implements OneApi {
   }
 
   Future<Object?> _getJson(String path, String token, {bool notFoundIsNull = false}) async {
-    final http.Response r;
-    try {
-      r = await _http.get(_u(path), headers: {'authorization': 'Bearer $token'});
-    } on Exception {
-      throw const HomeUnavailable();
+    // A read can be asked again safely: one more try after a short wait when the server or the network hiccuped (DC-350).
+    http.Response? got;
+    for (var attempt = 0; attempt < 2 && got == null; attempt++) {
+      try {
+        final x = await _http.get(_u(path), headers: {'authorization': 'Bearer $token'});
+        if (x.statusCode >= 500 && attempt == 0) {
+          await Future<void>.delayed(retryWait);
+          continue;
+        }
+        got = x;
+      } on Exception {
+        if (attempt == 1) throw const HomeUnavailable();
+        await Future<void>.delayed(retryWait);
+      }
     }
+    final r = got ?? (throw const HomeUnavailable());
     if (r.statusCode == 401) throw const HomeUnauthorized();
     if (notFoundIsNull && r.statusCode == 404) return null;
     if (r.statusCode != 200) throw const HomeUnavailable();

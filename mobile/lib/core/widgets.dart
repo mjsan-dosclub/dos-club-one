@@ -287,8 +287,7 @@ class OneTopBar extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, letterSpacing: -0.18)),
-        const Spacer(),
+        Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, letterSpacing: -0.18))),
         trailing ?? const SizedBox(width: 34),
       ]),
     );
