@@ -1,13 +1,27 @@
 import { errorResponse } from "@/server/http";
-import { mobileZingProfile } from "@/server/mobile/zing-tabs";
+import { mobileSaveZingProfile, mobileZingProfile } from "@/server/mobile/zing-tabs";
 import { bearerToken, resolveMobileSession } from "@/server/mobile/token";
 
-/** Board M19 (Zing profile) for the signed-in phone. Read only. */
+const noStore = { "Cache-Control": "no-store" };
+
+/** Board M19 (Zing profile) for the signed-in phone. */
 export async function GET(req: Request) {
   const me = await resolveMobileSession(bearerToken(req));
-  if (!me) return Response.json({ reason: "invalid" }, { status: 401, headers: { "Cache-Control": "no-store" } });
+  if (!me) return Response.json({ reason: "invalid" }, { status: 401, headers: noStore });
   try {
-    return Response.json(await mobileZingProfile(me.memberId), { headers: { "Cache-Control": "no-store" } });
+    return Response.json(await mobileZingProfile(me.memberId), { headers: noStore });
+  } catch (e) {
+    return errorResponse(e);
+  }
+}
+
+/** Save the student's own Zing profile (DC-337). Refusals come back as { error } or { error, fields }. */
+export async function PUT(req: Request) {
+  const me = await resolveMobileSession(bearerToken(req));
+  if (!me) return Response.json({ reason: "invalid" }, { status: 401, headers: noStore });
+  try {
+    await mobileSaveZingProfile(me.memberId, await req.json().catch(() => ({})));
+    return Response.json({ ok: true }, { headers: noStore });
   } catch (e) {
     return errorResponse(e);
   }

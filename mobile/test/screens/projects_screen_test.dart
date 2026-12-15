@@ -81,6 +81,30 @@ void main() {
     expect(find.text('Add project'), findsNothing);
   });
 
+  testWidgets('projects: dates stop at this month and an earlier finish is cleared with a reason (DC-323)', (t) async {
+    await open(t);
+    await tapText(t, 'Add project');
+    final now = DateTime.now().toUtc().add(const Duration(hours: 5, minutes: 30)).year;
+    Future<List<String>> years(int nth) async {
+      await t.ensureVisible(find.byType(PopupMenuButton<String>).at(nth));
+      await t.tap(find.byType(PopupMenuButton<String>).at(nth));
+      await t.pumpAndSettle();
+      final out = [for (final w in t.widgetList<PopupMenuItem<String>>(find.byType(PopupMenuItem<String>))) (w.value ?? '')];
+      await t.tapAt(const Offset(5, 5));
+      await t.pumpAndSettle();
+      return out.where((v) => v.length == 4).toList();
+    }
+    expect((await years(2)).first, '$now'); // Started: nothing later than this year
+    expect((await years(4)).first, '$now'); // Finished: the same
+    await pick(t, 1, 'Sept');
+    await pick(t, 2, '2024');
+    await pick(t, 3, 'Jan');
+    await pick(t, 4, '2025');
+    expect((await years(4)).last, '2024'); // Finished starts at the start year
+    await pick(t, 2, '2026');
+    expect(find.textContaining('Finished was cleared because it was before the new start.'), findsOneWidget);
+  });
+
   testWidgets('add sends what was typed, months as YYYY-MM, and says it is done', (t) async {
     await open(t);
     await tapText(t, 'Add project');

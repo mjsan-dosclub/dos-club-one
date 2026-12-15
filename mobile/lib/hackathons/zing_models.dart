@@ -9,8 +9,8 @@ class TeamEvent {
 }
 
 class TeamPick {
-  const TeamPick({required this.label, required this.matched, required this.needed, required this.canTake, required this.skills, required this.hackathonCount, this.hackathonLast, required this.clubSessions, required this.sharedInterests});
-  final String label;
+  const TeamPick({this.token = '', required this.label, required this.matched, required this.needed, required this.canTake, required this.skills, required this.hackathonCount, this.hackathonLast, required this.clubSessions, required this.sharedInterests});
+  final String token, label; // token is the masked id the server accepts for a request (DC-328)
   final int matched, needed, hackathonCount, clubSessions;
   final List<String> canTake, skills, sharedInterests;
   final String? hackathonLast;
@@ -18,6 +18,7 @@ class TeamPick {
     final e = j['evidence'] as Map<String, dynamic>;
     final h = e['hackathons'] as Map<String, dynamic>;
     return TeamPick(
+      token: j['token'] as String? ?? '',
       label: j['label'] as String,
       matched: j['matched'] as int,
       needed: j['needed'] as int,
@@ -68,8 +69,9 @@ class Connection {
 }
 
 class ConnectData {
-  const ConnectData({required this.webUrl, required this.openRequests, required this.perDay, required this.expiryDays, required this.limitReached, required this.openCount, required this.sent, required this.received, required this.connected});
+  const ConnectData({required this.webUrl, required this.openRequests, required this.perDay, required this.expiryDays, required this.limitReached, required this.openCount, required this.sent, required this.received, required this.connected, this.reportReasons = const []});
   final String webUrl;
+  final List<({String key, String label})> reportReasons; // why a request can be reported, from the server
   final int openRequests, perDay, expiryDays, openCount;
   final bool limitReached;
   final List<SentRequest> sent;
@@ -84,6 +86,7 @@ class ConnectData {
       expiryDays: l['expiryDays'] as int,
       limitReached: j['limitReached'] as bool,
       openCount: j['openCount'] as int,
+      reportReasons: [for (final r in ((j['reportReasons'] as List<dynamic>?) ?? const [])) (key: (r as Map<String, dynamic>)['key'] as String, label: r['label'] as String)],
       sent: _list(j['sent'], (s) => SentRequest(id: s['id'] as String, label: s['label'] as String, hackathon: s['hackathon'] as String, pending: s['pending'] as bool)),
       received: _list(j['received'], (s) => ReceivedRequest(id: s['id'] as String, hackathon: s['hackathon'] as String, role: s['role'] as String?, brings: s['brings'] as String?, took: s['took'] as String)),
       connected: _list(j['connected'], (s) => Connection(id: s['id'] as String, name: s['name'] as String, college: s['college'] as String?, linkedin: s['linkedin'] as String, github: s['github'] as String, discord: s['discord'] as String, hackathon: s['hackathon'] as String)),
@@ -132,6 +135,11 @@ class ZingProfileData {
   final List<InterestGroup> interests;
   final List<({String key, String label})> travelOptions;
   final bool useAnswers, showCard;
+
+  ZingProfileData withConsent({bool? useAnswers, bool? showCard}) => ZingProfileData(
+        webUrl: webUrl, interests: interests, skills: skills, tech: tech, rolesHave: rolesHave, rolesLearn: rolesLearn, contribution: contribution, city: city, travel: travel, travelOptions: travelOptions,
+        linkedin: linkedin, github: github, discord: discord, useAnswers: useAnswers ?? this.useAnswers, showCard: showCard ?? this.showCard);
+
   factory ZingProfileData.fromJson(Map<String, dynamic> j) => ZingProfileData(
         webUrl: j['webUrl'] as String,
         interests: _groups(j['interests']),
@@ -149,4 +157,25 @@ class ZingProfileData {
         useAnswers: j['useAnswers'] as bool,
         showCard: j['showCard'] as bool,
       );
+}
+
+/// What the phone sends to save the Zing profile (DC-337). The two privacy switches are not sent: the server keeps what is saved.
+class ZingProfileInput {
+  const ZingProfileInput({required this.interestIds, required this.skills, required this.tech, required this.rolesHave, required this.rolesLearn, required this.contribution, required this.city, required this.travel, required this.linkedin, required this.github, required this.discord});
+  final List<String> interestIds;
+  final String skills, tech, rolesHave, rolesLearn, contribution, city, linkedin, github, discord;
+  final String? travel;
+  Map<String, dynamic> toJson() => {
+        'interestIds': interestIds,
+        'skills': skills,
+        'tech': tech,
+        'rolesHave': rolesHave,
+        'rolesLearn': rolesLearn,
+        'contribution': contribution,
+        'city': city,
+        'travel': ?travel,
+        'linkedin': linkedin,
+        'github': github,
+        'discord': discord,
+      };
 }

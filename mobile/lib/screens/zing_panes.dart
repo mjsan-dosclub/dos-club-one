@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../auth/auth_controller.dart';
+import '../core/failure_banner.dart';
 import '../core/fields.dart';
 import '../core/format.dart';
 import '../core/icons.dart';
@@ -11,6 +13,8 @@ import '../core/widgets.dart';
 import '../hackathons/zing_controller.dart';
 import '../hackathons/zing_models.dart';
 import 'accomplishments_screen.dart';
+import 'zing_profile_edit_screen.dart';
+import '../skills/tools_models.dart' show ItemFailure, ItemSaveResult;
 
 /// Boards M19, M21, M22 and M23 (Hackathons: Find your team, Requests, Saved and alerts, Zing profile).
 /// Read only (DC-304): sending, answering, saving, switching and editing open the website, which holds the one set of rules.
@@ -148,21 +152,50 @@ List<Widget> _gap(List<Widget> items) => [for (var i = 0; i < items.length; i++)
 // ---------------------------------------------------------------- M21 Find your team
 
 class TeamPane extends ConsumerStatefulWidget {
-  const TeamPane({super.key, required this.onProfile, required this.onPicks, required this.onRequests});
+  const TeamPane({super.key, required this.onProfile, required this.onPicks, required this.onRequests, this.initialHackathon});
+  final String? initialHackathon; // set when opened from a hackathon's page
   final VoidCallback onProfile, onPicks, onRequests;
   @override
   ConsumerState<TeamPane> createState() => _TeamPaneState();
 }
 
 class _TeamPaneState extends ConsumerState<TeamPane> {
-  String? _h;
+  late String? _h = widget.initialHackathon;
   bool _changing = false;
+  String? _sendingToken, _notice, _message;
+  ItemFailure _failure = ItemFailure.none;
+
+  /// Ask one suggested member (DC-328). The picks and the requests are read again after it is sent.
+  Future<void> _request(String hackathonId, TeamPick p) async {
+    setState(() {
+      _sendingToken = p.token;
+      _notice = null;
+      _message = null;
+      _failure = ItemFailure.none;
+    });
+    final token = await ref.read(sessionStoreProvider).read();
+    final r = token == null ? const ItemSaveResult(ok: false, failure: ItemFailure.session) : await ref.read(apiProvider).sendTeamRequest(token, hackathonId: hackathonId, pickToken: p.token);
+    if (!mounted) return;
+    if (r.failure == ItemFailure.session) Future.microtask(() => ref.read(authProvider.notifier).restore());
+    if (r.ok) {
+      ref.invalidate(teamProvider(_h));
+      ref.invalidate(connectProvider);
+    }
+    setState(() {
+      _sendingToken = null;
+      if (r.ok) {
+        _notice = 'Request sent. We will tell you when they reply.';
+      } else {
+        _message = r.message;
+        _failure = r.failure == ItemFailure.none ? ItemFailure.unreachable : r.failure;
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = OneColors.of(context);
     return _async(ref.watch(teamProvider(_h)), () => ref.invalidate(teamProvider(_h)), (d) {
-      void web(String path) => ref.read(linkOpenerProvider)(Uri.parse('${d.webUrl}$path'));
       final e = d.event;
       if (e == null) {
         return _Msg(label: 'No event yet', title: 'Pick a hackathon first', body: 'Save one that excites you, then come back to meet your team.', button: 'Find your zing', primary: true, onTap: widget.onPicks);
@@ -195,6 +228,8 @@ class _TeamPaneState extends ConsumerState<TeamPane> {
           ]),
         ),
         const SizedBox(height: pageGap),
+        if (_notice != null) ...[InfoBanner(title: 'Done', body: _notice!), const SizedBox(height: pageGap)],
+        if (failureBanner(_failure, message: _message, what: 'Not sent', done: 'sent') != null) ...[failureBanner(_failure, message: _message, what: 'Not sent', done: 'sent')!, const SizedBox(height: pageGap)],
         if (d.off)
           _Msg(label: 'Matching is off', title: 'Team match is switched off', body: 'Turn it on in your zing profile and add your LinkedIn, GitHub and Discord. Nobody sees you while it is off.', button: 'Open zing profile', primary: true, onTap: widget.onProfile)
         else if (d.picks.isEmpty)
@@ -202,7 +237,7 @@ class _TeamPaneState extends ConsumerState<TeamPane> {
         else ...[
           const _Heading('Your best matches', 'Up to three teammates, shown without names. Your request goes to them for a yes or no.'),
           const SizedBox(height: pageGap),
-          for (final p in d.picks) ...[_PickCard(p, onRequest: () => web('/team?h=${e.id}')), const SizedBox(height: pageGap)],
+          for (final p in d.picks) ...[_PickCard(p, sending: _sendingToken == p.token, onRequest: () => _request(e.id, p)), const SizedBox(height: pageGap)],
         ],
         OneCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -225,8 +260,9 @@ class _TeamPaneState extends ConsumerState<TeamPane> {
 }
 
 class _PickCard extends StatelessWidget {
-  const _PickCard(this.p, {required this.onRequest});
+  const _PickCard(this.p, {required this.onRequest, this.sending = false});
   final TeamPick p;
+  final bool sending;
   final VoidCallback onRequest;
   @override
   Widget build(BuildContext context) {
@@ -257,7 +293,7 @@ class _PickCard extends StatelessWidget {
         if (p.clubSessions > 0) found('CLUB', 'Attended ${p.clubSessions} club session${p.clubSessions == 1 ? '' : 's'}'),
         if (p.sharedInterests.isNotEmpty) found('INTEREST', '${p.sharedInterests.take(2).join(', ')}, like you'),
         const SizedBox(height: 12),
-        OneButton('Request to join my team', kind: OneButtonKind.primary, onPressed: onRequest),
+        OneButton(sending ? 'Sending…' : 'Request to join my team', kind: OneButtonKind.primary, onPressed: sending ? null : onRequest),
       ]),
     );
   }
@@ -274,15 +310,83 @@ const _alertCopy = <(String, String, String)>[
   ('dailyCap', 'Daily limit', 'At most 2 pushes a day, the rest wait for the digest'),
 ];
 
-class SavedPane extends ConsumerWidget {
+class SavedPane extends ConsumerStatefulWidget {
   const SavedPane({super.key, required this.onPicks});
   final VoidCallback onPicks;
+  @override
+  ConsumerState<SavedPane> createState() => _SavedPaneState();
+}
+
+class _SavedPaneState extends ConsumerState<SavedPane> {
+  VoidCallback get onPicks => widget.onPicks;
+  final Map<String, bool> _following = {}; // interests tapped and being saved: shown at once, put back if refused
+  final Map<String, bool> _pending = {}; // the switch shows the new value while it is being saved
+  ItemFailure _failure = ItemFailure.none;
+  String? _message;
+  ItemFailure _alertFailure = ItemFailure.none; // the alert switches keep their own message, apart from the interest chips
+  String? _alertMessage;
+
+  /// Follow or unfollow one interest, in the app (DC-338).
+  Future<void> _follow(String id, bool on) async {
+    setState(() {
+      _following[id] = on;
+      _failure = ItemFailure.none;
+      _message = null;
+    });
+    final token = await ref.read(sessionStoreProvider).read();
+    final r = token == null ? const ItemSaveResult(ok: false, failure: ItemFailure.session) : await ref.read(apiProvider).setFollow(token, id, on);
+    if (r.ok) {
+      ref.invalidate(zingProfileProvider);
+      ref.invalidate(savedProvider);
+      try {
+        await ref.read(savedProvider.future);
+      } on Object {
+        // the pane shows its own error
+      }
+    }
+    if (!mounted) return;
+    if (r.failure == ItemFailure.session) Future.microtask(() => ref.read(authProvider.notifier).restore());
+    setState(() {
+      _following.remove(id);
+      if (!r.ok) {
+        _message = r.message ?? (r.fields.values.isEmpty ? null : r.fields.values.first);
+        _failure = r.failure == ItemFailure.none ? ItemFailure.unreachable : (r.failure == ItemFailure.fields ? ItemFailure.refused : r.failure);
+      }
+    });
+  }
+
+  /// Turn one push alert on or off (DC-329). The list is read again when it is saved; a failure puts the switch back and says why.
+  Future<void> _setAlert(String key, bool on) async {
+    setState(() {
+      _pending[key] = on;
+      _alertMessage = null;
+      _alertFailure = ItemFailure.none;
+    });
+    final token = await ref.read(sessionStoreProvider).read();
+    final r = token == null ? const ItemSaveResult(ok: false, failure: ItemFailure.session) : await ref.read(apiProvider).setZingAlert(token, key: key, on: on);
+    if (r.ok) {
+      try {
+        ref.invalidate(savedProvider);
+        await ref.read(savedProvider.future);
+      } on Object {
+        // the pane shows its own load error
+      }
+    }
+    if (!mounted) return;
+    if (r.failure == ItemFailure.session) Future.microtask(() => ref.read(authProvider.notifier).restore());
+    setState(() {
+      _pending.remove(key);
+      if (!r.ok) {
+        _alertMessage = r.message;
+        _alertFailure = r.failure == ItemFailure.none ? ItemFailure.unreachable : r.failure;
+      }
+    });
+  }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final c = OneColors.of(context);
     return _async(ref.watch(savedProvider), () => ref.invalidate(savedProvider), (d) {
-      void web() => ref.read(linkOpenerProvider)(Uri.parse('${d.webUrl}/saved'));
       Widget saved() {
         if (d.saved.isEmpty) return _Msg(label: 'Nothing saved', title: 'No bookmarks yet', body: 'Tap the bookmark on any hackathon to keep it here.', button: 'Find your zing', primary: true, onTap: onPicks);
         return _RowsCard(children: [
@@ -311,18 +415,20 @@ class SavedPane extends ConsumerWidget {
         const SizedBox(height: pageGap),
         const _Heading('Interests you follow', 'Follow a theme or tech and every new matching hackathon is pushed to you.'),
         const SizedBox(height: pageGap),
+        if (failureBanner(_failure, message: _message, what: 'Not changed', done: 'changed') != null) ...[failureBanner(_failure, message: _message, what: 'Not changed', done: 'changed')!, const SizedBox(height: pageGap)],
         OneCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             for (var i = 0; i < d.interests.length; i++) ...[
               if (i > 0) const SizedBox(height: 10),
               MonoLabel(d.interests[i].label),
-              Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, runSpacing: 8, children: [for (final it in d.interests[i].items) ZingChip(it.name, on: it.on, onTap: web)])),
+              Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, runSpacing: 8, children: [for (final it in d.interests[i].items) ZingChip(it.name, on: _following[it.id] ?? it.on, onTap: () => _follow(it.id, !(_following[it.id] ?? it.on)))])),
             ],
           ]),
         ),
         const SizedBox(height: pageGap),
         const _Heading('Push alerts', 'You are in charge. Turn any of these off at any time.'),
         const SizedBox(height: pageGap),
+        if (failureBanner(_alertFailure, message: _alertMessage, what: 'Not changed', done: 'changed') != null) ...[failureBanner(_alertFailure, message: _alertMessage, what: 'Not changed', done: 'changed')!, const SizedBox(height: pageGap)],
         _RowsCard(children: [
           for (final a in _alertCopy)
             Container(
@@ -336,7 +442,7 @@ class SavedPane extends ConsumerWidget {
                   ]),
                 ),
                 const SizedBox(width: 14),
-                OneSwitch(value: d.alerts[a.$1] ?? false, label: a.$2, onChanged: (_) => web()),
+                OneSwitch(value: _pending[a.$1] ?? d.alerts[a.$1] ?? false, label: a.$2, onChanged: _pending.containsKey(a.$1) ? (_) {} : (v) => _setAlert(a.$1, v)),
               ]),
             ),
         ]),
@@ -347,25 +453,67 @@ class SavedPane extends ConsumerWidget {
 
 // ---------------------------------------------------------------- M19 Zing profile
 
-class ProfilePane extends ConsumerWidget {
+class ProfilePane extends ConsumerStatefulWidget {
   const ProfilePane({super.key});
+  @override
+  ConsumerState<ProfilePane> createState() => _ProfilePaneState();
+}
+
+class _ProfilePaneState extends ConsumerState<ProfilePane> {
+  final Map<String, bool> _pending = {}; // the switch shows the new value while it is being saved
+  String? _message;
+  ItemFailure _failure = ItemFailure.none;
+
+  /// Turn one privacy switch on or off (DC-331). A refusal (for example matching needs LinkedIn, GitHub and Discord first) puts the switch back and says why.
+  Future<void> _setConsent(String key, bool on) async {
+    setState(() {
+      _pending[key] = on;
+      _message = null;
+      _failure = ItemFailure.none;
+    });
+    final token = await ref.read(sessionStoreProvider).read();
+    final r = token == null
+        ? const ItemSaveResult(ok: false, failure: ItemFailure.session)
+        : await ref.read(apiProvider).setZingConsent(token, useAnswers: key == 'useAnswers' ? on : null, showCard: key == 'showCard' ? on : null);
+    if (r.ok) {
+      try {
+        ref.invalidate(zingProfileProvider);
+        await ref.read(zingProfileProvider.future);
+      } on Object {
+        // the pane shows its own load error
+      }
+    }
+    if (!mounted) return;
+    if (r.failure == ItemFailure.session) Future.microtask(() => ref.read(authProvider.notifier).restore());
+    setState(() {
+      _pending.remove(key);
+      if (!r.ok) {
+        final field = r.fields.values.isEmpty ? null : r.fields.values.first;
+        _message = r.message ?? field;
+        _failure = r.failure == ItemFailure.none ? ItemFailure.unreachable : (r.failure == ItemFailure.fields ? ItemFailure.refused : r.failure);
+      }
+    });
+  }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final c = OneColors.of(context);
     return _async(ref.watch(zingProfileProvider), () => ref.invalidate(zingProfileProvider), (d) {
-      void web([String path = '/profile']) => ref.read(linkOpenerProvider)(Uri.parse('${d.webUrl}$path'));
-      Widget box(String value, String placeholder) => Container(
+      void edit() => Navigator.of(context).push(MaterialPageRoute<void>(builder: (ctx) => ZingProfileEditScreen(initial: d, onBack: () => Navigator.of(ctx).pop())));
+      Widget box(String value, String placeholder) => GestureDetector(
+            onTap: edit,
+            behavior: HitTestBehavior.opaque,
+            child: Container(
             width: double.infinity,
             constraints: const BoxConstraints(minHeight: 46),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
             decoration: BoxDecoration(color: c.card, border: Border.all(color: c.border), borderRadius: BorderRadius.circular(12)),
             child: Text(value.isEmpty ? placeholder : value, style: TextStyle(fontSize: 15, color: value.isEmpty ? c.muted : c.ink)),
-          );
+          ));
       Widget field(String label, String value, String placeholder, {bool required = false, String? hint}) => OneField(label: label, required: required, hint: hint, child: box(value, placeholder));
       Widget fields(List<Widget> items) => Column(children: [for (var i = 0; i < items.length; i++) ...[if (i > 0) const SizedBox(height: 14), items[i]]]);
       const shown = 'Shown to a member only after you accept their request.';
-      Widget consent(String title, String? hint, bool on) => Container(
+      Widget consent(String key, String title, String? hint, bool on) => Container(
             padding: const EdgeInsets.symmetric(vertical: 12),
             decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.border))),
             child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -376,7 +524,7 @@ class ProfilePane extends ConsumerWidget {
                 ]),
               ),
               const SizedBox(width: 14),
-              OneSwitch(value: on, label: title, onChanged: (_) => web()),
+              OneSwitch(value: _pending[key] ?? on, label: title, onChanged: _pending.containsKey(key) ? (_) {} : (v) => _setConsent(key, v)),
             ]),
           );
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: _gap([
@@ -387,7 +535,7 @@ class ProfilePane extends ConsumerWidget {
             for (var i = 0; i < d.interests.length; i++) ...[
               if (i > 0) const SizedBox(height: 12),
               MonoLabel(d.interests[i].label),
-              Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, runSpacing: 8, children: [for (final it in d.interests[i].items) ZingChip(it.name, on: it.on, onTap: web)])),
+              Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, runSpacing: 8, children: [for (final it in d.interests[i].items) ZingChip(it.name, on: it.on, onTap: edit)])),
             ],
           ]),
         ),
@@ -402,7 +550,7 @@ class ProfilePane extends ConsumerWidget {
           field('Your city', d.city, 'Chennai'),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const MonoLabel('Travel flexibility'),
-            Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, runSpacing: 8, children: [for (final t in d.travelOptions) ZingChip(t.label, on: d.travel == t.key, onTap: web)])),
+            Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, runSpacing: 8, children: [for (final t in d.travelOptions) ZingChip(t.label, on: d.travel == t.key, onTap: edit)])),
           ]),
         ])),
         _Section('Online profiles', 'All three are required to turn on matching. If you do not have one yet, create it first.', fields([
@@ -418,12 +566,13 @@ class ProfilePane extends ConsumerWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('Privacy and consent', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
               Padding(padding: const EdgeInsets.only(top: 2), child: Text('Both are off until you turn them on. You can change them at any time.', style: TextStyle(fontSize: 13, color: c.muted))),
-              consent('Use my answers to suggest hackathons and teammates', 'The AI sees your interests and skills, never your name, email or phone.', d.useAnswers),
-              consent('Let other members see my masked card in team match', null, d.showCard),
+              if (failureBanner(_failure, message: _message, what: 'Not changed', done: 'changed') != null) Padding(padding: const EdgeInsets.only(top: 12), child: failureBanner(_failure, message: _message, what: 'Not changed', done: 'changed')!),
+              consent('useAnswers', 'Use my answers to suggest hackathons and teammates', 'The AI sees your interests and skills, never your name, email or phone.', d.useAnswers),
+              consent('showCard', 'Let other members see my masked card in team match', null, d.showCard),
             ]),
           ),
         ),
-        OneButton('Edit on the website', onPressed: web),
+        OneButton('Edit profile', kind: OneButtonKind.primary, onPressed: edit),
       ]));
     });
   }
@@ -431,21 +580,131 @@ class ProfilePane extends ConsumerWidget {
 
 // ---------------------------------------------------------------- M22 Requests and connections
 
-class ConnectScreen extends ConsumerWidget {
+class ConnectScreen extends ConsumerStatefulWidget {
   const ConnectScreen({super.key, required this.onBack, required this.onPane});
   final VoidCallback onBack;
   final void Function(int pane) onPane;
+  @override
+  ConsumerState<ConnectScreen> createState() => _ConnectScreenState();
+}
+
+class _ConnectScreenState extends ConsumerState<ConnectScreen> {
+  String? _busy; // "<id>:<action>" while it is being sent
+  String? _confirm; // "<id>:<action>" waiting for the second tap
+  String? _reportFor, _reason; // the request being reported, and the reason chosen
+  String? _notice, _message;
+  ItemFailure _failure = ItemFailure.none;
+
+  static const _done = {
+    'accept': "Accepted. You now see each other's name, college and links.",
+    'decline': 'Declined.',
+    'block': 'Blocked. They never see you, and you never see them.',
+    'cancel': 'Request cancelled.',
+    'remove': 'Connection removed.',
+  };
+  static const _sure = {
+    'block': 'Block this member? They never see you, and you never see them.',
+    'remove': "Remove this connection? You will no longer see each other's links.",
+  };
+
+  Future<void> _finish(Future<ItemSaveResult> Function(String token) send, String ok, {String? id}) async {
+    setState(() {
+      _busy = id;
+      _confirm = null;
+      _notice = null;
+      _message = null;
+      _failure = ItemFailure.none;
+    });
+    final token = await ref.read(sessionStoreProvider).read();
+    final r = token == null ? const ItemSaveResult(ok: false, failure: ItemFailure.session) : await send(token);
+    if (r.ok) ref.invalidate(connectProvider);
+    if (!mounted) return;
+    if (r.failure == ItemFailure.session) Future.microtask(() => ref.read(authProvider.notifier).restore());
+    setState(() {
+      _busy = null;
+      if (r.ok) {
+        _notice = ok;
+        _reportFor = null;
+        _reason = null;
+      } else {
+        final field = r.fields.values.isEmpty ? null : r.fields.values.first;
+        _message = r.message ?? field;
+        _failure = r.failure == ItemFailure.none ? ItemFailure.unreachable : (r.failure == ItemFailure.fields ? ItemFailure.refused : r.failure);
+      }
+    });
+  }
+
+  /// Answer, cancel or end one request (DC-333). Block and Remove connection ask a second time first.
+  void _act(String id, String action) {
+    final key = '$id:$action';
+    if (_sure.containsKey(action) && _confirm != key) {
+      setState(() => _confirm = key);
+      return;
+    }
+    _finish((t) => ref.read(apiProvider).requestAction(t, id, action), _done[action]!, id: key);
+  }
+
+  void _sendReport(String id) {
+    final reason = _reason;
+    if (reason == null) {
+      setState(() {
+        _failure = ItemFailure.refused;
+        _message = 'Choose what went wrong.';
+      });
+      return;
+    }
+    _finish((t) => ref.read(apiProvider).reportRequest(t, id, reason), 'Reported and blocked. Reports are private; the other person is not told who reported.', id: '$id:report');
+  }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final onBack = widget.onBack, onPane = widget.onPane;
     final c = OneColors.of(context);
     final body = _async(ref.watch(connectProvider), () => ref.invalidate(connectProvider), (d) {
-      void web() => ref.read(linkOpenerProvider)(Uri.parse('${d.webUrl}/connect'));
       void open(String url) => ref.read(linkOpenerProvider)(Uri.parse(url));
-      Widget buttons(List<(String, OneButtonKind)> items) => Padding(
+      Widget actionButton(String id, String action, String label, OneButtonKind kind) {
+        final key = '$id:$action';
+        if (_confirm == key) {
+          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(_sure[action]!, style: TextStyle(fontSize: 13.5, height: 1.5, color: c.ink))),
+            OneButton('Yes, ${label.toLowerCase()}', kind: kind, onPressed: () => _act(id, action)),
+            const SizedBox(height: 8),
+            OneButton('Go back', onPressed: () => setState(() => _confirm = null)),
+          ]);
+        }
+        return OneButton(_busy == key ? 'Please wait' : label, kind: kind, onPressed: _busy != null ? null : () => _act(id, action));
+      }
+
+      Widget buttons(String id, List<(String, String, OneButtonKind)> items) => Padding(
             padding: const EdgeInsets.only(top: 12),
-            child: Column(children: [for (var i = 0; i < items.length; i++) ...[if (i > 0) const SizedBox(height: 8), OneButton(items[i].$1, kind: items[i].$2, onPressed: web)]]),
+            child: Column(children: [for (var i = 0; i < items.length; i++) ...[if (i > 0) const SizedBox(height: 8), actionButton(id, items[i].$1, items[i].$2, items[i].$3)]]),
           );
+      Widget reportBox(String id) {
+        if (_reportFor != id) {
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => setState(() {
+              _reportFor = id;
+              _reason = null;
+              _confirm = null;
+            }),
+            child: Padding(padding: const EdgeInsets.only(top: 10), child: Center(child: Text('Report this request', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: c.red)))),
+          );
+        }
+        return Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('What went wrong?', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+            for (final r in d.reportReasons) OneCheck(value: _reason == r.key, label: r.label, onChanged: (_) => setState(() => _reason = r.key)),
+            const SizedBox(height: 4),
+            OneButton(_busy == '$id:report' ? 'Please wait' : 'Report and block', kind: OneButtonKind.primary, onPressed: _busy != null ? null : () => _sendReport(id)),
+            const SizedBox(height: 8),
+            OneButton('Cancel', onPressed: () => setState(() => _reportFor = null)),
+            Padding(padding: const EdgeInsets.only(top: 8), child: Text('Reports are private. The other person is not told who reported.', style: TextStyle(fontSize: 12.5, color: c.muted))),
+          ]),
+        );
+      }
+
       Widget title(String t, [String? sub]) => Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -476,7 +735,7 @@ class ConnectScreen extends ConsumerWidget {
               title('Request to ${s.label}'),
               ZingFact('Hackathon', s.hackathon),
               Padding(padding: const EdgeInsets.only(top: 10), child: s.pending ? const OnePill('Waiting', tone: PillTone.amber) : const OnePill('Not this time', tone: PillTone.neutral)),
-              if (s.pending) buttons(const [('Cancel request', OneButtonKind.secondary)]),
+              if (s.pending) buttons(s.id, const [('cancel', 'Cancel request', OneButtonKind.secondary)]),
             ]),
           ),
         for (final r in d.received)
@@ -488,8 +747,8 @@ class ConnectScreen extends ConsumerWidget {
               ZingFact('Their role', r.role ?? 'Not listed'),
               ZingFact('They bring', r.brings ?? 'Not listed'),
               ZingFact('Took part in', r.took),
-              buttons(const [('Accept', OneButtonKind.primary), ('Not now', OneButtonKind.secondary), ('Block', OneButtonKind.secondary)]),
-              GestureDetector(behavior: HitTestBehavior.opaque, onTap: web, child: Padding(padding: const EdgeInsets.only(top: 10), child: Center(child: Text('Report this request', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: c.red))))),
+              buttons(r.id, const [('accept', 'Accept', OneButtonKind.primary), ('decline', 'Not now', OneButtonKind.secondary), ('block', 'Block', OneButtonKind.secondary)]),
+              reportBox(r.id),
             ]),
           ),
         for (final k in d.connected)
@@ -503,11 +762,13 @@ class ConnectScreen extends ConsumerWidget {
               link('LinkedIn ↗', url: k.linkedin),
               link('GitHub ↗', url: k.github),
               link('Discord: ${k.discord}'),
-              buttons(const [('Remove connection', OneButtonKind.secondary)]),
+              buttons(k.id, const [('remove', 'Remove connection', OneButtonKind.secondary)]),
             ]),
           ),
       ];
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (_notice != null) ...[InfoBanner(title: 'Done', body: _notice!), const SizedBox(height: pageGap)],
+        if (failureBanner(_failure, message: _message, what: 'Not done', done: 'changed') != null) ...[failureBanner(_failure, message: _message, what: 'Not done', done: 'changed')!, const SizedBox(height: pageGap)],
         if (d.limitReached) ...[_Msg(label: 'Limit reached', title: 'You have ${d.openRequests} open requests', body: 'Wait for a reply or cancel one to send another.'), const SizedBox(height: pageGap)],
         if (cards.isEmpty) ...[_Msg(label: 'Nothing yet', title: 'No requests yet', body: 'Meet your team from Find your team. Requests you send and receive show here.', button: 'Find your team', primary: true, onTap: () => onPane(1)), const SizedBox(height: pageGap)],
         for (final w in cards) ...[w, const SizedBox(height: pageGap)],

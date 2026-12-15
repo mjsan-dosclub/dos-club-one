@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/format.dart';
 import '../core/failure_banner.dart';
 import '../core/fields.dart';
 import '../core/tokens.dart';
@@ -27,6 +28,10 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
   Map<String, String> _errors = {};
   ItemFailure _failure = ItemFailure.none;
 
+  String? _endCleared; // why the passing year was cleared (DC-323): a later start, or "Currently studying" switched off
+
+  bool get _isSchool => _level == 'CLASS_10' || _level == 'CLASS_12';
+
   List<TextEditingController> get _all => [_school, _board, _course, _spec, _medium, _start, _end, _score];
 
   @override
@@ -52,6 +57,7 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
       _grading = e?.gradingSystem ?? 'PERCENTAGE';
       _score.text = e?.score == null ? '' : (e!.score! % 1 == 0 ? '${e.score!.toInt()}' : '${e.score}');
       _ongoing = e?.ongoing ?? false;
+      _endCleared = null;
       _errors = {};
       _message = null;
       _failure = ItemFailure.none;
@@ -171,7 +177,26 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
         child: OneField(label: label, required: required, error: _errors[key], child: OneInput(controller: ctl, invalid: _errors.containsKey(key), placeholder: hint, keyboardType: type, digitsOnly: digits, maxLength: max, semanticsLabel: label)),
       );
 
+  // Labels and placeholders follow the chosen level (DC-323, OQ-338); the fields and the saved data are the same for every level.
+  String get _courseLabel => switch (_level) { 'CLASS_10' => 'Course (optional)', 'CLASS_12' => 'Group / stream (optional)', _ => 'Course / degree' };
+  String get _courseHint => switch (_level) { 'CLASS_10' => 'e.g. Matriculation', 'CLASS_12' => 'e.g. Science, Commerce', 'DIPLOMA' => 'e.g. Diploma in Mechanical Engineering', 'PG' => 'e.g. M.E., MBA', 'DOCTORATE' => 'e.g. Ph.D.', _ => 'e.g. B.E.' };
+  String get _specLabel => _isSchool ? 'Main subjects (optional)' : 'Specialisation';
+  String get _specHint => switch (_level) { 'CLASS_10' => 'e.g. Maths and Science', 'CLASS_12' => 'e.g. Physics, Chemistry, Maths', _ => 'e.g. Computer Science' };
+
+  /// A year chosen from a list that stops at [last] (this year in India, or a few years on while currently studying) and starts at [first].
+  Widget _yearField(String label, TextEditingController ctl, String key, {required int last, required int first, required VoidCallback onPicked}) {
+    final years = [for (var v = last; v >= first; v--) '$v'];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: OneField(label: label, error: _errors[key], child: OneSelect<String>(value: years.contains(ctl.text) ? ctl.text : '', options: ['', ...years], labelOf: (v) => v.isEmpty ? 'Year' : v, onChanged: (v) => setState(() {
+            ctl.text = v;
+            onPicked();
+          }))),
+    );
+  }
+
   Widget _form(OneColors c, EducationData d) {
+    final thisYear = istNow().year;
     final banner = failureBanner(_failure, message: _message, what: _deleting ? 'Not deleted' : 'Not saved', done: _deleting ? 'deleted' : 'saved');
     return OneCard(
       padding: 18,
@@ -179,16 +204,29 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
         MonoLabel(_editingId == null ? 'Add education' : 'Edit education'),
         const SizedBox(height: 12),
         Padding(padding: const EdgeInsets.only(bottom: 16), child: OneField(label: 'Level', required: true, error: _errors['level'], child: OneSelect<String>(value: _level, options: [for (final t in d.levels) t.value], labelOf: d.levelLabel, onChanged: (v) => setState(() => _level = v)))),
-        _text('School / college', _school, 'institution', required: true),
-        _text('Board / university', _board, 'board', hint: 'e.g. CBSE, State Board, Anna University'),
-        _text('Course / degree', _course, 'course', hint: 'e.g. B.E.'),
-        _text('Specialisation', _spec, 'specialization', hint: 'e.g. Computer Science'),
+        _text(_isSchool ? 'School' : 'College / institute', _school, 'institution', required: true),
+        _text(_isSchool ? 'Board' : 'Board / university', _board, 'board', hint: _isSchool ? 'e.g. CBSE, State Board' : 'e.g. Anna University'),
+        _text(_courseLabel, _course, 'course', hint: _courseHint),
+        _text(_specLabel, _spec, 'specialization', hint: _specHint),
         _text('Medium of instruction', _medium, 'medium', hint: 'e.g. English, Tamil'),
-        _text('Start year', _start, 'startYear', type: TextInputType.number, digits: true, max: 4),
-        _text('End / passing year', _end, 'endYear', type: TextInputType.number, digits: true, max: 4),
+        _yearField('Start year', _start, 'startYear', last: thisYear, first: 1990, onPicked: () {
+          _endCleared = null;
+          if (_start.text.isNotEmpty && _end.text.isNotEmpty && int.parse(_end.text) < int.parse(_start.text)) {
+            _end.text = '';
+            _endCleared = 'it was before the new start';
+          }
+        }),
+        _yearField('End / passing year', _end, 'endYear', last: _ongoing ? thisYear + 8 : thisYear, first: _start.text.isEmpty ? 1990 : int.parse(_start.text), onPicked: () => _endCleared = null),
+        if (_endCleared != null) Padding(padding: const EdgeInsets.only(bottom: 16), child: Text('End / passing year was cleared because $_endCleared. Choose it again.', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))),
         Padding(padding: const EdgeInsets.only(bottom: 16), child: OneField(label: 'Grading system', required: true, error: _errors['gradingSystem'], child: OneSelect<String>(value: _grading, options: [for (final t in d.gradings) t.value], labelOf: d.gradingLabel, onChanged: (v) => setState(() => _grading = v)))),
         _text('Score', _score, 'score', hint: '% or CGPA as per grading system', type: const TextInputType.numberWithOptions(decimal: true), max: 6),
-        Padding(padding: const EdgeInsets.only(bottom: 16), child: OneCheck(value: _ongoing, onChanged: (v) => setState(() => _ongoing = v), label: 'Currently studying')),
+        Padding(padding: const EdgeInsets.only(bottom: 16), child: OneCheck(value: _ongoing, onChanged: (v) => setState(() {
+          _ongoing = v;
+          if (!v && _end.text.isNotEmpty && int.parse(_end.text) > istNow().year) {
+            _end.text = '';
+            _endCleared = 'a future year only fits while you are currently studying';
+          }
+        }), label: 'Currently studying')),
         OneButton(_saving && !_deleting ? 'Saving' : 'Save', kind: OneButtonKind.primary, onPressed: _saving ? null : _save),
         const SizedBox(height: 10),
         OneButton('Cancel', onPressed: _saving ? null : _close),

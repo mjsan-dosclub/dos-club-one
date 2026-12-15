@@ -53,7 +53,7 @@ void main() {
 
   SkillsData copy(SkillsData d, {SkillTarget? target, bool noTarget = false, int? newRoles, List<Suggestion>? suggested, List<InternshipItem>? internships, List<PlanSession>? sessions, List<GapLine>? gaps}) => SkillsData(
         webUrl: d.webUrl, newRoles: newRoles ?? d.newRoles, suggested: suggested ?? d.suggested, target: noTarget ? null : (target ?? d.target), mySkills: d.mySkills, completeness: d.completeness, sections: d.sections,
-        gaps: gaps ?? d.gaps, roadmap: d.roadmap, sessions: sessions ?? d.sessions, internships: internships ?? d.internships);
+        gaps: gaps ?? d.gaps, levels: d.levels, roadmap: d.roadmap, sessions: sessions ?? d.sessions, internships: internships ?? d.internships);
 
   testWidgets('M14 My record shows readiness, suggestions, skills and profile completeness', (t) async {
     await start(t);
@@ -68,11 +68,14 @@ void main() {
     expect(t.widget<Text>(find.text('Your skills, mapped to real roles. Keep them current to see your readiness.')).style!.fontSize, 13.5);
   });
 
-  testWidgets('Add to my skills opens the website; Open career plan switches pane', (t) async {
+  testWidgets('Add to my skills opens Skills with levels in the app (DC-326); Open career plan switches pane', (t) async {
     await start(t);
     await t.tap(find.text('Add to my skills').first);
-    await t.pump();
-    expect(opened.single.toString(), 'https://one.example.test/student/profile');
+    await t.pumpAndSettle();
+    expect(opened, isEmpty);
+    expect(find.text('Choose the level you have today'), findsOneWidget);
+    t.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await t.pumpAndSettle();
     await t.tap(find.text('Open career plan'));
     await t.pumpAndSettle();
     expect(find.text('Pick a target role. We show what to learn next.'), findsOneWidget);
@@ -104,12 +107,26 @@ void main() {
       expect(find.text(text, findRichText: true), findsWidgets, reason: text);
     }
     expect(find.textContaining('62% ready. 5 skills to close.', findRichText: true), findsOneWidget);
-    await t.tap(find.text('Update').first);
-    await t.pump();
-    expect(opened.single.toString(), 'https://one.example.test/student/career-plan');
     await t.tap(find.text('EP 24 · Data in the open'));
     await t.pumpAndSettle();
     expect(find.text('Event'), findsWidgets);
+  });
+
+  testWidgets('M16 Update on a gap and the target role card open screens in the app, not the website (DC-325)', (t) async {
+    await start(t);
+    await pane(t, 'Career plan');
+    await t.tap(find.text('Update').first);
+    await t.pumpAndSettle();
+    expect(find.text('The role needs Intermediate. Choose the level you have today.'), findsOneWidget);
+    expect(find.text('Save level'), findsOneWidget);
+    expect(opened, isEmpty);
+    t.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await t.pumpAndSettle();
+    await t.tap(find.text('Change ▾'));
+    await t.pumpAndSettle();
+    expect(find.text("The job you're aiming for"), findsOneWidget);
+    expect(find.text('Save role'), findsOneWidget);
+    expect(opened, isEmpty);
   });
 
   testWidgets('M16 with no target role and no gaps', (t) async {
@@ -121,15 +138,17 @@ void main() {
     expect(find.text('No upcoming sessions yet.'), findsOneWidget);
   });
 
-  testWidgets('M17 Internships: assignment, weekly reports, Submit opens the website', (t) async {
+  testWidgets('M17 Internships: assignment, weekly reports, Submit opens the report screen', (t) async {
     await start(t);
     await pane(t, 'Internships');
     for (final text in ['Your internship program with DOS Club.', 'CURRENT ASSIGNMENT', 'Data Analyst Intern · Sample Company', 'Week 6 of 12 · Mentor: Sample Mentor', 'Weekly reports', 'Week 6', 'Due Friday', 'Week 5', 'Submitted', 'Week 4', 'Reviewed', 'Coordinator feedback: Good work', 'Submit week 6 report', 'When you finish', 'A completed internship adds to your profile and suggests the skills it used.']) {
       expect(find.text(text), findsWidgets, reason: text);
     }
     await t.tap(find.text('Submit week 6 report'));
-    await t.pump();
-    expect(opened.single.toString(), 'https://one.example.test/student/internships');
+    await t.pumpAndSettle();
+    expect(opened, isEmpty, reason: 'the report is sent in the app (DC-327)');
+    expect(find.text('Week 6 report'), findsWidgets);
+    expect(find.text('Submit report'), findsOneWidget);
   });
 
   testWidgets('M17 with no internship assigned', (t) async {
