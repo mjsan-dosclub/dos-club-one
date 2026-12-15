@@ -120,6 +120,11 @@ class SignInScreen extends ConsumerWidget {
                     'Welcome back',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
                   ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Tap to sign in',
+                    style: TextStyle(fontSize: 13, color: c.muted),
+                  ),
                   const SizedBox(height: 10),
                   Row(
                     children: [

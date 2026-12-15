@@ -62,6 +62,7 @@ void main() {
     expect(t.getTopLeft(find.byType(BrandLogo)).dx, 16);
     final headline = t.widget<Text>(find.byWidgetPredicate((w) => w is Text && w.textSpan?.toPlainText().startsWith('Your Friday night') == true));
     expect([headline.style!.fontSize, headline.style!.fontWeight], [30, FontWeight.w600]);
+    expect(find.text('Tap to sign in'), findsOneWidget);
     // The long paragraph and the numbers are gone.
     expect(find.textContaining('Learn from people'), findsNothing);
     expect(find.text('registrations'), findsNothing);
