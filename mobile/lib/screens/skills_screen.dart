@@ -169,12 +169,14 @@ void _openLevels(BuildContext context, WidgetRef ref) {
 }
 
 void _openTargetRole(BuildContext context, WidgetRef ref) {
+  ref.read(skillsNoticeProvider.notifier).set(null);
   Navigator.of(context)
       .push(MaterialPageRoute<void>(builder: (ctx) => TargetRoleScreen(onBack: () => Navigator.of(ctx).pop())))
       .then((_) => ref.read(skillsProvider.notifier).refresh());
 }
 
 void _openGapLevel(BuildContext context, WidgetRef ref, SkillsData d, GapLine g) {
+  ref.read(skillsNoticeProvider.notifier).set(null);
   Navigator.of(context)
       .push(MaterialPageRoute<void>(builder: (ctx) => GapLevelScreen(gap: g, levels: d.levels, onBack: () => Navigator.of(ctx).pop())))
       .then((_) => ref.read(skillsProvider.notifier).refresh());
@@ -393,7 +395,9 @@ class _Career extends ConsumerWidget {
           decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: c.border))),
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.center, children: [Expanded(child: left), if (right != null) ...[const SizedBox(width: 10), right]]),
         );
+    final notice = ref.watch(skillsNoticeProvider);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (notice != null) ...[InfoBanner(title: 'Done', body: notice), const SizedBox(height: pageGap)],
       OneCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const MonoLabel('Target role'),

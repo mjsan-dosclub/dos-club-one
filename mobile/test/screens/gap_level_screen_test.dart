@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:one/auth/auth_controller.dart';
 import 'package:one/core/theme.dart';
 import 'package:one/screens/gap_level_screen.dart';
+import 'package:one/skills/skills_controller.dart';
 import 'package:one/skills/skills_models.dart';
 import 'package:one/skills/tools_models.dart';
 
@@ -15,7 +16,12 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(loadAppFonts);
   late FakeApi api;
-  setUp(() => api = FakeApi());
+  late int backs;
+  late ProviderContainer box;
+  setUp(() {
+    api = FakeApi();
+    backs = 0;
+  });
 
   const levels = [CareerLevel(n: 1, name: 'Beginner'), CareerLevel(n: 2, name: 'Basic'), CareerLevel(n: 3, name: 'Intermediate'), CareerLevel(n: 4, name: 'Advanced'), CareerLevel(n: 5, name: 'Expert'), CareerLevel(n: 6, name: 'Master')];
   const gap = GapLine(code: 'XLS', name: 'Excel', needed: 'Advanced', you: 'Beginner', neededLevel: 4, youLevel: 1);
@@ -26,8 +32,9 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(ProviderScope(
       overrides: [apiProvider.overrideWithValue(api), sessionStoreProvider.overrideWithValue(MemoryStore()..token = 'tok-1')],
-      child: MaterialApp(theme: oneTheme(Brightness.light), home: GapLevelScreen(gap: gap, levels: levels, onBack: () {})),
+      child: MaterialApp(theme: oneTheme(Brightness.light), home: GapLevelScreen(gap: gap, levels: levels, onBack: () => backs++)),
     ));
+    box = ProviderScope.containerOf(t.element(find.byType(GapLevelScreen)));
     await t.pumpAndSettle();
   }
 
@@ -52,12 +59,22 @@ void main() {
     expect(find.text('Save level'), findsOneWidget);
   });
 
-  testWidgets('saving sends the skill and the new level, and says it is done', (t) async {
+  testWidgets('saving sends the skill and the new level, then goes back to Career plan with a line saying so (DC-350)', (t) async {
     await open(t);
     await pick(t, 'Advanced');
     await tapText(t, 'Save level');
     expect(api.levelsSaved.single, ('XLS', 4));
-    expect(find.text('Saved. Your level for Excel is now Advanced.'), findsOneWidget);
+    expect(backs, 1);
+    expect(box.read(skillsNoticeProvider), 'Saved. Your level for Excel is now Advanced.');
+  });
+
+  testWidgets('a failed save stays on the screen and does not go back', (t) async {
+    await open(t);
+    api.toolResult = const ItemSaveResult(ok: false, failure: ItemFailure.unreachable);
+    await pick(t, 'Advanced');
+    await tapText(t, 'Save level');
+    expect(backs, 0);
+    expect(box.read(skillsNoticeProvider), isNull);
   });
 
   testWidgets('"None yet" is level 0', (t) async {

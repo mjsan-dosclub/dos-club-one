@@ -146,4 +146,13 @@ void main() {
     expect((tile.decoration as BoxDecoration).color, c.greenWash);
     expect(t.getSize(find.text('Next')).height, greaterThan(0));
   });
+
+  test('SPL-5 Android 12 and later show a plain start screen in the splash colour, with no icon (DC-350)', () {
+    for (final d in ['values-v31', 'values-night-v31']) {
+      final x = File('android/app/src/main/res/$d/styles.xml').readAsStringSync();
+      expect(x, contains('windowSplashScreenBackground">@color/launch_background'), reason: d);
+      expect(x, contains('windowSplashScreenAnimatedIcon">@drawable/splash_empty'), reason: d);
+    }
+    expect(File('android/app/src/main/res/drawable/splash_empty.xml').readAsStringSync(), contains('transparent'));
+  });
 }

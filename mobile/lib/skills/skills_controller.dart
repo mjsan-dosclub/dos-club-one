@@ -8,6 +8,15 @@ import 'tools_models.dart' show ItemFailure, ItemSaveResult;
 /// Null data means Skills is not open to this account yet (the first-time profile is not finished).
 final skillsProvider = AsyncNotifierProvider<SkillsController, SkillsData?>(SkillsController.new);
 
+/// A line shown at the top of Career plan after a skill level was saved on its own screen (DC-350). Cleared when another screen is opened.
+final skillsNoticeProvider = NotifierProvider<SkillsNotice, String?>(SkillsNotice.new);
+
+class SkillsNotice extends Notifier<String?> {
+  @override
+  String? build() => null;
+  void set(String? v) => state = v;
+}
+
 class SkillsController extends AsyncNotifier<SkillsData?> {
   @override
   Future<SkillsData?> build() async {
