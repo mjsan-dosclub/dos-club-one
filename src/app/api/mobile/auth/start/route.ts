@@ -1,3 +1,4 @@
+import { ipLimit } from "@/server/mobile/limits";
 import { cookies } from "next/headers";
 import { INVITE_COOKIE, memberCookieOptions, signIn } from "@/server/identity/auth";
 import { validChallenge } from "@/server/mobile/handoff";
@@ -7,6 +8,8 @@ import { encodeFlow, MOBILE_FLOW_COOKIE, MOBILE_FLOW_MS, MOBILE_PROVIDERS, valid
 
 /** DC-265: the app opens this in the system browser. Remembers the PKCE challenge and then starts the normal provider sign-in. */
 export async function GET(req: Request) {
+  const slow = await ipLimit(req, "auth-start", 120, 60000);
+  if (slow) return slow;
   const q = new URL(req.url).searchParams;
   const provider = q.get("provider") ?? "";
   const challenge = q.get("challenge");
