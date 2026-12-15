@@ -1,3 +1,4 @@
+import { ipLimit } from "@/server/mobile/limits";
 import { cookies } from "next/headers";
 import { APP_SCHEME, decodeFlow, MOBILE_FLOW_COOKIE } from "@/server/mobile/flow";
 
@@ -5,6 +6,8 @@ const STATUSES = new Set(["ok", "first_time", "other_device", "not_enrolled", "i
 
 /** The browser lands here at the end of the sign-in and is sent back into the app with the status word, the handoff code and the app's own state. */
 export async function GET(req: Request) {
+  const slow = await ipLimit(req, "auth-return", 240, 60000);
+  if (slow) return slow;
   const jar = await cookies();
   const flow = decodeFlow(jar.get(MOBILE_FLOW_COOKIE)?.value);
   jar.delete(MOBILE_FLOW_COOKIE);

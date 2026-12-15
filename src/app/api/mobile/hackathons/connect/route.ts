@@ -1,3 +1,4 @@
+import { memberLimit } from "@/server/mobile/limits";
 import { errorResponse } from "@/server/http";
 import { mobileConnect } from "@/server/mobile/zing-tabs";
 import { bearerToken, resolveMobileSession } from "@/server/mobile/token";
@@ -5,6 +6,8 @@ import { bearerToken, resolveMobileSession } from "@/server/mobile/token";
 /** Board M22 (Requests and connections) for the signed-in phone. Read only. */
 export async function GET(req: Request) {
   const me = await resolveMobileSession(bearerToken(req));
+  const slow = me ? await memberLimit(me.memberId, req) : null;
+  if (slow) return slow;
   if (!me) return Response.json({ reason: "invalid" }, { status: 401, headers: { "Cache-Control": "no-store" } });
   try {
     return Response.json(await mobileConnect(me.memberId), { headers: { "Cache-Control": "no-store" } });
