@@ -11,7 +11,7 @@ const RENEW_AFTER_MS = 60 * 60 * 1000; // write the new expiry at most once an h
 type Ctx = { ip?: string | null; userAgent?: string | null; now?: Date };
 
 /** SEC: a handoff code gives one session, once. The first swap writes a row keyed by the code's hash; the key is unique, so a second (or a racing) swap of the same code fails. A code only lives HANDOFF_MS, so rows older than a few minutes are swept. */
-async function useHandoffCodeOnce(code: string, now: Date): Promise<boolean> {
+async function claimHandoffCode(code: string, now: Date): Promise<boolean> {
   await db.rateLimit.deleteMany({ where: { key: { startsWith: "handoff-used:" }, windowStart: { lt: new Date(now.getTime() - 10 * 60 * 1000) } } });
   try {
     await db.rateLimit.create({ data: { key: `handoff-used:${sha256Hex(code)}`, count: 1, windowStart: now } });
@@ -29,7 +29,7 @@ export async function exchangeHandoff(code: string | null | undefined, verifier:
   if (!memberId) return null;
   const m = await db.member.findUnique({ where: { id: memberId }, select: { status: true } });
   if (!m || m.status === "DEACTIVATED") return null;
-  if (!(await useHandoffCodeOnce(code!, now))) return null;
+  if (!(await claimHandoffCode(code!, now))) return null;
   const token = await createMemberSession(memberId, { ...ctx, now, ttlMs: MOBILE_SESSION_MS, fromHandoff: true });
   return { token, expiresAt: new Date(now.getTime() + MOBILE_SESSION_MS) };
 }
