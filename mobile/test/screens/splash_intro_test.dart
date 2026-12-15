@@ -147,12 +147,16 @@ void main() {
     expect(t.getSize(find.text('Next')).height, greaterThan(0));
   });
 
-  test('SPL-5 Android 12 and later show a plain start screen in the splash colour, with no icon (DC-350)', () {
+  test('SPL-5 the Android start screen shows the round logo on the splash colour, on every Android version (DC-351)', () {
     for (final d in ['values-v31', 'values-night-v31']) {
       final x = File('android/app/src/main/res/$d/styles.xml').readAsStringSync();
       expect(x, contains('windowSplashScreenBackground">@color/launch_background'), reason: d);
-      expect(x, contains('windowSplashScreenAnimatedIcon">@drawable/splash_empty'), reason: d);
+      expect(x, contains('windowSplashScreenAnimatedIcon">@drawable/splash_logo'), reason: d);
     }
-    expect(File('android/app/src/main/res/drawable/splash_empty.xml').readAsStringSync(), contains('transparent'));
+    for (final d in ['drawable', 'drawable-v21']) {
+      expect(File('android/app/src/main/res/$d/launch_background.xml').readAsStringSync(), contains('@drawable/splash_logo'), reason: d);
+    }
+    expect(File('android/app/src/main/res/drawable-nodpi/splash_logo.png').existsSync(), isTrue);
+    expect(File('android/app/src/main/res/drawable/splash_empty.xml').existsSync(), isFalse);
   });
 }
