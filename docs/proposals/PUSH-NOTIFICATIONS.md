@@ -72,12 +72,18 @@ Each trigger is its own small change with its own test.
 3. Triggers one by one.
 4. iPhone: after an Apple Developer account exists.
 
-## 4. Questions for the owner
+## 4. Owner answers (chat, 15 Dec 2026, recorded as DC-346)
 
-- Q1 Approve Firebase Cloud Messaging, the new table `one.member_devices`, the two device routes, and the two Flutter packages? (A different service such as OneSignal is possible; say if preferred.)
-- Q2 "Session starts soon": how long before the session? The board shows "Join opens at 6:45 PM" for a 7 PM session. OSF has a 30-minute reminder (DC-051). Which one drives the push?
-- Q3 Previews 4 and 5 (project maps to a skill, session completed) are drawn as pushes, but the "When we nudge" table says in-app suggestion only. Push or in-app only?
-- Q4 Apply "2 a day, quiet hours 10 PM to 8 AM IST" (approved for hackathon pushes) to every phone push? Should the session-starting push be allowed inside quiet hours?
-- Q5 Should a member who has turned push off on the phone still get the web push in a browser (separate switches), or one switch for both?
-- Q6 When should the permission question appear: first open after sign-in, or when the member taps the Settings row?
-- Q7 Email as well as push for the same events? (Today emails are sent by the server for invites, certificates and speaker thank-you; nothing is proposed beyond that.)
+- Q1 APPROVED: Firebase Cloud Messaging, table `one.member_devices`, the two device routes, packages `firebase_core` and `firebase_messaging`.
+- Q2 ANSWERED: a session sends reminders at 1 day to go, 5 hours, 1 hour, 30 minutes, 10 minutes, and when it has started. (Replaces the single "starts soon" push in 3.4; wording for each reminder is not on board M34, see Q8.)
+- Q3 ANSWERED: "Your project maps to a skill" and "EP completed" stay in-app only (as the "When we nudge" table says). Previews 4 and 5 are not pushes.
+- Q4 ANSWERED: the limit of 2 a day and quiet hours 10 PM to 8 AM IST apply to phone pushes, but the session-starting pushes may ring inside quiet hours.
+- Q5 ANSWERED: phone and browser push have separate switches.
+- Q6 ANSWERED: the phone asks for notification permission when the member taps the Settings row.
+- Q7 ANSWERED: push only, no extra email.
+
+## 5. Still open
+
+- Q8 Do the six session reminders count toward the 2-a-day cap? As answered, one 7 PM session sends up to six (and one the day before), so they cannot all fit inside 2 a day. Proposed: session reminders are outside the cap and the cap counts only the other pushes. Owner to confirm.
+- Q9 Wording of the five new session reminders (1 day, 5 hours, 1 hour, 10 minutes, started). Board M34 draws only one ("EP 21 starts at 7 PM. Join opens at 6:45 PM."). Owner to give the wording or approve a draft.
+- Q10 Do all six go to every registered member, or only those who registered for that session? (Not stated; proposed: only members registered for the session.)
