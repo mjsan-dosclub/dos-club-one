@@ -46,7 +46,7 @@ class OneButton extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               child: Center(
-                child: Text(label, style: TextStyle(fontFamily: monoFont, fontSize: 12.5, fontWeight: FontWeight.w500, letterSpacing: 12.5 * 0.02, color: fg)),
+                child: Text(label, style: TextStyle(fontFamily: appFont, fontSize: 12.5, fontWeight: FontWeight.w600, letterSpacing: 0, color: fg)),
               ),
             ),
           ),
@@ -120,7 +120,7 @@ class MonoLabel extends StatelessWidget {
   final String text;
   final Color? color;
   @override
-  Widget build(BuildContext context) => Text(text.toUpperCase(), style: TextStyle(fontFamily: monoFont, fontSize: 10.5, letterSpacing: 10.5 * 0.1, color: color ?? OneColors.of(context).muted));
+  Widget build(BuildContext context) => Text(text.toUpperCase(), style: TextStyle(fontFamily: appFont, fontSize: 10.5, letterSpacing: 10.5 * 0.1, color: color ?? OneColors.of(context).muted));
 }
 
 /// The DOS Club One logo: the light file on light screens, the dark file on dark screens (owner files, 13 Dec 2026).
@@ -162,7 +162,7 @@ class ProviderButton extends StatelessWidget {
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 Image.asset('assets/brand/$asset.png', width: 22, height: 22),
                 const SizedBox(width: 12),
-                Text('Continue with $provider', style: TextStyle(fontFamily: monoFont, fontSize: 13, fontWeight: FontWeight.w500, color: c.ink)),
+                Text('Continue with $provider', style: TextStyle(fontFamily: appFont, fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 0, color: c.ink)),
               ]),
             ),
           ),
@@ -242,8 +242,8 @@ class OneSelect<T> extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         decoration: BoxDecoration(color: c.card, border: Border.all(color: c.border), borderRadius: BorderRadius.circular(12)),
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text(labelOf(value), style: TextStyle(fontSize: 15, color: c.ink)),
-          Text('▾', style: TextStyle(fontFamily: monoFont, color: c.muted)),
+          Text(labelOf(value), style: TextStyle(fontFamily: appFont, fontSize: 15, fontWeight: FontWeight.w400, letterSpacing: 0, color: c.ink)),
+          Text('▾', style: TextStyle(fontFamily: appFont, color: c.muted)),
         ]),
       ),
     );
@@ -315,7 +315,7 @@ class OnePill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
-      child: Text(text, style: TextStyle(fontFamily: monoFont, fontSize: 11, letterSpacing: 11 * 0.03, color: fg)),
+      child: Text(text, style: TextStyle(fontFamily: appFont, fontSize: 11, letterSpacing: 11 * 0.03, color: fg)),
     );
   }
 }

@@ -126,7 +126,7 @@ class _BodyState extends ConsumerState<_Body> {
             decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(12)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const MonoLabel('Passport ID'),
-              Padding(padding: const EdgeInsets.only(top: 2), child: Text(d.passportId, style: const TextStyle(fontFamily: monoFont, fontSize: 14, fontWeight: FontWeight.w500))),
+              Padding(padding: const EdgeInsets.only(top: 2), child: Text(d.passportId, style: const TextStyle(fontFamily: appFont, fontSize: 14, fontWeight: FontWeight.w500))),
               if (d.memberSince != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text('Member since ${dayLabel(d.memberSince!)}', style: TextStyle(fontSize: 12.5, color: c.muted))),
             ]),
           ),
@@ -174,7 +174,7 @@ class _BodyState extends ConsumerState<_Body> {
               ]),
               Text.rich(TextSpan(style: TextStyle(fontSize: 12.5, color: c.muted), children: [
                 TextSpan(text: '${dayWeekShort(s.date)}${s.certificateId != null ? ' · ' : ''}'),
-                if (s.certificateId != null) TextSpan(text: s.certificateId, style: const TextStyle(fontFamily: monoFont, fontSize: 11.5)),
+                if (s.certificateId != null) TextSpan(text: s.certificateId, style: const TextStyle(fontFamily: appFont, fontSize: 11.5)),
               ])),
             ),
           if (d.sessions.isNotEmpty)
@@ -212,7 +212,7 @@ class _BodyState extends ConsumerState<_Body> {
           if (d.certs.isEmpty) Text('Your certificates appear here after each session you attend.', style: sub.copyWith(color: c.muted)),
           for (final k in d.certs)
             row(
-              Text(k.certificateId, style: const TextStyle(fontFamily: monoFont, fontSize: 12)),
+              Text(k.certificateId, style: const TextStyle(fontFamily: appFont, fontSize: 12)),
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(k.session, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 if (k.speaker.isNotEmpty) Text(k.speaker, style: TextStyle(fontSize: 12.5, color: c.muted)),

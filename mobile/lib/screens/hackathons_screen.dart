@@ -195,7 +195,7 @@ class _Step extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(n, style: TextStyle(fontFamily: monoFont, fontSize: 10.5, color: c.green)),
+        Text(n, style: TextStyle(fontFamily: appFont, fontSize: 10.5, color: c.green)),
         Text(t, style: const TextStyle(fontWeight: FontWeight.w600)),
         Text(d, style: TextStyle(fontSize: 13, color: c.muted)),
       ]),

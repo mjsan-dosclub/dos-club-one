@@ -95,7 +95,7 @@ class _CertCardState extends ConsumerState<_CertCard> {
             gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c.greenWash, c.blueWash]),
             border: Border.all(color: c.border),
           ),
-          child: Text(it.revoked ? 'REVOKED' : 'CERTIFICATE PREVIEW', style: TextStyle(fontFamily: monoFont, fontSize: 11, letterSpacing: 1.1, color: c.muted)),
+          child: Text(it.revoked ? 'REVOKED' : 'CERTIFICATE PREVIEW', style: TextStyle(fontFamily: appFont, fontSize: 11, letterSpacing: 1.1, color: c.muted)),
         ),
         const SizedBox(height: 12),
         Text(it.title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.3)),

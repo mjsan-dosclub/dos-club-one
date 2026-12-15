@@ -36,7 +36,7 @@ class ZingChip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(color: on ? c.greenWash : c.track, borderRadius: BorderRadius.circular(999)),
-          child: Text(on ? '✓ $text' : text, style: TextStyle(fontFamily: monoFont, fontSize: 12.5, letterSpacing: 0.375, color: on ? c.green : c.muted)),
+          child: Text(on ? '✓ $text' : text, style: TextStyle(fontFamily: appFont, fontSize: 12.5, fontWeight: FontWeight.w600, letterSpacing: 0, color: on ? c.green : c.muted)),
         ),
       ),
     );
@@ -269,7 +269,7 @@ class _PickCard extends StatelessWidget {
     final c = OneColors.of(context);
     Widget found(String tag, String text) => Padding(
           padding: const EdgeInsets.only(top: 6),
-          child: Text.rich(TextSpan(style: const TextStyle(fontSize: 13, height: 1.45), children: [TextSpan(text: tag, style: TextStyle(fontFamily: monoFont, fontSize: 10, color: c.green)), TextSpan(text: ' $text')])),
+          child: Text.rich(TextSpan(style: const TextStyle(fontSize: 13, height: 1.45), children: [TextSpan(text: tag, style: TextStyle(fontFamily: appFont, fontSize: 10, color: c.green)), TextSpan(text: ' $text')])),
         );
     return OneCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -828,7 +828,7 @@ class ZingPills extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
             decoration: BoxDecoration(color: on ? c.greenWash : c.card, border: Border.all(color: on ? c.green : c.border), borderRadius: BorderRadius.circular(999)),
-            child: Text(t, style: TextStyle(fontSize: 13, fontWeight: on ? FontWeight.w600 : FontWeight.w500, color: on ? c.green : c.muted)),
+            child: Text(t, style: TextStyle(fontFamily: appFont, fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 0, color: on ? c.green : c.muted)),
           ),
         ),
       );

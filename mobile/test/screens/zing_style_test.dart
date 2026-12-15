@@ -52,7 +52,7 @@ void main() {
     final on = style(t, 'Find your team');
     expect([on.fontSize, on.fontWeight, on.color], [13, FontWeight.w600, c().green]);
     final off = style(t, 'Aha picks');
-    expect([off.fontSize, off.fontWeight, off.color], [13, FontWeight.w500, c().muted]);
+    expect([off.fontSize, off.fontWeight, off.letterSpacing, off.color], [13, FontWeight.w600, 0, c().muted]); // Manrope rollout: tab pills are 600 on and off, as on boards M18 and M19
     final box = t.widget<Container>(find.ancestor(of: find.text('Find your team'), matching: find.byType(Container)).first);
     expect(box.padding, const EdgeInsets.symmetric(horizontal: 16, vertical: 9));
     final d = box.decoration as BoxDecoration;
@@ -88,7 +88,7 @@ void main() {
     final hint = style(t, 'The moment one is approved');
     expect([hint.fontSize, hint.height, hint.color], [12.5, 1.4, c().muted]);
     final chip = style(t, '✓ Social good');
-    expect([chip.fontFamily, chip.fontSize, chip.color], [monoFont, 12.5, c().green]);
+    expect([chip.fontFamily, chip.fontSize, chip.fontWeight, chip.letterSpacing, chip.color], [appFont, 12.5, FontWeight.w600, 0, c().green]);
     final chipBox = t.widget<Container>(find.ancestor(of: find.text('✓ Social good'), matching: find.byType(Container)).first);
     expect(chipBox.padding, const EdgeInsets.symmetric(horizontal: 12, vertical: 8));
     expect((chipBox.decoration as BoxDecoration).color, c().greenWash);
