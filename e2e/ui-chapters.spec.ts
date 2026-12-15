@@ -15,7 +15,7 @@ const style = (page: Page, selector: string, props: string[], nth = 0): Promise<
 
 const INK = "rgb(16, 34, 43)", MUTED = "rgb(91, 111, 122)", BORDER = "rgb(220, 229, 234)", BG = "rgb(244, 247, 249)", WHITE = "rgb(255, 255, 255)", BLUE = "rgb(21, 147, 195)";
 const GREEN = "rgb(47, 138, 54)";
-const BTN = { "font-size": "12.5px", "font-weight": "500", "letter-spacing": "0.25px", "border-radius": "999px", "padding-top": "11px", "padding-left": "20px" };
+const BTN = { "font-size": "12.5px", "font-weight": "600", "letter-spacing": "normal", "border-radius": "999px", "padding-top": "11px", "padding-left": "20px" };
 const widths = (page: Page, sel: string) => page.evaluate((s) => Array.from(document.querySelector(s)!.children).map((e) => Math.round(e.getBoundingClientRect().width)), sel);
 
 test("DSC-28 Chapters matches board 39 at 1280px", async ({ page, context }) => {
@@ -35,9 +35,9 @@ test("DSC-28 Chapters matches board 39 at 1280px", async ({ page, context }) => 
   expect([w[0]! / fr, w[1]! / fr, w[2]! / fr, w[3]! / fr, w[4]! / fr, w[5]! / fr].map((n) => Math.round(n * 10) / 10)).toEqual([1.8, 0.8, 0.8, 1.2, 1, 1.2]);
   expect.soft(await style(page, ".ch-row", ["column-gap", "padding-top", "padding-left", "font-size", "border-bottom-color"])).toEqual({ "column-gap": "12px", "padding-top": "12px", "padding-left": "16px", "font-size": "13.5px", "border-bottom-color": BORDER });
   const row = (name: string) => page.locator(".ch-row", { hasText: name });
-  await expect(row("Ch Sample College of Engineering").locator("> div")).toHaveText(["Ch Sample College of Engineering", "75", "0", /^\d{1,2} \w{3} 20\d\d – \d{1,2} \w{3} 20\d\d$/, "Active", "Open"]);
-  await expect(row("Ch Other College").locator("> div")).toHaveText(["Ch Other College", "50", "0", /^Starts \d{1,2} \w{3} 20\d\d$/, "Not started", "Open"]);
-  await expect(row("Ch Old College").locator("> div")).toHaveText(["Ch Old College", "60", "0", /^Ended \d{1,2} \w{3} 20\d\d$/, /^Grace: \d days?$/, "Open"]);
+  await expect(row("Ch Sample College of Engineering").locator("> div")).toHaveText(["Ch Sample College of Engineering", "75", "0", /^\d{1,2} \w{3,4} 20\d\d – \d{1,2} \w{3,4} 20\d\d$/, "Active", "Open"]);
+  await expect(row("Ch Other College").locator("> div")).toHaveText(["Ch Other College", "50", "0", /^Starts \d{1,2} \w{3,4} 20\d\d$/, "Not started", "Open"]);
+  await expect(row("Ch Old College").locator("> div")).toHaveText(["Ch Old College", "60", "0", /^Ended \d{1,2} \w{3,4} 20\d\d$/, /^Grace: \d days?$/, "Open"]);
   await expect(page.locator(".ch-row", { hasText: "DOS Club common chapter" }).locator("> div").nth(1)).toHaveText("—");
   expect.soft(await style(page, ".ch-row b", ["font-weight", "font-size"])).toEqual({ "font-weight": "700", "font-size": "13.5px" });
   expect.soft(await row("Ch Sample College of Engineering").locator(".one-badge").evaluate((e) => Object.fromEntries(["font-size", "letter-spacing", "padding-top", "padding-left", "border-radius", "color", "background-color"].map((p) => [p, getComputedStyle(e).getPropertyValue(p)])))).toEqual({ "font-size": "11px", "letter-spacing": "0.33px", "padding-top": "4px", "padding-left": "10px", "border-radius": "999px", color: "rgb(47, 138, 54)", "background-color": "rgb(230, 243, 231)" });

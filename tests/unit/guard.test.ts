@@ -87,7 +87,7 @@ describe("Guardrails", () => {
       // DC-053: M3c student area
       "/home", "/sessions", "/sessions/[id]",
       // DC-053, DC-055: M3c step 2 certificates
-      "/certificates", "/platform/certificates", "/platform/certificates/[eventId]", "/verify/[id]", "/speaker-certificate/[token]",
+      "/certificates", "/progress", "/platform/certificates", "/platform/certificates/[eventId]", "/verify/[id]", "/speaker-certificate/[token]",
       // DC-058: M4 Site settings and Domains
       "/site-settings", "/site-settings/domains", "/tips", "/tips/new", "/tips/[id]/edit", "/speakers", "/speakers/new", "/speakers/[id]/edit", "/pitches", "/pitches/trash", "/pitches/[id]", "/push",
       // DC-221: Super Admin student full profile (board 103)

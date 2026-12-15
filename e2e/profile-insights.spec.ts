@@ -77,7 +77,7 @@ test.describe("insights", () => {
     await expect(page.getByTestId("skill-gaps").locator("li").first()).toBeVisible();
     await expect(page.getByTestId("heatmap")).toBeVisible();
     await expect(page.getByTestId("top-roles")).toBeVisible();
-    await choose(page, "Chapter", { index: 1 }, true);
+    await choose(page, "Chapter", { label: "Demo University" }, true); // a college chapter with seeded students; the first option is the common chapter, which has none
     await page.getByRole("button", { name: "Apply" }).click();
     await expect(page).toHaveURL(/chapter=[\w-]{1,64}/);
     expect(page.url()).not.toMatch(/@|%40/); // only ids in the URL

@@ -14,7 +14,7 @@ const style = (page: Page, selector: string, props: string[], nth = 0): Promise<
   }, [selector, props, nth] as const);
 
 const MUTED = "rgb(91, 111, 122)", BORDER = "rgb(220, 229, 234)", GREEN = "rgb(47, 138, 54)", WHITE = "rgb(255, 255, 255)", BG = "rgb(244, 247, 249)", TINT = "rgb(246, 251, 246)";
-const BTN = { "font-size": "12.5px", "font-weight": "500", "letter-spacing": "0.25px", "border-radius": "999px", "padding-top": "11px", "padding-left": "20px" };
+const BTN = { "font-size": "12.5px", "font-weight": "600", "letter-spacing": "normal", "border-radius": "999px", "padding-top": "11px", "padding-left": "20px" };
 
 test("DSC-36 Choose students to keep matches board 96 at 1280px", async ({ page, context }) => {
   await context.addCookies([{ name: "dos_session", value: token(true), url: "http://localhost:3100" }]);
@@ -80,7 +80,7 @@ test("DSC-36 the choice: Confirm waits for exactly the seat count; save; confirm
   await expect(confirm).toBeEnabled();
   await confirm.click();
   await expect(page.locator(".cs-state .one-eyebrow")).toHaveText("Renewed");
-  await expect(page.locator(".cs-state")).toContainText("3 students keep access.");
+  await expect(page.locator(".cs-state")).toContainText("6 students keep access."); // all six still have access until the new term starts; only then do the 3 not kept drop out (DC-203)
   await page.screenshot({ path: "docs/shots/96b-built.png", fullPage: true });
 });
 

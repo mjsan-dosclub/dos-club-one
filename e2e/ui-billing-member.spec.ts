@@ -15,14 +15,14 @@ const style = (page: Page, selector: string, props: string[], nth = 0): Promise<
   }, [selector, props, nth] as const);
 
 const INK = "rgb(16, 34, 43)", MUTED = "rgb(91, 111, 122)", BORDER = "rgb(220, 229, 234)", BG = "rgb(244, 247, 249)", WHITE = "rgb(255, 255, 255)", GREEN = "rgb(47, 138, 54)";
-const BTN = { "font-size": "12.5px", "font-weight": "500", "letter-spacing": "0.25px", "border-radius": "999px", "padding-top": "11px", "padding-left": "20px" };
+const BTN = { "font-size": "12.5px", "font-weight": "600", "letter-spacing": "normal", "border-radius": "999px", "padding-top": "11px", "padding-left": "20px" };
 
 test("DSC-34 Billing matches board 99 at 1280px; the receipt downloads for a paid row only", async ({ page, context }) => {
   await signIn(context, fixture({ FX_LEFT: "20", FX_CLAIM: "approved", FX_HISTORY: "1" }));
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/billing");
   await expect(page.getByRole("heading", { level: 1, name: "Billing" })).toBeVisible();
-  await expect(page.locator(".m-nav a")).toHaveText(["Home", "Events", "Certificates", "Skills", "Hackathons", "Passport", "Billing"]);
+  await expect(page.locator(".m-nav a")).toHaveText(["Home", "Events", "Certificates", "My progress", "Skills", "Hackathons", "Passport", "Billing"]);
   expect.soft(await style(page, "h1.m-h1-lg", ["font-size", "font-weight"])).toEqual({ "font-size": "32px", "font-weight": "600" });
   await expect(page.locator("p.bl-sub")).toHaveText("Your individual membership. This page is shown only to members who joined on their own.");
   expect.soft(await style(page, ".bl-grid", ["column-gap", "margin-top"])).toEqual({ "column-gap": "22px", "margin-top": "20px" });
@@ -30,10 +30,10 @@ test("DSC-34 Billing matches board 99 at 1280px; the receipt downloads for a pai
   await expect(page.locator(".bl-title")).toHaveText("DOS Club individual, 52 weeks");
   expect.soft(await style(page, ".bl-title", ["font-size", "font-weight"])).toEqual({ "font-size": "20px", "font-weight": "600" });
   await expect(page.locator(".bl-head .one-badge")).toHaveText("Active");
-  await expect(page.locator(".bl-row > span:first-child")).toHaveText(["Term", "Renewal due", "Renewal price", "Payment gateway charge", "Student ID card"]);
-  await expect(page.locator(".bl-row").nth(2)).toHaveText("Renewal priceRs 1000, without GST");
+  await expect(page.locator(".bl-row > span:first-child")).toHaveText(["Term", "Renewal due", /^Renewal price on \d{1,2} \w{3,4} 20\d\d$/, "Payment gateway charge", "Student ID card"]);
+  await expect(page.locator(".bl-row").nth(2)).toHaveText(/^Renewal price on \d{1,2} \w{3,4} 20\d\dRs 1000, without GST$/);
   await expect(page.locator(".bl-row").nth(3)).toHaveText("Payment gateway charge3% of the price, added on the payment page");
-  await expect(page.locator(".bl-row").nth(4)).toHaveText(/^Student ID cardApproved on \d{1,2} \w{3} 20\d\d$/);
+  await expect(page.locator(".bl-row").nth(4)).toHaveText(/^Student ID cardApproved on \d{1,2} \w{3,4} 20\d\d$/);
   expect.soft(await style(page, ".bl-row", ["padding-top", "font-size", "border-top-color", "column-gap"])).toEqual({ "padding-top": "10px", "font-size": "13.5px", "border-top-color": BORDER, "column-gap": "12px" });
   expect.soft(await style(page, ".bl-row > span:last-child", ["font-weight"])).toEqual({ "font-weight": "500" });
   expect.soft(await style(page, ".bl-btns .one-btn", ["height", ...Object.keys(BTN), "background-color", "color"])).toEqual({ height: "41px", ...BTN, "background-color": GREEN, color: WHITE });
@@ -71,7 +71,7 @@ test("DSC-34 renewal not open yet shows the opening date; a college member has n
   await context.clearCookies();
   await signIn(context, fixture({ FX_LEFT: "100", FX_COLLEGE: "1" }));
   await page.goto("/home");
-  await expect(page.locator(".m-nav a")).toHaveText(["Home", "Events", "Certificates", "Skills", "Hackathons", "Passport"]);
+  await expect(page.locator(".m-nav a")).toHaveText(["Home", "Events", "Certificates", "My progress", "Skills", "Hackathons", "Passport"]);
   await page.goto("/billing");
   await expect(page).toHaveURL(/\/home$/);
   expect((await page.request.get("/billing/receipt/00000000-0000-4000-8000-000000000000")).status()).toBe(403);

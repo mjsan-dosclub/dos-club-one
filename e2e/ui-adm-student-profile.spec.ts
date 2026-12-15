@@ -18,7 +18,7 @@ const style = (page: Page, selector: string, props: string[], nth = 0): Promise<
   }, [selector, props, nth] as const);
 const MUTED = "rgb(91, 111, 122)", BORDER = "rgb(220, 229, 234)", WHITE = "rgb(255, 255, 255)", GREEN = "rgb(47, 138, 54)", INK = "rgb(16, 34, 43)", BLUE = "rgb(21, 147, 195)";
 const SHADOW = "rgba(16, 34, 43, 0.05) 0px 8px 24px 0px";
-const BTN = { "font-size": "12.5px", "font-weight": "500", "letter-spacing": "0.25px", "border-radius": "999px", "padding-top": "11px", "padding-bottom": "11px", "padding-left": "20px", "padding-right": "20px" };
+const BTN = { "font-size": "12.5px", "font-weight": "600", "letter-spacing": "normal", "border-radius": "999px", "padding-top": "11px", "padding-bottom": "11px", "padding-left": "20px", "padding-right": "20px" };
 const login = async (context: import("@playwright/test").BrowserContext, token: string) => context.addCookies([{ name: "dos_session", value: token, url: "http://localhost:3100" }]);
 
 test("ADM-STU-02 preview on a chapter's Students list matches board 103 A", async ({ page, context }) => {
@@ -195,12 +195,18 @@ test("ADM-STU-05 Reset registration (DC-248) matches its sibling actions on boar
   await expect(page.locator(".stp-head .stp-name")).toBeVisible(); // still on the list: the record stays
 });
 
-test("ADM-STU-03 admin and viewer cannot open the Super Admin profile", async ({ browser }) => {
+test("ADM-STU-03 an admin sees only the name and the Hackathon check (DC-261); a viewer cannot open the profile", async ({ browser }) => {
   for (const role of ["ADMIN", "VIEWER"] as const) {
     const ctx = await browser.newContext({ storageState: `e2e/.auth/${role}.json` });
     const p = await ctx.newPage();
     await p.goto("/students/DOS-2026-00001");
-    await expect(p.locator(".stp-name")).toHaveCount(0);
+    if (role === "ADMIN") {
+      await expect(p.locator(".stp-name")).toHaveCount(1);
+      await expect(p.locator(".stp-actions")).toHaveCount(0); // none of the Super Admin actions
+      await expect(p.locator(".stp-card", { has: p.getByText("Activity", { exact: true }) })).toHaveCount(0); // none of the profile data
+    } else {
+      await expect(p.locator(".stp-name")).toHaveCount(0);
+    }
     await ctx.close();
   }
 });

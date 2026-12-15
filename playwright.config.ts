@@ -34,6 +34,7 @@ export default defineConfig({
       APP_ENCRYPTION_KEY: ENCRYPTION_KEY,
       RECOVERY_PEPPER: randomBytes(32).toString("base64"),
       NODE_ENV: "production",
+      ONE_FF_FRIDAYS: "on", // the My progress page is off in production until the owner switches it on (DC-254)
       RENEWAL_PAY_URL: "https://osf.example.test/pay", // test value for the renewal specs (DC-194)
     },
   },

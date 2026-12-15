@@ -22,7 +22,7 @@ const style = (page: Page, selector: string, props: string[], nth = 0): Promise<
   }, [selector, props, nth] as const);
 
 const INK = "rgb(16, 34, 43)", MUTED = "rgb(91, 111, 122)", BORDER = "rgb(220, 229, 234)", GREEN = "rgb(47, 138, 54)", WHITE = "rgb(255, 255, 255)", RED = "rgb(192, 57, 43)";
-const BTN = { "font-size": "12.5px", "font-weight": "500", "letter-spacing": "0.25px", "border-radius": "999px", "padding-top": "11px", "padding-right": "20px", "padding-bottom": "11px", "padding-left": "20px", height: "41px", "border-top-width": "1px" };
+const BTN = { "font-size": "12.5px", "font-weight": "600", "letter-spacing": "normal", "border-radius": "999px", "padding-top": "11px", "padding-right": "20px", "padding-bottom": "11px", "padding-left": "20px", height: "41px", "border-top-width": "1px" };
 const BTN_KEYS = Object.keys(BTN);
 const SHADOW = "rgba(16, 34, 43, 0.05) 0px 8px 24px 0px";
 const url = "http://localhost:3100";
@@ -66,7 +66,7 @@ test("DSI-02 Seat invite matches board 05 at 1280px, with the different-account 
   expect.soft(await style(page, ".one-invite-panel", ["width", "padding-top", "padding-left", "border-radius", "box-shadow"])).toEqual({ width: "420px", "padding-top": "28px", "padding-left": "28px", "border-radius": "18px", "box-shadow": SHADOW });
   expect.soft(await style(page, ".one-invite-panel .one-eyebrow", ["font-size", "letter-spacing"])).toEqual({ "font-size": "11px", "letter-spacing": "1.1px" });
   expect.soft(await style(page, ".one-invite-panel .one-mono", ["font-size", "margin-top", "margin-bottom"])).toEqual({ "font-size": "14px", "margin-top": "6px", "margin-bottom": "18px" });
-  expect.soft(await style(page, ".one-provider", ["padding-top", "padding-left", "border-radius", "font-size", "font-weight", "column-gap", "border-top-color", "background-color", "color"])).toEqual({ "padding-top": "12px", "padding-left": "18px", "border-radius": "999px", "font-size": "14px", "font-weight": "500", "column-gap": "12px", "border-top-color": BORDER, "background-color": WHITE, color: INK });
+  expect.soft(await style(page, ".one-provider", ["padding-top", "padding-left", "border-radius", "font-size", "font-weight", "column-gap", "border-top-color", "background-color", "color"])).toEqual({ "padding-top": "12px", "padding-left": "18px", "border-radius": "999px", "font-size": "14px", "font-weight": "600", "column-gap": "12px", "border-top-color": BORDER, "background-color": WHITE, color: INK });
   expect.soft(await style(page, ".one-provider + .one-provider", ["margin-top"])).toEqual({ "margin-top": "0px" });
   expect.soft(await style(page, ".one-invite-panel form", ["row-gap"])).toEqual({ "row-gap": "10px" });
   expect.soft(await style(page, ".one-invite-panel .one-notice-danger", ["margin-top", "border-radius", "padding-top", "padding-left", "background-color", "column-gap"])).toEqual({ "margin-top": "0px", "border-radius": "14px", "padding-top": "12px", "padding-left": "14px", "background-color": "rgb(251, 231, 228)", "column-gap": "12px" });

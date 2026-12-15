@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark splash background (DC-348), measured from the owner's picture. -->
+    <color name="launch_background">#080F12</color>
+</resources>

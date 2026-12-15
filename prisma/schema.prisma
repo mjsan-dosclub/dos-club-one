@@ -777,6 +777,7 @@ model Member {
   reportsMade                MemberReport[]           @relation("reporter")
   reportsAgainst             MemberReport[]           @relation("reported")
   pushSubscriptions          MemberPushSubscription[]
+  badgeAwards                BadgeAward[]
 
   @@index([chapterId])
   @@map("members")
@@ -2092,5 +2093,25 @@ model CorporatePayment {
   createdAt     DateTime @default(now())
 
   @@map("corporate_payments")
+  @@schema("one")
+}
+
+/// A badge a student has earned (DC-254, DC-256). Derived badges are written by the system when the rule is met and revoked with a reason when it no longer holds.
+model BadgeAward {
+  id            String    @id @default(uuid())
+  memberId      String
+  member        Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  badgeKey      String
+  scope         String // the student's own 52-week window, "window:<start day>"
+  status        String    @default("ACTIVE") // ACTIVE | REVOKED
+  earnedAt      DateTime  @default(now())
+  revokedAt     DateTime?
+  revokedReason String?
+  evidence      Json      @default("{}")
+  policyVersion String
+
+  @@unique([memberId, badgeKey, scope])
+  @@index([memberId])
+  @@map("badge_awards")
   @@schema("one")
 }

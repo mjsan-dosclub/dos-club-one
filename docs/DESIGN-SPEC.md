@@ -5,7 +5,7 @@ If a value here disagrees with `src/styles/tokens.css`, this file wins for how a
 
 ## 1. Page
 - Page background #F4F7F9 with a 36px grid (lines rgba(16,34,43,.04)). Text colour #10222B.
-- Fonts: Space Grotesk (body, headings), JetBrains Mono (labels, buttons, pills, table headers, IDs). Weights loaded: Space Grotesk 400/500/600/700, JetBrains Mono 400/500.
+- Fonts (DC-344, DC-345): Manrope everywhere, weights 400/500/600/700, loaded once in the root layout and read through `--font-app`. Buttons and chip, tab and choice labels 600 with letter spacing 0; input values and placeholders 400, normal spacing; badges keep .03em and section labels keep capitals and .1em, in Manrope. A code font (`--font-code`, system monospace) remains only for real code and key material (recovery codes, secret key, seat copy box, session codes, email text preview). Space Grotesk and JetBrains Mono are no longer used.
 - Main area padding: 28px 40px. Student and Super Admin pages both.
 - Page title (h1): student 28px, and 32px on Events, Certificates, Notifications and Passport as the boards draw them (DC-148); Super Admin and College 28px; weight 600; letter-spacing -.02em to -.025em; margin 0; sub-line muted 13px, 6px below; 20px gap before content.
 - Section heading: 17px weight 600, margin 26px 0 12px; optional muted line 13px.

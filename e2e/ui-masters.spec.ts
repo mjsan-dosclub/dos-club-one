@@ -63,7 +63,7 @@ test("DSM-01 Masters list and Degree links match boards 82 and 83 at 1280px", as
 
 // DSM-02: the Masters import dialog against board 84 (open, valid preview, preview with a duplicate and an error), at 1280px.
 const SHADOW = "rgba(16, 34, 43, 0.28) 0px 24px 64px 0px";
-const GHOST = { "font-size": "12.5px", "font-weight": "500", "border-radius": "999px", "padding-top": "11px", "padding-left": "20px", "background-color": "rgb(255, 255, 255)", color: INK, "border-top-color": BORDER };
+const GHOST = { "font-size": "12.5px", "font-weight": "600", "border-radius": "999px", "padding-top": "11px", "padding-left": "20px", "background-color": "rgb(255, 255, 255)", color: INK, "border-top-color": BORDER };
 const cols = (page: Page) => page.evaluate(() => Array.from(document.querySelectorAll(".imp-th > *")).map((e) => Math.round(e.getBoundingClientRect().width)));
 
 test("DSM-02 Masters import dialog matches board 84 at 1280px", async ({ page, context }) => {

@@ -45,10 +45,10 @@ test("DSP-01 Passport matches board 86 and DESIGN-SPEC at 1280px", async ({ page
   // buttons: disabled (profile incomplete), secondary, primary
   const btn = ["font-size", "font-weight", "letter-spacing", "border-radius", "padding-left", "padding-right", "height"];
   const disabled = await style(page, ".pp-btns button", [...btn, "background-color", "color", "border-top-color", "cursor"]);
-  expect.soft(disabled).toMatchObject({ "font-size": "12.5px", "font-weight": "500", "letter-spacing": "0.25px", "border-radius": "999px", "padding-left": "20px", "padding-right": "20px", "background-color": "rgb(238, 242, 244)", color: "rgb(107, 123, 132)", "border-top-color": BORDER, cursor: "not-allowed" });
+  expect.soft(disabled).toMatchObject({ "font-size": "12.5px", "font-weight": "600", "letter-spacing": "normal", "border-radius": "999px", "padding-left": "20px", "padding-right": "20px", "background-color": "rgb(238, 242, 244)", color: "rgb(107, 123, 132)", "border-top-color": BORDER, cursor: "not-allowed" });
   expect(Number.parseFloat(disabled.height!)).toBeGreaterThanOrEqual(38);
   expect.soft(await style(page, ".pp-btns a", ["background-color", "color", "border-top-color", "font-size"])).toEqual({ "background-color": "rgb(255, 255, 255)", color: INK, "border-top-color": BORDER, "font-size": "12.5px" });
-  expect.soft(await style(page, ".pp-step a.one-btn", ["background-color", "color", "border-top-color", "font-size", "letter-spacing"])).toEqual({ "background-color": GREEN, color: "rgb(255, 255, 255)", "border-top-color": GREEN, "font-size": "12.5px", "letter-spacing": "0.25px" });
+  expect.soft(await style(page, ".pp-step a.one-btn", ["background-color", "color", "border-top-color", "font-size", "letter-spacing"])).toEqual({ "background-color": GREEN, color: "rgb(255, 255, 255)", "border-top-color": GREEN, "font-size": "12.5px", "letter-spacing": "normal" });
 
   // cards, pills, identity
   expect.soft(await style(page, "section[aria-label=Identity]", ["padding-top", "padding-left", "border-top-width", "border-top-color", "border-radius", "background-color", "box-shadow"])).toEqual({ "padding-top": "22px", "padding-left": "22px", "border-top-width": "1px", "border-top-color": BORDER, "border-radius": "18px", "background-color": "rgb(255, 255, 255)", "box-shadow": "rgba(16, 34, 43, 0.05) 0px 8px 24px 0px" });
@@ -71,7 +71,7 @@ test("DSP-01 Passport matches board 86 and DESIGN-SPEC at 1280px", async ({ page
   expect.soft(await style(page, ".pp-tbl", ["padding-top", "overflow-x", "border-radius"])).toEqual({ "padding-top": "0px", "overflow-x": "hidden", "border-radius": "18px" });
   expect.soft(await style(page, ".pp-tr.pp-th", ["padding-top", "padding-left", "background-color", "column-gap", "border-bottom-color"])).toEqual({ "padding-top": "12px", "padding-left": "18px", "background-color": "rgb(244, 247, 249)", "column-gap": "12px", "border-bottom-color": BORDER });
   expect.soft(await style(page, ".pp-th div", ["font-size", "letter-spacing", "text-transform", "color"])).toEqual({ "font-size": "11px", "letter-spacing": "0.88px", "text-transform": "uppercase", color: MUTED });
-  expect.soft((await style(page, ".pp-th div", ["font-family"]))["font-family"]).toMatch(/mono/i);
+  expect.soft((await style(page, ".pp-th div", ["font-family"]))["font-family"]).toMatch(/manrope/i);
   const row = await style(page, ".pp-tr:not(.pp-th)", ["padding-top", "padding-left", "column-gap", "font-size", "align-items", "border-bottom-color"]);
   expect(row).toEqual({ "padding-top": "12px", "padding-left": "18px", "column-gap": "12px", "font-size": "13.5px", "align-items": "center", "border-bottom-color": BORDER });
 

@@ -625,3 +625,39 @@
 | ADM-STU-05 | Reset registration button and dialog | Same size, type and colours as the sibling actions and dialogs (board 103 C) | E |
 | DSC-38 | Edit chapter after DC-249 | Seats, start date and admin email editable and measured like College name; help lines as approved | E |
 | DSC-39 | Members not on this list yet | Heading, table, reasons, date format and Send reminder on the Super Admin Students page | E |
+| FRD-01 | Qualified rule | 40:00 qualifies, 39:59 does not, a revoked certificate does not | U |
+| FRD-02 | Nothing held yet | No rates (null, not 0), no streak, no engagement | U |
+| FRD-03 | 20 held example | 16 qualified, 2 partial, 2 missed: 90% attended, 80% qualified, streak 3, longest 4 | U |
+| FRD-04 | Upcoming Fridays | Never missed, never break a streak; a held miss does | U |
+| FRD-05 | Engagement | 100 x (0.6 qualified + 0.2 attended + 0.2 duration) over the last 12 held; provisional under 4 | U |
+| FRD-06 | Duration cap | Time beyond the session length is capped; the average counts attended sessions only | U |
+| FRD-07 | Order | The result does not depend on the order the sessions arrive in | U |
+| FRD-08 | XP and level | 50 XP per qualified Friday, level = 1 + XP / 500, next step shown | U |
+| FRG-01 | Student's own window | Sessions before the chapter start, after its end, test and archived ones are left out | I |
+| FRG-02 | Qualified, attended, missed | 40:00 qualifies, 39:59 attends only, a revoked certificate stops qualifying, missed and upcoming told apart | I |
+| FRG-03 | 52 Friday grid | Always 52 entries, padded with upcoming | I |
+| FRG-04 | Never registered | Held counts are real, nothing attended, no false zero rates | I |
+| FRG-05 | Joined late and direct members | Count from the day they joined; a direct member gets 52 weeks from joining | I |
+| FRG-06 | Access and flag | A deactivated student is refused; the feature is off unless ONE_FF_FRIDAYS is on | I |
+| DSC-40 | My progress page | At 1280px: copy, the four cards and the 52 Fridays grid from the board's numbers, computed styles, screenshot docs/shots/progress-built.png | E |
+| DSC-41 | My progress empty state | A student with no held Friday sees the empty message, a dash for engagement and 52 upcoming tiles | E |
+| BDG-01 | The 16 badges | Eight learning, four capability, four community, in the owner's order, unique keys | U |
+| BDG-02 | Friday tiers | Earned at 10, 20, 30, 40 and 52 qualified sessions, not before | U |
+| BDG-03 | Only qualified counts | Attended, missed and upcoming sessions do not count | U |
+| BDG-04 | 7-Friday Streak | 7 qualified Fridays in a row; a held miss restarts; an upcoming Friday does not break it | U |
+| BDG-05 | Curious Mind | Qualified sessions in 3 different domains; blanks and repeats do not count | U |
+| BDG-06 | Badges without a checkable rule | Not evaluated, so nobody earns them by accident | U |
+| BDG-10 | Awards are written once | Ten qualified Fridays in three domains earn two badges; a second call changes nothing | I |
+| BDG-11 | Revoke and restore | A revoked certificate revokes the badge with a reason; restoring it gives the same award back | I |
+| BDG-12 | Given badges | A Super Admin's award shows as earned; other students' awards do not leak | I |
+| BDG-07 | First Step rule | Needs a target role and 5 rated skills; either alone is not enough | U |
+| BDG-08 | Participant is confirmed, onboarding XP | A typed hackathon never earns Participant by itself; onboarding adds 50 XP once | U |
+| BDG-13 | Super Admin gives and removes badges | Reason required, audited, Lead needs Chapter first, a removed award is given back not duplicated | I |
+| BDG-14 | Skills-profile badges | First Step and its 50 XP once, and Participant, from the student's Skills record | I |
+| DSC-42 | Super Admin Badges section | Give with a reason, empty reason refused, Lead blocked until Chapter, styles from the page | E |
+| BDG-15 | Awards table missing | The progress page still gets its badges, unsaved, and the error is logged | I |
+| BDG-09 | Welcome badge | Earned by signing in to One and nothing else; the first learning badge | U |
+| BDG-16 | Awards table missing, student pages | The hand-given badges show as not given and the page still loads | I |
+| MSS-01 | Phone first screen speakers, no sign-in | Starred shown speakers come back with id, name and picture address only; hidden and unstarred ones and private fields never do | I |
+| MSS-02 | Phone first screen speakers, none starred | An empty list, so the app hides the speaker row | I |
+| MSS-03 | Phone first screen speakers, too many requests | An address over 60 requests a minute gets 429 | I |

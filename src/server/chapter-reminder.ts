@@ -11,7 +11,13 @@ const day = (d: Date) => d.toISOString().slice(0, 10);
 /** Saves the request for the student with this email, only while their chapter has not started. Says nothing about who exists: always returns quietly. */
 export async function requestStartReminder(email: string | null | undefined, now = new Date()): Promise<boolean> {
   if (!email) return false;
-  const m = await db.member.findUnique({ where: { emailKey: normaliseEmail(email) }, select: { id: true, status: true, chapter: { select: { kind: true, startsOn: true, suspendedAt: true } } } });
+  const m = await db.member.findUnique({ where: { emailKey: normaliseEmail(email) }, select: { id: true } });
+  return m ? requestStartReminderForMember(m.id, now) : false;
+}
+
+/** Same rule for a member we already identified (the phone app, DC-280). */
+export async function requestStartReminderForMember(memberId: string, now = new Date()): Promise<boolean> {
+  const m = await db.member.findUnique({ where: { id: memberId }, select: { id: true, status: true, chapter: { select: { kind: true, startsOn: true, suspendedAt: true } } } });
   if (!m || m.status === "DEACTIVATED" || !m.chapter || m.chapter.kind !== "COLLEGE" || m.chapter.suspendedAt || day(m.chapter.startsOn) <= todayInIndia(now)) return false;
   await db.chapterStartReminder.upsert({ where: { memberId: m.id }, create: { memberId: m.id }, update: { sentAt: null } });
   return true;

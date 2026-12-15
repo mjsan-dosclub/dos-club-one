@@ -15,7 +15,7 @@ const style = (page: Page, selector: string, props: string[], nth = 0): Promise<
   }, [selector, props, nth] as const);
 
 const INK = "rgb(16, 34, 43)", MUTED = "rgb(91, 111, 122)", BORDER = "rgb(220, 229, 234)", GREEN = "rgb(47, 138, 54)", WHITE = "rgb(255, 255, 255)", BG = "rgb(244, 247, 249)", RED = "rgb(192, 57, 43)", BLUE = "rgb(21, 147, 195)";
-const BTN = { "font-size": "12.5px", "font-weight": "500", "letter-spacing": "0.25px", "border-radius": "999px", "padding-top": "11px", "padding-right": "20px", "padding-bottom": "11px", "padding-left": "20px", height: "41px", "border-top-width": "1px" };
+const BTN = { "font-size": "12.5px", "font-weight": "600", "letter-spacing": "normal", "border-radius": "999px", "padding-top": "11px", "padding-right": "20px", "padding-bottom": "11px", "padding-left": "20px", height: "41px", "border-top-width": "1px" };
 const BTN_KEYS = Object.keys(BTN);
 const CARD = ["padding-top", "padding-left", "border-radius", "border-top-color", "box-shadow", "width"];
 const CARD_BASE = { "padding-top": "32px", "padding-left": "32px", "border-radius": "18px", "border-top-color": BORDER, "box-shadow": "rgba(16, 34, 43, 0.05) 0px 8px 24px 0px" };
@@ -76,7 +76,7 @@ test("DSA-02 Set up two-step (board 17) and Save your recovery codes (board 18) 
   expect.soft(await style(page, "form label", ["font-size", "font-weight", "margin-bottom"])).toEqual({ "font-size": "13px", "font-weight": "600", "margin-bottom": "6px" });
   expect.soft(await style(page, "form .one-input", ["border-radius", "padding-top", "padding-left", "font-size", "border-top-color"])).toEqual({ "border-radius": "12px", "padding-top": "12px", "padding-left": "14px", "font-size": "14px", "border-top-color": BORDER });
   expect.soft(await style(page, "form .one-help", ["font-size", "color", "margin-top"])).toEqual({ "font-size": "12px", color: MUTED, "margin-top": "5px" });
-  expect.soft(await style(page, "form .one-input", ["font-family"])).toEqual({ "font-family": expect.stringContaining("Space Grotesk") });
+  expect.soft(await style(page, "form .one-input", ["font-family"])).toEqual({ "font-family": expect.stringContaining("Manrope") });
   await page.getByLabel("Enter the 6-digit code to confirm").fill("123456");
   expect.soft(await style(page, "form .one-btn", [...BTN_KEYS, "background-color", "color", "width", "margin-top"])).toEqual({ ...BTN, "background-color": GREEN, color: WHITE, width: "494px", "margin-top": "16px" });
   await page.screenshot({ path: "docs/shots/17-built.png", fullPage: true });
