@@ -133,7 +133,7 @@ async function main() {
     // Connect card and interests (most students, so matching has people to find).
     if (r() < 0.85) {
       const have = some(ROLES_HAVE, 1 + Math.floor(r() * 2));
-      await db.memberZing.upsert({ where: { memberId: member.id }, create: { memberId: member.id, skills: some(SKILL_WORDS, 3).join(", "), tech: pick(TECH), rolesHave: have.join(", "), rolesLearn: pick(ROLES_HAVE), contribution: "Happy to build and ship in the time we have.", city: pick(CITIES), travel: pick(["REMOTE", "NEAR", "ANYWHERE"]), linkedin: `https://linkedin.example.test/in/lt-${nn}`, github: `https://github.example.test/lt-${nn}`, useAnswers: true, showCard: true }, update: {} });
+      await db.memberZing.upsert({ where: { memberId: member.id }, create: { memberId: member.id, skills: some(SKILL_WORDS, 3).join(", "), tech: pick(TECH), rolesHave: have.join(", "), rolesLearn: pick(ROLES_HAVE), contribution: "Happy to build and ship in the time we have.", city: pick(CITIES), travel: pick(["REMOTE", "NEAR", "ANYWHERE"]), linkedin: `https://linkedin.example.test/in/lt-${nn}`, github: `https://github.example.test/lt-${nn}`, discord: `lt-${nn}`, useAnswers: true, showCard: true }, update: {} });
       await db.memberInterest.createMany({ data: some(interestRows, 3 + Math.floor(r() * 3)).map((x) => ({ memberId: member.id, interestId: x.id })), skipDuplicates: true });
     }
     // Events: a contact row, registrations for the past sessions and attendance for most.

@@ -76,4 +76,16 @@ describe("hackathon demo data", () => {
     expect(await db.hackathonEvent.count({ where: { officialUrl: { startsWith: DEMO_EVENT_PREFIX } } })).toBe(3);
     expect(await db.memberReport.count()).toBe(3);
   });
+
+  it("TRQ-01 the same answer sent twice at once (a double click) counts once, and a second different answer is refused", async () => {
+    const s = await seed();
+    const c = await myConnections(s.viewerId);
+    const [a, b] = c.received;
+    const two = await Promise.allSettled([decideRequest(s.viewerId, a!.id, "accept"), decideRequest(s.viewerId, a!.id, "accept")]);
+    expect(two.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    const mixed = await Promise.allSettled([decideRequest(s.viewerId, b!.id, "accept"), decideRequest(s.viewerId, b!.id, "decline")]);
+    expect(mixed.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    const row = await db.teamRequest.findUniqueOrThrow({ where: { id: b!.id } });
+    expect(["ACCEPTED", "DECLINED"]).toContain(row.state);
+  });
 });

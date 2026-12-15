@@ -123,7 +123,9 @@ export async function decideRequest(memberId: string, requestId: string, action:
   const r = await db.teamRequest.findFirst({ where: { id: requestId, toId: memberId, state: "PENDING" } });
   if (!r) throw new HttpError(404, "This request is no longer open.");
   await db.$transaction(async (tx) => {
-    await tx.teamRequest.update({ where: { id: r.id }, data: { state: action === "accept" ? "ACCEPTED" : "DECLINED", decidedAt: new Date() } });
+    // Only one answer can win: the update applies only while the request is still pending (a double click, or two tabs, must not answer twice).
+    const won = await tx.teamRequest.updateMany({ where: { id: r.id, state: "PENDING" }, data: { state: action === "accept" ? "ACCEPTED" : "DECLINED", decidedAt: new Date() } });
+    if (won.count === 0) throw new HttpError(404, "This request is no longer open.");
     if (action === "block") await tx.memberBlock.upsert({ where: { blockerId_blockedId: { blockerId: memberId, blockedId: r.fromId } }, create: { blockerId: memberId, blockedId: r.fromId }, update: {} });
   });
 }
