@@ -33,8 +33,8 @@ Method: read the production stylesheet `/_next/static/chunks/09j5exdg_hnnp.css` 
 
 | ID | Token on site | Value |
 |---|---|---|
-| F2.1 | `--font-display` | **Space Grotesk** (headings, display), weights 400/500/600/700 |
-| F2.2 | `--font-mono` | **JetBrains Mono** |
+| F2.1 | `--font-display` | **Manrope** since DC-345 (was Space Grotesk on the public website), weights 400/500/600/700 |
+| F2.2 | `--font-mono` | system monospace, real code and key material only since DC-345 (was JetBrains Mono) |
 | F2.3 | `--font-sans` (body) | **system UI stack**: `ui-sans-serif, system-ui, sans-serif`. The site does **not** load Inter. |
 
 The old dashboard HTML uses Space Grotesk + Inter. The portal follows the **website** (F2.1–F2.3) unless the PM decides otherwise (D2).

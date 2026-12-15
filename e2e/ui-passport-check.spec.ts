@@ -51,6 +51,6 @@ test("DSK-01 Passport check matches board 88 at 1280px for Active, Deactivated, 
   expect.soft(await style(page, ".one-card .one-eyebrow", ["font-size", "letter-spacing", "color"])).toEqual({ "font-size": "11px", "letter-spacing": "1.1px", color: MUTED });
   expect.soft(await style(page, ".pc-head", ["font-size", "margin-top"])).toEqual({ "font-size": "20px", "margin-top": "12px" });
   expect.soft(await style(page, ".one-card .pc-try", ["margin-top"])).toEqual({ "margin-top": "14px" });
-  expect.soft(await style(page, ".one-card .one-btn", ["font-size", "font-weight", "border-radius", "padding-top", "padding-left", "background-color", "color", "border-top-color"])).toEqual({ "font-size": "12.5px", "font-weight": "500", "border-radius": "999px", "padding-top": "11px", "padding-left": "20px", "background-color": WHITE, color: INK, "border-top-color": BORDER });
+  expect.soft(await style(page, ".one-card .one-btn", ["font-size", "font-weight", "border-radius", "padding-top", "padding-left", "background-color", "color", "border-top-color"])).toEqual({ "font-size": "12.5px", "font-weight": "600", "border-radius": "999px", "padding-top": "11px", "padding-left": "20px", "background-color": WHITE, color: INK, "border-top-color": BORDER });
   await page.screenshot({ path: "docs/shots/88-notfound-built.png", fullPage: true });
 });

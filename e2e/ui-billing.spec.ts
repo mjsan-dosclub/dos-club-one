@@ -14,7 +14,7 @@ const style = (page: Page, selector: string, props: string[], nth = 0): Promise<
   }, [selector, props, nth] as const);
 
 const INK = "rgb(16, 34, 43)", MUTED = "rgb(91, 111, 122)", BORDER = "rgb(220, 229, 234)", BG = "rgb(244, 247, 249)", WHITE = "rgb(255, 255, 255)", GREEN = "rgb(47, 138, 54)";
-const BTN = { "font-size": "12.5px", "font-weight": "500", "letter-spacing": "0.25px", "border-radius": "999px", "padding-top": "11px", "padding-left": "20px" };
+const BTN = { "font-size": "12.5px", "font-weight": "600", "letter-spacing": "normal", "border-radius": "999px", "padding-top": "11px", "padding-left": "20px" };
 const widths = (page: Page, sel: string) => page.evaluate((s) => Array.from(document.querySelector(s)!.children).map((e) => Math.round(e.getBoundingClientRect().width)), sel);
 
 test("DSC-33 Billing settings matches board 101 at 1280px", async ({ page, context }) => {
@@ -36,7 +36,7 @@ test("DSC-33 Billing settings matches board 101 at 1280px", async ({ page, conte
   await expect(page.locator("#bs-rate .bs-row .bs-strong")).toHaveText(["Studying", "Passed out, under 1 year", "Passed out, over 1 year", "Corporate company"]);
   await expect(page.locator("#bs-rate .bs-pin").first()).toHaveValue("1000");
   await expect(page.locator("#bs-rate .bs-pin").nth(3)).toHaveValue("25,000");
-  expect.soft(await style(page, "#bs-rate .bs-pin", ["width", "padding-top", "padding-left", "border-radius", "font-size", "font-weight", "text-align", "border-top-color"])).toEqual({ width: "110px", "padding-top": "10px", "padding-left": "14px", "border-radius": "12px", "font-size": "14px", "font-weight": "600", "text-align": "right", "border-top-color": BORDER });
+  expect.soft(await style(page, "#bs-rate .bs-pin", ["width", "padding-top", "padding-left", "border-radius", "font-size", "font-weight", "text-align", "border-top-color"])).toEqual({ width: "110px", "padding-top": "10px", "padding-left": "14px", "border-radius": "12px", "font-size": "14px", "font-weight": "400", "text-align": "right", "border-top-color": BORDER });
   // two cards
   expect.soft(await style(page, ".bs-two", ["column-gap", "grid-template-columns"])).toMatchObject({ "column-gap": "22px" });
   expect.soft(await style(page, ".bs-two .bs-card", ["padding-top", "padding-left", "border-radius", "box-shadow"])).toEqual({ "padding-top": "24px", "padding-left": "24px", "border-radius": "18px", "box-shadow": "rgba(16, 34, 43, 0.05) 0px 8px 24px 0px" });

@@ -35,7 +35,7 @@ async function shell(page: Page) {
   expect.soft(await style(page, ".ops-main", ["padding-top", "padding-left"])).toEqual({ "padding-top": "26px", "padding-left": "34px" });
   expect.soft(await style(page, ".ops-pagehead h1, .ops-main > header .page-title", ["font-size", "font-weight", "letter-spacing", "margin-top", "color"])).toEqual({ "font-size": "28px", "font-weight": "600", "letter-spacing": "-0.56px", "margin-top": "0px", color: INK });
   expect.soft(await style(page, ".ops-pagehead", ["margin-bottom", "align-items"])).toEqual({ "margin-bottom": "18px", "align-items": "flex-end" });
-  expect.soft(await style(page, ".ops-pagehead .one-btn", [...BTN, "text-transform"])).toMatchObject({ "font-size": "12.5px", "font-weight": "500", "letter-spacing": "0.25px", "text-transform": "none", "border-radius": "999px", "padding-left": "20px", "padding-right": "20px" });
+  expect.soft(await style(page, ".ops-pagehead .one-btn", [...BTN, "text-transform"])).toMatchObject({ "font-size": "12.5px", "font-weight": "600", "letter-spacing": "normal", "text-transform": "none", "border-radius": "999px", "padding-left": "20px", "padding-right": "20px" });
 }
 
 test("DSH-01 Super Admin Hackathons overview and list match boards 60 and 61 at 1280px", async ({ page, context }) => {

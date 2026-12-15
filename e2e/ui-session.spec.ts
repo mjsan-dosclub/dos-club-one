@@ -22,7 +22,7 @@ const style = (page: Page, selector: string, props: string[], nth = 0): Promise<
   }, [selector, props, nth] as const);
 
 const INK = "rgb(16, 34, 43)", MUTED = "rgb(91, 111, 122)", BORDER = "rgb(220, 229, 234)", GREEN = "rgb(47, 138, 54)", GREEN_TINT = "rgb(230, 243, 231)", WHITE = "rgb(255, 255, 255)", BG = "rgb(244, 247, 249)";
-const BTN = { "font-size": "12.5px", "font-weight": "500", "letter-spacing": "0.25px", "border-radius": "999px", "padding-top": "11px", "padding-right": "20px", "padding-bottom": "11px", "padding-left": "20px", height: "41px", "border-top-width": "1px" };
+const BTN = { "font-size": "12.5px", "font-weight": "600", "letter-spacing": "normal", "border-radius": "999px", "padding-top": "11px", "padding-right": "20px", "padding-bottom": "11px", "padding-left": "20px", height: "41px", "border-top-width": "1px" };
 const BTN_KEYS = Object.keys(BTN);
 const SHADOW = "rgba(16, 34, 43, 0.05) 0px 8px 24px 0px";
 const CARD = ["border-radius", "border-top-color", "box-shadow", "padding-top", "padding-left"];
@@ -84,7 +84,7 @@ test("DSE-03 Certificates card (board 11): PDF, PNG and Add to LinkedIn on one r
   const tops = await page.evaluate(() => [...document.querySelectorAll(".m-cert-acts > a, .m-cert-acts summary")].map((e) => Math.round(e.getBoundingClientRect().top)));
   expect(tops).toHaveLength(3);
   expect(new Set(tops).size).toBe(1); // same row
-  expect.soft(await style(page, ".m-cert-acts summary", ["font-size", "font-weight", "letter-spacing", "padding-top", "padding-left", "border-radius", "background-color", "color"])).toEqual({ "font-size": "12.5px", "font-weight": "500", "letter-spacing": "0.25px", "padding-top": "11px", "padding-left": "20px", "border-radius": "999px", "background-color": GREEN, color: WHITE });
+  expect.soft(await style(page, ".m-cert-acts summary", ["font-size", "font-weight", "letter-spacing", "padding-top", "padding-left", "border-radius", "background-color", "color"])).toEqual({ "font-size": "12.5px", "font-weight": "600", "letter-spacing": "normal", "padding-top": "11px", "padding-left": "20px", "border-radius": "999px", "background-color": GREEN, color: WHITE });
   expect.soft(await style(page, ".m-cert-acts", ["column-gap", "margin-top"])).toEqual({ "column-gap": "8px", "margin-top": "14px" });
   await page.screenshot({ path: "docs/shots/11-built-populated.png", fullPage: true });
 });

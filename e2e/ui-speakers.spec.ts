@@ -17,7 +17,7 @@ const style = (page: Page, selector: string, props: string[], nth = 0): Promise<
   }, [selector, props, nth] as const);
 
 const INK = "rgb(16, 34, 43)", MUTED = "rgb(91, 111, 122)", BORDER = "rgb(220, 229, 234)", GREEN = "rgb(47, 138, 54)", GREEN_TINT = "rgb(230, 243, 231)", BG = "rgb(244, 247, 249)", CHIP = "rgb(234, 240, 243)", WHITE = "rgb(255, 255, 255)";
-const BTN = { "font-size": "12.5px", "font-weight": "500", "letter-spacing": "0.25px", "border-radius": "999px", "padding-top": "11px", "padding-left": "20px" };
+const BTN = { "font-size": "12.5px", "font-weight": "600", "letter-spacing": "normal", "border-radius": "999px", "padding-top": "11px", "padding-left": "20px" };
 const widths = (page: Page, sel: string) => page.evaluate((s) => Array.from(document.querySelector(s)!.children).map((e) => Math.round(e.getBoundingClientRect().width)), sel);
 
 test("DSC-19 Speakers list matches board 29 at 1280px", async ({ page, context }) => {
@@ -71,7 +71,7 @@ test("DSC-20 Edit speaker matches board 29b at 1280px", async ({ page, context }
   expect.soft(await style(page, ".sp-photo-lg", ["width", "height", "border-radius", "font-size", "font-weight"])).toEqual({ width: "80px", height: "80px", "border-radius": "50%", "font-size": "26px", "font-weight": "700" });
   await expect(page.locator(".sp-photo-lg")).toHaveText("SS");
   await expect(page.locator(".sp-photo-row .one-btn")).toHaveText(["Choose photo", "Remove photo"]);
-  expect.soft(await style(page, ".sp-photo-row .one-btn-link", ["color", "background-color", "border-top-color", "font-size", "font-weight", "border-radius", "padding-top", "padding-left"])).toEqual({ color: "rgb(21, 147, 195)", "background-color": "rgba(0, 0, 0, 0)", "border-top-color": "rgba(0, 0, 0, 0)", "font-size": "12.5px", "font-weight": "500", "border-radius": "999px", "padding-top": "11px", "padding-left": "20px" });
+  expect.soft(await style(page, ".sp-photo-row .one-btn-link", ["color", "background-color", "border-top-color", "font-size", "font-weight", "border-radius", "padding-top", "padding-left"])).toEqual({ color: "rgb(21, 147, 195)", "background-color": "rgba(0, 0, 0, 0)", "border-top-color": "rgba(0, 0, 0, 0)", "font-size": "12.5px", "font-weight": "600", "border-radius": "999px", "padding-top": "11px", "padding-left": "20px" });
   expect.soft((await style(page, "#sp-bio", ["height"]))["height"]).toBe((await style(page, "#sp-name", ["height"]))["height"]); // board 29b: the bio box is one input tall
   expect.soft(await style(page, ".sp-photo-row .one-btn-ghost", ["height", ...Object.keys(BTN), "background-color", "color"])).toEqual({ height: "41px", ...BTN, "background-color": WHITE, color: INK });
   expect.soft(await style(page, ".sp-photo-note", ["font-size", "color"])).toEqual({ "font-size": "12px", color: MUTED });

@@ -64,10 +64,11 @@
   --r-2xl: 1.5rem;
   --r-pill: 999px;
 
-  /* Type (FACTS F2) */
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
-  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Tamil", sans-serif;
-  --font-code: var(--font-jetbrains), ui-monospace, monospace;
+  /* Type (DC-345): Manrope everywhere. --font-display and --font-body are kept as names so existing rules keep working; both are the one app font. */
+  --font-app: var(--font-manrope), system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Tamil", sans-serif;
+  --font-display: var(--font-app);
+  --font-body: var(--font-app);
+  --font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* only real code and key material (DC-345) */
 
   /* DOS Club One screens: colours from the design canvas, FACTS F3.14 to F3.23 (DECISIONS DC-011). Names are scoped with --one-. */
   --one-border: #DCE5EA;
