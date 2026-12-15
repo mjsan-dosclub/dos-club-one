@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { addDaysIso, formatDisplay, MONTHS, monthGrid, parseIso, shiftMonth, toIso, WEEKDAYS, withinLimits } from "@/lib/calendar";
+import { todayInIndia } from "@/lib/chapter";
 
 // Our own date picker (DC-047): a quiet field that opens a small calendar, instead of the browser's default one.
 // It submits the day as YYYY-MM-DD in a hidden input of the same name, so GET filters and server actions work as before.
@@ -9,7 +10,7 @@ export function DatePicker({ id, name, defaultValue = "", placeholder = "Select 
   id: string; name: string; defaultValue?: string; placeholder?: string; min?: string; max?: string; required?: boolean; invalid?: boolean; describedBy?: string; readOnly?: boolean;
 }) {
   const start = parseIso(defaultValue);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayInIndia();
   const [value, setValue] = useState(start ? defaultValue : "");
   const [open, setOpen] = useState(false);
   const [view, setView] = useState(() => { const p = parseIso(defaultValue) ?? parseIso(today)!; return { y: p.y, m: p.m }; });

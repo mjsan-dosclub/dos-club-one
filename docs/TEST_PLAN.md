@@ -669,3 +669,4 @@
 | LTB-06 | Local sign-in link off | /api/dev-login is 404 when the machine is not a local test machine | I |
 | LTB-07 | Local sign-in link on | Signs the member in and opens Home; unknown or deactivated members get 404 | I |
 | TRQ-01 | Double answer to a team request | The same answer sent twice at once counts once; a different second answer is refused (race found by the local stress test) | I |
+| NYR-01 | New year program code | Programs made around midnight IST on 1 Jan 2027 get the India-time year in their code (INT-2027-001), not the UTC year | I |

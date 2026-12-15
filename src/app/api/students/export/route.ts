@@ -3,6 +3,7 @@ import { selectionSchema, studentQuerySchema } from "@/lib/validation/student";
 import { exportStudents } from "@/server/students";
 import { canExport } from "@/server/page-auth";
 import { ALL_ROLES, HttpError, readJson, withAuth } from "@/server/http";
+import { todayInIndia } from "@/lib/chapter";
 
 const columns = z.array(z.enum(["studentCode", "fullName", "email", "phone", "chapter", "degree", "department", "graduationYear", "status"])).max(9).optional();
 const body = z.union([
@@ -17,7 +18,7 @@ export const POST = withAuth(ALL_ROLES, async (ctx) => {
   return new Response(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="dos-students-${new Date().toISOString().slice(0, 10)}.csv"`,
+      "Content-Disposition": `attachment; filename="dos-students-${todayInIndia()}.csv"`,
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
     },

@@ -30,7 +30,8 @@ const CITIES = ["Chennai", "Coimbatore", "Bengaluru", "Hyderabad", "Pune", "Koch
 const ROLES_HAVE = ["Frontend", "Backend", "UI/UX", "Presenter", "Data and ML", "Mobile", "DevOps", "Hardware"];
 const SKILL_WORDS = ["React", "Python", "SQL", "Figma", "Java", "Node.js", "TensorFlow", "Flutter", "Docker", "C++", "Public speaking", "Pitching"];
 const TECH = ["Next.js", "Django", "Spring", "Figma", "FastAPI", "Flutter", "Arduino", "Vue", "Svelte", "Tailwind"];
-const INTERESTS: [string, string][] = [["THEME", "Education"], ["THEME", "Health"], ["THEME", "Open source"], ["THEME", "Fintech"], ["THEME", "Agriculture"], ["TECH", "AI and ML"], ["TECH", "Web"], ["TECH", "Mobile"], ["TECH", "Cloud"], ["TECH", "IoT"], ["FORMAT", "Online"], ["FORMAT", "In person"], ["LEVEL", "Beginner-friendly"], ["LEVEL", "Advanced"]];
+// Interest names are matched as words inside a hackathon's title and description (src/server/zing.ts), so these are words the real hackathons use.
+const INTERESTS: [string, string][] = [["THEME", "Health"], ["THEME", "Sustainability"], ["THEME", "Social"], ["THEME", "Blockchain"], ["TECH", "AI"], ["TECH", "Web3"], ["TECH", "Web"], ["TECH", "Data"], ["TECH", "Cyber"], ["TECH", "Quantum"], ["FORMAT", "Online"], ["FORMAT", "In person"], ["LEVEL", "Beginner-friendly"]];
 
 type HackJson = { title: string; organizer: string; officialUrl: string; description: string | null; format: string; regStatus: string; city: string | null; country: string | null; startsOn: string; endsOn: string; regDeadline: string | null; prizeKind: string; currency: string | null; prizeValue: number | null; goodies: boolean };
 
@@ -103,6 +104,11 @@ async function main() {
     episodes.push({ ep, date });
   }
 
+  // A session next Friday, so Home shows a next session and students can register for it.
+  const nextFri = new Date(lastFri.getTime() + 14 * DAY);
+  const upcoming = (await db.osfEpisodes.findFirst({ where: { event_date: nextFri, title: "Local test upcoming session" } })) ?? (await db.osfEpisodes.create({ data: { episode_number: lastNo + 11, title: "Local test upcoming session", event_date: nextFri, event_time: "7:00 PM - 8:00 PM", presenter_name: "Local Test Speaker", is_active: true } }));
+  void upcoming;
+
   // 7. The students.
   const members = [];
   const sessionAt = new Date();
@@ -131,7 +137,7 @@ async function main() {
     if (r() < 0.3) await db.studentCertification.create({ data: { studentId, name: "Python for Everybody", issuer: "Coursera", issueDate: new Date(Date.now() - 150 * DAY), noExpiry: true, credentialId: `LT-${nn}`, skillCodes: rated.slice(0, 1).map((s) => s.skillCode) } });
     if (r() < 0.25) await db.studentAccomplishment.create({ data: { studentId, type: "HACKATHON", title: "College hackathon finalist", issuer: chapter.name, date: new Date(Date.now() - 200 * DAY), description: "Built a working prototype with a team in one day." } });
     // Connect card and interests (most students, so matching has people to find).
-    if (r() < 0.85) {
+    if (i <= 6 || r() < 0.85) { // students 01 to 06 are the 6-browser test accounts: always ready to match
       const have = some(ROLES_HAVE, 1 + Math.floor(r() * 2));
       await db.memberZing.upsert({ where: { memberId: member.id }, create: { memberId: member.id, skills: some(SKILL_WORDS, 3).join(", "), tech: pick(TECH), rolesHave: have.join(", "), rolesLearn: pick(ROLES_HAVE), contribution: "Happy to build and ship in the time we have.", city: pick(CITIES), travel: pick(["REMOTE", "NEAR", "ANYWHERE"]), linkedin: `https://linkedin.example.test/in/lt-${nn}`, github: `https://github.example.test/lt-${nn}`, discord: `lt-${nn}`, useAnswers: true, showCard: true }, update: {} });
       await db.memberInterest.createMany({ data: some(interestRows, 3 + Math.floor(r() * 3)).map((x) => ({ memberId: member.id, interestId: x.id })), skipDuplicates: true });

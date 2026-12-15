@@ -22,7 +22,7 @@ async function nextCode(year: number) {
 export async function createProgram(raw: unknown, actor: SessionAdmin, meta: Meta) {
   const d = programSchema.parse(raw);
   for (let attempt = 0; attempt < 3; attempt++) {
-    const code = await nextCode(new Date().getUTCFullYear());
+    const code = await nextCode(Number(todayInIndia().slice(0, 4))) // India-time year (DC-156), never the UTC year;
     try {
       return await db.$transaction(async (tx) => {
         const p = await tx.internshipProgram.create({ data: { ...d, startDate: day(d.startDate), code, createdById: actor.id } });

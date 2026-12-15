@@ -6,6 +6,7 @@ import { ZingHead } from "../zing-head";
 import { dayText } from "../ui";
 import { SaveButton } from "../save-button";
 import { AlertSwitch, FollowChip } from "./controls";
+import { todayInIndia } from "@/lib/chapter";
 
 export const metadata = { title: { absolute: "Saved and alerts · DOS Club One" } };
 const ALERTS: [string, string, string, boolean][] = [
@@ -22,7 +23,7 @@ export default async function SavedPage() {
   const me = await requireMember();
   const [saved, interests, { zing, interestIds }] = await Promise.all([savedHackathons(me.memberId), activeInterests(), getZing(me.memberId)]);
   const z = zing as unknown as Record<string, boolean> | null;
-  const left = (c: (typeof saved)[number]) => `${c.formatLabel} · ${c.endsOn < new Date().toISOString().slice(0, 10) ? "ended" : dayText(c.startsOn)}`;
+  const left = (c: (typeof saved)[number]) => `${c.formatLabel} · ${c.endsOn < todayInIndia() ? "ended" : dayText(c.startsOn)}`;
   return (
     <>
       <ZingHead title="Saved and alerts" sub="Keep what you love. Hear about new ones that fit, never too often." />
