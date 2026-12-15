@@ -8,7 +8,7 @@ function routes(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? routes(path.join(dir, e.name)) : e.name === "route.ts" ? [path.join(dir, e.name)] : []));
 }
 const rel = (f: string) => path.relative(ROOT, f).replace(/\/route\.ts$/, "");
-const PUBLIC = ["auth/start", "auth/return", "auth/token", "invite", "chapter-reminder", "certificate-file", "passport-file", "receipt-file"];
+const PUBLIC = ["auth/start", "auth/return", "auth/token", "invite", "sign-in-speakers", "chapter-reminder", "certificate-file", "passport-file", "receipt-file"];
 const NO_LIMIT = ["me", "auth/logout"]; // /me must never answer 429 (the app would read it as a ended session); logout only deletes the caller's own session
 
 describe("SEC-RTL-6 every route of the phone's API is rate limited", () => {
