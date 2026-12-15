@@ -38,6 +38,9 @@ abstract class OneApi {
   /// Board M02: null when the link is used, old or unknown.
   Future<InvitePreview?> invitePreview(String token);
 
+  /// First screen (DC-349): starred speakers from the library; empty when it cannot be reached.
+  Future<List<SignInSpeaker>> signInSpeakers();
+
   Uri startUrl({required String provider, required String challenge, required String state, String? invite});
   Future<Granted?> exchange({required String code, required String verifier});
   Future<MeResult> me(String token);
@@ -190,6 +193,21 @@ class HttpOneApi implements OneApi {
       return InvitePreview(college: j['college'] as String?, maskedEmail: j['maskedEmail'] as String);
     } catch (_) {
       return null;
+    }
+  }
+
+  @override
+  Future<List<SignInSpeaker>> signInSpeakers() async {
+    try {
+      final r = await _http.get(_u('/api/mobile/sign-in-speakers')).timeout(const Duration(seconds: 8));
+      if (r.statusCode != 200) return const [];
+      final list = (jsonDecode(r.body) as Map<String, dynamic>)['speakers'] as List<dynamic>;
+      return [
+        for (final e in list)
+          SignInSpeaker(id: (e as Map<String, dynamic>)['id'] as int, name: e['name'] as String, photo: e['photo'] as String?),
+      ];
+    } catch (_) {
+      return const [];
     }
   }
 

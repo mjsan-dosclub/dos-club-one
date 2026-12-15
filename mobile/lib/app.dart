@@ -83,9 +83,9 @@ class _OneAppState extends ConsumerState<OneApp> with WidgetsBindingObserver {
     final lock = ref.watch(lockProvider);
     final invite = ref.watch(inviteProvider);
     final introSeen = ref.watch(introSeenProvider);
-    // Signed out (by the student, by another device, or after five wrong tries): the next account starts without a lock.
+    // Signed out (by the student or by another device): the lock choice stays (DC-349). The fifth wrong try clears it in LockController.signInWithAccount.
     ref.listen(authProvider, (prev, next) {
-      if (prev?.status == AuthStatus.signedIn && next.status != AuthStatus.signedIn) ref.read(lockProvider.notifier).reset();
+      if (prev?.status == AuthStatus.signedIn && next.status != AuthStatus.signedIn) ref.read(lockProvider.notifier).signedOut();
       if (next.status == AuthStatus.signedIn) ref.read(inviteProvider.notifier).close(); // the invitation has been used
     });
     return MaterialApp(

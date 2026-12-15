@@ -47,12 +47,12 @@ void main() {
     testWidgets('Main $n', (t) => shot(t, 'main_$n', mode));
     testWidgets('M04 not enrolled $n', (t) async {
       await shot(t, 'm04_not_enrolled_$n', mode, reply: {'status': 'not_enrolled'}, act: () async {
-        await t.tap(find.text('Continue with Google'));
+        await t.tap(find.text('Google'));
       });
     });
     testWidgets('M05 other device $n', (t) async {
       await shot(t, 'm05_other_device_$n', mode, reply: {'status': 'other_device', 'code': 'good', 'device': 'Chrome on Windows'}, act: () async {
-        await t.tap(find.text('Continue with Google'));
+        await t.tap(find.text('Google'));
       });
     });
     testWidgets('M36 no connection $n', (t) async {

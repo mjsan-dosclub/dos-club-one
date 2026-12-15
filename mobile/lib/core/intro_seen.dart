@@ -15,13 +15,19 @@ class IntroSeen extends Notifier<bool?> {
   }
 
   Future<void> _load() async {
-    final p = await SharedPreferences.getInstance();
-    state = p.getBool(_key) ?? false;
+    try {
+      final p = await SharedPreferences.getInstance();
+      state = p.getBool(_key) ?? false;
+    } catch (_) {
+      state = true; // the phone's storage cannot be read: skip the intro rather than block sign-in
+    }
   }
 
   Future<void> markSeen() async {
     state = true;
-    final p = await SharedPreferences.getInstance();
-    await p.setBool(_key, true);
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.setBool(_key, true);
+    } catch (_) {}
   }
 }

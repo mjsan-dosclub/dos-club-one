@@ -803,6 +803,10 @@ class FakeApi implements OneApi {
   @override
   String get host => 'one.example.test';
   InvitePreview? preview = const InvitePreview(college: 'Sample College of Engineering', maskedEmail: 'm*****r@gmail.com');
+  List<SignInSpeaker> speakers = const [];
+  @override
+  Future<List<SignInSpeaker>> signInSpeakers() async => speakers;
+
   String? previewAsked;
   @override
   Future<InvitePreview?> invitePreview(String token) async {

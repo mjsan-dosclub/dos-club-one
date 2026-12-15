@@ -24,7 +24,7 @@ class SplashScreen extends ConsumerWidget {
             children: [
               const Spacer(flex: 260),
               Image.asset(
-                dark ? 'assets/brand/dos-club-one-dark.png' : 'assets/brand/splash-light-logo.png',
+                dark ? 'assets/brand/dos-club-one-dark.png' : 'assets/brand/dos-club-one-light.png',
                 width: 330,
                 semanticLabel: 'DOS Club ONE',
               ),

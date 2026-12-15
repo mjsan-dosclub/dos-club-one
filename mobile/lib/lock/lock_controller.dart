@@ -137,7 +137,11 @@ class LockController extends Notifier<LockState> {
     state = const LockState(loaded: true, prefs: next);
   }
 
-  /// Signing out or being signed out: the next account starts without a lock.
+  /// Signing out or being signed out (DC-349): the lock choice stays on this phone, so signing in again does not ask for it again.
+  /// The screen is not locked while signed out; a cold start asks again.
+  void signedOut() => state = state.copyWith(locked: false, setupProblem: false);
+
+  /// "Sign in with my account instead" and the fifth wrong try: the lock is forgotten, the next sign-in starts without one.
   Future<void> reset() async {
     await _store.clear();
     state = const LockState(loaded: true);

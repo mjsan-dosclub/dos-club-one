@@ -48,7 +48,7 @@ void main() {
   }
 
   test('SPL-1 the splash pictures are bundled', () {
-    for (final f in ['dos-club-one-dark.png', 'splash-light-logo.png']) {
+    for (final f in ['dos-club-one-dark.png', 'dos-club-one-light.png']) {
       expect(File('assets/brand/$f').existsSync(), isTrue, reason: f);
     }
   });
@@ -88,7 +88,7 @@ void main() {
     expect([title.fontSize, title.fontWeight, title.color], [19, FontWeight.w700, c.ink]);
     expect(style(t, 'Descience Open Source Club').color, c.muted);
     expect(lineColor(t), c.green);
-    expect(find.image(const AssetImage('assets/brand/splash-light-logo.png')), findsOneWidget);
+    expect(find.image(const AssetImage('assets/brand/dos-club-one-light.png')), findsOneWidget);
     expect(find.text('Version 1.4.2'), findsOneWidget);
     expect(t.getTopLeft(find.text('Version 1.4.2')).dy, greaterThan(t.getBottomLeft(find.text('An initiative of Touchmark Descience Pvt Ltd')).dy));
     expect(t.widget<Scaffold>(find.byType(Scaffold)).backgroundColor, c.bg);
