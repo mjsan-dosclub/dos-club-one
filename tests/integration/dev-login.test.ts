@@ -31,6 +31,7 @@ describe("local sign-in link", () => {
     expect(ok.status).toBe(307);
     expect(new URL(ok.headers.get("location")!).pathname).toBe("/home");
     expect(ok.headers.get("set-cookie")).toContain("dos_member_session=");
+    expect(ok.headers.get("set-cookie")).not.toMatch(/;\s*secure/i); // plain http on localhost: Safari and others drop a Secure cookie there
     expect((await call("nobody@example.test")).status).toBe(404);
     await db.member.update({ where: { emailKey: EMAIL }, data: { status: "DEACTIVATED" } });
     expect((await call(EMAIL)).status).toBe(404);

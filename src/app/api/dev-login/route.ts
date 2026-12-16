@@ -4,7 +4,7 @@ import { onLocalTestMachine } from "@/server/local-test";
 import { MEMBER_SESSION_COOKIE, MEMBER_SESSION_MS, createMemberSession } from "@/server/identity/session";
 
 // Same options as the real sign-in (src/server/identity/auth.ts memberCookieOptions); copied so this local route pulls in no sign-in provider code.
-const COOKIE = { httpOnly: true, secure: true, sameSite: "lax" as const, path: "/" };
+const COOKIE = { httpOnly: true, sameSite: "lax" as const, path: "/" }; // not Secure here: this route runs on plain http://localhost, where Safari and others drop a Secure cookie
 
 // Local testing only (DC-356): /api/dev-login?email=... signs that member in on this machine and opens Home. Not found anywhere else.
 export async function GET(req: Request) {
