@@ -8,8 +8,10 @@ export const LIMITS = { openRequests: 3, perDay: 5, expiryDays: 7, pushesPerDay:
 
 const blank = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
 const text = (max: number, label: string) => z.preprocess(blank, z.string().trim().max(max, `${label} can be ${max} characters at most.`).optional());
+// A student may paste the link as the browser shows it, without https:// (owner, 16 Dec 2026). Only a missing scheme is added; plain http and other hosts stay refused.
+const withScheme = (v: unknown) => { const b = blank(v); return typeof b === "string" && !/^[a-z][a-z0-9+.-]*:\/\//i.test(b.trim()) ? `https://${b.trim()}` : b; };
 const link = (host: RegExp, label: string, hint: string) =>
-  z.preprocess(blank, z.string().trim().max(200).refine((v) => { try { const u = new URL(v); return u.protocol === "https:" && host.test(u.hostname); } catch { return false; } }, `${label}: ${hint}`).optional());
+  z.preprocess(withScheme, z.string().trim().max(200).refine((v) => { try { const u = new URL(v); return u.protocol === "https:" && host.test(u.hostname); } catch { return false; } }, `${label}: ${hint}`).optional());
 
 export const zingSchema = z.object({
   interestIds: z.array(z.string().uuid()).max(60).default([]),

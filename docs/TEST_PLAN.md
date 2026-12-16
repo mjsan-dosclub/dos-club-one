@@ -671,3 +671,5 @@
 | TRQ-01 | Double answer to a team request | The same answer sent twice at once counts once; a different second answer is refused (race found by the local stress test) | I |
 | NYR-01 | New year program code | Programs made around midnight IST on 1 Jan 2027 get the India-time year in their code (INT-2027-001), not the UTC year | I |
 | JOIN-11 | Joining report log | Each rejected OSF report logs one line with status and reason and no personal data (DC-357) | I |
+| ZNL-01 | Zing links without https | LinkedIn and GitHub links work without https:// and with www; saved as https | U |
+| ZNL-02 | Zing links still strict | Plain http, look-alike hosts and other sites are refused | U |
