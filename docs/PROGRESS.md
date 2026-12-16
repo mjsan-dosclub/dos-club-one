@@ -456,3 +456,4 @@
 - Answers to OQ-352..354 (16 Dec 2026, DC-357): rejected and accepted OSF joining reports are logged (JOIN-11); Interests list to set by the owner; docs/RUNBOOK.md written for Supabase with [unverified] items.
 - Zing profile links (owner, 16 Dec 2026): LinkedIn and GitHub links work without https:// and with www (ZNL-01, ZNL-02); only the host rule stays. Explained the event Join link flow (opens 15 minutes before; personal Zoom link).
 - Team request alerts (DC-358, TRN-01): bell note for the person asked and for the sender on a reply; push through the daily batch; no names.
+- My network tab in the student Hackathons menu (DC-359), checked in DSS-02; screenshots 72/73 updated by the run.

@@ -54,6 +54,11 @@ test("DSS-02 Find your team and Connect safely match boards 72 and 73 at 1280px"
   await page.screenshot({ path: "docs/shots/72-built.png", fullPage: true });
   await page.goto("/zing/connect");
   await expect(page.getByRole("heading", { level: 1, name: "Connect safely" })).toBeVisible();
+  // My network (owner, 16 Dec 2026, DC-359): its own tab; the page is the current one there and Find your team is not
+  const tabs = page.getByRole("navigation", { name: "Hackathons sections" }).getByRole("link");
+  await expect(tabs).toHaveText(["Aha picks", "Find your team", "My network", "Saved and alerts", "Zing profile"]);
+  await expect(page.getByRole("link", { name: "My network" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: "Find your team" })).not.toHaveAttribute("aria-current", "page");
   expect.soft(await style(page, ".zing-head h1", ["font-size", "font-weight", "letter-spacing", "color"])).toEqual(H1);
   expect.soft(await style(page, ".zing-grid-18", ["column-gap"])).toEqual({ "column-gap": "18px" });
   await page.screenshot({ path: "docs/shots/73-built.png", fullPage: true });
