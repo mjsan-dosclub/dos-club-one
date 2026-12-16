@@ -66,6 +66,30 @@ export async function teamMatches(memberId: string, hackathonId: string): Promis
   return { off: false, total: scored.length, picks: scored.slice(0, 3) };
 }
 
+/** A bell notification for a student (shown on Home and Notifications; the daily push batch sends it). It never names the other student. DC-358. */
+async function tellMember(memberId: string, o: { kind: "TEAM_REQUEST" | "TEAM_REPLY"; key: string; title: string; body: string }) {
+  const z = await db.memberZing.findUnique({ where: { memberId }, select: { alertRequests: true } });
+  // The "Intro requests and replies" switch only controls push: with it off the note stays in the bell and is marked as already pushed.
+  const pushedAt = z && z.alertRequests === false ? new Date() : null;
+  await db.nudge.upsert({ where: { memberId_key: { memberId, key: o.key } }, create: { memberId, kind: o.kind, key: o.key, title: o.title, body: o.body, href: "/zing/connect", pushedAt }, update: {} });
+}
+
+/** Tell the person asked that a request is waiting. Safe to call twice; a failure never blocks the request. */
+export async function notifyRequest(requestId: string) {
+  const r = await db.teamRequest.findUnique({ where: { id: requestId }, select: { toId: true, hackathon: { select: { title: true } } } });
+  if (!r) return;
+  await tellMember(r.toId, { kind: "TEAM_REQUEST", key: `team-request:${requestId}`, title: "A teammate request is waiting", body: `Someone matched with you wants to team up for ${r.hackathon.title}. Open Find your team to answer.` });
+}
+
+/** Tell the sender their request was answered. */
+async function notifyReply(requestId: string, accepted: boolean) {
+  const r = await db.teamRequest.findUnique({ where: { id: requestId }, select: { fromId: true, hackathon: { select: { title: true } } } });
+  if (!r) return;
+  await tellMember(r.fromId, accepted
+    ? { kind: "TEAM_REPLY", key: `team-reply:${requestId}`, title: "Your team request was accepted", body: `You can now see their LinkedIn, GitHub and Discord for ${r.hackathon.title}.` }
+    : { kind: "TEAM_REPLY", key: `team-reply:${requestId}`, title: "Your team request got a reply", body: "They cannot join this time. Your other matches are still open." });
+}
+
 export async function sendRequest(memberId: string, hackathonId: string, token: string) {
   await expireOld();
   const event = await db.hackathonEvent.findFirst({ where: { id: hackathonId, state: "APPROVED" }, select: { id: true } });
@@ -81,7 +105,8 @@ export async function sendRequest(memberId: string, hackathonId: string, token: 
   if (!toId) throw new HttpError(422, "That member is no longer in your matches.");
   const me = await db.memberZing.findUniqueOrThrow({ where: { memberId } });
   const pick = m.picks.find((p) => p.token === token);
-  await db.teamRequest.create({ data: { fromId: memberId, toId, hackathonId, role: me.rolesHave, brings: [me.skills, me.tech].filter(Boolean).join(", ") || null, why: pick ? `Matches ${pick.matched} of ${pick.needed} skills your team needs` : null } });
+  const created = await db.teamRequest.create({ data: { fromId: memberId, toId, hackathonId, role: me.rolesHave, brings: [me.skills, me.tech].filter(Boolean).join(", ") || null, why: pick ? `Matches ${pick.matched} of ${pick.needed} skills your team needs` : null } });
+  await notifyRequest(created.id).catch(() => undefined); // a failing notice must never undo the request
 }
 
 async function allCandidateIds(memberId: string, hackathonId: string): Promise<string[]> {
@@ -128,6 +153,7 @@ export async function decideRequest(memberId: string, requestId: string, action:
     if (won.count === 0) throw new HttpError(404, "This request is no longer open.");
     if (action === "block") await tx.memberBlock.upsert({ where: { blockerId_blockedId: { blockerId: memberId, blockedId: r.fromId } }, create: { blockerId: memberId, blockedId: r.fromId }, update: {} });
   });
+  await notifyReply(r.id, action === "accept").catch(() => undefined);
 }
 
 export async function cancelRequest(memberId: string, requestId: string) {

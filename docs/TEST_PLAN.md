@@ -673,3 +673,4 @@
 | JOIN-11 | Joining report log | Each rejected OSF report logs one line with status and reason and no personal data (DC-357) | I |
 | ZNL-01 | Zing links without https | LinkedIn and GitHub links work without https:// and with www; saved as https | U |
 | ZNL-02 | Zing links still strict | Plain http, look-alike hosts and other sites are refused | U |
+| TRN-01 | Team request alerts | A request tells the person asked and a reply tells the sender (bell, no names); the Intro requests switch off keeps push away but not the bell (DC-358) | I |
