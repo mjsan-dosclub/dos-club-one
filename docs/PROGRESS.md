@@ -460,3 +460,4 @@
 - Instant push and emails for team requests, reminder after 48 h, instant Super Admin email on a report (DC-360, TRN-02..07; OQ-355 wording to confirm).
 - Six-window scenarios run by script (scripts/local-test-scenarios.ts): all pass on dos_launch.
 - Live test checklist written: docs/LIVE-TEST.md.
+- One browser and one phone signed in together (DC-361, TSL-01..06); migration 20261217100000_one_session_kind needs prod:migrate.

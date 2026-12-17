@@ -45,7 +45,7 @@ describe("M1 sign-in tables (schema one)", () => {
     const mk = (id: string) => ({ id: sha(id), memberId: a.id, expiresAt: new Date(Date.now() + 864e5) });
     await db.memberSession.create({ data: mk("t1") });
     await expect(db.memberSession.create({ data: mk("t2") })).rejects.toThrow();
-    await db.memberSession.upsert({ where: { memberId: a.id }, create: mk("t2"), update: { id: sha("t2") } });
+    await db.memberSession.upsert({ where: { memberId_kind: { memberId: a.id, kind: "WEB" } }, create: mk("t2"), update: { id: sha("t2") } });
     expect(await db.memberSession.count({ where: { memberId: a.id } })).toBe(1);
   });
   it("I14 deactivating a member keeps the row and its identity links (soft delete)", async () => {

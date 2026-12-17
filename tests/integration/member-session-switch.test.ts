@@ -70,7 +70,7 @@ describe("one device at a time (canvas 07-Session, 06 'Signed in elsewhere')", (
   it("I11 an expired old session does not block a new sign-in", async () => {
     const m = await member();
     await signInWithProfile(prof(), null, { userAgent: CHROME_WIN });
-    await db.memberSession.update({ where: { memberId: m.id }, data: { expiresAt: new Date(Date.now() - 1000) } });
+    await db.memberSession.update({ where: { memberId_kind: { memberId: m.id, kind: "WEB" } }, data: { expiresAt: new Date(Date.now() - 1000) } });
     const again = await signInWithProfile(prof(), null, { userAgent: SAFARI_MAC });
     expect(again.sessionToken).toBeTruthy();
     expect(again.takeoverTicket).toBeUndefined();

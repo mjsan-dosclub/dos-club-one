@@ -758,7 +758,7 @@ model Member {
   identities                 IdentityLink[]
   invites                    Invite[]
   emailMessages              EmailMessage[]
-  session                    MemberSession?
+  memberSessions             MemberSession[]
   // The name the student confirmed for certificates (DC-055); afterwards only Super Admin changes it, with a reason.
   certificateName            String?
   certificateNameConfirmedAt DateTime?
@@ -832,7 +832,8 @@ model Invite {
 /// Own session store (not JWT). `memberId` is unique, so a member has at most one active session: a new sign-in replaces the old row.
 model MemberSession {
   id         String    @id // sha256(token)
-  memberId   String    @unique
+  memberId   String
+  kind       String    @default("WEB") // WEB or PHONE: one session of each kind per member (DC-361)
   createdAt  DateTime  @default(now())
   lastSeenAt DateTime  @default(now())
   expiresAt  DateTime
@@ -843,6 +844,7 @@ model MemberSession {
   replacedAt DateTime?
   member     Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
 
+  @@unique([memberId, kind])
   @@index([previousId])
   @@map("member_sessions")
   @@schema("one")

@@ -25,7 +25,7 @@ export type SignInResult = {
  * (link identity, consume invite, activate member, open the single session) in one transaction.
  * `inviteToken` is the raw one-time token from the invite link; only its hash is stored (I03).
  */
-export async function signInWithProfile(profile: ProviderProfile, inviteToken?: string | null, ctx: { ip?: string | null; userAgent?: string | null; now?: Date; currentSessionToken?: string | null } = {}): Promise<SignInResult> {
+export async function signInWithProfile(profile: ProviderProfile, inviteToken?: string | null, ctx: { ip?: string | null; userAgent?: string | null; now?: Date; currentSessionToken?: string | null; kind?: "WEB" | "PHONE" } = {}): Promise<SignInResult> {
   const now = ctx.now ?? new Date();
   const provider = PROVIDER[profile.provider];
 
@@ -60,7 +60,7 @@ export async function signInWithProfile(profile: ProviderProfile, inviteToken?: 
   const registered = !!mem && profileComplete(mem);
   const chapterBlock = chapterBlockOf(mem?.chapter ?? null, now, mem?.expiresOn ?? null);
   if (chapterBlock) return { outcome, registered, chapterBlock };
-  if (await hasOtherActiveSession(outcome.memberId, ctx.currentSessionToken, now)) return { outcome, takeoverTicket: createTakeoverTicket(outcome.memberId, now), registered };
+  if (await hasOtherActiveSession(outcome.memberId, ctx.currentSessionToken, now, ctx.kind ?? "WEB")) return { outcome, takeoverTicket: createTakeoverTicket(outcome.memberId, now), registered };
   const sessionToken = await createMemberSession(outcome.memberId, ctx);
   return { outcome, sessionToken, registered };
 }

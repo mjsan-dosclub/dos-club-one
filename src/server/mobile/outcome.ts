@@ -21,7 +21,7 @@ export async function mobileOutcome(r: CallbackResult, challenge: string, now = 
   if (r.takeoverTicket) {
     const memberId = readTakeoverTicket(r.takeoverTicket, now);
     if (!memberId) return { status: "error" };
-    const other = await describeActiveSession(memberId, now); // "Chrome on Windows" and when it was last used, for M05
+    const other = await describeActiveSession(memberId, now, "PHONE"); // "Chrome on Windows" and when it was last used, for M05
     return { status: "other_device", code: createHandoffCode(memberId, challenge, now), ...(other ? { device: other.device, lastActive: other.lastActiveAt.toISOString() } : {}) };
   }
   if (r.flash?.kind === "chapter_not_started" && r.flash.email) {

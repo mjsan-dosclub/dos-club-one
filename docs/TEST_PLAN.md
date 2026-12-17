@@ -680,3 +680,9 @@
 | TRN-05 | Request reminder | One reminder email after 48 hours for an unanswered request, never more | I |
 | TRN-06 | No test addresses | Nothing is sent to an @example.test address even on the live site | I |
 | TRN-07 | Report: admin email | A report emails each active Super Admin at once, with report number and reason but no member | I |
+| TSL-01 | Web and phone together | A browser session and a phone session are both valid at once (DC-361) | I |
+| TSL-02 | Second browser | A second browser replaces the first browser only | I |
+| TSL-03 | Second phone | A second phone replaces the first phone only | I |
+| TSL-04 | Elsewhere check per kind | The signed-in-elsewhere check and device description look at the same kind only | I |
+| TSL-05 | Browser while phone is in | A browser sign-in opens at once and leaves the phone alone | I |
+| TSL-06 | Phone sign-in slot | The phone's sign-in uses the phone slot and never touches the browser session | I |

@@ -30,7 +30,7 @@ export async function fetchGithubEmails(accessToken: string): Promise<GithubEmai
   return Array.isArray(body) ? (body as GithubEmail[]) : [];
 }
 
-export async function handleProviderCallback(input: CallbackInput, deps: CallbackDeps = { fetchGithubEmails }, ctx: { ip?: string | null; userAgent?: string | null; currentSessionToken?: string | null } = {}, now?: Date): Promise<CallbackResult> {
+export async function handleProviderCallback(input: CallbackInput, deps: CallbackDeps = { fetchGithubEmails }, ctx: { ip?: string | null; userAgent?: string | null; currentSessionToken?: string | null; kind?: "WEB" | "PHONE" } = {}, now?: Date): Promise<CallbackResult> {
   const profile =
     input.provider === "google"
       ? fromGoogle(input.raw)

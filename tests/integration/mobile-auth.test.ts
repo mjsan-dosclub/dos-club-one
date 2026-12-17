@@ -43,7 +43,7 @@ describe("PKCE handoff code (DC-265)", () => {
   });
 });
 
-describe("phone session (DC-265, DC-269: 30 days renewed on use, one active session)", () => {
+describe("phone session (DC-265, DC-269: 30 days renewed on use; DC-361: one phone and one browser at a time)", () => {
   it("exchange gives a token that lasts 30 days, while a web session still lasts 8 hours", async () => {
     const m = await member();
     const now = new Date("2026-12-13T10:00:00Z");
@@ -52,7 +52,7 @@ describe("phone session (DC-265, DC-269: 30 days renewed on use, one active sess
     expect(r!.expiresAt.getTime() - now.getTime()).toBe(MOBILE_SESSION_MS);
     expect(MOBILE_SESSION_MS).toBe(30 * DAY);
     const web = await createMemberSession(m.id, { now });
-    const row = await db.memberSession.findUnique({ where: { memberId: m.id } });
+    const row = await db.memberSession.findUnique({ where: { memberId_kind: { memberId: m.id, kind: "WEB" } } });
     expect(row!.expiresAt.getTime() - now.getTime()).toBe(MEMBER_SESSION_MS);
     expect(web).toBeTruthy();
   });
@@ -63,18 +63,21 @@ describe("phone session (DC-265, DC-269: 30 days renewed on use, one active sess
     const r = await exchangeHandoff(createHandoffCode(m.id, CHALLENGE, t0), VERIFIER, { now: t0 });
     const t1 = new Date(t0.getTime() + 20 * DAY);
     expect((await resolveMobileSession(r!.token, t1))?.memberId).toBe(m.id);
-    const row = await db.memberSession.findUnique({ where: { memberId: m.id } });
+    const row = await db.memberSession.findUnique({ where: { memberId_kind: { memberId: m.id, kind: "PHONE" } } });
     expect(row!.expiresAt.getTime()).toBe(t1.getTime() + MOBILE_SESSION_MS);
     expect(await resolveMobileSession(r!.token, new Date(t1.getTime() + 31 * DAY))).toBeNull();
   });
 
-  it("signing in on the phone ends the other device, and that device is told it was signed out elsewhere (M05)", async () => {
+  it("signing in on the phone keeps the browser signed in, and a second phone replaces the first (DC-361, M05 for a phone)", async () => {
     const m = await member();
     const web = await createMemberSession(m.id, { userAgent: "Mozilla/5.0 Chrome/126" });
     const r = await exchangeHandoff(createHandoffCode(m.id, CHALLENGE), VERIFIER, {});
-    expect(await resolveMemberSession(web)).toBeNull();
-    expect((await sessionEndReason(web))?.kind).toBe("replaced");
+    expect((await resolveMemberSession(web))?.memberId).toBe(m.id);
     expect((await resolveMobileSession(r!.token))?.memberId).toBe(m.id);
+    const r2 = await exchangeHandoff(createHandoffCode(m.id, CHALLENGE), VERIFIER, {});
+    expect(await resolveMobileSession(r!.token)).toBeNull();
+    expect((await sessionEndReason(r!.token))?.kind).toBe("replaced");
+    expect((await resolveMobileSession(r2!.token))?.memberId).toBe(m.id);
   });
 
   it("a deactivated member gets no session, and an active phone session stops working at once", async () => {
@@ -136,7 +139,7 @@ const bearer = (t: string) => new Request("http://app.test/api/mobile/me", { hea
 describe("what the browser sign-in tells the app (OQ-247, M04 and M05)", () => {
   it("an enrolled student gets a status and a code that the app swaps for a session; the web session made on the way is replaced", async () => {
     const m = await member();
-    const r = await handleProviderCallback(google("meena@college.example.test"), undefined, { userAgent: "Chrome" });
+    const r = await handleProviderCallback(google("meena@college.example.test"), undefined, { kind: "PHONE", userAgent: "Chrome" });
     const o = await mobileOutcome(r, CHALLENGE);
     expect(o.status).toBe("first_time"); // registration is not finished yet
     expect(o.code).toBeTruthy();
@@ -162,8 +165,9 @@ describe("what the browser sign-in tells the app (OQ-247, M04 and M05)", () => {
 
   it("when another device is signed in the app is asked first (M05); Continue here signs that device out and it is told why", async () => {
     const m = await member();
-    const first = await createMemberSession(m.id, { userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36" });
-    const o = await mobileOutcome(await handleProviderCallback(google("meena@college.example.test"), undefined, { userAgent: "DOSClubOne" }), CHALLENGE);
+    const ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
+    const first = await createMemberSession(m.id, { kind: "PHONE", userAgent: ua }); // another PHONE: a browser would not be asked (DC-361)
+    const o = await mobileOutcome(await handleProviderCallback(google("meena@college.example.test"), undefined, { kind: "PHONE", userAgent: "DOSClubOne" }), CHALLENGE);
     expect(o.status).toBe("other_device");
     expect(o.device).toBe("Chrome on Windows"); // M05 names the other device and when it was last used
     expect(Date.parse(o.lastActive!)).not.toBeNaN();
@@ -179,9 +183,9 @@ describe("what the browser sign-in tells the app (OQ-247, M04 and M05)", () => {
 
   it("the device that was signed out is still told it was replaced after the browser session is swapped for the phone session", async () => {
     const m = await member();
-    const device1 = await createMemberSession(m.id, {});
+    const device1 = await createMemberSession(m.id, { kind: "PHONE" });
     const code = createHandoffCode(m.id, CHALLENGE);
-    await createMemberSession(m.id, { fromHandoff: false }); // what the web callback did: it replaced device 1
+    await createMemberSession(m.id, { kind: "PHONE", fromHandoff: false }); // what the sign-in callback did: it replaced device 1
     await exchangeHandoff(code, VERIFIER, {});
     expect((await sessionEndReason(device1))?.kind).toBe("replaced");
   });

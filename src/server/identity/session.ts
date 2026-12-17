@@ -25,21 +25,24 @@ export function chapterBlockOf(ch: ChapterRow, now: Date, expiresOn: Date | null
   const a: StudentAccess = studentAccess({ kind: ch.kind, startsOn: d(ch.startsOn), endsOn: d(ch.endsOn), seats: ch.seats, suspended: !!ch.suspendedAt, accessUntil: ch.accessUntil ? d(ch.accessUntil) : null }, todayInIndia(now));
   return a.ok ? null : { reason: a.reason, on: a.on, chapterName: ch.name };
 }
-type Ctx = { ip?: string | null; userAgent?: string | null; now?: Date; ttlMs?: number; fromHandoff?: boolean };
+export type SessionKind = "WEB" | "PHONE";
+type Ctx = { ip?: string | null; userAgent?: string | null; now?: Date; ttlMs?: number; fromHandoff?: boolean; kind?: SessionKind };
 
 /**
- * One row per member (memberId is unique), so only one session is ever valid (I11). When this replaces a session that
+ * One row per member and kind (WEB or PHONE, DC-361): one browser and one phone may be signed in together, a second of the same kind replaces the first (I11). When this replaces a session that
  * was still valid, the old token's hash is kept in `previousId` so that device can be told it was signed out elsewhere.
  */
 export async function createMemberSession(memberId: string, opts: Ctx = {}) {
   const now = opts.now ?? new Date();
   const token = randomToken();
-  const old = await db.memberSession.findUnique({ where: { memberId }, select: { id: true, expiresAt: true, createdAt: true, previousId: true, replacedAt: true } });
+  const kind = opts.kind ?? "WEB";
+  const old = await db.memberSession.findUnique({ where: { memberId_kind: { memberId, kind } }, select: { id: true, expiresAt: true, createdAt: true, previousId: true, replacedAt: true } });
   const replaced = old && old.expiresAt > now;
   // A phone sign-in first makes a short-lived browser session; swapping it for the phone session must not forget which device the browser one replaced.
   const inherit = !!(opts.fromHandoff && replaced && old.previousId && old.replacedAt && now.getTime() - old.createdAt.getTime() < 15 * 60 * 1000);
   const data = {
     id: sha256Hex(token),
+    kind,
     createdAt: now,
     lastSeenAt: now,
     expiresAt: new Date(now.getTime() + (opts.ttlMs ?? MEMBER_SESSION_MS)),
@@ -48,7 +51,7 @@ export async function createMemberSession(memberId: string, opts: Ctx = {}) {
     previousId: inherit ? old.previousId : replaced ? old.id : null,
     replacedAt: inherit ? old.replacedAt : replaced ? now : null,
   };
-  await db.memberSession.upsert({ where: { memberId }, create: { memberId, ...data }, update: data });
+  await db.memberSession.upsert({ where: { memberId_kind: { memberId, kind } }, create: { memberId, ...data }, update: data });
   return token;
 }
 
@@ -94,14 +97,14 @@ export async function memberIdForToken(token: string | undefined | null, now = n
 }
 
 /** The still-valid session on another device, as the prompt shows it: browser and system, and when it was last active. */
-export async function describeActiveSession(memberId: string, now = new Date()): Promise<{ device: string; lastActiveAt: Date } | null> {
-  const s = await db.memberSession.findUnique({ where: { memberId }, select: { userAgent: true, lastSeenAt: true, expiresAt: true } });
+export async function describeActiveSession(memberId: string, now = new Date(), kind: SessionKind = "WEB"): Promise<{ device: string; lastActiveAt: Date } | null> {
+  const s = await db.memberSession.findUnique({ where: { memberId_kind: { memberId, kind } }, select: { userAgent: true, lastSeenAt: true, expiresAt: true } });
   return s && s.expiresAt > now ? { device: describeUserAgent(s.userAgent), lastActiveAt: s.lastSeenAt } : null;
 }
 
 /** True when the member already has a valid session that is not `currentToken` (the same browser signing in again is not a conflict). */
-export async function hasOtherActiveSession(memberId: string, currentToken: string | null | undefined, now = new Date()): Promise<boolean> {
-  const s = await db.memberSession.findUnique({ where: { memberId }, select: { id: true, expiresAt: true } });
+export async function hasOtherActiveSession(memberId: string, currentToken: string | null | undefined, now = new Date(), kind: SessionKind = "WEB"): Promise<boolean> {
+  const s = await db.memberSession.findUnique({ where: { memberId_kind: { memberId, kind } }, select: { id: true, expiresAt: true } });
   return !!s && s.expiresAt > now && s.id !== (currentToken ? sha256Hex(currentToken) : "");
 }
 

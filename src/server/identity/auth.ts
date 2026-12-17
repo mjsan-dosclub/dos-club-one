@@ -31,7 +31,8 @@ export const { handlers, signIn } = NextAuth({
       const inviteToken = jar.get(INVITE_COOKIE)?.value ?? null;
       jar.delete(INVITE_COOKIE);
       const h = await headers();
-      const ctx = { ip: h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null, userAgent: h.get("user-agent"), currentSessionToken: jar.get(MEMBER_SESSION_COOKIE)?.value ?? null };
+      const mobile = decodeFlow(jar.get(MOBILE_FLOW_COOKIE)?.value); // sign-in started by the phone app (DC-265): it uses the phone's own slot (DC-361)
+      const ctx = { kind: mobile ? ("PHONE" as const) : ("WEB" as const), ip: h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null, userAgent: h.get("user-agent"), currentSessionToken: jar.get(MEMBER_SESSION_COOKIE)?.value ?? null };
 
       let input: CallbackInput;
       if (account.provider === "google") input = { provider: "google", raw: profile as never, inviteToken };
@@ -41,7 +42,6 @@ export const { handlers, signIn } = NextAuth({
 
       const r = await handleProviderCallback(input, undefined, ctx);
       // Sign-in started by the phone app (DC-265): no browser cookie session; the browser is sent back into the app with a status and a code.
-      const mobile = decodeFlow(jar.get(MOBILE_FLOW_COOKIE)?.value);
       if (mobile) return `/api/mobile/auth/return?${outcomeQuery(await mobileOutcome(r, mobile.challenge))}`;
       if (r.sessionToken) jar.set(MEMBER_SESSION_COOKIE, r.sessionToken, { ...memberCookieOptions, maxAge: Math.floor(MEMBER_SESSION_MS / 1000) });
       if (r.takeoverTicket) jar.set(TAKEOVER_COOKIE, r.takeoverTicket, { ...memberCookieOptions, maxAge: TICKET_MAX_AGE_S });
