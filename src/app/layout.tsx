@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: { default: "DOS Club Talent Portal", template: "%s · DOS Club Talent Portal" },
   description: "Admin portal for Descience Open Source Club members",
   robots: { index: false, follow: false },
-  icons: { icon: "/brand/logo.png" },
+  icons: { icon: "/brand/dos-club-mark.png" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

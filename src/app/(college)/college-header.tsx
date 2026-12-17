@@ -20,8 +20,7 @@ export function CollegeHeader({ name }: { name: string }) {
   return (
     <header className="one-app-header college-header">
       <div className="one-brand">
-        <Image src="/brand/dos-club-logo.png" alt="Descience Open Source Club" width={100} height={30} priority />
-        <span className="one-tag">ONE</span>
+        <Image src="/brand/dos-club-one-light.png" alt="DOS Club ONE" width={90} height={30} priority />
       </div>
       <nav className="ops-modules" aria-label="College">
         {NAV.map((n) => <Link key={n.href} href={n.href} className={`ops-module${active(n.href) ? " ops-module-active" : ""}`} aria-current={active(n.href) ? "page" : undefined}>{n.label}</Link>)}

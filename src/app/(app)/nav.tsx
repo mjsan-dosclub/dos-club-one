@@ -45,7 +45,7 @@ export function Nav({ role, name }: { role: "SUPER_ADMIN" | "ADMIN" | "VIEWER"; 
     <>
       <nav className="rail glass" aria-label="Main">
         <Link href="/" style={{ display: "flex", gap: "0.7rem", alignItems: "center", padding: "0.25rem 0.75rem 1.25rem", textDecoration: "none" }}>
-          <Image src="/brand/logo.png" alt="" width={40} height={40} />
+          <Image src="/brand/dos-club-mark.png" alt="" width={40} height={40} />
           <span>
             <span className="display" style={{ display: "block", fontWeight: 700, color: "var(--dos-deep)" }}>DOS Club</span>
             <span className="hint">Talent Portal</span>

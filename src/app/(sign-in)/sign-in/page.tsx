@@ -95,8 +95,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         <section className="one-hero" aria-label="About DOS Club One">
           <div>
             <div className="one-brand">
-              <Image src="/brand/dos-club-logo.png" alt="Descience Open Source Club" width={133} height={40} priority />
-              <span className="one-tag">ONE</span>
+              <Image src="/brand/dos-club-one-light.png" alt="DOS Club ONE" width={120} height={40} priority />
             </div>
             <h1>
               Your Friday night just got a <span className="one-grad-text">commit history.</span>

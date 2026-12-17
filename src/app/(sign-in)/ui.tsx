@@ -8,8 +8,7 @@ const SUPPORT = "info@descienceosclub.com"; // the help address shown on the can
 export function Brand() {
   return (
     <div className="one-brand">
-      <Image src="/brand/dos-club-logo.png" alt="Descience Open Source Club" width={133} height={40} priority />
-      <span className="one-tag">ONE</span>
+      <Image src="/brand/dos-club-one-light.png" alt="DOS Club ONE" width={120} height={40} priority />
     </div>
   );
 }
@@ -104,8 +103,7 @@ export function AppHeader({ name, nav, bell, user }: { name: string; nav?: React
   return (
     <header className="one-app-header">
       <Link href="/home" className="one-brand" style={{ textDecoration: "none" }}>
-        <Image src="/brand/dos-club-logo.png" alt="Descience Open Source Club" width={100} height={30} priority />
-        <span className="one-tag">ONE</span>
+        <Image src="/brand/dos-club-one-light.png" alt="DOS Club ONE" width={90} height={30} priority />
       </Link>
       {nav}
       <div className="one-app-user">

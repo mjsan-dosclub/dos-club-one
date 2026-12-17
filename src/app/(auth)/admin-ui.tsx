@@ -8,8 +8,7 @@ export function AdminAuthShell({ children }: { children: ReactNode }) {
     <div className="one-shell">
       <header className="one-header">
         <div className="one-brand">
-          <Image src="/brand/dos-club-logo.png" alt="Descience Open Source Club" width={133} height={40} priority />
-          <span className="one-tag">ONE</span>
+          <Image src="/brand/dos-club-one-light.png" alt="DOS Club ONE" width={120} height={40} priority />
         </div>
       </header>
       <main className="one-center">{children}</main>

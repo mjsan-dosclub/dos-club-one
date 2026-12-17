@@ -6,7 +6,7 @@ export function AuthCard({ title, subtitle, children, wide, tagline }: { title: 
     <main style={{ minHeight: "100dvh", display: "grid", placeItems: "center", padding: "1.5rem" }}>
       <section className="glass card" style={{ width: wide ? "min(40rem, 100%)" : "min(26rem, 100%)", padding: "2.25rem" }} aria-labelledby="auth-title">
         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1.5rem" }}>
-          <Image src="/brand/logo.png" alt="DOS Club" width={44} height={44} priority />
+          <Image src="/brand/dos-club-mark.png" alt="DOS Club" width={44} height={44} priority />
           <div>
             <div className="display" style={{ fontWeight: 700, fontSize: "1.05rem" }}>DOS Club</div>
             <div className="hint">{tagline ?? "Talent Portal · Admin"}</div>

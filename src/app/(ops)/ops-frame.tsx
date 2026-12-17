@@ -22,8 +22,7 @@ export async function OpsFrame({ me, children }: { me: SessionAdmin; children: R
       <div className="one-shell">
       <header className="ops-header">
         <div className="one-brand">
-          <Image src="/brand/dos-club-logo.png" alt="Descience Open Source Club" width={100} height={30} priority />
-          <span className="one-tag">ONE</span>
+          <Image src="/brand/dos-club-one-light.png" alt="DOS Club ONE" width={90} height={30} priority />
         </div>
         <OpsModules />
         <div className="ops-right">
