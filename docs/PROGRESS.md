@@ -462,3 +462,4 @@
 - Live test checklist written: docs/LIVE-TEST.md.
 - One browser and one phone signed in together (DC-361, TSL-01..06); migration 20261217100000_one_session_kind needs prod:migrate.
 - New DOS Club ONE logo on every web page (DC-362); emails and certificate PDF unchanged (OQ-356); header logo kept at the board's 30 px.
+- REN-11 counted renewals of every student, so another test file running at the same time could add one and fail the pre-push check; it now counts only the student under test (same assertion).

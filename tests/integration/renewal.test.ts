@@ -29,7 +29,7 @@ describe("renewal start, report and status (DC-193)", () => {
     expect(row.termStart.toISOString().slice(0, 10)).toBe("2027-12-15");
     expect(row.termEnd.toISOString().slice(0, 10)).toBe("2028-12-13");
     expect((await startRenewal(a, NOW)).id).toBe(r.id);
-    expect(await db.membershipRenewal.count()).toBe(1);
+    expect(await db.membershipRenewal.count({ where: { memberId: a } })).toBe(1);
     expect((await startRenewal(b, NOW)).total).toBe(5150); // passed out over 1 year
   });
   it("REN-12 a master's claim has to be approved before a renewal can start; once approved the price is Rs 1000", async () => {
