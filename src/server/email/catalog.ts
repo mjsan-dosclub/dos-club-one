@@ -55,6 +55,13 @@ export const EMAIL_CATALOG: CatalogRow[] = [
       { label: "Copy to the club", build: () => t.corporatePaymentConfirmation({ company: "Sample Technologies Pvt Ltd", contact: "Ravi", price: 25000, gatewayCharge: 750, amountRupees: 25750, paidOn: "5 Dec 2026", paymentRef: "pay_SAMPLE0001", clubCopy: true }) }] },
   { id: "osfOutreachInvite", fn: "osfOutreachInvite", name: "Invitation batch", when: "The OSF site sends an invitation to a list of contacts.", who: "The contacts on that list (they can unsubscribe).",
     variants: [{ label: "Sample", build: () => t.osfOutreachInvite({ subject: "Open Source Fridays, Episode 21", body: "Join us this Friday for a live session.\n\nBring a question for the speaker.", unsubscribeUrl: `${URL}/unsubscribe?t=sample` }) }] },
+  { id: "teamRequestReceived", fn: "teamRequestReceived", name: "Teammate request waiting", when: "A student asks another to team up for a hackathon, and once more after 48 hours if still unanswered.", who: "The student who was asked (not if their Intro requests switch is off).",
+    variants: [{ label: "New request", build: () => t.teamRequestReceived({ firstName: "Meena", hackathon: "Sample Hackathon 2027", url: `${URL}/zing/connect` }) },
+      { label: "Reminder", build: () => t.teamRequestReceived({ firstName: "Meena", hackathon: "Sample Hackathon 2027", url: `${URL}/zing/connect`, reminder: true }) }] },
+  { id: "teamRequestAccepted", fn: "teamRequestAccepted", name: "Team request accepted", when: "The student asked says yes. (A decline sends no email.)", who: "The student who sent the request.",
+    variants: [{ label: "Sample", build: () => t.teamRequestAccepted({ firstName: "Meena", hackathon: "Sample Hackathon 2027", url: `${URL}/zing/connect` }) }] },
+  { id: "memberReportAlert", fn: "memberReportAlert", name: "Member report alert", when: "A student reports another student from a team request.", who: "Every active Super Admin.",
+    variants: [{ label: "Sample", build: () => t.memberReportAlert({ number: "R-0001", reason: "Spam or off-topic message", url: `${URL}/hackathons/reports?id=sample` }) }] },
 ];
 
 export const findTemplate = (id: string): CatalogRow | null => EMAIL_CATALOG.find((r) => r.id === id) ?? null;

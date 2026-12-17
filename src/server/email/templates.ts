@@ -314,4 +314,30 @@ export function registrationReset(p: { firstName: string; signInUrl: string }): 
   });
 }
 
+/** Wording approved by the owner in chat, 16 Dec 2026 (DC-360): sent to the person a teammate request is for, and again once after 48 hours if it is still open. No names. */
+export function teamRequestReceived(p: { firstName: string; hackathon: string; url: string; reminder?: boolean }): Email {
+  return make(`${p.reminder ? "Reminder: a" : "A"} teammate request is waiting for ${p.hackathon}`.slice(0, 200), "Someone matched with you wants to team up.", {
+    eyebrow: p.reminder ? "Still waiting" : "Teammate request", title: `Hello ${p.firstName}, a teammate request is waiting`,
+    lead: `Someone matched with you wants to team up for ${p.hackathon}. Open My network to read it and answer. They cannot see your LinkedIn, GitHub or Discord unless you accept.`,
+    cta: { label: "Open My network", url: p.url }, notes: ["You can turn these emails off with the Intro requests and replies switch on Saved and alerts."],
+  });
+}
+
+/** DC-360: sent to the sender when the request is accepted. It carries no contact details; they are shown only after sign-in. */
+export function teamRequestAccepted(p: { firstName: string; hackathon: string; url: string }): Email {
+  return make("Your team request was accepted", "You can now see their contact links.", {
+    eyebrow: "Request accepted", title: `Hello ${p.firstName}, your team request was accepted`,
+    lead: `Someone you asked to team up for ${p.hackathon} said yes. Open My network to see their LinkedIn, GitHub and Discord.`,
+    cta: { label: "Open My network", url: p.url }, notes: ["You can turn these emails off with the Intro requests and replies switch on Saved and alerts."],
+  });
+}
+
+/** DC-360: sent at once to every active Super Admin when a student reports another student. It names the report and the reason, never a student. */
+export function memberReportAlert(p: { number: string; reason: string; url: string }): Email {
+  return make(`Member report ${p.number} needs review`, "A student reported another student.", {
+    eyebrow: "Member report", title: p.reason, lead: `A student reported another student from a team request. Report ${p.number} needs review.`,
+    cta: { label: "Open the report", url: p.url }, notes: ["Names are not in this email. Sign in to see them."],
+  });
+}
+
 export const ALL = { studentInvite, paidWelcome, renewalReminder, renewalRecorded, approvalRequest, approvalResult, paymentFailed, certificateIssued };

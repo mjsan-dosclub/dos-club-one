@@ -3,6 +3,9 @@ import { db } from "@/lib/db";
 import { LIMITS, REPORT_REASONS, reportSchema } from "@/lib/validation/zing";
 import { blindId } from "./auth/crypto";
 import { notifyAdmins } from "./admin-notifications";
+import { emailAdminsOfReport, notifyReply, notifyRequest, type AlertDeps } from "./team-alerts";
+
+export { notifyRequest };
 import { HttpError } from "./http";
 import { matchingReady } from "./zing";
 import { parseOrThrow } from "./validate";
@@ -66,30 +69,6 @@ export async function teamMatches(memberId: string, hackathonId: string): Promis
   return { off: false, total: scored.length, picks: scored.slice(0, 3) };
 }
 
-/** A bell notification for a student (shown on Home and Notifications; the daily push batch sends it). It never names the other student. DC-358. */
-async function tellMember(memberId: string, o: { kind: "TEAM_REQUEST" | "TEAM_REPLY"; key: string; title: string; body: string }) {
-  const z = await db.memberZing.findUnique({ where: { memberId }, select: { alertRequests: true } });
-  // The "Intro requests and replies" switch only controls push: with it off the note stays in the bell and is marked as already pushed.
-  const pushedAt = z && z.alertRequests === false ? new Date() : null;
-  await db.nudge.upsert({ where: { memberId_key: { memberId, key: o.key } }, create: { memberId, kind: o.kind, key: o.key, title: o.title, body: o.body, href: "/zing/connect", pushedAt }, update: {} });
-}
-
-/** Tell the person asked that a request is waiting. Safe to call twice; a failure never blocks the request. */
-export async function notifyRequest(requestId: string) {
-  const r = await db.teamRequest.findUnique({ where: { id: requestId }, select: { toId: true, hackathon: { select: { title: true } } } });
-  if (!r) return;
-  await tellMember(r.toId, { kind: "TEAM_REQUEST", key: `team-request:${requestId}`, title: "A teammate request is waiting", body: `Someone matched with you wants to team up for ${r.hackathon.title}. Open Find your team to answer.` });
-}
-
-/** Tell the sender their request was answered. */
-async function notifyReply(requestId: string, accepted: boolean) {
-  const r = await db.teamRequest.findUnique({ where: { id: requestId }, select: { fromId: true, hackathon: { select: { title: true } } } });
-  if (!r) return;
-  await tellMember(r.fromId, accepted
-    ? { kind: "TEAM_REPLY", key: `team-reply:${requestId}`, title: "Your team request was accepted", body: `You can now see their LinkedIn, GitHub and Discord for ${r.hackathon.title}.` }
-    : { kind: "TEAM_REPLY", key: `team-reply:${requestId}`, title: "Your team request got a reply", body: "They cannot join this time. Your other matches are still open." });
-}
-
 export async function sendRequest(memberId: string, hackathonId: string, token: string) {
   await expireOld();
   const event = await db.hackathonEvent.findFirst({ where: { id: hackathonId, state: "APPROVED" }, select: { id: true } });
@@ -143,7 +122,7 @@ export async function myConnections(memberId: string): Promise<Connections> {
   return out;
 }
 
-export async function decideRequest(memberId: string, requestId: string, action: "accept" | "decline" | "block") {
+export async function decideRequest(memberId: string, requestId: string, action: "accept" | "decline" | "block", deps: AlertDeps = {}) {
   await expireOld();
   const r = await db.teamRequest.findFirst({ where: { id: requestId, toId: memberId, state: "PENDING" } });
   if (!r) throw new HttpError(404, "This request is no longer open.");
@@ -153,7 +132,7 @@ export async function decideRequest(memberId: string, requestId: string, action:
     if (won.count === 0) throw new HttpError(404, "This request is no longer open.");
     if (action === "block") await tx.memberBlock.upsert({ where: { blockerId_blockedId: { blockerId: memberId, blockedId: r.fromId } }, create: { blockerId: memberId, blockedId: r.fromId }, update: {} });
   });
-  await notifyReply(r.id, action === "accept").catch(() => undefined);
+  await notifyReply(r.id, action === "accept", deps).catch(() => undefined);
 }
 
 export async function cancelRequest(memberId: string, requestId: string) {
@@ -167,7 +146,7 @@ export async function removeConnection(memberId: string, requestId: string) {
 }
 
 /** Report and block (board 73): the other member is blocked both ways, the request ends, and the club team gets a report. The reported member is never told who reported. */
-export async function reportRequest(memberId: string, raw: unknown) {
+export async function reportRequest(memberId: string, raw: unknown, deps: AlertDeps = {}) {
   const v = parseOrThrow(reportSchema, raw);
   const r = await db.teamRequest.findFirst({ where: { id: v.requestId, OR: [{ fromId: memberId }, { toId: memberId }] } });
   if (!r) throw new HttpError(404, "Request not found.");
@@ -180,6 +159,7 @@ export async function reportRequest(memberId: string, raw: unknown) {
   });
   // Tell the Super Admins (bell and push). Words only name the report, never the people involved.
   await notifyAdmins({ type: "MEMBER_REPORT", title: REPORT_REASONS[v.reason], body: `Report R-${String(report.seq).padStart(4, "0")} needs review`, href: `/hackathons/reports?id=${report.id}`, taskKey: `report:${report.id}`, needsAction: true }).catch(() => undefined);
+  await emailAdminsOfReport(report.id, deps).catch(() => undefined); // an email problem must never undo the report
 }
 
 export const reasonLabel = (k: string) => REPORT_REASONS[k as keyof typeof REPORT_REASONS] ?? k;

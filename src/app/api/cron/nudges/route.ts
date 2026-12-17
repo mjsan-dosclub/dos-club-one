@@ -8,6 +8,7 @@ import { purgeExpiredIdCards } from "@/server/claim-retention";
 import { sendRenewalReminders } from "@/server/chapter-renewal-reminders";
 import { sendFollowUpReminders } from "@/server/registration-mail";
 import { pushNudges } from "@/server/member-push";
+import { remindUnansweredRequests } from "@/server/team-alerts";
 
 // Daily job (DC-076): refresh each subscribed student's nudges and send one browser push for the new ones; also emails students who asked to be told when their chapter starts (DC-087).
 // Called by Vercel's daily cron with "Authorization: Bearer $CRON_SECRET". Refuses to run when CRON_SECRET is not set.
@@ -30,10 +31,11 @@ export async function GET(request: NextRequest) {
     const renewals = await sendRenewalReminders().catch((e) => { logError("cron.renewals", e); return { sent: 0 }; });
     const cards = await purgeExpiredIdCards().catch((e) => { logError("cron.idcards", e); return { deleted: 0 }; }); // DC-162
     const followUps = await sendFollowUpReminders().catch((e) => { logError("cron.followups", e); return { sent: 0 }; }); // DC-244
+    const teamReminders = await remindUnansweredRequests().catch((e) => { logError("cron.teamreminders", e); return 0; }); // DC-360
     // Super Admin notifications: notice new speaker pitches, then remove read ones older than each admin's setting (DC-105, DC-106).
     const pitches = await notifyNewPitches().catch((e) => { logError("cron.pitches", e); return { created: 0 }; });
     const purged = await purgeReadNotifications().catch((e) => { logError("cron.purge", e); return { deleted: 0 }; });
-    return NextResponse.json({ ok: true, ...pushed, chapterReminders: reminders.sent, renewalReminders: renewals.sent, idCardsDeleted: cards.deleted, registrationFollowUps: followUps.sent, announcements: announced.sent, pitchNotices: pitches.created, purged: purged.deleted });
+    return NextResponse.json({ ok: true, ...pushed, chapterReminders: reminders.sent, renewalReminders: renewals.sent, idCardsDeleted: cards.deleted, teamReminders, registrationFollowUps: followUps.sent, announcements: announced.sent, pitchNotices: pitches.created, purged: purged.deleted });
   } catch (e) {
     logError("cron.nudges", e);
     return NextResponse.json({ ok: false }, { status: 500 });

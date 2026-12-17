@@ -674,3 +674,9 @@
 | ZNL-01 | Zing links without https | LinkedIn and GitHub links work without https:// and with www; saved as https | U |
 | ZNL-02 | Zing links still strict | Plain http, look-alike hosts and other sites are refused | U |
 | TRN-01 | Team request alerts | A request tells the person asked and a reply tells the sender (bell, no names); the Intro requests switch off keeps push away but not the bell (DC-358) | I |
+| TRN-02 | Request: push and email | A new request sends the person asked one push and one email, no names, never twice | I |
+| TRN-03 | Request: switch, quiet hours, cap | Switch off stops push and email (bell stays); quiet hours and a full day hold the push for the 09:00 batch; email is not held | I |
+| TRN-04 | Reply: push and email | Accepted emails the sender with no contact details; declined sends push only | I |
+| TRN-05 | Request reminder | One reminder email after 48 hours for an unanswered request, never more | I |
+| TRN-06 | No test addresses | Nothing is sent to an @example.test address even on the live site | I |
+| TRN-07 | Report: admin email | A report emails each active Super Admin at once, with report number and reason but no member | I |
