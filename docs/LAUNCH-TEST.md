@@ -47,5 +47,11 @@ Scenarios (write down anything odd with the window number and the time):
 5. Windows 4 to 6: block someone and report someone; the Super Admin sees the report.
 6. Super Admin: Students list (80), a chapter, Members not listed, Reset registration on one student.
 
+## 4b. The same scenarios by script
+```bash
+APP_ENCRYPTION_KEY=$(node -e 'process.stdout.write(require("crypto").randomBytes(32).toString("base64"))') npx tsx --conditions=react-server scripts/local-test-scenarios.ts
+```
+Needs the app on port 3400. Signs in windows 1 to 6 with their own cookies, loads 11 pages each, then runs scenarios 1 to 5 (register, Zing profile without https, save hackathons, ask, accept, double answer, block and report, Super Admin bell).
+
 ## 5. Not covered here
 Real payment, real email and the live OSF webhook can only be checked on the live site (DC-353 E).

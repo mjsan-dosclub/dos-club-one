@@ -458,3 +458,4 @@
 - Team request alerts (DC-358, TRN-01): bell note for the person asked and for the sender on a reply; push through the daily batch; no names.
 - My network tab in the student Hackathons menu (DC-359), checked in DSS-02; screenshots 72/73 updated by the run.
 - Instant push and emails for team requests, reminder after 48 h, instant Super Admin email on a report (DC-360, TRN-02..07; OQ-355 wording to confirm).
+- Six-window scenarios run by script (scripts/local-test-scenarios.ts): all pass on dos_launch.
