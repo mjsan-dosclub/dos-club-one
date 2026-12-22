@@ -464,3 +464,4 @@
 - New DOS Club ONE logo on every web page (DC-362); emails and certificate PDF unchanged (OQ-356); header logo kept at the board's 30 px.
 - REN-11 counted renewals of every student, so another test file running at the same time could add one and fail the pre-push check; it now counts only the student under test (same assertion).
 - Production migration steps for DC-361 written: docs/PROD-MIGRATE.md.
+- DC-363 stored pictures are no longer read by lists, jobs or student pages (EGR-01..04). Full run 1132 passed, 1 failed: SEC-10, a papaparse advisory (GHSA-2m3w-6mh6-8j3w) not caused by this change; upgrade awaits the owner.

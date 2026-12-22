@@ -1,4 +1,5 @@
 import "server-only";
+import { speakerPictures } from "./stored-pictures";
 import { osfPhotoById, speakerPhotoSrc, storedPhotoSrc } from "@/lib/speaker-photo";
 import { osfSpeakerPhotos } from "./osf-photos";
 import { db } from "@/lib/db";
@@ -20,11 +21,12 @@ export async function signInSpeakers(limit = 6, deps: { osfPhotos?: () => Promis
   // Only speakers marked as favourite (starred) and shown on the website, in a new random order on every visit, like the OSF home page.
   const rows = await db.osfSpeakers.findMany({
     where: { is_published: true, is_featured: true },
-    select: { id: true, name: true, honorific: true, designation: true, company: true, photo_url: true, updated_at: true },
+    select: { id: true, name: true, honorific: true, designation: true, company: true, updated_at: true },
   });
+  const pictures = await speakerPictures(rows.map((r) => r.id));
   const base = process.env.SUPABASE_URL;
   const osf = await (deps.osfPhotos ?? osfSpeakerPhotos)(); // which speakers have a picture on the OSF server; null when it cannot be reached
-  const all = rows.map((s) => ({ id: s.id, name: [s.honorific, s.name].filter(Boolean).join(" "), role: [s.designation, s.company].filter(Boolean).join(" · "), photo: storedPhotoSrc(s.photo_url, s.id, s.updated_at) ?? speakerPhotoSrc(s.photo_url, base) ?? speakerPhotoSrc(osf?.get(s.id), base) ?? (osf ? null : osfPhotoById(s.id, s.updated_at)) }));
+  const all = rows.map((r) => ({ ...r, photo_url: pictures.get(r.id) ?? null })).map((s) => ({ id: s.id, name: [s.honorific, s.name].filter(Boolean).join(" "), role: [s.designation, s.company].filter(Boolean).join(" · "), photo: storedPhotoSrc(s.photo_url, s.id, s.updated_at) ?? speakerPhotoSrc(s.photo_url, base) ?? speakerPhotoSrc(osf?.get(s.id), base) ?? (osf ? null : osfPhotoById(s.id, s.updated_at)) }));
   for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j]!, all[i]!]; }
   return all.sort((a, b) => Number(!!b.photo) - Number(!!a.photo)).slice(0, limit); // ones with a picture first; the rest show initials
 }

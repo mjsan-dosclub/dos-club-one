@@ -22,7 +22,9 @@ function requireSuperAdmin(a: SessionAdmin) {
 }
 
 const dayOf = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : "");
-type Ep = NonNullable<Awaited<ReturnType<typeof db.osfEpisodes.findFirst>>>;
+type Ep = NonNullable<Awaited<ReturnType<typeof db.osfEpisodes.findFirst>>> & { presenter_photo_url?: string | null; cover_photo_url?: string | null; past_cover_photo_url?: string | null };
+/** Opt back in to the stored pictures: for one event that is opened or edited (DC-363). */
+const EPISODE_PICTURES = { presenter_photo_url: false, cover_photo_url: false, past_cover_photo_url: false } as const;
 
 export type EventRow = {
   id: number;
@@ -54,7 +56,7 @@ function toRow(e: Ep, count: number, now = Date.now()): EventRow {
   return {
     id: e.id, episode_number: e.episode_number, title: e.title, certificate_title: e.certificate_title, description: e.description, meta_description: e.meta_description,
     event_date, event_time: e.event_time, presenter_name: e.presenter_name, presenter_designation: e.presenter_designation,
-    presenter_photo_url: e.presenter_photo_url, cover_photo_url: e.cover_photo_url, past_cover_photo_url: e.past_cover_photo_url,
+    presenter_photo_url: e.presenter_photo_url ?? null, cover_photo_url: e.cover_photo_url ?? null, past_cover_photo_url: e.past_cover_photo_url ?? null,
     event_mode: e.event_mode, zoom_meeting_id: e.zoom_meeting_id, is_active: e.is_active, is_registration_open: e.is_registration_open,
     is_test: e.is_test, is_silent: e.is_silent, archived_at: e.archived_at ? e.archived_at.toISOString() : null, registration_count: count,
     policy: eventPolicy({ event_date, event_time: e.event_time, is_test: e.is_test, archived_at: e.archived_at }, now),
@@ -117,7 +119,7 @@ async function setSpeakers(tx: Tx, episodeId: number, ids: number[]) {
   await tx.osfEpisodeSpeakers.deleteMany({ where: { episode_id: episodeId } });
   if (!ids.length) return;
   await tx.osfEpisodeSpeakers.createMany({ data: ids.map((speaker_id, sort) => ({ episode_id: episodeId, speaker_id, sort })) });
-  const chosen = await tx.osfSpeakers.findMany({ where: { id: { in: ids } } });
+  const chosen = await tx.osfSpeakers.findMany({ where: { id: { in: ids } }, omit: { photo_url: false } });
   await tx.osfEpisodes.update({ where: { id: episodeId }, data: presenterFields(ids.map((i) => chosen.find((c) => c.id === i)!)) });
 }
 
@@ -153,7 +155,7 @@ export async function createEvent(raw: unknown, actor: SessionAdmin, meta: Meta 
 
 export async function getEvent(id: number, actor: SessionAdmin): Promise<EventRow | null> {
   requireSuperAdmin(actor);
-  const e = await db.osfEpisodes.findUnique({ where: { id } });
+  const e = await db.osfEpisodes.findUnique({ where: { id }, omit: EPISODE_PICTURES });
   if (!e) return null;
   return toRow(e, (await registrationCounts([id])).get(id) ?? 0);
 }
@@ -166,7 +168,7 @@ export type EventDetails = EventRow & {
 /** Everything the edit form needs, including speakers, website details and lounge content. */
 export async function getEventDetails(id: number, actor: SessionAdmin): Promise<EventDetails | null> {
   requireSuperAdmin(actor);
-  const e = await db.osfEpisodes.findUnique({ where: { id }, include: { episode_speakers: { orderBy: [{ sort: "asc" }, { speaker_id: "asc" }] } } });
+  const e = await db.osfEpisodes.findUnique({ where: { id }, omit: EPISODE_PICTURES, include: { episode_speakers: { orderBy: [{ sort: "asc" }, { speaker_id: "asc" }] } } });
   if (!e) return null;
   const row = toRow(e, (await registrationCounts([id])).get(id) ?? 0);
   return {

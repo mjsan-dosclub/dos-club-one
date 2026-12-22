@@ -78,7 +78,7 @@ describe("Ontology maintenance (ONT-EDIT)", () => {
     await call(skillsPOST, { body: newSkill({ subcategoryId: sub34 }), cookie });
     await call(skillPUT, { method: "PUT", body: { name: "Solution architecture (cloud-first)", description: "Designing cloud-first solution architectures end to end.", subcategoryId: (await db.ontSkill.findUniqueOrThrow({ where: { code: "ARCH" } })).subcategoryId }, cookie, params: { code: "ARCH" } });
     await db.ontSkill.update({ where: { code: "IRMG" }, data: { isActive: false } });
-    const counts = await seedOntology(db);
+    const counts = await seedOntology(db as never);
     expect(counts.skills).toBe(166);
     expect((await db.ontSkill.findUniqueOrThrow({ where: { code: "ARCH" } })).name).toBe("Solution architecture (cloud-first)");
     expect((await db.ontSkill.findUniqueOrThrow({ where: { code: "IRMG" } })).isActive).toBe(false);

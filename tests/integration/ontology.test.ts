@@ -7,13 +7,13 @@ import { getRole, listRoles } from "@/server/ontology/queries";
 
 describe("Skills Ontology", () => {
   it("ONT-01 seeded counts are exactly 11 / 51 / 165 / 103 / 103 / 6 (FACTS F1; the 27-day workshops are gone, DC-083)", async () => {
-    expect(await ontologyCounts(db)).toEqual({ categories: 11, subcategories: 51, skills: 165, roles: 103, roadmaps: 103, levels: 6 });
+    expect(await ontologyCounts(db as never)).toEqual({ categories: 11, subcategories: 51, skills: 165, roles: 103, roadmaps: 103, levels: 6 });
   });
 
   it("ONT-02 re-running the seed is idempotent", async () => {
     const before = await db.ontRoleSkill.count();
     const steps = await db.ontRoadmapStep.count();
-    const counts = await seedOntology(db);
+    const counts = await seedOntology(db as never);
     expect(counts).toEqual({ categories: 11, subcategories: 51, skills: 165, roles: 103, roadmaps: 103, levels: 6 });
     expect(await db.ontRoleSkill.count()).toBe(before);
     expect(await db.ontRoadmapStep.count()).toBe(steps);

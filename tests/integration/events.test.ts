@@ -158,9 +158,9 @@ describe("event pictures on the form (DC-038)", () => {
     const { id } = await createEvent(form(), su);
     await db.osfEpisodes.update({ where: { id }, data: { cover_photo_url: legacy, presenter_photo_url: "https://old.example.test/p.jpg" } });
     await updateEvent(id, form({ title: "Edited" }), su, {}, NOW); // pictures not sent: untouched
-    expect(await db.osfEpisodes.findUniqueOrThrow({ where: { id } })).toMatchObject({ cover_photo_url: legacy, presenter_photo_url: "https://old.example.test/p.jpg" });
+    expect(await db.osfEpisodes.findUniqueOrThrow({ where: { id }, omit: { cover_photo_url: false, presenter_photo_url: false } })).toMatchObject({ cover_photo_url: legacy, presenter_photo_url: "https://old.example.test/p.jpg" });
     await updateEvent(id, form({ cover_photo_url: "https://proj.supabase.co/storage/v1/object/public/event-media/events/cover-1.webp", presenter_photo_url: "" }), su, {}, NOW);
-    expect(await db.osfEpisodes.findUniqueOrThrow({ where: { id } })).toMatchObject({ cover_photo_url: "https://proj.supabase.co/storage/v1/object/public/event-media/events/cover-1.webp", presenter_photo_url: null });
+    expect(await db.osfEpisodes.findUniqueOrThrow({ where: { id }, omit: { cover_photo_url: false, presenter_photo_url: false } })).toMatchObject({ cover_photo_url: "https://proj.supabase.co/storage/v1/object/public/event-media/events/cover-1.webp", presenter_photo_url: null });
     expect(eventSchema.safeParse(form({ cover_photo_url: legacy })).success).toBe(true); // DC-116: the OSF way
     expect(eventSchema.safeParse(form({ cover_photo_url: "data:image/svg+xml;base64,AAAA" })).success).toBe(false);
     expect(eventSchema.safeParse(form({ cover_photo_url: "http://insecure.test/a.png" })).success).toBe(false);

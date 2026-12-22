@@ -1,4 +1,5 @@
 import "server-only";
+import { withBanners } from "./stored-pictures";
 import Papa from "papaparse";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
@@ -51,7 +52,7 @@ export async function hackathonCounts(actor: SessionAdmin) {
 export async function listHackathons(actor: SessionAdmin, rawQuery: unknown): Promise<Page<HackathonRow>> {
   requireSuper(actor);
   const q = parseOrThrow(hackathonListSchema, rawQuery);
-  const all = (await db.hackathonEvent.findMany({ where: { state: stateOfTab[q.tab], ...(q.status ? { regStatus: q.status } : {}), ...(q.source ? { source: q.source } : {}), ...(q.format ? { format: q.format } : {}) }, include: { rewards: true } })).map(toRow);
+  const all = (await withBanners(await db.hackathonEvent.findMany({ where: { state: stateOfTab[q.tab], ...(q.status ? { regStatus: q.status } : {}), ...(q.source ? { source: q.source } : {}), ...(q.format ? { format: q.format } : {}) }, include: { rewards: true } }))).map(toRow);
   const rows = all.filter((e) => !q.search || like(e.title, q.search) || like(e.organizer, q.search));
   rows.sort((a, b) => (q.sort === "title" ? byText(a.title, b.title) : q.sort === "title_desc" ? byText(b.title, a.title) : q.sort === "oldest" ? a.startsOn.localeCompare(b.startsOn) : b.startsOn.localeCompare(a.startsOn)));
   return { data: paginate(rows, q.page, q.page_size), total: rows.length, page: q.page, page_size: q.page_size };
@@ -59,7 +60,7 @@ export async function listHackathons(actor: SessionAdmin, rawQuery: unknown): Pr
 
 export async function getHackathon(actor: SessionAdmin, id: string): Promise<HackathonRow> {
   requireSuper(actor);
-  const e = await db.hackathonEvent.findUnique({ where: { id }, include: { rewards: true } });
+  const e = await db.hackathonEvent.findUnique({ where: { id }, omit: { bannerUrl: false }, include: { rewards: true } });
   if (!e) throw new HttpError(404, "That event does not exist.");
   return toRow(e);
 }

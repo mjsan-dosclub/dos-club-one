@@ -1,4 +1,5 @@
 import "server-only";
+import { withBanners } from "./stored-pictures";
 import { db } from "@/lib/db";
 import { todayInIndia } from "@/lib/chapter";
 import { FORMATS, REG_STATUSES } from "@/lib/validation/hackathon";
@@ -68,7 +69,7 @@ export async function ahaPicks(memberId: string, limit = 6): Promise<HackCard[]>
   const formats = mine.filter((i) => i.group === "FORMAT").map((i) => i.name.toLowerCase());
   const wantsBeginner = mine.some((i) => i.group === "LEVEL");
   const out: (HackCard & { score: number })[] = [];
-  for (const e of events) {
+  for (const e of await withBanners(events)) {
     const text = `${e.title} ${e.description ?? ""}`.toLowerCase();
     const reasons: string[] = [];
     let score = 0;
@@ -96,7 +97,8 @@ export async function hackathonPlan(memberId: string, id: string) {
   if (!e) return null;
   const picks = await ahaPicks(memberId, 300);
   const saved = !!(await db.hackathonSave.findUnique({ where: { memberId_hackathonId: { memberId, hackathonId: id } } }));
-  return { event: e, card: { ...toCard(e, saved), reasons: picks.find((p) => p.id === id)?.reasons ?? [] }, ended: e.regStatus === "ENDED" || e.regStatus === "CLOSED" };
+  const [banner] = await withBanners([e]);
+  return { event: e, card: { ...toCard(banner!, saved), reasons: picks.find((p) => p.id === id)?.reasons ?? [] }, ended: e.regStatus === "ENDED" || e.regStatus === "CLOSED" };
 }
 
 export async function toggleSave(memberId: string, hackathonId: string, on: boolean) {
@@ -107,7 +109,7 @@ export async function toggleSave(memberId: string, hackathonId: string, on: bool
 
 export async function savedHackathons(memberId: string): Promise<HackCard[]> {
   const rows = await db.hackathonSave.findMany({ where: { memberId, hackathon: { state: "APPROVED" } }, orderBy: { createdAt: "desc" }, include: { hackathon: true } });
-  return rows.map((r) => toCard(r.hackathon, true));
+  return (await withBanners(rows.map((r) => r.hackathon))).map((h) => toCard(h, true));
 }
 
 /** A banner uploaded in One is a base64 picture in the row; lists point at the banner route instead of carrying it (DC-116). */

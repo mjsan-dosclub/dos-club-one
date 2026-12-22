@@ -56,7 +56,7 @@ describe("speakers", () => {
     const duo = await db.osfEpisodes.create({ data: { episode_number: 2, title: "Two" } });
     await db.osfEpisodeSpeakers.createMany({ data: [{ episode_id: solo.id, speaker_id: a.id, sort: 0 }, { episode_id: duo.id, speaker_id: a.id, sort: 0 }, { episode_id: duo.id, speaker_id: b.id, sort: 1 }] });
     await saveSpeaker(su, a.id, { name: "Meena Iyer", honorific: "Prof.", designation: "Head of Security", company: "Beta" });
-    expect(await db.osfEpisodes.findUniqueOrThrow({ where: { id: solo.id } })).toMatchObject({ presenter_name: "Prof. Meena Iyer", presenter_designation: "Head of Security, Beta", presenter_photo_url: "https://cdn.example.test/a.webp" });
+    expect(await db.osfEpisodes.findUniqueOrThrow({ where: { id: solo.id }, omit: { presenter_photo_url: false } })).toMatchObject({ presenter_name: "Prof. Meena Iyer", presenter_designation: "Head of Security, Beta", presenter_photo_url: "https://cdn.example.test/a.webp" });
     expect((await db.osfEpisodes.findUniqueOrThrow({ where: { id: duo.id } })).presenter_name).toBe("Prof. Meena Iyer & Ravi");
   });
   it("SPK06 list: search, domain, shown or hidden, featured, sort, pages; the star is audited and keeps the updated time; CSV escapes formulas", async () => {

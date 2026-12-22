@@ -42,7 +42,7 @@ type Suggestion = { registration_id: number; display_name: string; college: stri
 export async function getHallOfFame(episodeId: number, actor: SessionAdmin) {
   requireSuperAdmin(actor);
   if (!(await db.osfEpisodes.findUnique({ where: { id: episodeId }, select: { id: true } }))) throw new HttpError(404, "Episode not found.");
-  const awards = await db.osfHallOfFame.findMany({ where: { episode_id: episodeId } });
+  const awards = await db.osfHallOfFame.findMany({ where: { episode_id: episodeId }, omit: { photo_url: false } }); // the edit screen of one event
   const regs = await db.osfEpisodeRegistrations.findMany({ where: { episode_id: episodeId, students: { isNot: null } }, include: { students: true } });
   const attendees = regs.map((r) => ({ registration_id: r.id, full_name: r.students!.full_name ?? "", email: r.students!.email ?? "", college: r.students!.college })).sort((a, b) => a.full_name.toLowerCase().localeCompare(b.full_name.toLowerCase()) || a.registration_id - b.registration_id);
   const firstReg = regs.filter((r) => r.added_by_admin_id === null && r.registered_at).sort((a, b) => a.registered_at!.getTime() - b.registered_at!.getTime() || a.id - b.id)[0];

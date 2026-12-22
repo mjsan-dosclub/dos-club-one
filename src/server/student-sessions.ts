@@ -115,7 +115,7 @@ export type SessionDetail = {
 
 export async function getSession(memberId: string, episodeId: number, now = Date.now()): Promise<SessionDetail | null> {
   const m = await memberOrThrow(memberId);
-  const e = await db.osfEpisodes.findUnique({ where: { id: episodeId } });
+  const e = await db.osfEpisodes.findUnique({ where: { id: episodeId }, omit: { presenter_photo_url: false } }); // one session's page shows the speaker
   if (!e || e.is_test || e.is_active === false) return null;
   const contact = await contactOf(m.email);
   const reg = contact ? (await loadRegistrations(contact.id)).find((r) => r.episode_id === episodeId) : undefined;

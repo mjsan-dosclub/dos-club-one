@@ -154,7 +154,7 @@ export async function resetOntology() {
   await db.ontSubcategory.deleteMany();
   await db.ontCategory.deleteMany();
   await db.ontLevel.deleteMany();
-  return seedOntology(db);
+  return seedOntology(db as never);
 }
 
 /** Empties the copied OSF event, speaker, tip and domain tables, dependants first, so a test never trips over rows another test file left behind. */

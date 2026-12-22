@@ -686,3 +686,7 @@
 | TSL-04 | Elsewhere check per kind | The signed-in-elsewhere check and device description look at the same kind only | I |
 | TSL-05 | Browser while phone is in | A browser sign-in opens at once and leaves the phone alone | I |
 | TSL-06 | Phone sign-in slot | The phone's sign-in uses the phone slot and never touches the browser session | I |
+| EGR-01 | Plain reads carry no pictures | Episodes, speakers and hackathons read without their stored pictures, also through relations (DC-363) | I |
+| EGR-02 | Lists still show pictures | Sign-in page and speaker list get a picture address for stored and linked pictures | I |
+| EGR-03 | Editing keeps the picture | Opening one record gives the real picture, so a save cannot overwrite it | I |
+| EGR-04 | Speaker picture still copied | Saving a speaker or event copies the lead speaker's picture onto the event | I |

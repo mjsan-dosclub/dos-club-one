@@ -36,7 +36,7 @@ describe("banner download on approval (DC-118)", () => {
     const form = (over: object = {}) => ({ title: "Hack", organizer: "Org", officialUrl: "https://hack.example.test", format: "ONLINE", regStatus: "OPEN", startsOn: "2027-02-01", endsOn: "2027-02-03", prizeKind: "NOT_ANNOUNCED", rewards: [], bannerUrl: "https://nowhere.invalid/b.png", ...over });
     const { id } = await createHackathon(a, form());
     await changeHackathon(a, id, "approve", form());
-    const row = await db.hackathonEvent.findUniqueOrThrow({ where: { id } });
+    const row = await db.hackathonEvent.findUniqueOrThrow({ omit: { bannerUrl: false }, where: { id } });
     expect([row.state, row.bannerUrl]).toEqual(["APPROVED", "https://nowhere.invalid/b.png"]);
   });
 });

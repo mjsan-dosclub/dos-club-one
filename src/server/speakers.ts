@@ -1,4 +1,5 @@
 import "server-only";
+import { speakerPictures } from "./stored-pictures";
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { byText, like, paginate, type Page } from "@/lib/list";
@@ -22,13 +23,14 @@ export type SpeakerRow = {
 };
 
 const rowsOf = async (): Promise<SpeakerRow[]> => {
+  const pictures = await speakerPictures(); // the link, or a marker for a stored picture
   const [speakers, domains] = await Promise.all([
     db.osfSpeakers.findMany({ include: { _count: { select: { episode_speakers: true } } } }),
     db.osfDomains.findMany({ select: { key: true, label: true } }),
   ]);
   const label = new Map(domains.map((d) => [d.key, d.label]));
   return speakers.map((s) => ({
-    id: s.id, name: s.name, honorific: s.honorific, designation: s.designation, company: s.company, bio: s.bio, photo_url: s.photo_url, linkedin_url: s.linkedin_url,
+    id: s.id, name: s.name, honorific: s.honorific, designation: s.designation, company: s.company, bio: s.bio, photo_url: pictures.get(s.id) ?? null, linkedin_url: s.linkedin_url,
     domains: s.domains, domain_labels: s.domains.map((k) => label.get(k) ?? k), is_published: s.is_published, is_featured: s.is_featured, episodes: s._count.episode_speakers, updated_at: s.updated_at.toISOString(),
   }));
 };
@@ -58,7 +60,11 @@ export async function speakersCsv(actor: SessionAdmin, rawQuery: unknown): Promi
 
 export async function getSpeaker(actor: SessionAdmin, id: number): Promise<SpeakerRow | null> {
   requireSuper(actor);
-  return (await rowsOf()).find((s) => s.id === id) ?? null;
+  const row = (await rowsOf()).find((s) => s.id === id);
+  if (!row) return null;
+  // The edit form posts its picture back, so it needs the real one, not the marker.
+  const own = await db.osfSpeakers.findUnique({ where: { id }, select: { photo_url: true } });
+  return { ...row, photo_url: own?.photo_url ?? null };
 }
 
 /** Domain choices for the form: the shown domains, plus any hidden one this speaker already has. */
@@ -89,7 +95,7 @@ export async function saveSpeaker(actor: SessionAdmin, id: number | null, raw: u
         // Every event that lists this speaker shows the new name, role and photo.
         const linked = await tx.osfEpisodeSpeakers.findMany({ where: { speaker_id: id }, select: { episode_id: true } });
         for (const { episode_id } of linked) {
-          const list = await tx.osfEpisodeSpeakers.findMany({ where: { episode_id }, orderBy: { sort: "asc" }, include: { speakers: true } });
+          const list = await tx.osfEpisodeSpeakers.findMany({ where: { episode_id }, orderBy: { sort: "asc" }, include: { speakers: { omit: { photo_url: false } } } });
           await tx.osfEpisodes.update({ where: { id: episode_id }, data: presenterFields(list.map((l) => l.speakers)) });
         }
       }

@@ -134,6 +134,8 @@ export async function deleteAllHistory(actor: SessionAdmin, confirmation: unknow
 // ── Automated pushes ───────────────────────────────────────────────────────
 const dayOf = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : "");
 const icon = (url: string | null) => (url?.startsWith("http") ? url : "/favicon.png");
+/** Read only when a notice is really sent (DC-363). */
+const coverOf = async (id: number) => (await db.osfEpisodes.findUnique({ where: { id }, select: { cover_photo_url: true } }))?.cover_photo_url ?? null;
 
 /** 30 minutes before and at the start (OSF processEpisodeReminders). Each notice goes once: it is claimed before sending. Never for silent, test or inactive events. */
 export async function processEpisodeReminders(now = Date.now(), graceMinutes = 0, deps: PushDeps = {}): Promise<{ sent: number }> {
@@ -153,7 +155,7 @@ export async function processEpisodeReminders(now = Date.now(), graceMinutes = 0
     await sendPushToAll({
       title: kind === "reminder" ? "⏰ Starting in 30 Minutes!" : "🚀 Episode Starting Now!",
       body: kind === "reminder" ? `"${e.title}" by ${e.presenter_name} begins soon. Join now!` : `"${e.title}" by ${e.presenter_name} is live! Open the app to join.`,
-      icon: icon(e.cover_photo_url), badge: "/favicon.png", url: `/register/episode-${e.episode_number}`, tag: `${kind === "reminder" ? "reminder-30" : "live"}-ep-${e.episode_number}`,
+      icon: icon(await coverOf(e.id)), badge: "/favicon.png", url: `/register/episode-${e.episode_number}`, tag: `${kind === "reminder" ? "reminder-30" : "live"}-ep-${e.episode_number}`,
     }, "Automated", deps);
     sent++;
   }
@@ -167,7 +169,7 @@ export async function notifyNewEpisode(episodeId: number, deps: PushDeps = {}): 
   const when = e.event_date ? e.event_date.toLocaleDateString("en-IN", { weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }) : "";
   await sendPushToAll({
     title: "🎉 New Episode Announced!", body: `EP ${e.episode_number}: "${e.title}" by ${e.presenter_name} — ${when} at ${e.event_time}. Register now!`,
-    icon: icon(e.cover_photo_url), badge: "/favicon.png", url: `/register/episode-${e.episode_number}`, tag: `new-episode-${e.episode_number}`,
+    icon: icon(await coverOf(e.id)), badge: "/favicon.png", url: `/register/episode-${e.episode_number}`, tag: `new-episode-${e.episode_number}`,
   }, "Automated", deps);
   return { sent: true };
 }

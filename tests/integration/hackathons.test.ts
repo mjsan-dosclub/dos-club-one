@@ -87,7 +87,7 @@ describe("Hackathons admin (canvas 60 to 62, DC-095)", () => {
   it("HK-15 an uploaded banner (base64, the OSF way) is accepted, kept when saved again, and served by a banner route only once approved", async () => {
     const pic = "data:image/webp;base64,UklGRgAAAABXRUJQ";
     const { id } = await createHackathon(a, form({ bannerUrl: pic }));
-    expect((await db.hackathonEvent.findUniqueOrThrow({ where: { id } })).bannerUrl).toBe(pic);
+    expect((await db.hackathonEvent.findUniqueOrThrow({ omit: { bannerUrl: false }, where: { id } })).bannerUrl).toBe(pic);
     await expect(createHackathon(a, form({ officialUrl: "https://svg.example.test", bannerUrl: "data:image/svg+xml;base64,AAAA" }))).rejects.toMatchObject({ status: 422 });
     const get = (i: string) => banner(new Request("http://localhost/x"), { params: Promise.resolve({ id: i }) });
     expect((await get(id)).status).toBe(404); // still in the review queue

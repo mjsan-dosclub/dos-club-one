@@ -19,14 +19,14 @@ describe("One-time cleanup of bulk-imported hackathons", () => {
     const keep = await mk(4, "MANUAL", "APPROVED");
     await db.hackathonReward.create({ data: { eventId: a.id, kind: "CASH", label: "First prize" } });
 
-    const dry = await deleteBulkHackathons(db, false);
+    const dry = await deleteBulkHackathons(db as never, false);
     expect(dry).toEqual({ found: 3, deleted: 0 });
     expect(await db.hackathonEvent.count()).toBe(4);
 
-    const done = await deleteBulkHackathons(db, true);
+    const done = await deleteBulkHackathons(db as never, true);
     expect(done).toEqual({ found: 3, deleted: 3 });
     expect((await db.hackathonEvent.findMany()).map((e) => e.id)).toEqual([keep.id]);
     expect(await db.hackathonReward.count()).toBe(0);
-    expect(await deleteBulkHackathons(db, true)).toEqual({ found: 0, deleted: 0 }); // safe to run twice
+    expect(await deleteBulkHackathons(db as never, true)).toEqual({ found: 0, deleted: 0 }); // safe to run twice
   });
 });
