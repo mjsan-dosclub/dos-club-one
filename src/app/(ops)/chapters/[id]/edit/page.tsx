@@ -32,7 +32,7 @@ export default async function EditChapterPage({ params }: { params: Promise<{ id
           <div className="one-sub" style={{ marginTop: 4 }}>{c.name}. Fields marked * are required.</div>
         </div>
       </div>
-      <EditChapterForm id={c.id} seatsUsed={c.seatsUsed} defaults={{ collegeName: c.name, website: c.website ?? "", seats: String(c.seats ?? ""), startsOn: c.startsOn, adminName: c.adminName ?? "", extraEmail: c.extraEmail ?? "", paymentRef: c.paymentRef ?? "" }} adminEmail={c.adminEmail ?? ""} />
+      <EditChapterForm id={c.id} seatsUsed={c.seatsUsed} defaults={{ complimentary: c.complimentary ? "on" : "", collegeName: c.name, website: c.website ?? "", seats: String(c.seats ?? ""), startsOn: c.startsOn, adminName: c.adminName ?? "", extraEmail: c.extraEmail ?? "", paymentRef: c.paymentRef ?? "" }} adminEmail={c.adminEmail ?? ""} />
     </>
   );
 }

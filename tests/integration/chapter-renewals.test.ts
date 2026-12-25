@@ -88,6 +88,19 @@ describe("college chapter renewals (DC-201, boards 97, 98)", () => {
     expect(log.map((l) => [l.action, l.reason])).toEqual([["chapter.term.extend", "Sessions cancelled for three weeks"], ["chapter.access.allow", "Invoice under discussion"], ["chapter.suspend", "Cheque bounced"]]);
   });
 
+  it("SUB-01 nothing due: the page says complimentary or active, not waiting; the last 60 days wait for DOS Club (DC-366)", async () => {
+    const c = await chapter(names[0]!, "2027-11-14");
+    const link = await makeAdmin("COLLEGE_ADMIN");
+    await db.chapterAdmin.create({ data: { adminUserId: link.admin.id, chapterId: c.id } });
+    const college = asSession(link.admin);
+    expect(await subscriptionView(college, "2027-01-10")).toMatchObject({ state: "active", validUntil: "2027-11-14" });
+    await db.chapter.update({ where: { id: c.id }, data: { complimentary: true } });
+    expect(await subscriptionView(college, "2027-01-10")).toMatchObject({ state: "complimentary", validUntil: "2027-11-14" });
+    expect((await subscriptionView(college, "2027-11-01")).state).toBe("waiting");
+    await recordRenewal(su, c.id, { termStart: "2027-11-15", seats: "75", amountReceived: "75000", paidOn: "2027-11-01", reference: "NEFT 11", note: "" });
+    expect((await db.chapter.findUniqueOrThrow({ where: { id: c.id } })).complimentary).toBe(false); // a recorded payment ends the complimentary mark
+  });
+
   it("REN-27 fewer seats than students records a PENDING renewal: the chapter does not change, a second one is refused, the admin sees the choose state", async () => {
     const c = await chapter(names[0]!, "2027-11-14");
     const ids: string[] = [];

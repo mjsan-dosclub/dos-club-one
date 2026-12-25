@@ -16,7 +16,8 @@ const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00
 
 export type KeepRow = { id: string; name: string; email: string; year: string | null; attended: number | null; held: number; percent: number | null; certificates: number; skills: number | null };
 export type SubscriptionView = {
-  state: "waiting" | "choose" | "nothing" | "renewed";
+  state: "waiting" | "choose" | "nothing" | "renewed" | "active" | "complimentary";
+  validUntil?: string;
   chapterName: string;
   contactEmail?: string | null; // from Billing settings; the Contact DOS Club button shows only when the owner has filled it
   renewed?: { until: string; kept: number };
@@ -51,6 +52,8 @@ export async function subscriptionView(actor: SessionAdmin, today = todayInIndia
     const kept = await db.member.count({ where: { chapterId: ch.id, ...liveMember(today) } });
     return { state: last._count.keeps > 0 ? "renewed" : "nothing", chapterName: ch.name, renewed: { until: endsOn, kept } };
   }
+  // DC-366: nothing is due yet, so the page says what the college has instead of "waiting".
+  if (endsOn > addDays(today, RENEWAL_SOON_DAYS)) return { state: ch.complimentary ? "complimentary" : "active", chapterName: ch.name, validUntil: endsOn };
   const bs = await db.billingSettings.findUnique({ where: { id: 1 }, select: { contactEmail: true } });
   return { state: "waiting", chapterName: ch.name, contactEmail: bs?.contactEmail ?? null };
 }
@@ -91,7 +94,7 @@ export async function confirmRenewal(actor: SessionAdmin, raw: unknown, meta: Me
     await tx.chapterRenewalKeep.deleteMany({ where: { renewalId: pending.id } });
     await tx.chapterRenewalKeep.createMany({ data: ids.map((memberId) => ({ renewalId: pending.id, memberId })) });
     if (leaving.length) await tx.member.updateMany({ where: { id: { in: leaving.map((m) => m.id) } }, data: { expiresOn: pending.termStart } }); // they keep access until the new term starts (DC-203)
-    await tx.chapter.update({ where: { id: ch.id }, data: { endsOn: pending.termEnd, seats: pending.seats, paymentRef: pending.reference, accessUntil: null } });
+    await tx.chapter.update({ where: { id: ch.id }, data: { endsOn: pending.termEnd, seats: pending.seats, paymentRef: pending.reference, complimentary: false, accessUntil: null } });
     await tx.chapterRenewal.update({ where: { id: pending.id }, data: { status: "CONFIRMED", confirmedAt: new Date() } });
     await audit(tx, { actorId: actor.id, action: "chapter.renewal.confirm", entity: "chapter", entityId: ch.id, before: { endsOn: day(ch.endsOn), seats: ch.seats }, after: { endsOn: day(pending.termEnd), seats: pending.seats, kept: ids.length, left: leaving.length }, ip: meta.ip, userAgent: meta.userAgent });
   });

@@ -82,6 +82,10 @@ export function CreateChapterForm() {
         <input id="paymentRef" name="paymentRef" className="one-input" required placeholder="Cheque, transfer or invoice number" defaultValue={v.paymentRef ?? ""} aria-invalid={!!e.paymentRef} aria-describedby="paymentRef-h" />
         {e.paymentRef && <div id="paymentRef-h" className="one-error">{e.paymentRef}</div>}
       </div>
+      <div className="one-field" style={{ marginTop: 16 }}>
+        <label><input type="checkbox" name="complimentary" defaultChecked={v.complimentary === "on"} /> Complimentary</label>
+        <div className="one-help">DOS Club gives this term at no cost.</div>
+      </div>
       <div className="one-notice" style={{ marginTop: 16 }}>
         <div className="one-notice-icon" aria-hidden="true">i</div>
         <div>

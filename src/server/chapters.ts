@@ -33,6 +33,7 @@ export type ChapterRow = {
   adminName: string | null;
   adminEmail: string | null;
   paymentRef: string | null;
+  complimentary: boolean;
 };
 
 /** Seats used = members of the chapter who are not deactivated. A member with no chapter belongs to the common chapter. */
@@ -53,7 +54,7 @@ function toRow(c: Awaited<ReturnType<typeof db.chapter.findMany>>[number], used:
     id: c.id, kind: c.kind, name: c.name, seats: c.seats, seatsUsed: used.get(c.id) ?? 0, startsOn, endsOn,
     status: chapterStatus({ kind: c.kind, startsOn, endsOn, seats: c.seats, suspended: !!c.suspendedAt, accessUntil: c.accessUntil ? day(c.accessUntil) : null }, today),
     suspended: !!c.suspendedAt, website: c.website, extraEmail: c.extraEmail,
-    adminName: c.adminName, adminEmail: c.adminEmail, paymentRef: c.paymentRef,
+    adminName: c.adminName, adminEmail: c.adminEmail, paymentRef: c.paymentRef, complimentary: c.complimentary,
   };
 }
 
@@ -91,14 +92,14 @@ export async function createChapter(raw: unknown, actor: SessionAdmin, meta: Met
     const chapter = await tx.chapter.create({
       data: {
         kind: "COLLEGE", name: d.collegeName, website: d.website ?? null, seats: d.seats, startsOn: new Date(`${d.startsOn}T00:00:00Z`), endsOn: new Date(`${endsOn}T00:00:00Z`),
-        paymentRef: d.paymentRef, adminName: d.adminName, adminEmail: d.adminEmail, extraEmail: d.extraEmail ?? null, createdBy: actor.id,
+        paymentRef: d.paymentRef, complimentary: d.complimentary, adminName: d.adminName, adminEmail: d.adminEmail, extraEmail: d.extraEmail ?? null, createdBy: actor.id,
       },
     });
     const admin = await tx.adminUser.create({ data: { email: d.adminEmail, name: d.adminName, role: "COLLEGE_ADMIN", passwordHash, mustChangePassword: true } });
     await tx.chapterAdmin.create({ data: { adminUserId: admin.id, chapterId: chapter.id } });
     await audit(tx, {
       actorId: actor.id, action: "chapter.create", entity: "chapter", entityId: chapter.id,
-      after: { name: d.collegeName, seats: d.seats, startsOn: d.startsOn, endsOn, paymentRef: d.paymentRef, collegeAdminId: admin.id },
+      after: { name: d.collegeName, seats: d.seats, startsOn: d.startsOn, endsOn, paymentRef: d.paymentRef, complimentary: d.complimentary, collegeAdminId: admin.id },
       ip: meta.ip, userAgent: meta.userAgent,
     });
     return { chapterId: chapter.id, adminId: admin.id };
@@ -146,10 +147,10 @@ export async function updateChapter(id: string, raw: unknown, actor: SessionAdmi
     const taken = await db.adminUser.findFirst({ where: { email: { equals: d.adminEmail, mode: "insensitive" }, ...(link ? { id: { not: link.adminUserId } } : {}) }, select: { id: true } });
     if (taken) throw new HttpError(409, "An admin with this email already exists", { fields: { adminEmail: "Already exists" } });
   }
-  const before = { name: c.name, website: c.website, seats: c.seats, startsOn: currentStart, paymentRef: c.paymentRef, adminName: c.adminName, adminEmail: c.adminEmail, extraEmail: c.extraEmail };
-  const after = { name: d.collegeName, website: d.website ?? null, seats: d.seats, startsOn: d.startsOn, paymentRef: d.paymentRef, adminName: d.adminName, adminEmail: d.adminEmail ?? c.adminEmail, extraEmail: d.extraEmail ?? null };
+  const before = { name: c.name, website: c.website, seats: c.seats, startsOn: currentStart, paymentRef: c.paymentRef, complimentary: c.complimentary, adminName: c.adminName, adminEmail: c.adminEmail, extraEmail: c.extraEmail };
+  const after = { name: d.collegeName, website: d.website ?? null, seats: d.seats, startsOn: d.startsOn, paymentRef: d.paymentRef, complimentary: d.complimentary, adminName: d.adminName, adminEmail: d.adminEmail ?? c.adminEmail, extraEmail: d.extraEmail ?? null };
   await db.$transaction(async (tx) => {
-    await tx.chapter.update({ where: { id }, data: { name: after.name, website: after.website, seats: after.seats, startsOn: new Date(`${d.startsOn}T00:00:00Z`), endsOn: new Date(`${endsOn}T00:00:00Z`), paymentRef: after.paymentRef, adminName: after.adminName, adminEmail: after.adminEmail, extraEmail: after.extraEmail } });
+    await tx.chapter.update({ where: { id }, data: { name: after.name, website: after.website, seats: after.seats, startsOn: new Date(`${d.startsOn}T00:00:00Z`), endsOn: new Date(`${endsOn}T00:00:00Z`), paymentRef: after.paymentRef, complimentary: after.complimentary, adminName: after.adminName, adminEmail: after.adminEmail, extraEmail: after.extraEmail } });
     if (link) await tx.adminUser.update({ where: { id: link.adminUserId }, data: { email: d.adminEmail! } });
     if (d.adminName !== c.adminName) await tx.adminUser.updateMany({ where: { chapterAdmin: { chapterId: id } }, data: { name: d.adminName } });
     await audit(tx, { actorId: actor.id, action: "chapter.update", entity: "chapter", entityId: id, before, after: { ...after, endsOn }, ip: meta.ip, userAgent: meta.userAgent });

@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 // DSC-36 College Subscription (board 96) at 1280px: Choose students to keep, its actions, and the Waiting and Renewed states.
 const TEST_DB = process.env.TEST_DATABASE_URL ?? "postgresql://dos:dos-local-only@127.0.0.1:54329/dos_test";
-const token = (pending: boolean) => execSync("npx tsx e2e/ui-subscription-fixture.ts", { env: { ...process.env, DATABASE_URL: TEST_DB, PENDING: pending ? "1" : "0" }, encoding: "utf8" }).match(/TOKEN:(\S+)/)![1]!;
+const token = (pending: boolean, state = "") => execSync("npx tsx e2e/ui-subscription-fixture.ts", { env: { ...process.env, DATABASE_URL: TEST_DB, PENDING: pending ? "1" : "0", STATE: state }, encoding: "utf8" }).match(/TOKEN:(\S+)/)![1]!;
 type Px = Record<string, string>;
 const style = (page: Page, selector: string, props: string[], nth = 0): Promise<Px> =>
   page.evaluate(([sel, ps, i]) => {
@@ -85,8 +85,29 @@ test("DSC-36 the choice: Confirm waits for exactly the seat count; save; confirm
 });
 
 test("DSC-36 Waiting when no renewal is recorded", async ({ page, context }) => {
-  await context.addCookies([{ name: "dos_session", value: token(false), url: "http://localhost:3100" }]);
+  await context.addCookies([{ name: "dos_session", value: token(false, "waiting"), url: "http://localhost:3100" }]);
   await page.goto("/college/subscription");
   await expect(page.locator(".one-eyebrow", { hasText: /^Waiting$/ })).toBeVisible();
   await expect(page.getByText("Your renewal is not recorded yet.")).toBeVisible();
 });
+
+for (const [state, eyebrow, title, body, shot] of [
+  ["active", "Active", "Your chapter is active", /^Valid until \d{1,2} \w+ \d{4}\. Renewal is not due yet\.$/, "96c"],
+  ["complimentary", "Complimentary", "Your chapter is complimentary", /^DOS Club has given your college this term at no cost\. Valid until \d{1,2} \w+ \d{4}\.$/, "96d"],
+] as const) {
+  test(`DSC-36 ${eyebrow}: the board 96 state card when nothing is due (DC-366)`, async ({ page, context }) => {
+    await context.addCookies([{ name: "dos_session", value: token(false, state), url: "http://localhost:3100" }]);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/college/subscription");
+    await expect(page.getByRole("status", { name: "Loading" })).toHaveCount(0); // the loading card has the same classes
+    await expect(page.locator(".cs-state .one-eyebrow")).toHaveText(eyebrow);
+    await expect(page.locator(".cs-state > div").nth(1)).toHaveText(title);
+    await expect(page.locator(".cs-state p")).toHaveText(body);
+    await expect(page.locator(".cs-state a, .cs-state button")).toHaveCount(0);
+    expect.soft(await style(page, ".cs-state", ["padding-top", "padding-left", "border-radius", "background-color", "border-top-color"])).toEqual({ "padding-top": "18px", "padding-left": "18px", "border-radius": "18px", "background-color": WHITE, "border-top-color": BORDER });
+    expect.soft(await style(page, ".cs-state .one-eyebrow", ["font-size", "color"])).toEqual({ "font-size": "11px", color: MUTED });
+    expect.soft(await style(page, ".cs-state > div", ["font-size", "font-weight", "margin-top"], 1)).toEqual({ "font-size": "15px", "font-weight": "600", "margin-top": "8px" });
+    expect.soft(await style(page, ".cs-state p", ["font-size", "color"])).toEqual({ "font-size": "13px", color: MUTED });
+    await page.screenshot({ path: `docs/shots/${shot}-built.png`, fullPage: true });
+  });
+}

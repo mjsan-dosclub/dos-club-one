@@ -467,3 +467,4 @@
 - DC-363 stored pictures are no longer read by lists, jobs or student pages (EGR-01..04). Full run 1132 passed, 1 failed: SEC-10, a papaparse advisory (GHSA-2m3w-6mh6-8j3w) not caused by this change; upgrade awaits the owner.
 - DC-364 papaparse 5.7.0 to 5.7.2; full run 180 files, 1133 tests passed.
 - DC-365 Microsoft may claim an invite link when the email matches (I03 tests). Full run 1134 passed, 1 failed: SEC-10, new advisories (domutils, and prisma's @prisma/config, effect, mysql2) not caused by this change. Not pushed.
+- DC-366 complimentary chapters, Subscription states, refused sign-ins in the audit log (SGL-01, SUB-01, DSC-36 8 passed; shots 96c, 96d, 39b; differences from board 96: the two new cards have no button), domutils 4.1.2. Production needs prod:migrate BEFORE the push.

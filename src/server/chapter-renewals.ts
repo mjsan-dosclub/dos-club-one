@@ -93,7 +93,7 @@ export async function recordRenewal(actor: SessionAdmin, id: string, raw: unknow
   const pending = d.seats < used;
   const saved = await db.$transaction(async (tx) => {
     const r = await tx.chapterRenewal.create({ data: { chapterId: id, termStart: new Date(`${d.termStart}T00:00:00Z`), termEnd: new Date(`${newEnd}T00:00:00Z`), seats: d.seats, amountDue: due, amountReceived: d.amountReceived, paidOn: new Date(`${d.paidOn}T00:00:00Z`), reference: d.reference, note: d.note, flagged, recordedBy: actor.id, status: pending ? "PENDING" : "CONFIRMED", confirmedAt: pending ? null : new Date() } });
-    if (!pending) await tx.chapter.update({ where: { id }, data: { endsOn: new Date(`${newEnd}T00:00:00Z`), seats: d.seats, paymentRef: d.reference, accessUntil: null } });
+    if (!pending) await tx.chapter.update({ where: { id }, data: { endsOn: new Date(`${newEnd}T00:00:00Z`), seats: d.seats, paymentRef: d.reference, complimentary: false, accessUntil: null } });
     await audit(tx, { actorId: actor.id, action: "chapter.renewal.record", entity: "chapter", entityId: id, before: { endsOn, seats: c.seats, accessUntil: c.accessUntil ? day(c.accessUntil) : null }, after: { termStart: d.termStart, endsOn: newEnd, seats: d.seats, amountDue: due, amountReceived: d.amountReceived, paidOn: d.paidOn, reference: d.reference, flagged, pending }, reason: d.note, ip: meta.ip, userAgent: meta.userAgent });
     return r;
   });

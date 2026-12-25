@@ -6,7 +6,7 @@ import { updateChapterAction, type EditState } from "../actions";
 
 const Req = () => <span className="one-req" aria-hidden="true"> *</span>;
 const Opt = () => <span className="one-muted" style={{ fontWeight: 400 }}> optional</span>;
-type D = { collegeName: string; website: string; seats: string; startsOn: string; adminName: string; extraEmail: string; paymentRef: string };
+type D = { collegeName: string; website: string; seats: string; startsOn: string; adminName: string; extraEmail: string; paymentRef: string; complimentary: string };
 
 export function EditChapterForm({ id, seatsUsed, defaults, adminEmail }: { id: string; seatsUsed: number; defaults: D; adminEmail: string }) {
   const [state, action, pending] = useActionState<EditState, FormData>(updateChapterAction.bind(null, id), {});
@@ -58,6 +58,10 @@ export function EditChapterForm({ id, seatsUsed, defaults, adminEmail }: { id: s
         <label htmlFor="paymentRef">Payment reference (offline)<Req /></label>
         <input id="paymentRef" name="paymentRef" className="one-input" required defaultValue={v.paymentRef} aria-invalid={!!e.paymentRef} />
         {e.paymentRef && <div className="one-error">{e.paymentRef}</div>}
+      </div>
+      <div className="one-field" style={{ marginTop: 16 }}>
+        <label><input type="checkbox" name="complimentary" defaultChecked={v.complimentary === "on"} /> Complimentary</label>
+        <div className="one-help">DOS Club gives this term at no cost.</div>
       </div>
       <div className="one-actions">
         <button className="one-btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Save changes"}</button>

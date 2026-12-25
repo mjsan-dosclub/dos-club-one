@@ -870,6 +870,7 @@ model Chapter {
   startsOn     DateTime         @db.Date
   endsOn       DateTime         @db.Date // start + 52 weeks, stored so a term never shifts later
   paymentRef   String? // offline payment reference
+  complimentary Boolean       @default(false) // DC-366: given by DOS Club at no cost
   adminName    String?
   adminEmail   String?
   extraEmail   String? // receives chapter notices only, cannot sign in

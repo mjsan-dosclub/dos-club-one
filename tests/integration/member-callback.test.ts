@@ -112,4 +112,19 @@ describe("provider callback (maps provider data to a redirect and a session)", (
     const r = await handleProviderCallback({ provider: "google", raw: { sub: "g-9", email: "gone@example.test", email_verified: true } }, { fetchGithubEmails: noGithub });
     expect(r.flash).toEqual({ kind: "deactivated", email: "gone@example.test", at: when.toISOString() });
   });
+
+  it("SGL-01 a refused sign-in is written to the audit log with its reason and the record id, never an email (DC-366)", async () => {
+    const m = await member("asha@college.example.test");
+    const { createHash } = await import("node:crypto");
+    await db.invite.create({ data: { memberId: m.id, tokenHash: createHash("sha256").update("tok-log").digest("hex"), expiresAt: new Date(Date.now() + 864e5) } });
+    const from = (await db.auditLog.findFirst({ orderBy: { id: "desc" }, select: { id: true } }))?.id ?? BigInt(0); // the log is append-only, so read only newer rows
+    await handleProviderCallback({ provider: "google", raw: { sub: "g-x", email: "other@x.test", email_verified: true }, inviteToken: "tok-log" }, { fetchGithubEmails: noGithub });
+    await handleProviderCallback({ provider: "google", raw: { sub: "g-y", email: "nobody@x.test", email_verified: true } }, { fetchGithubEmails: noGithub });
+    const rows = await db.auditLog.findMany({ where: { action: "member.sign_in.refused", id: { gt: from } }, orderBy: { id: "asc" } });
+    expect(rows.map((r) => [r.entity, r.entityId, r.actorId, r.reason, r.ip])).toEqual([
+      ["member", m.id, null, "Different account: the Google email is not the invited email, or is not verified", null],
+      ["member", null, null, "Not on the student list (Google)", null],
+    ]);
+    expect(JSON.stringify(rows.map((r) => [r.before, r.after, r.reason]))).not.toContain("@");
+  });
 });

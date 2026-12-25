@@ -690,3 +690,5 @@
 | EGR-02 | Lists still show pictures | Sign-in page and speaker list get a picture address for stored and linked pictures | I |
 | EGR-03 | Editing keeps the picture | Opening one record gives the real picture, so a save cannot overwrite it | I |
 | EGR-04 | Speaker picture still copied | Saving a speaker or event copies the lead speaker's picture onto the event | I |
+| SGL-01 | Refused sign-ins are logged | Audit log gets the reason and record id, no email (DC-366) | I |
+| SUB-01 | Subscription states with nothing due | Complimentary or active card; waiting only in the last 60 days | I |

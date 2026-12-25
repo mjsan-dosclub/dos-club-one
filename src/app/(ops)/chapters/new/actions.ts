@@ -12,7 +12,7 @@ export type CreateChapterState = {
   created?: { chapterId: string; chapterName: string; adminName: string; adminEmail: string; oneTimePassword: string };
 };
 
-const FIELDS = ["collegeName", "website", "seats", "startsOn", "adminName", "adminEmail", "extraEmail", "paymentRef"] as const;
+const FIELDS = ["collegeName", "website", "seats", "startsOn", "adminName", "adminEmail", "extraEmail", "paymentRef", "complimentary"] as const;
 
 export async function createChapterAction(_prev: CreateChapterState, formData: FormData): Promise<CreateChapterState> {
   const me = await requirePageAdmin(["SUPER_ADMIN"]);

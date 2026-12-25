@@ -36,12 +36,13 @@ export const createChapterSchema = z.object({
   adminEmail: z.preprocess(normalizeEmail, z.email({ error: "Enter a valid email" })),
   extraEmail: optionalEmail,
   paymentRef: z.preprocess(cleanText, z.string().min(1, "Payment reference is required").max(200)),
+  complimentary: z.preprocess((v) => v === true || v === "on" || v === "true", z.boolean()),
 });
 
 export type CreateChapterInput = z.input<typeof createChapterSchema>;
 
 /** Edit chapter (DC-025): the safe set. The college admin's email, the kind and the dates of a started chapter are not editable. */
-export const updateChapterSchema = createChapterSchema.pick({ collegeName: true, website: true, seats: true, startsOn: true, adminName: true, extraEmail: true, paymentRef: true }).extend({ adminEmail: createChapterSchema.shape.adminEmail.optional() });
+export const updateChapterSchema = createChapterSchema.pick({ collegeName: true, website: true, seats: true, startsOn: true, adminName: true, extraEmail: true, paymentRef: true, complimentary: true }).extend({ adminEmail: createChapterSchema.shape.adminEmail.optional() });
 
 /** The DOS Club (common) chapter: only its notification address can change (DC-146). */
 export const updateCommonChapterSchema = createChapterSchema.pick({ extraEmail: true });

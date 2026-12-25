@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { profileComplete } from "@/lib/validation/member";
 import { sha256Hex } from "@/server/auth/crypto";
 import { normaliseEmail, resolveIdentity, type Lookups, type Member, type Outcome, type Provider, type ProviderProfile } from "./resolve";
+import { audit } from "@/server/audit";
 import { chapterBlockOf, createMemberSession, createTakeoverTicket, hasOtherActiveSession, type ChapterBlock } from "./session";
 
 const PROVIDER = { google: "GOOGLE", microsoft: "MICROSOFT", github: "GITHUB" } as const satisfies Record<Provider, string>;
@@ -19,6 +20,23 @@ export type SignInResult = {
   /** Signed in correctly, but the student's chapter has not started, has ended or is suspended (canvas 06): no session is opened. */
   chapterBlock?: ChapterBlock;
 };
+
+// DC-366: why a student could not get in, for the Super Admin's audit log. Reason and record id only: no email, address or device.
+const NAME = { google: "Google", github: "GitHub", microsoft: "Microsoft" } as const;
+const REFUSALS: Record<string, (p: string) => string> = {
+  invite_email_mismatch: (p) => `Different account: the ${p} email is not the invited email, or is not verified`,
+  not_enrolled: (p) => `Not on the student list (${p})`,
+  email_unverified: (p) => `Email not verified by ${p}`,
+  provider_already_linked: (p) => `A different ${p} account is already linked to this student`,
+  identity_belongs_to_other_member: (p) => `This ${p} account belongs to another student`,
+  deactivated: (p) => `Account deactivated (${p})`,
+  chapter_not_started: (p) => `Chapter has not started (${p})`,
+  chapter_expired: (p) => `Chapter has ended (${p})`,
+  chapter_suspended: (p) => `Chapter is suspended (${p})`,
+};
+async function logRefusal(memberId: string | null, code: string, provider: keyof typeof NAME) {
+  await audit(db, { actorId: null, action: "member.sign_in.refused", entity: "member", entityId: memberId, reason: REFUSALS[code]?.(NAME[provider]) ?? `${code} (${NAME[provider]})` });
+}
 
 /**
  * Database side of student sign-in. Loads what the pure resolver needs, asks it, then applies the outcome
@@ -48,6 +66,8 @@ export async function signInWithProfile(profile: ProviderProfile, inviteToken?: 
   };
 
   const outcome = resolveIdentity({ profile, inviteMemberId: invite?.memberId ?? null }, lookups);
+  const who = invite?.memberId ?? link?.memberId ?? byEmail?.id ?? null;
+  if (outcome.kind !== "signed_in") await logRefusal(who, outcome.kind === "blocked" ? "deactivated" : outcome.reason, profile.provider);
   if (outcome.kind === "blocked") return { outcome, deactivatedAt: rows.find((r) => r.id === (link?.memberId ?? invite?.memberId ?? byEmail?.id))?.deactivatedAt ?? null };
   if (outcome.kind !== "signed_in") return { outcome };
 
@@ -59,7 +79,10 @@ export async function signInWithProfile(profile: ProviderProfile, inviteToken?: 
   const mem = await db.member.findUnique({ where: { id: outcome.memberId }, select: { registeredAt: true, mobile: true, college: true, courseStartYear: true, passOutYear: true, degreeId: true, departmentId: true, expiresOn: true, chapter: true } });
   const registered = !!mem && profileComplete(mem);
   const chapterBlock = chapterBlockOf(mem?.chapter ?? null, now, mem?.expiresOn ?? null);
-  if (chapterBlock) return { outcome, registered, chapterBlock };
+  if (chapterBlock) {
+    await logRefusal(outcome.memberId, `chapter_${chapterBlock.reason}`, profile.provider);
+    return { outcome, registered, chapterBlock };
+  }
   if (await hasOtherActiveSession(outcome.memberId, ctx.currentSessionToken, now, ctx.kind ?? "WEB")) return { outcome, takeoverTicket: createTakeoverTicket(outcome.memberId, now), registered };
   const sessionToken = await createMemberSession(outcome.memberId, ctx);
   return { outcome, sessionToken, registered };

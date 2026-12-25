@@ -15,6 +15,11 @@ async function main() {
     const end = new Date(start.getTime() + 363 * 86_400_000);
     await db.chapterRenewal.create({ data: { chapterId: ch.id, termStart: start, termEnd: end, seats: 3, amountDue: 3000, amountReceived: 3000, paidOn: new Date(), reference: "NEFT 000000", recordedBy: "ui-fixture", status: "PENDING" } });
   }
+  // STATE (without a pending renewal): waiting = inside the last 60 days; active and complimentary = nothing due yet (DC-366).
+  if (process.env.STATE) {
+    const days = process.env.STATE === "waiting" ? 30 : 200;
+    await db.chapter.update({ where: { id: ch.id }, data: { complimentary: process.env.STATE === "complimentary", endsOn: new Date(Date.now() + days * 86_400_000) } });
+  }
   await db.$disconnect();
   process.stdout.write(`TOKEN:${token}\n`);
 }
