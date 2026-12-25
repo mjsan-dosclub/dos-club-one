@@ -17,7 +17,7 @@ export function fromGithub(id: number | string, emails: GithubEmail[]): Provider
   return { provider: "github", providerUserId: String(id), email: e?.email ?? null, emailVerified: !!e };
 }
 
-/** Microsoft sends no verified-email flag, so its email is never trusted: first sign-in needs an invite or admin approval (DECISIONS DC-006). */
+/** Microsoft sends no verified-email flag, so its email alone is never trusted (DC-006). The one exception is claiming an invite link (DC-365). */
 export function fromMicrosoft(p: MicrosoftRaw): ProviderProfile {
   return { provider: "microsoft", providerUserId: p.sub, email: p.email ?? null, emailVerified: false };
 }

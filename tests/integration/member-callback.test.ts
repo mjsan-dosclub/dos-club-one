@@ -57,6 +57,18 @@ describe("provider callback (maps provider data to a redirect and a session)", (
     expect(r).toMatchObject({ redirect: SIGN_IN_PATHS.pending, flash: { kind: "not_enrolled" } });
   });
 
+  it("I03 Microsoft claims an invite for the invited email, and signs in again later without it (DC-365)", async () => {
+    const m = await member("asha@college.example.test");
+    const { createHash } = await import("node:crypto");
+    await db.invite.create({ data: { memberId: m.id, tokenHash: createHash("sha256").update("tok-ms").digest("hex"), expiresAt: new Date(Date.now() + 864e5) } });
+    const raw = { sub: "ms-7", email: "asha@college.example.test" };
+    const first = await handleProviderCallback({ provider: "microsoft", raw, inviteToken: "tok-ms" }, { fetchGithubEmails: noGithub });
+    expect(first.redirect).toBe(SIGN_IN_PATHS.firstTime);
+    expect((await resolveMemberSession(first.sessionToken))?.memberId).toBe(m.id);
+    const later = await handleProviderCallback({ provider: "microsoft", raw }, { fetchGithubEmails: noGithub }, { currentSessionToken: first.sessionToken });
+    expect((await resolveMemberSession(later.sessionToken))?.memberId).toBe(m.id);
+  });
+
   it("I14 a deactivated member is sent to the blocked screen with no session", async () => {
     await member("gone@example.test", "DEACTIVATED");
     const r = await handleProviderCallback({ provider: "google", raw: { sub: "g-9", email: "gone@example.test", email_verified: true } }, { fetchGithubEmails: noGithub });

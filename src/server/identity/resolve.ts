@@ -57,10 +57,11 @@ export function resolveIdentity(attempt: Attempt, l: Lookups): Outcome {
 
   // 2. First sign-in with a valid invite (I03, OQ-6): the invite is not enough on its own, because it can be forwarded.
   // The provider must also report a verified email equal to the invited member's email; otherwise the college admin decides.
+  // DC-365 (owner): Microsoft sends no verified flag, but with an invite link its email is accepted when it is the invited one.
   if (inviteMemberId) {
     const m = l.member(inviteMemberId);
     if (!m || !m.active) return { kind: "blocked", reason: "deactivated" };
-    if (!profile.email || !profile.emailVerified || normaliseEmail(profile.email) !== normaliseEmail(m.email)) return { kind: "needs_approval", reason: "invite_email_mismatch" };
+    if (!profile.email || (!profile.emailVerified && profile.provider !== "microsoft") || normaliseEmail(profile.email) !== normaliseEmail(m.email)) return { kind: "needs_approval", reason: "invite_email_mismatch" };
     return { kind: "signed_in", memberId: m.memberId, linkNew: true };
   }
 

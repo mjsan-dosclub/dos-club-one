@@ -34,6 +34,12 @@ describe("identity resolution", () => {
     expect(resolveIdentity({ profile: prof({ email: "asha.k@college.example.test", emailVerified: false }), inviteMemberId: "m1" }, lookups)).toEqual({ kind: "needs_approval", reason: "invite_email_mismatch" });
     expect(resolveIdentity({ profile: prof(), inviteMemberId: "m1" }, lookups)).toEqual({ kind: "needs_approval", reason: "invite_email_mismatch" });
   });
+  it("I03 Microsoft may claim an invite when its email is the invited one, and only then (DC-365)", () => {
+    const ms = (email: string | null) => prof({ provider: "microsoft", providerUserId: "ms-new", email, emailVerified: false });
+    expect(resolveIdentity({ profile: ms("asha.k@college.example.test"), inviteMemberId: "m1" }, lookups)).toEqual({ kind: "signed_in", memberId: "m1", linkNew: true });
+    for (const email of ["other@x.test", null]) expect(resolveIdentity({ profile: ms(email), inviteMemberId: "m1" }, lookups)).toEqual({ kind: "needs_approval", reason: "invite_email_mismatch" });
+    expect(resolveIdentity({ profile: ms("asha.k@college.example.test") }, lookups)).toEqual({ kind: "needs_approval", reason: "email_unverified" }); // no invite: still never trusted
+  });
   it("I04 Gmail dots, plus tags and googlemail.com normalise; other domains only lowercase", () => {
     expect(normaliseEmail("A.b+news@Gmail.com")).toBe("ab@gmail.com");
     expect(normaliseEmail("ab@googlemail.com")).toBe("ab@gmail.com");
