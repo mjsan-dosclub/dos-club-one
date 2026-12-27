@@ -10,6 +10,11 @@ class OneLinks {
   static final requestData = Uri.parse('https://osf.descienceosclub.com/request-data');
   static const contactEmail = 'info@descienceosclub.com';
   static final contact = Uri(scheme: 'mailto', path: contactEmail);
+
+  /// Account deletion and data requests are made by email (DC-368). Encoded by hand: `queryParameters` would turn spaces into "+".
+  static final deleteAccountMail = _mail('Delete my account');
+  static final requestDataMail = _mail('Request my data');
+  static Uri _mail(String subject) => Uri(scheme: 'mailto', path: contactEmail, query: 'subject=${Uri.encodeComponent(subject)}');
 }
 
 /// Opens an address in the phone's browser or mail app. Replaced by a fake in tests.

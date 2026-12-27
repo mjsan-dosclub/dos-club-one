@@ -165,8 +165,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             group([
               fact('Version', version),
               row(OneIconShape.card, 'Terms and Privacy', onTap: () => ref.read(linkOpenerProvider)(OneLinks.terms)),
-              row(OneIconShape.person, 'Request your data'),
-              row(OneIconShape.signOut, 'Delete my account', chevron: false, last: true),
+              row(OneIconShape.person, 'Request your data', onTap: () => ref.read(linkOpenerProvider)(OneLinks.requestDataMail)),
+              row(OneIconShape.signOut, 'Delete my account', chevron: false, last: true, onTap: () => ref.read(linkOpenerProvider)(OneLinks.deleteAccountMail)),
             ], vertical: 4),
           ]),
         ),

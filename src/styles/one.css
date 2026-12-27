@@ -2217,7 +2217,7 @@ p.bl-sub { margin-top: 6px; }
 .fpb-next { padding: 14px 16px; border-radius: 14px; background: var(--accent-wash); font-size: 15px; line-height: 1.5; }
 
 /* Super Admin student page: hand-given badges (DC-259) */
-.ops-badges { display: flex; flex-direction: column; gap: 14px; }
+.ops-badges, .ops-delete { display: flex; flex-direction: column; gap: 14px; }
 .ops-badges-h { margin: 0; font-size: 18px; font-weight: 700; }
 .ops-badges-sub { margin: 0; font-size: 14px; color: var(--text-muted); }
 .ops-badge-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px; padding-top: 14px; border-top: 1px solid var(--one-border); }
