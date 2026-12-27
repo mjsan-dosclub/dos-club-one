@@ -7,6 +7,7 @@ import '../core/format.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import 'loading_screen.dart';
+import '../renewal/in_app_renewal.dart';
 
 String _rs(int n) {
   if (n < 10000) return 'Rs $n';
@@ -75,6 +76,8 @@ class _Body extends ConsumerWidget {
     final term = d.start != null && d.lastDay != null ? '${dayLabel(d.start!)} to ${dayLabel(d.lastDay!)}' : 'Not started';
     final priceLabel = d.priceOn != null ? 'Renewal price on ${dayLabel(d.priceOn!)}' : 'Renewal price';
 
+    final canRenew = ref.watch(inAppRenewalProvider); // DC-369: off in the store apps
+
     // The three renewal states are the web page's; the board draws only the open one.
     Widget renewal() {
       if (d.state == 'renewed' && d.renewedUntil != null) {
@@ -82,6 +85,7 @@ class _Body extends ConsumerWidget {
         return Padding(padding: const EdgeInsets.only(top: 12), child: Text('You are renewed until ${dayLabel(d.renewedUntil!)}. Nothing to pay now.', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted)));
       }
       if (d.open) {
+        if (!canRenew) return const SizedBox.shrink();
         return Padding(padding: const EdgeInsets.only(top: 12), child: OneButton('Renew now', kind: OneButtonKind.primary, onPressed: onRenew));
       }
       return Padding(
@@ -89,8 +93,7 @@ class _Body extends ConsumerWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Renewal opens on ${d.opensOn != null ? dayLabel(d.opensOn!) : 'the date shown'}', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
           Text('30 days before the due date.', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted)),
-          const SizedBox(height: 12),
-          const OneButton('Renew now', kind: OneButtonKind.primary),
+          if (canRenew) ...const [SizedBox(height: 12), OneButton('Renew now', kind: OneButtonKind.primary)],
         ]),
       );
     }

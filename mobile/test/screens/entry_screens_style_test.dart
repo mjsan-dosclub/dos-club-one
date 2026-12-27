@@ -58,7 +58,7 @@ void main() {
     final body = t.widget<Text>(find.textContaining('We could not find')).style!;
     expect([body.fontSize, body.height, body.color], [13.5, 1.5, c.muted]);
     expect(t.widgetList<OneCard>(find.byType(OneCard)).first.padding, 18);
-    expect(t.getSize(find.widgetWithText(OneButton, 'Join on OSF')).height, greaterThanOrEqualTo(46));
+    expect(t.getSize(find.widgetWithText(OneButton, 'Contact support')).height, greaterThanOrEqualTo(46));
     final help = style(t, 'Need help? info@descienceosclub.com');
     expect([help.fontSize, help.color], [12.5, c.muted]);
     // title to body is 4, as the board

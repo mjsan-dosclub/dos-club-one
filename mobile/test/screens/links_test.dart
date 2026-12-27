@@ -33,30 +33,30 @@ void main() {
     addTearDown(t.view.reset);
   }
 
-  testWidgets('welcome screen links open the OSF page, the privacy page and the contact address', (t) async {
+  testWidgets('welcome screen links open the privacy page and the contact address, with no way to join', (t) async {
     phone(t);
     await t.pumpWidget(build({}));
     await t.pumpAndSettle();
-    await t.tap(find.text('Join through Open Source Friday ↗'));
+    expect(find.textContaining('Need access?', findRichText: true), findsNothing);
     await t.tap(find.text('Privacy'));
     await t.tap(find.text('Terms'));
     await t.tap(find.text('Help'));
-    expect(opened, [OneLinks.joinOsf, OneLinks.privacy, OneLinks.terms, OneLinks.contact]);
+    expect(opened, [OneLinks.privacy, OneLinks.terms, OneLinks.contact]);
     expect(OneLinks.terms.toString(), 'https://osf.descienceosclub.com/terms-of-service');
-    expect(OneLinks.joinOsf.toString(), 'https://osf.descienceosclub.com');
     expect(OneLinks.privacy.toString(), 'https://osf.descienceosclub.com/privacy-policy');
     expect(OneLinks.contact.toString(), 'mailto:info@descienceosclub.com');
   });
 
-  testWidgets('blocked card buttons open the OSF page and the contact address', (t) async {
+  testWidgets('PAY-3 the blocked card offers no way to join; contact support still opens', (t) async {
     phone(t);
     await t.pumpWidget(build({'status': 'not_enrolled'}));
     await t.pumpAndSettle();
     await t.tap(find.text('Google'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Join on OSF'));
+    expect(find.text('Join on OSF'), findsNothing);
+    expect(find.textContaining('Join through Open Source Friday ↗'), findsNothing);
     await t.tap(find.text('Contact support'));
-    expect(opened, [OneLinks.joinOsf, OneLinks.contact]);
+    expect(opened, [OneLinks.contact]);
   });
 
   testWidgets('Remind me by email sends the one-purpose code and the verifier, then the button is used up', (t) async {

@@ -45,7 +45,7 @@ void main() {
     expect(find.text('Microsoft'), findsOneWidget);
     expect(find.text('GitHub'), findsOneWidget);
     expect(find.text('DOS Club One is invite-only'), findsOneWidget);
-    expect(find.textContaining('Need access?', findRichText: true), findsOneWidget);
+    expect(find.textContaining('Need access?', findRichText: true), findsNothing);
   });
 
   testWidgets('SIGN-1 first screen (DC-349): provider buttons 48 high, pill, in one line; logo and text at page padding 16', (t) async {
@@ -87,7 +87,7 @@ void main() {
       expect(find.byType(SingleChildScrollView), findsNothing, reason: 'height $h');
       expect(find.byType(Scrollable), findsNothing, reason: 'height $h');
       expect(t.takeException(), isNull, reason: 'height $h');
-      expect(t.getBottomLeft(find.textContaining('Need access?', findRichText: true)).dy, lessThanOrEqualTo(h), reason: 'height $h');
+      expect(t.getBottomLeft(find.textContaining('© 2026', findRichText: true)).dy, lessThanOrEqualTo(h), reason: 'height $h');
     }
     addTearDown(t.view.reset);
   });
@@ -187,7 +187,7 @@ void main() {
     testWidgets('not enrolled', (t) async {
       await reach(t, {'status': 'not_enrolled'});
       expect(find.text('Your email is not on a roster'), findsOneWidget);
-      expect(find.text('Join on OSF'), findsOneWidget);
+      expect(find.text('Join on OSF'), findsNothing);
       expect(find.text('Contact support'), findsOneWidget);
     });
     testWidgets('chapter not started shows the chapter and the India date', (t) async {

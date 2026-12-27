@@ -469,3 +469,4 @@
 - DC-365 Microsoft may claim an invite link when the email matches (I03 tests). Full run 1134 passed, 1 failed: SEC-10, new advisories (domutils, and prisma's @prisma/config, effect, mysql2) not caused by this change. Not pushed.
 - DC-366 complimentary chapters, Subscription states, refused sign-ins in the audit log (SGL-01, SUB-01, DSC-36 8 passed; shots 96c, 96d, 39b; differences from board 96: the two new cards have no button), domutils 4.1.2. Production needs prod:migrate BEFORE the push.
 - 28 Dec 2026 Android release signing (DC-367): upload key read from the owner file outside the repository; test REL-1.
+- 28 Dec 2026 No payment or join links in the phone app (DC-369): Renew buttons off, join link and buttons removed; PAY-1..3; flutter analyze clean, 439 pass, 17 picture tests fail; board screenshots not retaken. OQ-369.

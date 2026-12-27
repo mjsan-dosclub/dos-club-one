@@ -10,6 +10,7 @@ import 'package:one/core/widgets.dart';
 
 import '../support/fakes.dart';
 import '../support/fonts.dart';
+import 'package:one/renewal/in_app_renewal.dart';
 
 /// Fidelity checks (CLAUDE.md section 10) for boards M25 (Passport) and M29 (Billing): values copied from the board HTML.
 void main() {
@@ -23,6 +24,7 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(ProviderScope(
       overrides: [
+        inAppRenewalProvider.overrideWithValue(true),
         apiProvider.overrideWithValue(FakeApi()),
         sessionStoreProvider.overrideWithValue(MemoryStore()..token = 'tok-1'),
         browserProvider.overrideWithValue(FakeBrowser(() => {})),

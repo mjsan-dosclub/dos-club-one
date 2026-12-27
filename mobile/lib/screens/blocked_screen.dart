@@ -59,7 +59,6 @@ class BlockedScreen extends ConsumerWidget {
     return switch (label) {
       'Sign in again' => controller.backToSignIn,
       'Remind me by email' => ref.read(authProvider).reminderSaved ? null : controller.remindMe,
-      'Join on OSF' => () => open(OneLinks.joinOsf),
       'Contact support' || 'Contact college admin' => () => open(OneLinks.contact),
       _ => null,
     };
@@ -76,9 +75,9 @@ class BlockedScreen extends ConsumerWidget {
   _Card _forReason(AuthState s) {
     final ch = s.chapter ?? 'Your';
     return switch (s.reason) {
-      BlockedReason.notEnrolled => const _Card('Not enrolled yet', 'Your email is not on a roster', 'We could not find this email in any college chapter. Ask your college admin to send you an invite, or join through Open Source Friday.', ['Join on OSF', 'Contact support']),
+      BlockedReason.notEnrolled => const _Card('Not enrolled yet', 'Your email is not on a roster', 'We could not find this email in any college chapter. Ask your college admin to send you an invite, or join through Open Source Friday.', ['Contact support']),
       BlockedReason.chapterNotStarted => _Card('Chapter not active', '$ch chapter starts on ${s.at == null ? 'its start date' : dayLabel(s.at!)}', 'Your seat is reserved. Sessions open to you on that date. We will email you when it starts.', const ['Remind me by email']),
-      BlockedReason.chapterExpired => const _Card('Chapter expired', 'Your college chapter has ended', 'Your passport and certificates are safe and downloadable. New sessions need a new membership.', ['Join on OSF', 'View my passport']),
+      BlockedReason.chapterExpired => const _Card('Chapter expired', 'Your college chapter has ended', 'Your passport and certificates are safe and downloadable. New sessions need a new membership.', ['View my passport']),
       BlockedReason.chapterSuspended => const _Card('Chapter suspended', 'Your college chapter is suspended', 'Please contact your college admin or DOS Club support.', ['Contact support'], danger: true),
       BlockedReason.deactivated => _Card('Account deactivated', s.at == null ? 'Your access was removed' : 'Your access was removed on ${dayLabel(s.at!)}', 'Your college admin removed this seat. Your past certificates stay valid. Contact your college admin to ask why.', const ['Contact college admin'], danger: true),
       BlockedReason.conflict => const _Card('Account conflict', 'This account cannot sign in', 'This sign-in is already linked to another member. Please contact support.', ['Contact support'], danger: true),

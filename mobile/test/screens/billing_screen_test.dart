@@ -12,6 +12,7 @@ import 'package:one/home/home_models.dart';
 
 import '../support/fakes.dart';
 import '../support/fonts.dart';
+import 'package:one/renewal/in_app_renewal.dart';
 
 /// Board M29 (Billing), DC-295.
 void main() {
@@ -21,7 +22,7 @@ void main() {
   late FakeApi api;
   late List<Uri> opened;
 
-  Future<void> open(WidgetTester t, {ThemeMode mode = ThemeMode.light, void Function(FakeApi)? setup}) async {
+  Future<void> open(WidgetTester t, {ThemeMode mode = ThemeMode.light, void Function(FakeApi)? setup, bool renewal = true}) async {
     t.view.physicalSize = const Size(390 * 3, 2000 * 3);
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
@@ -30,6 +31,7 @@ void main() {
     opened = [];
     await t.pumpWidget(ProviderScope(
       overrides: [
+        inAppRenewalProvider.overrideWithValue(renewal),
         apiProvider.overrideWithValue(api),
         sessionStoreProvider.overrideWithValue(MemoryStore()..token = 'tok-1'),
         browserProvider.overrideWithValue(FakeBrowser(() => {})),
@@ -82,6 +84,16 @@ void main() {
     await open(t, setup: (a) => a.billingData = copy(a.billingData!, open: false));
     expect(find.text('Renewal opens on 15 Nov 2027'), findsOneWidget);
     expect(t.widget<OneButton>(find.widgetWithText(OneButton, 'Renew now')).onPressed, isNull);
+  });
+
+  testWidgets('PAY-1 the store app offers no renewal from Billing, open or not', (t) async {
+    await open(t, renewal: false);
+    expect(find.text('Renew now'), findsNothing);
+    expect(find.text('Receipt'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    await open(t, renewal: false, setup: (a) => a.billingData = copy(a.billingData!, open: false));
+    expect(find.text('Renewal opens on 15 Nov 2027'), findsOneWidget);
+    expect(find.text('Renew now'), findsNothing);
   });
 
   testWidgets('once renewed the page says there is nothing to pay', (t) async {

@@ -14,6 +14,7 @@ import 'package:one/renewal/renewal_models.dart';
 
 import '../support/fakes.dart';
 import '../support/fonts.dart';
+import 'package:one/renewal/in_app_renewal.dart';
 
 /// Boards M26 to M28 (Renew), DC-298. Opened from Billing's Renew now.
 void main() {
@@ -35,6 +36,7 @@ void main() {
     opened = [];
     await t.pumpWidget(ProviderScope(
       overrides: [
+        inAppRenewalProvider.overrideWithValue(true),
         apiProvider.overrideWithValue(api),
         sessionStoreProvider.overrideWithValue(MemoryStore()..token = 'tok-1'),
         browserProvider.overrideWithValue(FakeBrowser(() => {})),

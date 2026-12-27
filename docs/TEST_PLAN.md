@@ -692,3 +692,4 @@
 | EGR-04 | Speaker picture still copied | Saving a speaker or event copies the lead speaker's picture onto the event | I |
 | SGL-01 | Refused sign-ins are logged | Audit log gets the reason and record id, no email (DC-366) | I |
 | SUB-01 | Subscription states with nothing due | Complimentary or active card; waiting only in the last 60 days | I |
+- PAY-1..3 (DC-369, `mobile/test/screens/`): no renewal from Billing or an ended Passport; no join link on the first screen or the blocked card.
