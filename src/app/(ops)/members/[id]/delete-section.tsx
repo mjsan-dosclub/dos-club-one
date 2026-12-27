@@ -13,7 +13,7 @@ export function DeleteMemberSection({ memberId }: { memberId: string }) {
     if (res.ok) { setOpen(false); setError(null); } else setError(res.error);
   });
   return (
-    <section className="one-card ops-badges" aria-labelledby="delete-h">
+    <section className="one-card ops-delete" aria-labelledby="delete-h">
       <h2 id="delete-h" className="ops-badges-h">Delete member</h2>
       <p className="ops-badges-sub">Use only when the member has asked for it. Sign-in, profile, activity and the student record are removed for good. Payment records and certificates are kept.</p>
       {!open && <div className="ops-badge-btns"><button type="button" className="one-btn one-btn-danger" onClick={() => { setOpen(true); setWord(""); setError(null); }}>Delete member</button></div>}
