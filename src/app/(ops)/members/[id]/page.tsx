@@ -7,6 +7,8 @@ import { requirePageAdmin } from "@/server/page-auth";
 import { PageHead } from "../../events/ui";
 import { manualBadgesOf } from "@/server/badges";
 import { BadgesSection } from "./badges-section";
+import { DeleteMemberSection } from "./delete-section";
+import { isDeletedMember } from "@/lib/deleted-member";
 
 export const metadata = { title: { absolute: "Student · DOS Club One" } };
 
@@ -34,7 +36,12 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
       <section className="one-card" style={{ maxWidth: 720 }}>
         <dl className="ops-facts">{facts.filter(([, v]) => v).map(([k, v]) => (<span key={k} style={{ display: "contents" }}><dt>{k}</dt><dd>{v}</dd></span>))}</dl>
       </section>
-      <div style={{ maxWidth: 720, marginTop: 20 }}><BadgesSection memberId={m.id} rows={badges} /></div>
+      {!isDeletedMember(m) && (
+        <>
+          <div style={{ maxWidth: 720, marginTop: 20 }}><BadgesSection memberId={m.id} rows={badges} /></div>
+          <div style={{ maxWidth: 720, marginTop: 20 }}><DeleteMemberSection memberId={m.id} /></div>
+        </>
+      )}
     </>
   );
 }
