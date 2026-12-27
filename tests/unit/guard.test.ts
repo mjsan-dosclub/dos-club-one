@@ -72,6 +72,8 @@ describe("Guardrails", () => {
       "/audit", "/admin/users", "/account",
       // ROUTE-2 (DECISIONS): ontology maintenance + guides
       "/ontology/manage", "/help", "/how-it-works",
+      // DC-368: public page saying how to ask for account deletion or your data
+      "/delete-account",
       // PH2-1/PH2-5 (DECISIONS): student portal access
       "/student", "/notifications", "/community",
       // PRF-1 / ATT-1 / INS-1

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterAll } from "vitest";
 import { db } from "@/lib/db";
 import { resetData, seedMasters, studentInput, makeAdmin } from "../helpers";
 import { deleteMember } from "@/server/member-delete";
@@ -26,6 +26,9 @@ beforeEach(async () => {
   await db.membershipRenewal.create({ data: { memberId, termStart: new Date("2027-01-01"), termEnd: new Date("2027-12-31"), tier: "STUDYING", price: 1000, gatewayCharge: 20, total: 1020, status: "PAID" as never } });
   await db.certificate.create({ data: { certificateId: "OSF-MDL-1", memberId, episodeId: 1, episodeNumber: 1, recipientName: "GONE PERSON", certificateTitle: "t", sessionDate: new Date("2027-02-05"), seconds: 2400, linkSentTo: email } });
 });
+
+// One shared test database: leave nothing behind that another file cannot clear.
+afterAll(async () => { await db.certificate.deleteMany(); await db.member.deleteMany(); await resetData(); });
 
 const run = (confirm = "DELETE", actor = su) => deleteMember(memberId, { confirm }, actor, {});
 
