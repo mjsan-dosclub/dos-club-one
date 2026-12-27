@@ -10,6 +10,7 @@ import 'package:one/passport/passport_models.dart';
 
 import '../support/fakes.dart';
 import '../support/fonts.dart';
+import 'package:one/renewal/in_app_renewal.dart';
 
 /// Board M25 (Passport), DC-296.
 void main() {
@@ -19,7 +20,7 @@ void main() {
   late FakeApi api;
   late List<Uri> opened;
 
-  Future<void> open(WidgetTester t, {ThemeMode mode = ThemeMode.light, void Function(FakeApi)? setup}) async {
+  Future<void> open(WidgetTester t, {ThemeMode mode = ThemeMode.light, void Function(FakeApi)? setup, bool renewal = true}) async {
     t.view.physicalSize = const Size(390 * 3, 3000 * 3);
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
@@ -28,6 +29,7 @@ void main() {
     opened = [];
     await t.pumpWidget(ProviderScope(
       overrides: [
+        inAppRenewalProvider.overrideWithValue(renewal),
         apiProvider.overrideWithValue(api),
         sessionStoreProvider.overrideWithValue(MemoryStore()..token = 'tok-1'),
         browserProvider.overrideWithValue(FakeBrowser(() => {})),
@@ -141,6 +143,13 @@ void main() {
     await t.tap(find.text('Renew membership'));
     await t.pumpAndSettle();
     expect(find.text('Renew your membership'), findsOneWidget);
+  });
+
+  testWidgets('PAY-2 the store app offers no renewal from an ended Passport', (t) async {
+    await open(t, renewal: false, setup: (a) => a.passportData = const PassportData(status: 'expired', renewUrl: 'https://one.example.test/renew'));
+    expect(find.text('Your Passport is paused'), findsOneWidget);
+    expect(find.text('Renew membership'), findsNothing);
+    expect(find.text('Your membership has ended. Your certificates stay downloadable.'), findsOneWidget);
   });
 
   testWidgets('offline card then Back to More', (t) async {

@@ -209,26 +209,6 @@ class SignInScreen extends ConsumerWidget {
                     child: Text.rich(
                       TextSpan(
                         children: [
-                          const TextSpan(text: 'Need access? '),
-                          linkSpan(
-                            'Join through Open Source Friday ↗',
-                            () => open(OneLinks.joinOsf),
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: c.blue,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                      style: TextStyle(fontSize: 14, color: c.muted),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Center(
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
                           const TextSpan(
                             text: '© 2026 Descience Open Source Club · ',
                           ),

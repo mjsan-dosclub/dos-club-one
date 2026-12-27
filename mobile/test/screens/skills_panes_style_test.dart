@@ -12,6 +12,7 @@ import 'package:one/hackathons/hackathons_models.dart';
 
 import '../support/fakes.dart';
 import '../support/fonts.dart';
+import 'package:one/renewal/in_app_renewal.dart';
 
 /// Fidelity checks (CLAUDE.md section 10) for boards M15 (Skills, My profile), M16 (Career plan) and M17 (Internships): values copied from the board HTML.
 void main() {
@@ -27,6 +28,7 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(ProviderScope(
       overrides: [
+        inAppRenewalProvider.overrideWithValue(true),
         apiProvider.overrideWithValue(FakeApi()),
         sessionStoreProvider.overrideWithValue(MemoryStore()..token = 'tok-1'),
         browserProvider.overrideWithValue(FakeBrowser(() => {})),
@@ -100,6 +102,7 @@ void main() {
     final api = FakeApi()..renewalError = Exception('offline');
     await t.pumpWidget(ProviderScope(
       overrides: [
+        inAppRenewalProvider.overrideWithValue(true),
         apiProvider.overrideWithValue(api),
         sessionStoreProvider.overrideWithValue(MemoryStore()..token = 'tok-1'),
         browserProvider.overrideWithValue(FakeBrowser(() => {})),
@@ -160,6 +163,7 @@ void main() {
     final api = FakeApi()..hackData = const HackathonsData(webUrl: 'https://one.example.test/zing', interests: [], picks: []);
     await t.pumpWidget(ProviderScope(
       overrides: [
+        inAppRenewalProvider.overrideWithValue(true),
         apiProvider.overrideWithValue(api),
         sessionStoreProvider.overrideWithValue(MemoryStore()..token = 'tok-1'),
         browserProvider.overrideWithValue(FakeBrowser(() => {})),
@@ -188,6 +192,7 @@ void main() {
     final api = FakeApi()..renewalHold = Completer<void>();
     await t.pumpWidget(ProviderScope(
       overrides: [
+        inAppRenewalProvider.overrideWithValue(true),
         apiProvider.overrideWithValue(api),
         sessionStoreProvider.overrideWithValue(MemoryStore()..token = 'tok-1'),
         browserProvider.overrideWithValue(FakeBrowser(() => {})),

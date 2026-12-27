@@ -696,3 +696,4 @@
 | MDL-02 | Delete member keeps payment records and the certificate name | I |
 | MDL-03 | Delete member writes one audit entry without personal details | I |
 | MDL-04 | Delete member needs the typed word, a Super Admin, and happens once | I |
+- PAY-1..3 (DC-369, `mobile/test/screens/`): no renewal from Billing or an ended Passport; no join link on the first screen or the blocked card.

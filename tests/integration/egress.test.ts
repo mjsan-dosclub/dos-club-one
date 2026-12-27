@@ -8,7 +8,8 @@ import { makeAdmin } from "../helpers";
 import type { SessionAdmin } from "@/server/auth/session";
 
 const superAdmin = async (): Promise<SessionAdmin> => {
-  const { admin: a } = await makeAdmin("SUPER_ADMIN");
+  // Its own address: this file does not clear admins, so one left by an earlier file must not collide.
+  const { admin: a } = await makeAdmin("SUPER_ADMIN", { email: `egress-${crypto.randomUUID()}@example.test` });
   return { id: a.id, email: a.email, name: a.name, role: a.role } as SessionAdmin;
 };
 

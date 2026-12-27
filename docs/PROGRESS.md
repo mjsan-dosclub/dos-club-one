@@ -470,3 +470,5 @@
 - DC-366 complimentary chapters, Subscription states, refused sign-ins in the audit log (SGL-01, SUB-01, DSC-36 8 passed; shots 96c, 96d, 39b; differences from board 96: the two new cards have no button), domutils 4.1.2. Production needs prod:migrate BEFORE the push.
 - 28 Dec 2026 Android release signing (DC-367): upload key read from the owner file outside the repository; test REL-1.
 - 28 Dec 2026 Delete member (DC-368): service, member page card, /delete-account page, app rows; MDL-01..04, DEL-1. No board; difference list not applicable.
+- 28 Dec 2026 No payment or join links in the phone app (DC-369): Renew buttons off, join link and buttons removed; PAY-1..3; flutter analyze clean, 439 pass, 17 picture tests fail; board screenshots not retaken. OQ-369.
+- 28 Dec 2026 Phone Billing drops the renewal price and gateway charge rows; ended Passport line reworded (DC-370); PAY-1, PAY-2 extended; 439 pass, the same 17 picture tests fail; board screenshots not retaken.

@@ -9,6 +9,7 @@ import '../passport/passport_controller.dart';
 import '../passport/passport_models.dart';
 import 'loading_screen.dart';
 import 'passport_status_screen.dart';
+import '../renewal/in_app_renewal.dart';
 
 /// Board M25 (Passport). The same data as the web page. Download PDF and Open public status page open the phone's browser (DC-296).
 class PassportScreen extends ConsumerWidget {
@@ -88,8 +89,8 @@ class _BodyState extends ConsumerState<_Body> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const MonoLabel('Not available'),
             const Padding(padding: EdgeInsets.only(top: 6), child: Text('Your Passport is paused', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
-            Padding(padding: const EdgeInsets.only(top: 2), child: Text('Your membership has ended. Renew to see it again. Your certificates stay downloadable.', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))),
-            if (d.status == 'expired') Padding(padding: const EdgeInsets.only(top: 12), child: OneButton('Renew membership', kind: OneButtonKind.primary, onPressed: widget.onRenew)),
+            Padding(padding: const EdgeInsets.only(top: 2), child: Text(ref.watch(inAppRenewalProvider) ? 'Your membership has ended. Renew to see it again. Your certificates stay downloadable.' : 'Your membership has ended. Your certificates stay downloadable.', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))),
+            if (d.status == 'expired' && ref.watch(inAppRenewalProvider)) Padding(padding: const EdgeInsets.only(top: 12), child: OneButton('Renew membership', kind: OneButtonKind.primary, onPressed: widget.onRenew)),
           ]),
         ),
       ]);
