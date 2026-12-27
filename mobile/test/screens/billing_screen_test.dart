@@ -90,6 +90,10 @@ void main() {
     await open(t, renewal: false);
     expect(find.text('Renew now'), findsNothing);
     expect(find.text('Receipt'), findsOneWidget);
+    expect(find.text('Renewal price'), findsNothing);
+    expect(find.text('Payment gateway charge'), findsNothing);
+    expect(find.textContaining('payment page'), findsNothing);
+    expect(find.text('Renewal due'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
     await open(t, renewal: false, setup: (a) => a.billingData = copy(a.billingData!, open: false));
     expect(find.text('Renewal opens on 15 Nov 2027'), findsOneWidget);

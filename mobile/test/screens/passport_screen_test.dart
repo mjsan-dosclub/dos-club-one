@@ -149,6 +149,7 @@ void main() {
     await open(t, renewal: false, setup: (a) => a.passportData = const PassportData(status: 'expired', renewUrl: 'https://one.example.test/renew'));
     expect(find.text('Your Passport is paused'), findsOneWidget);
     expect(find.text('Renew membership'), findsNothing);
+    expect(find.text('Your membership has ended. Your certificates stay downloadable.'), findsOneWidget);
   });
 
   testWidgets('offline card then Back to More', (t) async {
