@@ -43,7 +43,7 @@ void main() {
     await t.tap(find.text('Help'));
     expect(opened, [OneLinks.privacy, OneLinks.terms, OneLinks.contact]);
     expect(OneLinks.terms.toString(), 'https://osf.descienceosclub.com/terms-of-service');
-    expect(OneLinks.privacy.toString(), 'https://osf.descienceosclub.com/privacy-policy');
+    expect(OneLinks.privacy.toString(), 'https://one.descienceosclub.com/privacy');
     expect(OneLinks.contact.toString(), 'mailto:info@descienceosclub.com');
   });
 
@@ -57,6 +57,20 @@ void main() {
     expect(find.textContaining('Join through Open Source Friday ↗'), findsNothing);
     await t.tap(find.text('Contact support'));
     expect(opened, [OneLinks.contact]);
+  });
+
+  testWidgets('EXP-2 an expired member gets the plain expired card, with nothing to join, renew or pay', (t) async {
+    phone(t);
+    await t.pumpWidget(build({'status': 'chapter_expired', 'chapter': 'Sample College'}));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Google'));
+    await t.pumpAndSettle();
+    expect(find.text('Your membership has expired'), findsOneWidget);
+    expect(find.text('Please check with your admin.'), findsOneWidget);
+    expect(find.text('Back to sign in'), findsOneWidget);
+    for (final word in ['Renew', 'Pay', 'membership.', 'join', 'View my passport']) {
+      expect(find.textContaining(word), findsNothing, reason: word);
+    }
   });
 
   testWidgets('Remind me by email sends the one-purpose code and the verifier, then the button is used up', (t) async {

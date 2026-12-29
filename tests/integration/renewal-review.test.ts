@@ -12,6 +12,7 @@ const mk = (tag: string) => db.member.create({ data: { name: `Rev ${tag} Kumar`,
 
 beforeEach(async () => {
   await resetData();
+  await db.mastersClaim.deleteMany(); // the counts below are of every claim; other files leave theirs behind
   await db.member.deleteMany({ where: { emailKey: { startsWith: "rev-" } } });
   su = asSession((await makeAdmin("SUPER_ADMIN")).admin);
   admin = asSession((await makeAdmin("ADMIN")).admin);

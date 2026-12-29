@@ -86,18 +86,12 @@ void main() {
     expect(t.widget<OneButton>(find.widgetWithText(OneButton, 'Renew now')).onPressed, isNull);
   });
 
-  testWidgets('PAY-1 the store app offers no renewal from Billing, open or not', (t) async {
+  testWidgets('PAY-1 the store app has no Billing row and nothing about renewing on More', (t) async {
     await open(t, renewal: false);
-    expect(find.text('Renew now'), findsNothing);
-    expect(find.text('Receipt'), findsOneWidget);
-    expect(find.text('Renewal price'), findsNothing);
-    expect(find.text('Payment gateway charge'), findsNothing);
-    expect(find.textContaining('payment page'), findsNothing);
-    expect(find.text('Renewal due'), findsOneWidget);
-    await t.pumpWidget(const SizedBox());
-    await open(t, renewal: false, setup: (a) => a.billingData = copy(a.billingData!, open: false));
-    expect(find.text('Renewal opens on 15 Nov 2027'), findsOneWidget);
-    expect(find.text('Renew now'), findsNothing);
+    expect(find.text('Billing'), findsNothing);
+    expect(find.text('Membership and payments'), findsNothing);
+    expect(find.textContaining('Renew'), findsNothing);
+    expect(find.text('My profile'), findsOneWidget);
   });
 
   testWidgets('once renewed the page says there is nothing to pay', (t) async {

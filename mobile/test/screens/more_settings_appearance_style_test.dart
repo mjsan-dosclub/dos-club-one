@@ -48,7 +48,7 @@ void main() {
     expect([avatar.width, avatar.height], [56, 56]);
     final row = style(t, 'Certificates');
     expect([row.fontSize, row.fontWeight], [15, FontWeight.w500]);
-    expect([style(t, 'Membership and payments').fontSize, style(t, 'Membership and payments').color], [12.5, c.muted]);
+    expect(style(t, '2 ready to download').fontSize, 12.5);
     final tile = t.widget<Container>(find.byWidgetPredicate((w) => w is Container && w.constraints?.minHeight == 44 && w.padding == const EdgeInsets.symmetric(vertical: 13)).first);
     expect(tile.padding, const EdgeInsets.symmetric(vertical: 13));
     final icon = t.getSize(find.byWidgetPredicate((w) => w is Container && w.constraints?.maxWidth == 38 && w.constraints?.maxHeight == 38).first);
