@@ -45,7 +45,7 @@ void main() {
 
   testWidgets('M31 shows the member, every row of the board, and the footer', (t) async {
     await open(t);
-    for (final text in ['MT', 'Meena Test', 'meena@college.example.test', 'Active', 'Certificates', '2 ready to download', 'Passport', 'Tips and hall of fame', 'Notifications', 'Billing', 'Membership and payments', 'My profile', 'Settings', 'App lock, alerts, storage', 'Sign out']) {
+    for (final text in ['MT', 'Meena Test', 'meena@college.example.test', 'Active', 'Certificates', '2 ready to download', 'Passport', 'Tips and hall of fame', 'Notifications', 'My profile', 'Settings', 'App lock, alerts, storage', 'Sign out']) {
       expect(find.text(text), findsWidgets, reason: text);
     }
     expect(find.textContaining('An initiative of Touchmark Descience Pvt Ltd'), findsOneWidget);

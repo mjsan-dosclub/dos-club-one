@@ -4,7 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 /// Addresses the app opens outside itself (DC-278, OQ-255, OQ-257).
 /// The contact address is the help address shown on the web boards (DC-280).
 class OneLinks {
-  static final privacy = Uri.parse('https://osf.descienceosclub.com/privacy-policy');
+  static final privacy = Uri.parse('https://one.descienceosclub.com/privacy');
   static final terms = Uri.parse('https://osf.descienceosclub.com/terms-of-service');
   static final conduct = Uri.parse('https://osf.descienceosclub.com/code-of-conduct');
   static final requestData = Uri.parse('https://osf.descienceosclub.com/request-data');

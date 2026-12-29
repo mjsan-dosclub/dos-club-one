@@ -97,6 +97,7 @@
 /* blocked cards (canvas 06) */
 .one-card h3 { font-size: 19px; font-weight: 600; margin: 12px 0 6px; }
 .one-card p { color: var(--text-muted); font-size: 13px; line-height: 1.5; margin: 0; }
+.one-privacy p { margin-top: 6px; } /* DC-371: privacy policy paragraphs */
 /* other-device dialog (canvas 07) */
 .one-scrim { position: fixed; inset: 0; z-index: 5; background: var(--one-scrim); display: flex; align-items: center; justify-content: center; padding: 24px; }
 .one-dialog { width: min(480px, 100%); padding: 28px; } /* board 07 */

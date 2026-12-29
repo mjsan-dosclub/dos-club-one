@@ -202,8 +202,8 @@ void main() {
     });
     testWidgets('chapter expired', (t) async {
       await reach(t, {'status': 'chapter_expired', 'chapter': 'Sample College'});
-      expect(find.text('Your college chapter has ended'), findsOneWidget);
-      expect(find.text('View my passport'), findsOneWidget);
+      expect(find.text('Your membership has expired'), findsOneWidget);
+      expect(find.text('Please check with your admin.'), findsOneWidget);
     });
     testWidgets('Back to sign in returns to the welcome screen', (t) async {
       await reach(t, {'status': 'not_enrolled'});

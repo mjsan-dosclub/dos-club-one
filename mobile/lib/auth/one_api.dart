@@ -263,6 +263,7 @@ class HttpOneApi implements OneApi {
       'replaced' => MeResult.failed(MeFailure.replaced, at: at),
       'chapter_not_started' => MeResult.failed(MeFailure.chapterNotStarted, chapter: chapter, at: at),
       'chapter_expired' => MeResult.failed(MeFailure.chapterExpired, chapter: chapter, at: at),
+      'membership_expired' => const MeResult.failed(MeFailure.chapterExpired), // DC-371: the same card as an ended chapter
       'chapter_suspended' => MeResult.failed(MeFailure.chapterSuspended, chapter: chapter, at: at),
       _ => const MeResult.failed(MeFailure.invalid),
     };

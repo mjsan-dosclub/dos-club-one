@@ -8,6 +8,7 @@ import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../home/home_controller.dart';
 import '../notifications/notifications_controller.dart';
+import '../renewal/in_app_renewal.dart';
 import 'loading_screen.dart';
 
 /// Board M31 (More). Rows whose screens are not built yet are drawn as on the board and do nothing yet (DC-289).
@@ -94,7 +95,7 @@ class MoreTab extends ConsumerWidget {
                 row(OneIconShape.passport, 'Passport', onTap: onPassport),
                 row(OneIconShape.star, 'Tips and hall of fame', onTap: onCommunity),
                 row(OneIconShape.bell, 'Notifications', sub: notes > 0 ? '$notes new' : null, onTap: onNotifications),
-                if (d.hasBilling) row(OneIconShape.card, 'Billing', sub: 'Membership and payments', onTap: onBilling),
+                if (d.hasBilling && ref.watch(inAppRenewalProvider)) row(OneIconShape.card, 'Billing', sub: 'Membership and payments', onTap: onBilling),
                 row(OneIconShape.person, 'My profile', last: true, onTap: onProfile),
               ]),
               const SizedBox(height: pageGap),

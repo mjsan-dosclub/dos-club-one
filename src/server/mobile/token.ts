@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { createMemberSession, resolveMemberSession, type ResolvedMemberSession } from "@/server/identity/session";
 import { sha256Hex } from "@/server/auth/crypto";
 import { redeemHandoffCode } from "./handoff";
+import { ownMembershipEnded } from "./membership";
 
 // DC-265 and DC-269: the phone holds the same kind of opaque session token the web cookie holds (one.member_sessions, one active
 // session per member), sent as `Authorization: Bearer`. Owner answer 13 Dec 2026: lasts 30 days, renewed on each use.
@@ -37,7 +38,7 @@ export async function exchangeHandoff(code: string | null | undefined, verifier:
 /** Same checks as the web (deactivation, chapter block, expiry) and then pushes the expiry out to 30 days from now. */
 export async function resolveMobileSession(token: string | null | undefined, now = new Date()): Promise<ResolvedMemberSession | null> {
   const r = await resolveMemberSession(token, now);
-  if (!r) return null;
+  if (!r || (await ownMembershipEnded(r.memberId, now))) return null;
   const id = sha256Hex(token!);
   const row = await db.memberSession.findUnique({ where: { id }, select: { expiresAt: true } });
   const want = now.getTime() + MOBILE_SESSION_MS;

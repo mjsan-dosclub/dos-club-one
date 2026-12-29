@@ -55,6 +55,15 @@ void main() {
       expect(store.token, isNull);
     });
 
+    test('EXP-3 an expired member is signed out and shown why', () async {
+      store.token = 'tok-1';
+      api.meResult = const MeResult.failed(MeFailure.chapterExpired);
+      final c = make(api, store, FakeBrowser(() => {}));
+      await c.read(authProvider.notifier).restore();
+      expect(c.read(authProvider).reason, BlockedReason.chapterExpired);
+      expect(store.token, isNull);
+    });
+
     test('a chapter that has not started (M04) keeps the token, so it works when the chapter does', () async {
       store.token = 'tok-1';
       api.meResult = const MeResult.failed(MeFailure.chapterNotStarted, chapter: 'Sample College', at: '2027-01-05');

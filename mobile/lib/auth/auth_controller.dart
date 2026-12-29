@@ -76,6 +76,7 @@ class AuthController extends Notifier<AuthState> {
       case MeFailure.chapterNotStarted:
         state = AuthState(AuthStatus.blocked, reason: BlockedReason.chapterNotStarted, chapter: r.chapter, at: r.at); // the session is kept (server rule)
       case MeFailure.chapterExpired:
+        await _store.clear(); // DC-371: an expired member is signed out
         state = AuthState(AuthStatus.blocked, reason: BlockedReason.chapterExpired, chapter: r.chapter, at: r.at);
       case MeFailure.chapterSuspended:
         state = AuthState(AuthStatus.blocked, reason: BlockedReason.chapterSuspended, chapter: r.chapter, at: r.at);
@@ -134,6 +135,11 @@ class AuthController extends Notifier<AuthState> {
     }
     await _store.write(granted.token);
     final r = await _api.me(granted.token);
+    if (r.failure == MeFailure.chapterExpired) {
+      await _store.clear();
+      state = AuthState(AuthStatus.blocked, reason: BlockedReason.chapterExpired, chapter: r.chapter, at: r.at);
+      return;
+    }
     state = r.me != null ? AuthState(AuthStatus.signedIn, me: r.me, firstTime: firstTime) : const AuthState(AuthStatus.signedOut, problem: 'sign_in_failed');
   }
 

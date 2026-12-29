@@ -697,3 +697,5 @@
 | MDL-03 | Delete member writes one audit entry without personal details | I |
 | MDL-04 | Delete member needs the typed word, a Super Admin, and happens once | I |
 - PAY-1..3 (DC-369, `mobile/test/screens/`): no renewal from Billing or an ended Passport; no join link on the first screen or the blocked card.
+- EXP-1..3 (DC-371): an ended own membership is refused by the phone server but not the website (`tests/integration/mobile-membership-ended.test.ts`); the app shows the plain expired card and signs the member out (`mobile/test/`).
+- PRV-1 (DC-371, `tests/unit/privacy-page.test.ts`): /privacy is public and states deletion, payments and contact.
