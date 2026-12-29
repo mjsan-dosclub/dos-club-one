@@ -39,10 +39,9 @@ class SpeakerFaces extends StatelessWidget {
                 width: size,
                 height: size,
                 decoration: BoxDecoration(shape: BoxShape.circle, color: c.greenWash, border: Border.all(color: c.bg, width: 2)),
-                clipBehavior: Clip.antiAlias,
                 child: speakers[i].photo == null
                     ? _fallback(c, speakers[i].name)
-                    : Image.network(speakers[i].photo!, fit: BoxFit.cover, errorBuilder: (_, _, _) => _fallback(c, speakers[i].name)),
+                    : ClipOval(child: Image.network(speakers[i].photo!, fit: BoxFit.cover, errorBuilder: (_, _, _) => _fallback(c, speakers[i].name))),
               ),
             ),
           ),
