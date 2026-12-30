@@ -44,6 +44,10 @@ class InviteScreen extends ConsumerWidget {
                     const SizedBox(height: 4),
                     Text(preview.maskedEmail, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 14),
+                    if (ref.watch(appleSignInProvider).available) ...[
+                      ProviderButton(provider: 'Apple', onPressed: () => go('apple')),
+                      const SizedBox(height: 10),
+                    ],
                     ProviderButton(provider: 'Google', emphasis: true, onPressed: () => go('google')),
                     const SizedBox(height: 10),
                     ProviderButton(provider: 'Microsoft', onPressed: () => go('microsoft')),

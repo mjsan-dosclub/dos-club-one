@@ -43,6 +43,9 @@ abstract class OneApi {
 
   Uri startUrl({required String provider, required String challenge, required String state, String? invite});
   Future<Granted?> exchange({required String code, required String verifier});
+
+  /// DC-372: the server's answer to an Apple token, with the same keys as the browser sign-in link. Null when refused or unreachable.
+  Future<Map<String, String>?> apple({required String identityToken, required String challenge, String? invite});
   Future<MeResult> me(String token);
   Future<void> logout(String token);
 
@@ -239,6 +242,23 @@ class HttpOneApi implements OneApi {
     if (r.statusCode != 200) return null;
     final j = jsonDecode(r.body) as Map<String, dynamic>;
     return Granted(token: j['token'] as String, expiresAt: DateTime.parse(j['expiresAt'] as String));
+  }
+
+  @override
+  Future<Map<String, String>?> apple({required String identityToken, required String challenge, String? invite}) async {
+    try {
+      final r = await _http.post(
+        _u('/api/mobile/auth/apple'),
+        headers: {'content-type': 'application/json'},
+        body: jsonEncode({'identityToken': identityToken, 'challenge': challenge, 'invite': ?invite}),
+      );
+      if (r.statusCode != 200) return null;
+      final j = jsonDecode(r.body) as Map<String, dynamic>;
+      // The browser link calls the last-used time "last"; this answer calls it "lastActive".
+      return {for (final e in j.entries) if (e.value is String) (e.key == 'lastActive' ? 'last' : e.key): e.value as String};
+    } on Exception {
+      return null;
+    }
   }
 
   @override

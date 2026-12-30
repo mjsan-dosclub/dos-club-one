@@ -21,3 +21,8 @@ export function fromGithub(id: number | string, emails: GithubEmail[]): Provider
 export function fromMicrosoft(p: MicrosoftRaw): ProviderProfile {
   return { provider: "microsoft", providerUserId: p.sub, email: p.email ?? null, emailVerified: false };
 }
+
+/** `p` comes from a token already checked against Apple's keys (DC-372). A hidden "relay" address simply matches no member. */
+export function fromApple(p: { sub: string; email: string | null; emailVerified: boolean }): ProviderProfile {
+  return { provider: "apple", providerUserId: p.sub, email: p.email, emailVerified: p.emailVerified };
+}

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'auth_models.dart';
+import 'apple_sign_in.dart';
 import 'browser_sign_in.dart';
 import 'one_api.dart';
 import 'pkce.dart';
@@ -38,6 +39,7 @@ class AuthState {
 final apiProvider = Provider<OneApi>((ref) => throw UnimplementedError('apiProvider is set in main.dart'));
 final sessionStoreProvider = Provider<SessionStore>((ref) => SecureSessionStore());
 final browserProvider = Provider<BrowserSignIn>((ref) => SystemBrowserSignIn());
+final appleSignInProvider = Provider<AppleSignIn>((ref) => SystemAppleSignIn());
 
 final authProvider = NotifierProvider<AuthController, AuthState>(AuthController.new);
 
@@ -86,17 +88,31 @@ class AuthController extends Notifier<AuthState> {
     }
   }
 
-  /// [provider] is google, microsoft or github. [invite] is the token from an invitation link (M02).
+  /// [provider] is google, microsoft, github or apple. [invite] is the token from an invitation link (M02).
   Future<void> signIn(String provider, {String? invite}) async {
     final verifier = newPkceVerifier();
-    final expectedState = newState();
-    final url = _api.startUrl(provider: provider, challenge: pkceChallenge(verifier), state: expectedState, invite: invite);
-    final back = await ref.read(browserProvider).run(url);
-    if (back == null) return; // closed without finishing: stay on the sign-in screen
-    final q = back.queryParameters;
-    if (q['state'] != expectedState) {
-      state = const AuthState(AuthStatus.signedOut, problem: 'sign_in_failed');
-      return;
+    final challenge = pkceChallenge(verifier);
+    final Map<String, String> q;
+    if (provider == 'apple') {
+      // DC-372: no browser. Apple's sheet gives a signed token; the server answers in the same words as the browser sign-in.
+      final token = await ref.read(appleSignInProvider).identityToken(challenge);
+      if (token == null) return; // closed without finishing
+      final reply = await _api.apple(identityToken: token, challenge: challenge, invite: invite);
+      if (reply == null) {
+        state = const AuthState(AuthStatus.signedOut, problem: 'sign_in_failed');
+        return;
+      }
+      q = reply;
+    } else {
+      final expectedState = newState();
+      final url = _api.startUrl(provider: provider, challenge: challenge, state: expectedState, invite: invite);
+      final back = await ref.read(browserProvider).run(url);
+      if (back == null) return; // closed without finishing: stay on the sign-in screen
+      if (back.queryParameters['state'] != expectedState) {
+        state = const AuthState(AuthStatus.signedOut, problem: 'sign_in_failed');
+        return;
+      }
+      q = back.queryParameters;
     }
     final status = SignInStatus.parse(q['status']);
     switch (status) {

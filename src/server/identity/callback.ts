@@ -1,5 +1,5 @@
 import "server-only";
-import { fromGithub, fromGoogle, fromMicrosoft, type GithubEmail, type GoogleRaw, type MicrosoftRaw } from "./profile";
+import { fromApple, fromGithub, fromGoogle, fromMicrosoft, type GithubEmail, type GoogleRaw, type MicrosoftRaw } from "./profile";
 import { signInWithProfile } from "./service";
 
 /** Pages for M1 (DECISIONS DC-010, DC-011). `home` is the signed-in landing until the student Home arrives in M3. */
@@ -17,6 +17,7 @@ export type Flash = { kind: "not_enrolled" | "invite_mismatch" | "deactivated" |
 export type CallbackInput =
   | { provider: "google"; raw: GoogleRaw; inviteToken?: string | null }
   | { provider: "microsoft"; raw: MicrosoftRaw; inviteToken?: string | null }
+  | { provider: "apple"; raw: { sub: string; email: string | null; emailVerified: boolean }; inviteToken?: string | null }
   | { provider: "github"; raw: { id: number | string }; accessToken?: string | null; inviteToken?: string | null };
 
 export type CallbackDeps = { fetchGithubEmails: (accessToken: string) => Promise<GithubEmail[]> };
@@ -36,7 +37,9 @@ export async function handleProviderCallback(input: CallbackInput, deps: Callbac
       ? fromGoogle(input.raw)
       : input.provider === "microsoft"
         ? fromMicrosoft(input.raw)
-        : fromGithub(input.raw.id, input.accessToken ? await deps.fetchGithubEmails(input.accessToken) : []);
+        : input.provider === "apple"
+          ? fromApple(input.raw)
+          : fromGithub(input.raw.id, input.accessToken ? await deps.fetchGithubEmails(input.accessToken) : []);
 
   const r = await signInWithProfile(profile, input.inviteToken, { ...ctx, now });
   const { outcome } = r;

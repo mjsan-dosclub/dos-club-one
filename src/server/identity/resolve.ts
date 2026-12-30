@@ -1,7 +1,7 @@
 // Student identity resolution (scenarios I01, I03, I04, I07, I08, I10). Pure logic: no database, no network.
 // The caller supplies the lookups, so every rule is unit-testable. Provider emails are never trusted unless verified.
 
-export type Provider = "google" | "microsoft" | "github";
+export type Provider = "google" | "microsoft" | "github" | "apple";
 
 export type ProviderProfile = {
   provider: Provider;

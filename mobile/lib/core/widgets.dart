@@ -145,14 +145,18 @@ class ProviderButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = OneColors.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
+    // DC-372: Apple's button is black (white in dark mode) with Apple's own wording.
+    final apple = provider == 'Apple';
+    final ink = apple ? (dark ? OneColors.appleInk : OneColors.appleOn) : c.ink;
+    final label = apple ? 'Sign in with Apple' : (compact ? provider : 'Continue with $provider');
     final asset = provider == 'GitHub' && dark ? 'github_dark' : provider.toLowerCase();
     return Semantics(
       button: true,
-      label: 'Continue with $provider',
+      label: apple ? label : 'Continue with $provider',
       excludeSemantics: true,
       child: Material(
-        color: c.card,
-        shape: StadiumBorder(side: BorderSide(color: emphasis ? c.green : c.border)),
+        color: apple ? (dark ? OneColors.appleOn : OneColors.appleInk) : c.card,
+        shape: StadiumBorder(side: apple ? BorderSide.none : BorderSide(color: emphasis ? c.green : c.border)),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onPressed,
@@ -161,9 +165,9 @@ class ProviderButton extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 20, vertical: 12),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Image.asset('assets/brand/$asset.png', width: compact ? 18 : 22, height: compact ? 18 : 22),
+                apple ? Icon(Icons.apple, size: compact ? 20 : 22, color: ink) : Image.asset('assets/brand/$asset.png', width: compact ? 18 : 22, height: compact ? 18 : 22),
                 SizedBox(width: compact ? 6 : 12),
-                Text(compact ? provider : 'Continue with $provider', style: TextStyle(fontFamily: appFont, fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 0, color: c.ink)),
+                Text(label, style: TextStyle(fontFamily: appFont, fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 0, color: ink)),
               ]),
             ),
           ),

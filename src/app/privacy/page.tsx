@@ -30,7 +30,7 @@ export default function PrivacyPage() {
           <p><b>Sign-in records:</b> IP address and the type of device or browser.</p>
           <p>The mobile app does not take payments.</p>
           <h3>Signing in</h3>
-          <p>You sign in with Google, Microsoft or GitHub. We receive your email and an account identifier. We never receive your password for those accounts.</p>
+          <p>You sign in with Google, Microsoft or GitHub, or with Apple in the iPhone app. We receive your email and an account identifier. We never receive your password for those accounts.</p>
           <h3>App lock</h3>
           <p>The app lock uses your phone&apos;s own fingerprint, face or passcode. That information stays on your phone.</p>
           <h3>Why we use it</h3>

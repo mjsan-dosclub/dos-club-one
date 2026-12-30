@@ -126,6 +126,10 @@ class SignInScreen extends ConsumerWidget {
                     style: TextStyle(fontSize: 13, color: c.muted),
                   ),
                   const SizedBox(height: 10),
+                  if (ref.watch(appleSignInProvider).available) ...[
+                    ProviderButton(provider: 'Apple', onPressed: () => go('apple')),
+                    const SizedBox(height: 8),
+                  ],
                   Row(
                     children: [
                       Expanded(
