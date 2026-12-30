@@ -704,3 +704,4 @@
 - APL-3..6 (DC-372, `mobile/test/screens/apple_sign_in_test.dart`): iPhone only, full width above the three; signs in; closing the sheet is quiet.
 - APL-7 (`mobile/test/ios_permission_text_test.dart`): Info.plist explains the camera and photo use.
 - PRV-2 (`tests/unit/privacy-page.test.ts`): the privacy page names Apple for the iPhone app.
+- APL-8 (`mobile/test/ios_bundle_name_test.dart`): the iPhone bundle name is the full app name.

@@ -479,3 +479,5 @@
 - 30 Dec 2026 iPhone camera and photo permission text (owner approved in chat), DC-372; APL-7.
 - 30 Dec 2026 App Store Connect entry filled and saved: description, support and privacy URL, copyright, reviewer note, Education, age rating 4+, privacy answers (saved, not published). Nothing submitted.
 - 30 Dec 2026 /privacy names Apple for the iPhone app (DC-373); PRV-2.
+- 30 Dec 2026 iPhone bundle name changed from "one" to "DOS Club ONE" (Apple error 90129), Xcode team set; APL-8.
+- 30 Dec 2026 iPhone build 1.0.0 (4) processed and in TestFlight group "DOS Club team" (DC-374).

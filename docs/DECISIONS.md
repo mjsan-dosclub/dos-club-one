@@ -760,3 +760,5 @@ DC-371 (owner, chat in Tamil, 29 Dec 2026) Release 1 (target 1 Jan 2027, Android
 DC-372 (owner, chat, 30 Dec 2026, "Add Sign in with Apple first") The iPhone app gets Sign in with Apple (Apple guideline 4.8). Android and the website keep Google, Microsoft and GitHub. Native iPhone flow: the server checks Apple's signed token against Apple's published keys (no Apple secret); the nonce is the app's PKCE challenge. Same matching rules as the other providers. New value APPLE on one.IdentityProvider: the owner runs prod:migrate before this is used. Button (owner, chat, 30 Dec): full width, above the other three, on the iPhone first screen; the invite screen shows it above its three.
 
 DC-373 (owner, chat, 30 Dec 2026, "add Apple to the privacy page") The /privacy sign-in line reads "You sign in with Google, Microsoft or GitHub, or with Apple in the iPhone app."
+
+DC-374 (owner, chat, 30 Dec 2026, "Yes, answer that") Apple encryption declaration: standard encryption algorithms outside the Apple OS (Flutter HTTPS); not distributed in France. Leave France out when choosing App Store countries.
