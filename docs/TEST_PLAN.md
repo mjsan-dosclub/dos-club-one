@@ -700,3 +700,7 @@
 - EXP-1..3 (DC-371): an ended own membership is refused by the phone server but not the website (`tests/integration/mobile-membership-ended.test.ts`); the app shows the plain expired card and signs the member out (`mobile/test/`).
 - PRV-1 (DC-371, `tests/unit/privacy-page.test.ts`): /privacy is public and states deletion, payments and contact.
 - SPK-1 (`mobile/test/screens/speaker_faces_test.dart`): sign-in speaker photos are full circles inside the ring.
+- APL-1, APL-2 (DC-372, `tests/integration/mobile-apple-sign-in.test.ts`): a bad Apple token is refused; an enrolled verified email signs in and links; a hidden relay email is not let in.
+- APL-3..6 (DC-372, `mobile/test/screens/apple_sign_in_test.dart`): iPhone only, full width above the three; signs in; closing the sheet is quiet.
+- APL-7 (`mobile/test/ios_permission_text_test.dart`): Info.plist explains the camera and photo use.
+- PRV-2 (`tests/unit/privacy-page.test.ts`): the privacy page names Apple for the iPhone app.

@@ -6,7 +6,7 @@ import { normaliseEmail, resolveIdentity, type Lookups, type Member, type Outcom
 import { audit } from "@/server/audit";
 import { chapterBlockOf, createMemberSession, createTakeoverTicket, hasOtherActiveSession, type ChapterBlock } from "./session";
 
-const PROVIDER = { google: "GOOGLE", microsoft: "MICROSOFT", github: "GITHUB" } as const satisfies Record<Provider, string>;
+const PROVIDER = { google: "GOOGLE", microsoft: "MICROSOFT", github: "GITHUB", apple: "APPLE" } as const satisfies Record<Provider, string>;
 
 export type SignInResult = {
   outcome: Outcome;
@@ -22,7 +22,7 @@ export type SignInResult = {
 };
 
 // DC-366: why a student could not get in, for the Super Admin's audit log. Reason and record id only: no email, address or device.
-const NAME = { google: "Google", github: "GitHub", microsoft: "Microsoft" } as const;
+const NAME = { google: "Google", github: "GitHub", microsoft: "Microsoft", apple: "Apple" } as const;
 const REFUSALS: Record<string, (p: string) => string> = {
   invite_email_mismatch: (p) => `Different account: the ${p} email is not the invited email, or is not verified`,
   not_enrolled: (p) => `Not on the student list (${p})`,

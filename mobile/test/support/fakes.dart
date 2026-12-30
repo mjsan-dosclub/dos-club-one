@@ -838,6 +838,17 @@ class FakeApi implements OneApi {
     return code == 'good' ? grant : null;
   }
 
+  /// Sign in with Apple (DC-372): null means the server refused the token.
+  Map<String, String>? appleReply;
+  String? appleToken;
+  @override
+  Future<Map<String, String>?> apple({required String identityToken, required String challenge, String? invite}) async {
+    appleToken = identityToken;
+    lastChallenge = challenge;
+    lastInvite = invite;
+    return appleReply;
+  }
+
   @override
   Future<MeResult> me(String token) async => meResult;
   @override

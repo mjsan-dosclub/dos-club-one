@@ -35,6 +35,10 @@ class OneColors extends ThemeExtension<OneColors> {
   final Color dropFill; // ID card drop zone (board M26 #F6FBF6; dark value is not on a board, OQ-296)
   final Color switchOff; // off state of the switch (DESIGN-SPEC #C9D6DD; dark value is not on a board, OQ-260)
 
+  // Sign in with Apple button (DC-372): Apple allows black or white.
+  static const appleInk = Color(0xFF000000);
+  static const appleOn = Color(0xFFFFFFFF);
+
   static const light = OneColors(
     bg: Color(0xFFF4F7F9),
     card: Color(0xFFFFFFFF),

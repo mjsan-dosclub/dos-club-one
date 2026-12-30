@@ -474,3 +474,8 @@
 - 28 Dec 2026 Phone Billing drops the renewal price and gateway charge rows; ended Passport line reworded (DC-370); PAY-1, PAY-2 extended; 439 pass, the same 17 picture tests fail; board screenshots not retaken.
 - 29 Dec 2026 Release 1 (DC-371): expired members signed out of the phone app, Billing row removed, /privacy page and app link; EXP-1..3, PRV-1, PAY-1. No board for the expired card or privacy page.
 - 29 Dec 2026 Phone sign-in speaker photos were cut flat on four sides (clipped to the ring, not to their own circle); fixed; SPK-1.
+- 30 Dec 2026 Sign in with Apple, server side (DC-372): token check, /api/mobile/auth/apple, APPLE identity value; APL-1, APL-2. The iPhone button waits for OQ-373.
+- 30 Dec 2026 Sign in with Apple button and iPhone flow (DC-372): APL-3..6; checked on the iOS Simulator up to Apple's account prompt; flutter analyze clean, 447 pass, 17 known screen tests fail; npm run verify 1150 pass. No board for the button.
+- 30 Dec 2026 iPhone camera and photo permission text (owner approved in chat), DC-372; APL-7.
+- 30 Dec 2026 App Store Connect entry filled and saved: description, support and privacy URL, copyright, reviewer note, Education, age rating 4+, privacy answers (saved, not published). Nothing submitted.
+- 30 Dec 2026 /privacy names Apple for the iPhone app (DC-373); PRV-2.

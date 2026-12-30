@@ -6,6 +6,10 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>DOS Club ONE uses the camera to take a photo of your ID card.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>DOS Club ONE uses your photos so you can choose a picture of your ID card.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Open DOS Club One with Face ID.</string>
 	<key>CFBundleDisplayName</key>

@@ -722,6 +722,7 @@ enum IdentityProvider {
   GOOGLE
   MICROSOFT
   GITHUB
+  APPLE
 
   @@schema("one")
 }
