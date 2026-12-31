@@ -13,7 +13,7 @@ import '../core/widgets.dart';
 import '../hackathons/zing_controller.dart';
 import '../hackathons/zing_models.dart';
 import 'accomplishments_screen.dart';
-import 'zing_profile_edit_screen.dart';
+import '../core/unsaved.dart';
 import '../skills/tools_models.dart' show ItemFailure, ItemSaveResult;
 
 /// Boards M19, M21, M22 and M23 (Hackathons: Find your team, Requests, Saved and alerts, Zing profile).
@@ -228,7 +228,7 @@ class _TeamPaneState extends ConsumerState<TeamPane> {
           ]),
         ),
         const SizedBox(height: pageGap),
-        if (_notice != null) ...[InfoBanner(title: 'Done', body: _notice!), const SizedBox(height: pageGap)],
+        if (_notice != null) SavedNotice(_notice!),
         if (failureBanner(_failure, message: _message, what: 'Not sent', done: 'sent') != null) ...[failureBanner(_failure, message: _message, what: 'Not sent', done: 'sent')!, const SizedBox(height: pageGap)],
         if (d.off)
           _Msg(label: 'Matching is off', title: 'Team match is switched off', body: 'Turn it on in your zing profile and add your LinkedIn, GitHub and Discord. Nobody sees you while it is off.', button: 'Open zing profile', primary: true, onTap: widget.onProfile)
@@ -454,15 +454,124 @@ class _SavedPaneState extends ConsumerState<SavedPane> {
 // ---------------------------------------------------------------- M19 Zing profile
 
 class ProfilePane extends ConsumerStatefulWidget {
-  const ProfilePane({super.key});
+  const ProfilePane({super.key, this.openInterests = false});
+  final bool openInterests; // "Choose interests" lands with that section open
   @override
   ConsumerState<ProfilePane> createState() => _ProfilePaneState();
 }
 
+/// The Zing profile as sections that open one at a time and save on their own (DC-376). No save sends another section's unsaved text.
 class _ProfilePaneState extends ConsumerState<ProfilePane> {
+  static const _sectionFields = {
+    'skills': ['skills', 'tech', 'rolesHave', 'rolesLearn', 'contribution'],
+    'travel': ['city'],
+    'online': ['linkedin', 'github', 'discord'],
+  };
   final Map<String, bool> _pending = {}; // the switch shows the new value while it is being saved
   String? _message;
   ItemFailure _failure = ItemFailure.none;
+  late String? _open = widget.openInterests ? 'interests' : null;
+  final Map<String, TextEditingController> _text = {};
+  final Map<String, String> _was = {}; // what is saved, to tell what was changed here
+  Set<String> _wasPicks = {}, _picks = {};
+  String? _wasTravel, _travel;
+  bool _ready = false;
+  String? _saving, _notice, _saveMessage, _failedSection;
+  Map<String, String> _errors = {};
+  ItemFailure _saveFailure = ItemFailure.none;
+  late final Unsaved _unsaved;
+  final Map<String, GlobalKey> _keys = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _unsaved = ref.read(unsavedProvider); // kept: ref is not usable in dispose
+  }
+
+  @override
+  void dispose() {
+    _unsaved.any = false;
+    for (final c in _text.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  static Map<String, String> _values(ZingProfileData d) => {'skills': d.skills, 'tech': d.tech, 'rolesHave': d.rolesHave, 'rolesLearn': d.rolesLearn, 'contribution': d.contribution, 'city': d.city, 'linkedin': d.linkedin, 'github': d.github, 'discord': d.discord};
+  static Set<String> _on(ZingProfileData d) => {for (final g in d.interests) for (final i in g.items) if (i.on) i.id};
+
+  /// Take in what the server holds; anything changed here and not saved is left as it is.
+  void _take(ZingProfileData d) {
+    _values(d).forEach((key, value) {
+      final ctl = _text[key] ??= TextEditingController(text: value)..addListener(() => setState(() {}));
+      final untouched = !_ready || ctl.text.trim() == _was[key];
+      _was[key] = value;
+      if (untouched && ctl.text != value) ctl.text = value;
+    });
+    final on = _on(d);
+    if (!_ready || _same(_picks, _wasPicks)) _picks = on;
+    _wasPicks = on;
+    if (!_ready || _travel == _wasTravel) _travel = d.travel;
+    _wasTravel = d.travel;
+    _ready = true;
+  }
+
+  static bool _same(Set<String> a, Set<String> b) => a.length == b.length && a.containsAll(b);
+  String _now(String key) => _text[key]!.text.trim();
+  bool _dirty(String section) => section == 'interests'
+      ? !_same(_picks, _wasPicks)
+      : (_sectionFields[section] ?? const <String>[]).any((k) => _now(k) != _was[k]!.trim()) || (section == 'travel' && _travel != _wasTravel);
+
+  Future<void> _save(String section) async {
+    final mine = _sectionFields[section] ?? const <String>[];
+    String v(String key) => mine.contains(key) ? _now(key) : _was[key]!;
+    final picks = section == 'interests' ? {..._picks} : {..._wasPicks};
+    final travel = section == 'travel' ? _travel : _wasTravel;
+    final input = ZingProfileInput(interestIds: picks.toList(), skills: v('skills'), tech: v('tech'), rolesHave: v('rolesHave'), rolesLearn: v('rolesLearn'), contribution: v('contribution'), city: v('city'), travel: travel, linkedin: v('linkedin'), github: v('github'), discord: v('discord'));
+    setState(() {
+      _saving = section;
+      _notice = null;
+      _saveMessage = null;
+      _failedSection = null;
+      _errors = {};
+      _saveFailure = ItemFailure.none;
+    });
+    final token = await ref.read(sessionStoreProvider).read();
+    final r = token == null ? const ItemSaveResult(ok: false, failure: ItemFailure.session) : await ref.read(apiProvider).saveZingProfile(token, input);
+    if (!mounted) return;
+    if (r.failure == ItemFailure.session) Future.microtask(() => ref.read(authProvider.notifier).restore());
+    setState(() {
+      _saving = null;
+      if (r.ok) {
+        for (final k in mine) {
+          _was[k] = v(k);
+          _text[k]!.text = _was[k]!;
+        }
+        if (section == 'interests') _wasPicks = picks;
+        _wasTravel = travel;
+        _notice = section == 'interests' ? 'Interests saved. Your picks refresh within a minute.' : 'Profile saved. Your picks refresh within a minute.';
+      } else {
+        _failedSection = section;
+        _errors = r.fields;
+        _saveMessage = r.message ?? (r.fields.values.isEmpty ? null : r.fields.values.first);
+        _saveFailure = r.failure == ItemFailure.none ? ItemFailure.unreachable : (r.failure == ItemFailure.fields && r.fields.isEmpty ? ItemFailure.refused : r.failure);
+      }
+    });
+    if (r.ok) {
+      ref.invalidate(zingProfileProvider);
+      ref.invalidate(savedProvider);
+      ref.invalidate(teamProvider);
+    }
+  }
+
+  void _toggle(String section) {
+    setState(() => _open = _open == section ? null : section);
+    if (_open == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final at = _keys[section]?.currentContext;
+      if (at != null && at.mounted) Scrollable.ensureVisible(at, duration: const Duration(milliseconds: 200));
+    });
+  }
 
   /// Turn one privacy switch on or off (DC-331). A refusal (for example matching needs LinkedIn, GitHub and Discord first) puts the switch back and says why.
   Future<void> _setConsent(String key, bool on) async {
@@ -498,83 +607,139 @@ class _ProfilePaneState extends ConsumerState<ProfilePane> {
   @override
   Widget build(BuildContext context) {
     final c = OneColors.of(context);
+    ref.listen(zingProfileProvider, (_, next) {
+      final d = next.value;
+      if (d != null && _ready) setState(() => _take(d));
+    });
     return _async(ref.watch(zingProfileProvider), () => ref.invalidate(zingProfileProvider), (d) {
-      void edit() => Navigator.of(context).push(MaterialPageRoute<void>(builder: (ctx) => ZingProfileEditScreen(initial: d, onBack: () => Navigator.of(ctx).pop())));
-      Widget box(String value, String placeholder) => GestureDetector(
-            onTap: edit,
-            behavior: HitTestBehavior.opaque,
-            child: Container(
-            width: double.infinity,
-            constraints: const BoxConstraints(minHeight: 46),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-            decoration: BoxDecoration(color: c.card, border: Border.all(color: c.border), borderRadius: BorderRadius.circular(12)),
-            child: Text(value.isEmpty ? placeholder : value, style: TextStyle(fontSize: 15, color: value.isEmpty ? c.muted : c.ink)),
-          ));
-      Widget field(String label, String value, String placeholder, {bool required = false, String? hint}) => OneField(label: label, required: required, hint: hint, child: box(value, placeholder));
-      Widget fields(List<Widget> items) => Column(children: [for (var i = 0; i < items.length; i++) ...[if (i > 0) const SizedBox(height: 14), items[i]]]);
-      const shown = 'Shown to a member only after you accept their request.';
-      Widget consent(String key, String title, String? hint, bool on) => Container(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.border))),
-            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500)),
-                  if (hint != null) Text(hint, style: TextStyle(fontSize: 12.5, height: 1.4, color: c.muted)),
-                ]),
+        if (!_ready) _take(d);
+        _unsaved.any = ['interests', 'skills', 'travel', 'online'].any(_dirty);
+        const shown = 'Shown to a member only after you accept their request.';
+        Widget input(String label, String key, {String? placeholder, bool required = false, String? hint, int lines = 1, int? max}) => OneField(
+              label: label,
+              required: required,
+              hint: hint,
+              error: _errors[key],
+              child: OneInput(controller: _text[key]!, placeholder: placeholder, lines: lines, maxLength: max, invalid: _errors.containsKey(key), semanticsLabel: label),
+            );
+        Widget stack(List<Widget> items) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (var i = 0; i < items.length; i++) ...[if (i > 0) const SizedBox(height: 14), items[i]]]);
+        Widget saveButton(String section, String label) {
+          final banner = _failedSection == section ? failureBanner(_saveFailure, message: _saveMessage, what: 'Not saved', done: 'saved') : null;
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (_dirty(section)) Padding(padding: const EdgeInsets.only(top: 16), child: OneButton(_saving == section ? 'Saving' : label, kind: OneButtonKind.primary, onPressed: _saving != null ? null : () => _save(section))),
+            if (banner != null) Padding(padding: const EdgeInsets.only(top: 12), child: banner),
+          ]);
+        }
+
+        (String, Color) state(String section, int missing) => _dirty(section) ? ('Not saved', c.amber) : (missing > 0 ? ('$missing missing', c.amber) : ('Saved', c.green));
+        int empty(List<String> keys) => keys.where((k) => _was[k]!.trim().isEmpty).length;
+        String join(Iterable<String?> parts) => parts.where((p) => p != null && p.isNotEmpty).join(' · ');
+        Widget fold(String key, String title, String summary, (String, Color)? status, List<Widget> Function() body, {double size = 17}) {
+          final open = _open == key;
+          return OneCard(
+            key: _keys[key] ??= GlobalKey(),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Semantics(
+                button: true,
+                expanded: open,
+                child: GestureDetector(
+                  key: ValueKey('fold-$key'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _toggle(key),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    child: Row(children: [
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(title, style: TextStyle(fontSize: size, fontWeight: FontWeight.w600)),
+                          if (!open && summary.isNotEmpty) Text(summary, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: c.muted)),
+                        ]),
+                      ),
+                      if (status != null) ...[const SizedBox(width: 8), Text(status.$1, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: status.$2))],
+                      const SizedBox(width: 8),
+                      RotatedBox(quarterTurns: open ? 3 : 1, child: OneIcon(OneIconShape.chevron, size: 22, color: c.muted)),
+                    ]),
+                  ),
+                ),
               ),
-              const SizedBox(width: 14),
-              OneSwitch(value: _pending[key] ?? on, label: title, onChanged: _pending.containsKey(key) ? (_) {} : (v) => _setConsent(key, v)),
+              if (open) ...[const SizedBox(height: 8), ...body()],
             ]),
           );
-      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: _gap([
-        OneCard(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('What lights you up?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-            Padding(padding: const EdgeInsets.only(top: 2, bottom: 2), child: Text('Pick what you would happily spend a weekend on. This is what finds your hackathons.', style: TextStyle(fontSize: 13, color: c.muted))),
-            for (var i = 0; i < d.interests.length; i++) ...[
-              if (i > 0) const SizedBox(height: 12),
-              MonoLabel(d.interests[i].label),
-              Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, runSpacing: 8, children: [for (final it in d.interests[i].items) ZingChip(it.name, on: it.on, onTap: edit)])),
-            ],
+        }
+
+        Widget sub(String text) => Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(text, style: TextStyle(fontSize: 13, color: c.muted)));
+        Widget consent(String key, String title, String? hint, bool on) => Container(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.border))),
+              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(title, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500)),
+                    if (hint != null) Text(hint, style: TextStyle(fontSize: 12.5, height: 1.4, color: c.muted)),
+                  ]),
+                ),
+                const SizedBox(width: 14),
+                OneSwitch(value: _pending[key] ?? on, label: title, onChanged: _pending.containsKey(key) ? (_) {} : (v) => _setConsent(key, v)),
+              ]),
+            );
+        final names = [for (final g in d.interests) for (final i in g.items) if (_wasPicks.contains(i.id)) i.name];
+        final travelName = [for (final t in d.travelOptions) if (t.key == _wasTravel) t.label].firstOrNull;
+        final switchesOn = [_pending['useAnswers'] ?? d.useAnswers, _pending['showCard'] ?? d.showCard].where((on) => on).length;
+        final consentBanner = failureBanner(_failure, message: _message, what: 'Not changed', done: 'changed');
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          ..._gap([
+            fold('interests', 'What lights you up?', names.join(', '), state('interests', names.isEmpty ? 1 : 0), size: 18, () => [
+                  sub('Pick what you would happily spend a weekend on. This is what finds your hackathons.'),
+                  for (var i = 0; i < d.interests.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 12),
+                    MonoLabel(d.interests[i].label),
+                    Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, runSpacing: 8, children: [for (final it in d.interests[i].items) ZingChip(it.name, on: _picks.contains(it.id), onTap: () { if (_saving == null) setState(() => _picks = _picks.contains(it.id) ? ({..._picks}..remove(it.id)) : {..._picks, it.id}); })])),
+                  ],
+                  saveButton('interests', 'Save interests'),
+                ]),
+            fold('skills', 'Skills and roles', join([_was['skills'], _was['rolesHave']]), state('skills', empty(_sectionFields['skills']!)), () => [
+                  sub('Be specific. It helps us suggest people who fill the gaps in your team.'),
+                  stack([
+                    input('Skills you have', 'skills', placeholder: 'React, research, prototyping', max: 300),
+                    input('Tech you are comfortable with', 'tech', placeholder: 'TypeScript, Python, Figma', max: 300),
+                    input('Roles you want to play', 'rolesHave', placeholder: 'Backend, UI/UX, presenter', max: 200),
+                    input('Roles you want to learn', 'rolesLearn', placeholder: 'User research', max: 200),
+                    input('What you can contribute', 'contribution', lines: 4, max: 800, required: true, hint: 'Shown on your match card. 8 to 800 characters.'),
+                  ]),
+                  saveButton('skills', 'Save skills and roles'),
+                ]),
+            fold('travel', 'Travel', join([_was['city'], travelName]), state('travel', empty(const ['city']) + (_wasTravel == null ? 1 : 0)), () => [
+                  sub('Tell us how far you can go.'),
+                  stack([
+                    input('Your city', 'city', placeholder: 'Chennai', max: 80),
+                    OneField(
+                      label: 'Travel flexibility',
+                      error: _errors['travel'],
+                      child: Wrap(spacing: 8, runSpacing: 8, children: [for (final t in d.travelOptions) ZingChip(t.label, on: _travel == t.key, onTap: () => setState(() => _travel = t.key))]),
+                    ),
+                  ]),
+                  saveButton('travel', 'Save travel'),
+                ]),
+            fold('online', 'Online profiles', 'LinkedIn, GitHub and Discord', state('online', empty(_sectionFields['online']!)), () => [
+                  sub('All three are required to turn on matching. If you do not have one yet, create it first.'),
+                  stack([
+                    input('LinkedIn profile', 'linkedin', placeholder: 'https://linkedin.com/in/...', required: true, hint: shown),
+                    input('GitHub profile', 'github', placeholder: 'https://github.com/...', required: true, hint: shown),
+                    input('Discord username', 'discord', placeholder: 'yourname', required: true, hint: shown),
+                  ]),
+                  saveButton('online', 'Save online profiles'),
+                ]),
+            _Section('Your hackathon history', 'We read this from Skills, My profile, Accomplishments. Add every hackathon you took part in there so matches can see what you have done.', OneButton('Open accomplishments', onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (ctx) => AccomplishmentsScreen(onBack: () => Navigator.of(ctx).pop()))))),
+            fold('privacy', 'Privacy and consent', switchesOn == 0 ? 'Both off' : (switchesOn == 1 ? '1 of 2 on' : 'Both on'), switchesOn == 0 ? ('Off', c.muted) : ('On', c.green), () => [
+                  Text('Both are off until you turn them on. You can change them at any time.', style: TextStyle(fontSize: 13, color: c.muted)),
+                  if (consentBanner != null) Padding(padding: const EdgeInsets.only(top: 12), child: consentBanner),
+                  consent('useAnswers', 'Use my answers to suggest hackathons and teammates', 'The AI sees your interests and skills, never your name, email or phone.', d.useAnswers),
+                  consent('showCard', 'Let other members see my masked card in team match', null, d.showCard),
+                ]),
           ]),
-        ),
-        _Section('Skills and roles', 'Be specific. It helps us suggest people who fill the gaps in your team.', fields([
-          field('Skills you have', d.skills, 'React, research, prototyping'),
-          field('Tech you are comfortable with', d.tech, 'TypeScript, Python, Figma'),
-          field('Roles you want to play', d.rolesHave, 'Backend, UI/UX, presenter'),
-          field('Roles you want to learn', d.rolesLearn, 'User research'),
-          field('What you can contribute', d.contribution, '', required: true, hint: 'Shown on your match card. 8 to 800 characters.'),
-        ])),
-        _Section('Travel', 'Tell us how far you can go.', fields([
-          field('Your city', d.city, 'Chennai'),
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const MonoLabel('Travel flexibility'),
-            Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, runSpacing: 8, children: [for (final t in d.travelOptions) ZingChip(t.label, on: d.travel == t.key, onTap: edit)])),
-          ]),
-        ])),
-        _Section('Online profiles', 'All three are required to turn on matching. If you do not have one yet, create it first.', fields([
-          field('LinkedIn profile', d.linkedin, 'https://linkedin.com/in/...', required: true, hint: shown),
-          field('GitHub profile', d.github, 'https://github.com/...', required: true, hint: shown),
-          field('Discord username', d.discord, 'yourname', required: true, hint: shown),
-        ])),
-        _Section('Your hackathon history', 'We read this from Skills, My profile, Accomplishments. Add every hackathon you took part in there so matches can see what you have done.', OneButton('Open accomplishments', onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (ctx) => AccomplishmentsScreen(onBack: () => Navigator.of(ctx).pop()))))),
-        OneCard(
-          padding: 0,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Privacy and consent', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-              Padding(padding: const EdgeInsets.only(top: 2), child: Text('Both are off until you turn them on. You can change them at any time.', style: TextStyle(fontSize: 13, color: c.muted))),
-              if (failureBanner(_failure, message: _message, what: 'Not changed', done: 'changed') != null) Padding(padding: const EdgeInsets.only(top: 12), child: failureBanner(_failure, message: _message, what: 'Not changed', done: 'changed')!),
-              consent('useAnswers', 'Use my answers to suggest hackathons and teammates', 'The AI sees your interests and skills, never your name, email or phone.', d.useAnswers),
-              consent('showCard', 'Let other members see my masked card in team match', null, d.showCard),
-            ]),
-          ),
-        ),
-        OneButton('Edit profile', kind: OneButtonKind.primary, onPressed: edit),
-      ]));
-    });
+          if (_notice != null) SavedNotice(_notice!),
+        ]);
+      });
   }
 }
 
@@ -767,7 +932,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
           ),
       ];
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if (_notice != null) ...[InfoBanner(title: 'Done', body: _notice!), const SizedBox(height: pageGap)],
+        if (_notice != null) SavedNotice(_notice!),
         if (failureBanner(_failure, message: _message, what: 'Not done', done: 'changed') != null) ...[failureBanner(_failure, message: _message, what: 'Not done', done: 'changed')!, const SizedBox(height: pageGap)],
         if (d.limitReached) ...[_Msg(label: 'Limit reached', title: 'You have ${d.openRequests} open requests', body: 'Wait for a reply or cancel one to send another.'), const SizedBox(height: pageGap)],
         if (cards.isEmpty) ...[_Msg(label: 'Nothing yet', title: 'No requests yet', body: 'Meet your team from Find your team. Requests you send and receive show here.', button: 'Find your team', primary: true, onTap: () => onPane(1)), const SizedBox(height: pageGap)],
@@ -810,34 +975,11 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
   }
 }
 
-/// The four pills under the Hackathons title (boards M18, M19, M21, M22, M23).
+/// The four tabs under the Hackathons title (boards M18, M19, M21, M22, M23; all on screen since DC-376).
 class ZingPills extends StatelessWidget {
   const ZingPills({super.key, required this.pane, required this.onPick});
   final int pane;
   final void Function(int pane) onPick;
   @override
-  Widget build(BuildContext context) {
-    final c = OneColors.of(context);
-    Widget pill(int i, String t) {
-      final on = i == pane;
-      return Semantics(
-        button: true,
-        selected: on,
-        child: GestureDetector(
-          onTap: () => onPick(i),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-            decoration: BoxDecoration(color: on ? c.greenWash : c.card, border: Border.all(color: on ? c.green : c.border), borderRadius: BorderRadius.circular(999)),
-            child: Text(t, style: TextStyle(fontFamily: appFont, fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 0, color: on ? c.green : c.muted)),
-          ),
-        ),
-      );
-    }
-
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.only(top: 2, bottom: 12),
-      child: Row(children: [pill(0, 'Aha picks'), const SizedBox(width: 8), pill(1, 'Find your team'), const SizedBox(width: 8), pill(2, 'Saved and alerts'), const SizedBox(width: 8), pill(3, 'Zing profile')]),
-    );
-  }
+  Widget build(BuildContext context) => OneTabs(labels: const ['Picks', 'Team', 'Saved', 'Profile'], selected: pane, onPick: onPick);
 }

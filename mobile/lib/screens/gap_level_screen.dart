@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/failure_banner.dart';
 import '../core/fields.dart';
+import '../core/unsaved.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../skills/skills_controller.dart';
@@ -53,11 +54,15 @@ class _GapLevelScreenState extends ConsumerState<GapLevelScreen> {
   Widget build(BuildContext context) {
     final c = OneColors.of(context);
     final banner = failureBanner(_failure, message: _message, what: 'Not saved', done: 'saved');
-    return Scaffold(
+    return LeaveGuard(
+      watch: const [],
+      dirty: () => _level != widget.gap.youLevel,
+      onLeave: widget.onBack,
+      builder: (context, back) => Scaffold(
       backgroundColor: c.bg,
       body: SafeArea(
         child: Column(children: [
-          OneTopBar(title: 'Update ${widget.gap.name}', onBack: widget.onBack),
+          OneTopBar(title: 'Update ${widget.gap.name}', onBack: back),
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(pagePadding),
@@ -70,16 +75,16 @@ class _GapLevelScreenState extends ConsumerState<GapLevelScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     OneField(label: 'Your level', child: OneSelect<int>(value: _level, options: [0, ...widget.levels.map((l) => l.n)], labelOf: _name, onChanged: (v) => setState(() => _level = v))),
                     const SizedBox(height: 16),
-                    OneButton(_saving ? 'Saving' : 'Save level', kind: OneButtonKind.primary, onPressed: _saving ? null : _save),
                     const SizedBox(height: 10),
                     OneButton('Cancel', onPressed: _saving ? null : widget.onBack),
-                    if (banner != null) ...[const SizedBox(height: 16), banner],
                   ]),
                 ),
               ]),
             ),
           ),
+          SaveBar(children: [if (banner != null) ...[banner, const SizedBox(height: 12)], OneButton(_saving ? 'Saving' : 'Save level', kind: OneButtonKind.primary, onPressed: _saving ? null : _save)]),
         ]),
+      ),
       ),
     );
   }

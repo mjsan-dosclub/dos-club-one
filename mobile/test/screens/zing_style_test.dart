@@ -34,9 +34,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Hackathons').last);
     await t.pumpAndSettle();
-    await t.ensureVisible(find.text(pill));
-    await t.pumpAndSettle();
-    await t.tap(find.text(pill));
+    await t.tap(find.byKey(ValueKey('tab-$pill')));
     await t.pumpAndSettle();
   }
 
@@ -44,23 +42,23 @@ void main() {
   OneColors c() => OneColors.light;
 
   testWidgets('header, pills and sub line (all four boards)', (t) async {
-    await start(t, 'Find your team');
+    await start(t, 'Team');
     final h1 = style(t, 'Hackathons');
     expect([h1.fontSize, h1.fontWeight, h1.letterSpacing], [26, FontWeight.w600, -0.52]);
     final sub = style(t, 'We find the hackathons and the people.');
     expect([sub.fontSize, sub.height, sub.color], [13.5, 1.5, c().muted]);
-    final on = style(t, 'Find your team');
+    final on = style(t, 'Team');
     expect([on.fontSize, on.fontWeight, on.color], [13, FontWeight.w600, c().green]);
-    final off = style(t, 'Aha picks');
+    final off = style(t, 'Picks');
     expect([off.fontSize, off.fontWeight, off.letterSpacing, off.color], [13, FontWeight.w600, 0, c().muted]); // Manrope rollout: tab pills are 600 on and off, as on boards M18 and M19
-    final box = t.widget<Container>(find.ancestor(of: find.text('Find your team'), matching: find.byType(Container)).first);
-    expect(box.padding, const EdgeInsets.symmetric(horizontal: 16, vertical: 9));
+    final box = t.widget<Container>(find.ancestor(of: find.text('Team'), matching: find.byType(Container)).first);
+    expect(box.padding, const EdgeInsets.symmetric(vertical: 9)); // four equal tabs (DC-376)
     final d = box.decoration as BoxDecoration;
     expect([d.color, d.borderRadius, (d.border as Border).top.color], [c().greenWash, BorderRadius.circular(999), c().green]);
   });
 
   testWidgets('M21 cards, headings, evidence lines and the request button', (t) async {
-    await start(t, 'Find your team');
+    await start(t, 'Team');
     final head = style(t, 'Your best matches');
     expect([head.fontSize, head.fontWeight], [17, FontWeight.w600]);
     final ev = style(t, 'Sample Hackathon One');
@@ -78,7 +76,7 @@ void main() {
   });
 
   testWidgets('M23 rows, chips and switches', (t) async {
-    await start(t, 'Saved and alerts');
+    await start(t, 'Saved');
     final title = style(t, 'Sample Hackathon One');
     expect([title.fontWeight], [FontWeight.w600]);
     final sub = style(t, 'Online · 12 Jan 2027');
@@ -98,23 +96,25 @@ void main() {
   });
 
   testWidgets('M19 section titles, field boxes and labels', (t) async {
-    await start(t, 'Zing profile');
+    await start(t, 'Profile');
+    await t.tap(find.byKey(const ValueKey('fold-skills')));
+    await t.pumpAndSettle();
     final lights = style(t, 'What lights you up?');
     expect([lights.fontSize, lights.fontWeight], [18, FontWeight.w600]);
     final sec = style(t, 'Skills and roles');
     expect([sec.fontSize, sec.fontWeight], [17, FontWeight.w600]);
     final lab = ((t.widget<RichText>(find.text('Skills you have', findRichText: true).first).text as TextSpan).children!.first as TextSpan).style!;
     expect([lab.fontSize, lab.fontWeight], [13, FontWeight.w600]);
-    final val = style(t, 'React, research, prototyping');
+    final val = t.widget<EditableText>(find.byType(EditableText).first).style;
     expect([val.fontSize, val.color], [15, c().ink]);
-    final box = t.widget<Container>(find.ancestor(of: find.text('React, research, prototyping'), matching: find.byType(Container)).first);
+    final box = t.widget<Container>(find.ancestor(of: find.byType(EditableText).first, matching: find.byType(Container)).first);
     expect(box.padding, const EdgeInsets.symmetric(horizontal: 14, vertical: 13));
     expect(box.constraints!.minHeight, 46);
     expect((box.decoration as BoxDecoration).borderRadius, BorderRadius.circular(12));
   });
 
   testWidgets('M22 fact rows and limits', (t) async {
-    await start(t, 'Find your team');
+    await start(t, 'Team');
     await t.ensureVisible(find.text('See my requests'));
     await t.tap(find.text('See my requests'));
     await t.pumpAndSettle();

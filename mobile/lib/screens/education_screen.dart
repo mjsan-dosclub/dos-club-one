@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/format.dart';
 import '../core/failure_banner.dart';
 import '../core/fields.dart';
+import '../core/unsaved.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../skills/education_controller.dart';
@@ -34,6 +35,9 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
 
   List<TextEditingController> get _all => [_school, _board, _course, _spec, _medium, _start, _end, _score];
 
+  String _was = ''; // the form as it was opened
+  String _now() => [_school.text, _board.text, _course.text, _spec.text, _medium.text, _start.text, _end.text, _score.text, _level, _grading, '$_ongoing'].join('\u0001');
+
   @override
   void dispose() {
     for (final x in _all) {
@@ -63,6 +67,7 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
       _failure = ItemFailure.none;
       _confirmDelete = false;
       _notice = null;
+      _was = _now();
     });
   }
 
@@ -136,7 +141,7 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
             Padding(padding: const EdgeInsets.only(top: 4), child: Text('Class 10, Class 12, degree', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))),
             const SizedBox(height: pageGap),
             if (_formOpen) _form(c, d) else ...[
-              if (_notice != null) ...[InfoBanner(title: 'Done', body: _notice!), const SizedBox(height: pageGap)],
+              if (_notice != null) SavedNotice(_notice!),
               OneCard(
                 child: d.items.isEmpty
                     ? Text('Add your Class 10, Class 12 (or Diploma) and your degree, as job portals ask for all three.', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))
@@ -169,7 +174,17 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
         ),
       );
     }
-    return Scaffold(backgroundColor: c.bg, body: SafeArea(child: Column(children: [OneTopBar(title: 'Education', onBack: widget.onBack), Expanded(child: body)])));
+    final banner = failureBanner(_failure, message: _message, what: _deleting ? 'Not deleted' : 'Not saved', done: _deleting ? 'deleted' : 'saved');
+    return LeaveGuard(
+      watch: [_school, _board, _course, _spec, _medium, _start, _end, _score],
+      dirty: () => _formOpen && _now() != _was,
+      onLeave: widget.onBack,
+      builder: (context, back) => Scaffold(backgroundColor: c.bg, body: SafeArea(child: Column(children: [
+        OneTopBar(title: 'Education', onBack: back),
+        Expanded(child: body),
+        if (_formOpen && d != null) SaveBar(children: [if (banner != null) ...[banner, const SizedBox(height: 12)], OneButton(_saving && !_deleting ? 'Saving' : 'Save', kind: OneButtonKind.primary, onPressed: _saving ? null : _save)]),
+      ]))),
+    );
   }
 
   Widget _text(String label, TextEditingController ctl, String key, {bool required = false, String? hint, TextInputType? type, bool digits = false, int? max}) => Padding(
@@ -197,7 +212,6 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
 
   Widget _form(OneColors c, EducationData d) {
     final thisYear = istNow().year;
-    final banner = failureBanner(_failure, message: _message, what: _deleting ? 'Not deleted' : 'Not saved', done: _deleting ? 'deleted' : 'saved');
     return OneCard(
       padding: 18,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -227,8 +241,6 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
             _endCleared = 'a future year only fits while you are currently studying';
           }
         }), label: 'Currently studying')),
-        OneButton(_saving && !_deleting ? 'Saving' : 'Save', kind: OneButtonKind.primary, onPressed: _saving ? null : _save),
-        const SizedBox(height: 10),
         OneButton('Cancel', onPressed: _saving ? null : _close),
         if (_editingId != null) ...[
           const SizedBox(height: 16),
@@ -243,7 +255,6 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
             OneButton('Keep it', onPressed: _saving ? null : () => setState(() => _confirmDelete = false)),
           ],
         ],
-        if (banner != null) ...[const SizedBox(height: 16), banner],
       ]),
     );
   }

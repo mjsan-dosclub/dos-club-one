@@ -5,6 +5,7 @@ import '../core/format.dart';
 import '../core/icons.dart';
 import '../core/links.dart';
 import '../core/tokens.dart';
+import '../core/unsaved.dart';
 import '../core/widgets.dart';
 import '../home/home_controller.dart';
 import '../home/home_models.dart';
@@ -115,21 +116,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
         } else if (_certs) {
           _certs = false;
           _tab = _certsFrom;
-        } else {
+        } else if (_eventId != null || _hackId != null) {
           _eventId = null;
           _hackId = null;
+        } else {
+          _tab = 0;
         }
       });
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(bellTapProvider, (_, _) => setState(() => _notes = true));
+    ref.listen(bellTapProvider, (_, _) async {
+      if (await okToLeave(context, ref.read(unsavedProvider)) && mounted) setState(() => _notes = true);
+    });
     final c = OneColors.of(context);
     final shown = _certs || _settings || _profile || _billing || _passport || _community || _renew || _notes ? _tabs.length - 1 : _tab; // M11 shows More selected
     return PopScope(
-      canPop: _eventId == null && _hackId == null && !_appearance && !_certs && !_settings && !_profile && !_billing && !_passport && !_community && !_renew && !_notes,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _back();
+      canPop: _tab == 0 && _eventId == null && _hackId == null && !_appearance && !_certs && !_settings && !_profile && !_billing && !_passport && !_community && !_renew && !_notes,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (!didPop && await okToLeave(context, ref.read(unsavedProvider)) && mounted) _back();
       },
       child: Scaffold(
       body: SafeArea(
@@ -177,7 +182,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                       label: _tabs[i].$1,
                       excludeSemantics: true,
                       child: InkWell(
-                        onTap: () => setState(() {
+                        onTap: () async {
+                          if (i != shown && !await okToLeave(context, ref.read(unsavedProvider))) return;
+                          if (!mounted) return;
+                          setState(() {
                           _tab = i;
                           _eventId = null;
                           _hackId = null;
@@ -190,7 +198,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                           _community = false;
                           _renew = false;
                           _notes = false;
-                        }),
+                          });
+                        },
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(minHeight: 44),
                           child: Padding(

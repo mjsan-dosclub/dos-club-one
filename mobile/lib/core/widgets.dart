@@ -385,3 +385,116 @@ class OneMeter extends StatelessWidget {
     );
   }
 }
+
+/// The result of a save, shown over the bottom of the screen so it is seen wherever the page is scrolled (DC-375). Draws nothing in place.
+class SavedNotice extends StatefulWidget {
+  const SavedNotice(this.message, {super.key});
+  final String message;
+
+  @override
+  State<SavedNotice> createState() => _SavedNoticeState();
+}
+
+class _SavedNoticeState extends State<SavedNotice> {
+  @override
+  void initState() {
+    super.initState();
+    _show();
+  }
+
+  @override
+  void didUpdateWidget(SavedNotice old) {
+    super.didUpdateWidget(old);
+    if (old.message != widget.message) _show();
+  }
+
+  void _show() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final c = OneColors.of(context);
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: c.ink,
+            duration: const Duration(seconds: 5),
+            content: Text(widget.message, style: TextStyle(fontSize: 14, height: 1.4, color: c.card)),
+          ));
+      });
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+/// The tabs under a section title: all equal, all on screen, the chosen one marked (DC-376).
+class OneTabs extends StatelessWidget {
+  const OneTabs({super.key, required this.labels, required this.selected, required this.onPick, this.offWeight = FontWeight.w600});
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> onPick;
+  final FontWeight offWeight;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = OneColors.of(context);
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(color: c.card, border: Border.all(color: c.border), borderRadius: BorderRadius.circular(999)),
+      child: Row(children: [
+        for (var i = 0; i < labels.length; i++)
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: i == selected,
+              child: GestureDetector(
+                key: ValueKey('tab-${labels[i]}'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onPick(i),
+                child: Container(
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(vertical: 9),
+                  decoration: BoxDecoration(color: i == selected ? c.greenWash : null, border: Border.all(color: i == selected ? c.green : c.card.withValues(alpha: 0)), borderRadius: BorderRadius.circular(999)),
+                  child: FittedBox(fit: BoxFit.scaleDown, child: Text(labels[i], style: TextStyle(fontFamily: appFont, fontSize: 13, fontWeight: i == selected ? FontWeight.w600 : offWeight, letterSpacing: 0, color: i == selected ? c.green : c.muted))),
+                ),
+              ),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+/// A section's title and tabs, which stay in place while the section scrolls (DC-376).
+class TabHeader extends StatelessWidget {
+  const TabHeader({super.key, required this.title, required this.tabs});
+  final String title;
+  final Widget tabs;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        color: OneColors.of(context).bg,
+        padding: const EdgeInsets.fromLTRB(pagePadding, 14, pagePadding, 10),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w600, letterSpacing: -0.52)),
+          const SizedBox(height: 10),
+          tabs,
+        ]),
+      );
+}
+
+/// Save and what it answers with, kept at the bottom of a form so it is never hunted for (DC-377). Sits above the keyboard.
+class SaveBar extends StatelessWidget {
+  const SaveBar({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = OneColors.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(pagePadding, 12, pagePadding, 12),
+      decoration: BoxDecoration(color: c.card, border: Border(top: BorderSide(color: c.border))),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+    );
+  }
+}

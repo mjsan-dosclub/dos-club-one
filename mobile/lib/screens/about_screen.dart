@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/failure_banner.dart';
 import '../core/fields.dart';
+import '../core/unsaved.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../skills/about_controller.dart';
@@ -24,6 +25,9 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
   String? _notice, _message;
   Map<String, String> _errors = {};
   ItemFailure _failure = ItemFailure.none;
+
+  String _was = ''; // the form as it is saved
+  String _now() => [_headline.text, _summary.text].join('\u0001');
 
   @override
   void dispose() {
@@ -47,6 +51,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
       if (r.ok) {
         _failure = ItemFailure.none;
         _notice = 'Saved. Your headline and summary are on your profile.';
+        _was = _now();
       } else {
         _errors = r.fields;
         _message = r.message;
@@ -68,8 +73,8 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
         _ready = true;
         _headline.text = d.headline ?? '';
         _summary.text = d.summary ?? '';
+        _was = _now();
       }
-      final banner = failureBanner(_failure, message: _message, what: 'Not saved', done: 'saved');
       body = RefreshIndicator(
         onRefresh: ref.read(aboutProvider.notifier).refresh,
         child: SingleChildScrollView(
@@ -79,7 +84,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
             const Text('Headline & summary', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w600, letterSpacing: -0.52)),
             Padding(padding: const EdgeInsets.only(top: 4), child: Text('Your one-line pitch and summary', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))),
             const SizedBox(height: pageGap),
-            if (_notice != null) ...[InfoBanner(title: 'Done', body: _notice!), const SizedBox(height: pageGap)],
+            if (_notice != null) SavedNotice(_notice!),
             OneCard(
               padding: 18,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -107,14 +112,22 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                     ),
                   ),
                 ),
-                OneButton(_saving ? 'Saving' : 'Save headline & summary', kind: OneButtonKind.primary, onPressed: _saving ? null : _save),
-                if (banner != null) ...[const SizedBox(height: 16), banner],
               ]),
             ),
           ]),
         ),
       );
     }
-    return Scaffold(backgroundColor: c.bg, body: SafeArea(child: Column(children: [OneTopBar(title: 'Headline & summary', onBack: widget.onBack), Expanded(child: body)])));
+    final banner = failureBanner(_failure, message: _message, what: 'Not saved', done: 'saved');
+    return LeaveGuard(
+      watch: [_headline, _summary],
+      dirty: () => _ready && _now() != _was,
+      onLeave: widget.onBack,
+      builder: (context, back) => Scaffold(backgroundColor: c.bg, body: SafeArea(child: Column(children: [
+        OneTopBar(title: 'Headline & summary', onBack: back),
+        Expanded(child: body),
+        if (d != null) SaveBar(children: [if (banner != null) ...[banner, const SizedBox(height: 12)], OneButton(_saving ? 'Saving' : 'Save headline & summary', kind: OneButtonKind.primary, onPressed: _saving ? null : _save)]),
+      ]))),
+    );
   }
 }

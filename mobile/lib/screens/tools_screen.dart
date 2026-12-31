@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/failure_banner.dart';
 import '../core/fields.dart';
+import '../core/unsaved.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../skills/tools_controller.dart';
@@ -29,6 +30,9 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
   Map<String, String> _errors = {};
   String? _message;
 
+  String _was = ''; // the form as it was opened
+  String _now() => [_name.text, _version.text, _months.text, _year.text].join('\u0001');
+
   @override
   void dispose() {
     for (final x in [_name, _version, _months, _year]) {
@@ -50,6 +54,7 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
       _failure = ItemFailure.none;
       _confirmDelete = false;
       _notice = null;
+      _was = _now();
     });
   }
 
@@ -122,7 +127,7 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
             Padding(padding: const EdgeInsets.only(top: 4), child: Text('Languages, frameworks and tools', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))),
             const SizedBox(height: pageGap),
             if (_formOpen) _form(c, d) else ...[
-              if (_notice != null) ...[InfoBanner(title: 'Done', body: _notice!), const SizedBox(height: pageGap)],
+              if (_notice != null) SavedNotice(_notice!),
               OneCard(
                 child: d.items.isEmpty
                     ? Text("Add languages, frameworks and tools you've used, e.g. Python, React, Git, AWS, Figma.", style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))
@@ -160,9 +165,16 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
         ),
       );
     }
-    return Scaffold(
-      backgroundColor: c.bg,
-      body: SafeArea(child: Column(children: [OneTopBar(title: 'Key skills & tools', onBack: widget.onBack), Expanded(child: body)])),
+    final banner = _failureBanner();
+    return LeaveGuard(
+      watch: [_name, _version, _months, _year],
+      dirty: () => _formOpen && _now() != _was,
+      onLeave: widget.onBack,
+      builder: (context, back) => Scaffold(backgroundColor: c.bg, body: SafeArea(child: Column(children: [
+        OneTopBar(title: 'Key skills & tools', onBack: back),
+        Expanded(child: body),
+        if (_formOpen && d != null) SaveBar(children: [if (banner != null) ...[banner, const SizedBox(height: 12)], OneButton(_saving ? 'Saving' : 'Save', kind: OneButtonKind.primary, onPressed: _saving ? null : _save)]),
+      ]))),
     );
   }
 
@@ -179,8 +191,6 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
           const SizedBox(height: 16),
           OneField(label: 'Last used (year)', error: _errors['lastUsedYear'], child: OneInput(controller: _year, keyboardType: TextInputType.number, digitsOnly: true, maxLength: 4, invalid: _errors.containsKey('lastUsedYear'), semanticsLabel: 'Last used year')),
           const SizedBox(height: 16),
-          OneButton(_saving ? 'Saving' : 'Save', kind: OneButtonKind.primary, onPressed: _saving ? null : _save),
-          const SizedBox(height: 10),
           OneButton('Cancel', onPressed: _saving ? null : _close),
           if (_editingId != null) ...[
             const SizedBox(height: 16),
@@ -195,7 +205,6 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
               OneButton('Keep it', onPressed: _saving ? null : () => setState(() => _confirmDelete = false)),
             ],
           ],
-          if (_failureBanner() != null) ...[const SizedBox(height: 16), _failureBanner()!],
         ]),
       );
 }

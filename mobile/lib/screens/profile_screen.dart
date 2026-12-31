@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/fields.dart';
+import '../core/unsaved.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../profile/profile_controller.dart';
@@ -22,8 +23,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   bool _filled = false, _whatsapp = false, _saving = false, _saved = false, _unreachable = false;
   Map<String, String> _errors = {};
 
+  String _was = ''; // the form as it is saved
+  String _now() => [_mobile.text, _linkedin.text, _github.text, '$_whatsapp'].join('\u0001');
+  late final Unsaved _unsaved;
+
+  @override
+  void initState() {
+    super.initState();
+    _unsaved = ref.read(unsavedProvider);
+  }
+
+  Future<void> _back() async {
+    if (await okToLeave(context, _unsaved)) widget.onBack();
+  }
+
   @override
   void dispose() {
+    _unsaved.any = false;
     for (final x in [_mobile, _linkedin, _github]) {
       x.dispose();
     }
@@ -40,6 +56,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     _linkedin.text = d.linkedinUrl ?? '';
     _github.text = d.githubUrl ?? '';
     _whatsapp = d.whatsappOptIn;
+    _was = _now();
   }
 
   void _addNow(ProfileData d) {
@@ -69,6 +86,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     setState(() {
       _saving = false;
       _saved = r.ok;
+      if (r.ok) _was = _now();
       _errors = r.fields;
       _unreachable = r.unreachable;
     });
@@ -119,18 +137,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               OneField(label: 'GitHub profile', hint: 'Optional.', error: _errors['githubUrl'], child: OneInput(controller: _github, focusNode: _githubFocus, keyboardType: TextInputType.url, invalid: _errors.containsKey('githubUrl'), semanticsLabel: 'GitHub profile')),
               const SizedBox(height: 16),
               OneCheck(value: _whatsapp, onChanged: (v) => setState(() => _whatsapp = v), label: 'Send me session reminders on WhatsApp.', note: 'optional'),
-              const SizedBox(height: 16),
-              OneButton(_saving ? 'Saving' : 'Save changes', kind: OneButtonKind.primary, onPressed: _saving ? null : _save),
-              if (_saved) ...[
-                const SizedBox(height: 16),
-                // TODO(QUESTION) OQ-283: wording is mine, the board has no state after saving.
-                const InfoBanner(title: 'Saved', body: 'Your details are updated.'),
-              ],
-              if (_unreachable) ...[
-                const SizedBox(height: 16),
-                // TODO(QUESTION) OQ-283: wording is mine, the board has no state for a failed save.
-                const InfoBanner(danger: true, title: 'Not saved', body: 'Could not save. Check your connection and try again.'),
-              ],
             ]),
           ),
           if (d.linksMissing) ...[
@@ -149,9 +155,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         ]),
       );
     }
-    return Column(children: [
-      OneTopBar(title: 'My profile', onBack: widget.onBack, trailing: const OneBell()),
-      Expanded(child: body),
-    ]);
+    return ListenableBuilder(
+      listenable: Listenable.merge([_mobile, _linkedin, _github]),
+      builder: (context, _) {
+        _unsaved.any = _filled && _now() != _was; // Home asks before Back, a bottom tab or the bell drops it
+        return Column(children: [
+          OneTopBar(title: 'My profile', onBack: _back, trailing: const OneBell()),
+          Expanded(child: body),
+          if (d != null)
+            SaveBar(children: [
+              // TODO(QUESTION) OQ-283: wording is mine, the board has no state after saving or for a failed save.
+              if (_saved) ...[const InfoBanner(title: 'Saved', body: 'Your details are updated.'), const SizedBox(height: 12)],
+              if (_unreachable) ...[const InfoBanner(danger: true, title: 'Not saved', body: 'Could not save. Check your connection and try again.'), const SizedBox(height: 12)],
+              OneButton(_saving ? 'Saving' : 'Save changes', kind: OneButtonKind.primary, onPressed: _saving ? null : _save),
+            ]),
+        ]);
+      },
+    );
   }
 }

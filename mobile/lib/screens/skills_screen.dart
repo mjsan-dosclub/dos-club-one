@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/format.dart';
 import '../core/icons.dart';
 import '../core/links.dart';
+import '../core/tab_memory.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../skills/skills_controller.dart';
@@ -25,7 +26,7 @@ import 'tools_screen.dart';
 
 enum _Pane { record, profile, career, internships }
 
-const _paneNames = {_Pane.record: 'My record', _Pane.profile: 'My profile', _Pane.career: 'Career plan', _Pane.internships: 'Internships'};
+const _paneNames = {_Pane.record: 'Record', _Pane.profile: 'Profile', _Pane.career: 'Career', _Pane.internships: 'Intern'};
 const _paneSub = {
   _Pane.record: 'Your skills, mapped to real roles. Keep them current to see your readiness.',
   _Pane.profile: 'Everything here feeds your readiness and the roles we suggest.',
@@ -42,7 +43,7 @@ class SkillsTab extends ConsumerStatefulWidget {
 }
 
 class _SkillsTabState extends ConsumerState<SkillsTab> {
-  _Pane _pane = _Pane.record;
+  late _Pane _pane = _Pane.values[ref.read(tabMemoryProvider)['skills'] ?? 0];
 
   void _openRegistration(BuildContext context) {
     Navigator.of(context).push(MaterialPageRoute<void>(
@@ -58,6 +59,7 @@ class _SkillsTabState extends ConsumerState<SkillsTab> {
 
   @override
   Widget build(BuildContext context) {
+    ref.read(tabMemoryProvider)['skills'] = _pane.index;
     final c = OneColors.of(context);
     final data = ref.watch(skillsProvider);
     final d = data.value;
@@ -68,15 +70,12 @@ class _SkillsTabState extends ConsumerState<SkillsTab> {
       body = RefreshIndicator(
         onRefresh: ref.read(skillsProvider.notifier).refresh,
         child: SingleChildScrollView(
+          key: ValueKey(_pane), // each tab starts at its top
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(pagePadding),
+          padding: const EdgeInsets.fromLTRB(pagePadding, 4, pagePadding, pagePadding),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Skills', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w600, letterSpacing: -0.52)),
-            const SizedBox(height: 4),
             Text(_paneSub[_pane]!, style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted)),
             const SizedBox(height: pageGap),
-            _Pills(_pane, (p) => setState(() => _pane = p)),
-            const SizedBox(height: 2),
             if (d == null)
               // OQ-306 closed by DC-306: a student who has not registered finishes it here (M03); one who only misses the two years is sent to the website (OQ-330).
               OneCard(
@@ -104,39 +103,9 @@ class _SkillsTabState extends ConsumerState<SkillsTab> {
         decoration: BoxDecoration(color: c.card, border: Border(bottom: BorderSide(color: c.border))),
         child: const Row(children: [BrandLogo(height: 37), Spacer(), OneBell()]),
       ),
+      TabHeader(title: 'Skills', tabs: OneTabs(labels: _paneNames.values.toList(), selected: _pane.index, onPick: (i) => setState(() => _pane = _Pane.values[i]), offWeight: FontWeight.w500)),
       Expanded(child: body),
     ]);
-  }
-}
-
-class _Pills extends StatelessWidget {
-  const _Pills(this.pane, this.onPick);
-  final _Pane pane;
-  final ValueChanged<_Pane> onPick;
-  @override
-  Widget build(BuildContext context) {
-    final c = OneColors.of(context);
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.only(top: 2, bottom: 12),
-      child: Row(children: [
-        for (final p in _Pane.values) ...[
-          Semantics(
-            button: true,
-            selected: p == pane,
-            child: GestureDetector(
-              onTap: () => onPick(p),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-                decoration: BoxDecoration(color: p == pane ? c.greenWash : c.card, border: Border.all(color: p == pane ? c.green : c.border), borderRadius: BorderRadius.circular(999)),
-                child: Text(_paneNames[p]!, style: TextStyle(fontSize: 13, fontWeight: p == pane ? FontWeight.w600 : FontWeight.w500, color: p == pane ? c.green : c.muted)),
-              ),
-            ),
-          ),
-          if (p != _Pane.values.last) const SizedBox(width: 8),
-        ],
-      ]),
-    );
   }
 }
 
@@ -397,7 +366,7 @@ class _Career extends ConsumerWidget {
         );
     final notice = ref.watch(skillsNoticeProvider);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (notice != null) ...[InfoBanner(title: 'Done', body: notice), const SizedBox(height: pageGap)],
+      if (notice != null) SavedNotice(notice),
       OneCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const MonoLabel('Target role'),

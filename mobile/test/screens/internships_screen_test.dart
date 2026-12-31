@@ -182,8 +182,8 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Skills').last);
     await t.pumpAndSettle();
-    await t.ensureVisible(find.text('My profile'));
-    await t.tap(find.text('My profile'));
+    await t.ensureVisible(find.text('Profile'));
+    await t.tap(find.text('Profile'));
     await t.pumpAndSettle();
     await t.ensureVisible(find.text('Where you worked'));
     await t.tap(find.text('Where you worked'));
