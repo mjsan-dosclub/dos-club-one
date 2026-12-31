@@ -109,7 +109,7 @@ test("DSA-03 Enter your 6-digit code matches board 16 at 1280px, with the wrong-
   expect.soft(await style(page, "form .one-sub", ["font-size", "color", "margin-top"])).toEqual({ "font-size": "13px", color: MUTED, "margin-top": "4px" });
   expect.soft(await style(page, "form .one-stack", ["row-gap", "margin-top"])).toEqual({ "row-gap": "16px", "margin-top": "18px" });
   expect.soft(await style(page, ".one-boxes", ["column-gap", "justify-content"])).toEqual({ "column-gap": "10px", "justify-content": "center" });
-  expect.soft(await style(page, ".one-box", ["width", "height", "border-radius", "border-top-color", "font-size", "background-color", "font-family"])).toMatchObject({ width: "48px", height: "56px", "border-radius": "12px", "border-top-color": BORDER, "font-size": "22px", "background-color": WHITE });
+  expect.soft(await style(page, ".one-box", ["width", "height", "border-radius", "border-top-color", "font-size", "background-color", "font-family"], 1)).toMatchObject({ width: "48px", height: "56px", "border-radius": "12px", "border-top-color": BORDER, "font-size": "22px", "background-color": WHITE });
   await page.getByLabel("6-digit code").fill("123456");
   expect.soft(await style(page, "form .one-btn", [...BTN_KEYS, "background-color", "color", "width"], 0)).toEqual({ ...BTN, "background-color": GREEN, color: WHITE, width: "404px" });
   expect.soft(await style(page, "form a.one-btn-link", [...BTN_KEYS, "background-color", "color", "width"])).toEqual({ ...BTN, "background-color": "rgba(0, 0, 0, 0)", color: BLUE, width: "404px" });
