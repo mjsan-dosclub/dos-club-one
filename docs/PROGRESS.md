@@ -479,3 +479,4 @@
 - 30 Dec 2026 iPhone camera and photo permission text (owner approved in chat), DC-372; APL-7.
 - 30 Dec 2026 App Store Connect entry filled and saved: description, support and privacy URL, copyright, reviewer note, Education, age rating 4+, privacy answers (saved, not published). Nothing submitted.
 - 30 Dec 2026 /privacy names Apple for the iPhone app (DC-373); PRV-2.
+- 31 Dec 2026 Fixed the four browser tests failing in CI (DC-378): DSC-29, DSA-03, INS-06, UI-02. Local run: 136 passed; the 2 WebKit tests need a browser not installed on this Mac.
