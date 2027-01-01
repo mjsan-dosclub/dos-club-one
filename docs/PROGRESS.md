@@ -480,3 +480,8 @@
 - 30 Dec 2026 App Store Connect entry filled and saved: description, support and privacy URL, copyright, reviewer note, Education, age rating 4+, privacy answers (saved, not published). Nothing submitted.
 - 30 Dec 2026 /privacy names Apple for the iPhone app (DC-373); PRV-2.
 - 31 Dec 2026 Fixed the four browser tests failing in CI (DC-378): DSC-29, DSA-03, INS-06, UI-02. Local run: 136 passed; the 2 WebKit tests need a browser not installed on this Mac.
+- 1 Jan 2027 Certificate pages are paged (DC-380); tests/unit/page-of.test.ts, DSC-16b.
+- 1 Jan 2027 Certificate rename/revoke form no longer squeezed (DC-382); DSC-16c.
+- 1 Jan 2027 Certificate list grouped into four tabs (DC-383); certificate-tabs.test.ts, DSC-16d.
+- 1 Jan 2027 Student header no longer drops the bell and name to a second line on narrow windows (DC-384); DSO-01b.
+- 1 Jan 2027 Super Admin header no longer wraps badly on narrow windows (DC-385); DSC-16e.

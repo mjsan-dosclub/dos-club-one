@@ -762,3 +762,13 @@ DC-372 (owner, chat, 30 Dec 2026, "Add Sign in with Apple first") The iPhone app
 DC-373 (owner, chat, 30 Dec 2026, "add Apple to the privacy page") The /privacy sign-in line reads "You sign in with Google, Microsoft or GitHub, or with Apple in the iPhone app."
 
 DC-378 (owner, chat, 31 Dec 2026, "Yes, keep colours") UI-02 and INS-06 skip only the colour contrast rule: the designed green and blue stay (OQ-252 open, as DC-246/247). DSC-29 uses a chapter ending in 45 days (DC-366). DSA-03 measures the second code box; the first is focused on load.
+
+DC-380 (owner, chat, 1 Jan 2027, "pagination missing ... fix it now - we are expecting 80+ list next time") Both certificate pages (the episode list and one episode's student list) use the shared pager, 10 per page with 25 and 50, as Past events does. "Issue certificates" still counts and issues every ready student, on any page. Board 28 shows no pager; this is the owner-approved difference.
+
+DC-382 (owner, chat, 1 Jan 2027, screenshot, "can you fix this ui issue") On the certificate page, "Change name or revoke" opens across the whole row, with each form's fields and button on one line, instead of squeezed into the last column.
+
+DC-383 (owner, chat, 1 Jan 2027, "no need to show absent and partial ... in main list", then "Yes, build tabs") The certificate list of one episode has four groups with counts: Ready to issue (opens first), Waiting on student (not signed in or name not confirmed), Issued (revoked included), Not eligible (under 40 minutes). An empty group says "Nobody in this group." Board 28 shows one list; this is the owner-approved difference.
+
+DC-384 (owner, chat, 1 Jan 2027, screenshot, "on resized browser the header module is getting mis aligned") At 1180px wide or less, the student menu takes its own row below the logo, and the bell and name stay top right. The boards are silent on this width.
+
+DC-385 (owner, chat, 1 Jan 2027, "do the same in super admin as well", "Only DOS Club One") At 1100px wide or less, the Super Admin module menu takes its own row below the logo, and search, bell and name stay top right.

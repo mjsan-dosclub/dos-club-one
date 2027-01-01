@@ -40,3 +40,15 @@ test("DSO-01 Home matches board 08 at 1280px", async ({ page }) => {
   expect.soft(await style(page, ".m-small-note", ["font-size", "color", "margin-top"])).toEqual({ "font-size": "12px", color: MUTED, "margin-top": "6px" });
   await page.screenshot({ path: "docs/shots/08-built.png", fullPage: true });
 });
+
+test("DSO-01b on a narrower window the bell and name stay beside the logo (DC-384)", async ({ page }) => {
+  await page.setViewportSize({ width: 996, height: 800 });
+  await page.goto("/home");
+  const brand = (await page.locator(".one-app-header .one-brand").boundingBox())!;
+  const user = (await page.locator(".one-app-header .one-app-user").boundingBox())!;
+  const nav = (await page.locator(".one-app-header .m-nav").boundingBox())!;
+  expect(Math.abs(user.y + user.height / 2 - (brand.y + brand.height / 2))).toBeLessThan(4);
+  expect(user.x + user.width).toBeGreaterThan(996 - 48);
+  expect(nav.y).toBeGreaterThanOrEqual(user.y + user.height);
+  await page.screenshot({ path: "docs/shots/08-narrow-built.png" });
+});

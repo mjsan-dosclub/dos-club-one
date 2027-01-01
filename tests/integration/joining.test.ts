@@ -173,7 +173,7 @@ describe("the passing-out year from OSF (DC-213, OSF_JOINING_PASSOUT issue)", ()
     await call(body({ paymentRef: "pay_Y5", email: "join-12@example.test", status: "PASSED_OUT", passOutYear: 2024, tier: "OVER_1Y", amountRupees: over() }));
     const m = await db.member.findUniqueOrThrow({ where: { emailKey: "join-12@example.test" } });
     const y = new Date().getFullYear();
-    const form = { fullName: "Join Tester", mobile: "9000012345", yearOfStudy: "Passed out", college: "Sample College", whatsappOptIn: false, consent: true, courseStartYear: y - 4, passOutYear: y - 1, degreeId: be.id, departmentId: cse.id };
+    const form = { fullName: "Join Tester", mobile: "9000012345", yearOfStudy: "Passed out", college: "Sample College", whatsappOptIn: false, consent: true, courseStartYear: 2020, passOutYear: y - 1, degreeId: be.id, departmentId: cse.id };
     expect((await registerMember(m.id, form)).ok).toBe(true);
     expect((await db.member.findUniqueOrThrow({ where: { id: m.id } })).passOutYear).toBe(2024); // the year typed on the form (2025 era) is ignored
     const college = await db.member.create({ data: { name: "Join College", email: "join-13@example.test", emailKey: "join-13@example.test" } });

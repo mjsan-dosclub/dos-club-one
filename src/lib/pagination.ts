@@ -19,3 +19,13 @@ export function showing(page: number, size: number, total: number): string {
   const from = (page - 1) * size + 1;
   return `Showing ${from}–${Math.min(total, page * size)} of ${total}`;
 }
+
+/** One page of a list already in memory, from the ?page= and ?page_size= of the address (DC-380). Bad values fall back to page 1 of 10. */
+export function pageOf<T>(all: T[], q: Record<string, string | string[] | undefined>): { rows: T[]; page: number; page_size: number; total: number; start: number } {
+  const size = PAGE_SIZES.find((n) => String(n) === q.page_size) ?? PAGE_SIZES[0];
+  const pages = Math.max(1, Math.ceil(all.length / size));
+  const asked = typeof q.page === "string" && /^[1-9]\d{0,8}$/.test(q.page) ? Number(q.page) : 1;
+  const page = Math.min(asked, pages);
+  const start = (page - 1) * size;
+  return { rows: all.slice(start, start + size), page, page_size: size, total: all.length, start };
+}
