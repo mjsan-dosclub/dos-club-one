@@ -4,6 +4,7 @@ import '../auth/auth_controller.dart';
 import '../auth/one_api.dart';
 import '../core/links.dart';
 import '../skills/tools_models.dart' show ItemFailure, ItemSaveResult;
+import 'certificate_preview.dart';
 import 'certificates_models.dart';
 
 final certificatesProvider = AsyncNotifierProvider<CertificatesController, CertificatesData>(CertificatesController.new);
@@ -22,6 +23,11 @@ class CertificatesController extends AsyncNotifier<CertificatesData> {
   }
 
   Future<void> refresh() async {
+    // A refresh downloads the pictures again too: a changed name is printed on them.
+    for (final c in state.value?.certificates ?? const <CertificateItem>[]) {
+      ref.read(previewStoreProvider).remove(c.id);
+      ref.invalidate(certificatePreviewProvider(c.id));
+    }
     ref.invalidateSelf();
     try {
       await future;

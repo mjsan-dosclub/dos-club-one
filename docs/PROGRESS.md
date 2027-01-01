@@ -490,3 +490,4 @@
 - 31 Dec 2026 Android 1.0.0 (7) with DC-375 to DC-377: published to Play internal testing, then sent for production review at 100% (owner asked). Not tried on an Android device by Claude.
 - 31 Dec 2026 iOS 1.0 (build 7) submitted to Apple for review: Free, India only, automatic release, screenshots iPhone and iPad. Status: Waiting for Review.
 - 31 Dec 2026 DC-379: Home Skills badge now 'New', Skills and Hackathons rows open their tabs. Home test: 2 picture comparisons fail (already failing before), rest pass; flutter analyze clean. Removed 1.0 (build 7) from Apple review, uploaded build 9 and resubmitted. Android build 9 AAB built for Play.
+- 1 Jan 2027 App shows the certificate picture, with loader and on-phone cache (DC-381); certificates_screen_test.dart. Not yet seen on a phone.

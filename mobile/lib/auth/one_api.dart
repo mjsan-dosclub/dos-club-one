@@ -175,6 +175,9 @@ abstract class OneApi {
   /// A five-minute address that downloads one of the student's own certificates (kind is pdf or png); null when the server refused.
   Future<Uri?> certificateLink(String token, String id, String kind);
 
+  /// The PNG itself, for the picture on the certificate card (DC-381); null when it could not be fetched.
+  Future<Uint8List?> certificatePreview(String token, String id);
+
   /// "Remind me by email" (DC-280): sends either the one-purpose code with its verifier, or the saved session token. True when the server accepted it.
   Future<bool> remindMe({String? code, String? verifier, String? token});
 }
@@ -386,6 +389,18 @@ class HttpOneApi implements OneApi {
       final r = await _http.post(_u('/api/mobile/certificates/$id/link', {'kind': kind}), headers: {'authorization': 'Bearer $token'});
       if (r.statusCode != 200) return null;
       return Uri.parse((jsonDecode(r.body) as Map<String, dynamic>)['url'] as String);
+    } on Object {
+      return null;
+    }
+  }
+
+  @override
+  Future<Uint8List?> certificatePreview(String token, String id) async {
+    final url = await certificateLink(token, id, 'png');
+    if (url == null) return null;
+    try {
+      final r = await _http.get(url);
+      return r.statusCode == 200 ? r.bodyBytes : null;
     } on Object {
       return null;
     }

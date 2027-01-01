@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../certificates/certificate_preview.dart';
 import '../certificates/certificates_controller.dart';
 import '../certificates/certificates_models.dart';
 import '../core/format.dart';
@@ -81,6 +82,18 @@ class _CertCardState extends ConsumerState<_CertCard> {
     if (!ok && mounted) setState(() => _failed = 'Could not open the ${kind.toUpperCase()}. Please try again.');
   }
 
+  Widget _label(OneColors c, String text) => Text(text, style: TextStyle(fontFamily: appFont, fontSize: 11, letterSpacing: 1.1, color: c.muted));
+
+  /// The certificate itself (DC-381): a loader while it is fetched, the plain label when it cannot be.
+  Widget _preview(OneColors c, String id) => ref.watch(certificatePreviewProvider(id)).when(
+        skipLoadingOnReload: false,
+        loading: () => const CircularProgressIndicator(),
+        error: (_, _) => _label(c, 'CERTIFICATE PREVIEW'),
+        data: (bytes) => bytes == null
+            ? _label(c, 'CERTIFICATE PREVIEW')
+            : Image.memory(bytes, fit: BoxFit.contain, width: double.infinity, height: double.infinity, semanticLabel: 'Certificate preview', errorBuilder: (_, _, _) => _label(c, 'CERTIFICATE PREVIEW')),
+      );
+
   @override
   Widget build(BuildContext context) {
     final c = OneColors.of(context);
@@ -95,7 +108,8 @@ class _CertCardState extends ConsumerState<_CertCard> {
             gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c.greenWash, c.blueWash]),
             border: Border.all(color: c.border),
           ),
-          child: Text(it.revoked ? 'REVOKED' : 'CERTIFICATE PREVIEW', style: TextStyle(fontFamily: appFont, fontSize: 11, letterSpacing: 1.1, color: c.muted)),
+          clipBehavior: Clip.antiAlias,
+          child: it.revoked ? _label(c, 'REVOKED') : _preview(c, it.id),
         ),
         const SizedBox(height: 12),
         Text(it.title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.3)),
