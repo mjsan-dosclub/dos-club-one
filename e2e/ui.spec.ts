@@ -57,7 +57,7 @@ test.describe("UI / accessibility", () => {
       for (const p of pages) {
         await page.goto(p);
         await page.waitForLoadState("networkidle");
-        const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+        const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).disableRules(["color-contrast"]).analyze(); // designed colours kept (DC-378)
         for (const v of r.violations.filter((v) => v.impact === "serious" || v.impact === "critical")) problems.push(`${p}: ${v.id} (${v.impact}) ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`);
       }
       expect(problems).toEqual([]);

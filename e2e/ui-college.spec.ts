@@ -227,9 +227,10 @@ test("DSC-07 Chapter end banner matches board 93 at 1280px; Dismiss for today hi
 });
 
 // DSC-29: the sixth College tab, Subscription, and its page (board 96, step 1 of the renewal build).
+// The chapter ends in 45 days: Waiting shows only inside the last 60 (DC-366).
 test("DSC-29 Subscription is the sixth College tab; its page shows the Waiting state until DOS Club records a renewal", async ({ page, context }) => {
   await context.clearCookies();
-  await context.addCookies([{ name: "dos_session", value: token(), url: "http://localhost:3100" }]);
+  await context.addCookies([{ name: "dos_session", value: token(45), url: "http://localhost:3100" }]);
   await page.goto("/college/students");
   await expect(page.locator(".ops-modules .ops-module")).toHaveText(["Overview", "Students", "Seats", "Sessions", "Reports", "Subscription"]);
   await page.getByRole("link", { name: "Subscription" }).click();

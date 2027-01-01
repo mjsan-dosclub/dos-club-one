@@ -4,6 +4,9 @@ import { issueRoster, type IssueRow } from "@/server/certificates";
 import { HttpError } from "@/server/http";
 import { requirePageAdmin } from "@/server/page-auth";
 import { DataTable, PersonCell } from "@/components/admin/data-table";
+import { Pager } from "@/components/admin/pager";
+import { pageOf } from "@/lib/pagination";
+import { certTabs } from "@/lib/certificate-tabs";
 import { emailLinkAction, issueAction, issueSpeakersAction, renameAction, renameSpeakerAction, revokeAction } from "../actions";
 import { IssueForm, ReasonForm } from "../forms";
 
@@ -16,13 +19,16 @@ const CERT: Record<IssueRow["state"], [string, string] | null> = {
   no_member: ["Not signed in to One", "one-badge-warn"], no_name: ["Name not confirmed", "one-badge-warn"], under_40: null,
 };
 
-export default async function IssuePage({ params }: { params: Promise<{ eventId: string }> }) {
+export default async function IssuePage({ params, searchParams }: { params: Promise<{ eventId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const me = await requirePageAdmin(["SUPER_ADMIN"]);
   const { eventId } = await params;
   if (!/^[1-9]\d{0,9}$/.test(eventId)) notFound();
   const id = Number(eventId);
   let r;
   try { r = await issueRoster(me, id); } catch (e) { if (e instanceof HttpError && e.status === 404) notFound(); throw e; }
+  const query = await searchParams;
+  const group = certTabs(r.rows, query.tab);
+  const list = pageOf(group.rows, query); // the Issue button still counts and issues every ready student, on any tab or page
   const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
   return (
     <div className="pe-page ic-page">
@@ -30,10 +36,15 @@ export default async function IssuePage({ params }: { params: Promise<{ eventId:
       <div className="one-sub">{`EP ${r.event.episode_number ?? "–"} · ${r.event.title ?? ""} · ${r.event.report_received ? "Zoom report received" : "Zoom report not received yet"}`}</div>
       <div className="ic-gap" />
       {r.blocker && <div role="alert" className="one-error" style={{ marginBottom: 12 }}>{r.blocker}</div>}
+      <nav className="hk-tabs" aria-label="Certificate groups">
+        {group.tabs.map((t) => (
+          <Link key={t.key} href={`/platform/certificates/${id}?tab=${t.key}&page_size=${list.page_size}`} className={t.key === group.current ? "hk-tab-on" : undefined} aria-current={t.key === group.current ? "page" : undefined}>{t.label} ({t.count})</Link>
+        ))}
+      </nav>
       <div className="sd-table pe-table">
         <div className="ic-row sd-th"><div>Student</div><div>Time in call</div><div>Result</div><div>Certificate</div><div /></div>
-        {r.rows.length === 0 && <div className="sd-empty">Nobody is registered for this event yet.</div>}
-        {r.rows.map((x) => {
+        {r.rows.length === 0 ? <div className="sd-empty">Nobody is registered for this event yet.</div> : group.rows.length === 0 && <div className="sd-empty">Nobody in this group.</div>}
+        {list.rows.map((x) => {
           const [rt, rc] = RESULT[x.result] ?? RESULT.not_synced!;
           const cert = CERT[x.state];
           return (
@@ -55,6 +66,7 @@ export default async function IssuePage({ params }: { params: Promise<{ eventId:
           );
         })}
       </div>
+      <Pager page={list} base={`/platform/certificates/${id}`} q={{ tab: group.current, page_size: String(list.page_size) }} />
       <div className="ic-actions">
         <IssueForm action={issueAction.bind(null, id)} ready={r.ready} disabled={!!r.blocker} />
         <Link className="one-btn one-btn-ghost" href={`/platform/certificates/${id}/preview`} target="_blank">Preview one</Link>

@@ -120,6 +120,8 @@
 .ops-header .one-brand img { height: 30px; }
 .ops-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 10px 28px; background: var(--glass-strong); border-bottom: 1px solid var(--one-border); }
 .ops-modules { display: flex; gap: 4px; }
+/* DC-385: too narrow for one line, the modules take their own row and search, bell and name stay top right. */
+@media (max-width: 1100px) { .ops-header > .ops-modules { order: 3; width: 100%; } }
 .ops-module { padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--text-muted); text-decoration: none; }
 .ops-module-active { font-weight: 600; background: var(--one-green-tint); color: var(--one-green-ink); }
 .ops-body { flex: 1; display: flex; min-height: 0; }
@@ -380,6 +382,8 @@ textarea.one-input { min-height: 0; padding: 10px 14px; line-height: 1.4; }
 .m-nav a:hover { color: var(--text); }
 .m-nav .m-nav-on { font-weight: 600; background: var(--one-green-tint); color: var(--dos-primary-dark); }
 .m-nav .m-nav-soon { cursor: default; }
+/* DC-384: too narrow for one line, the menu takes its own row and the bell and name stay top right. */
+@media (max-width: 1180px) { .one-app-header > .m-nav { order: 3; width: 100%; } }
 .m-chapter { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 9px 40px; font-size: 12.5px; color: var(--text-muted); background: var(--surface); border-bottom: 1px solid var(--one-border); }
 .m-chapter-note { margin-left: auto; }
 .m-main { display: block; }
@@ -1524,6 +1528,11 @@ textarea.cf-input { line-height: normal; resize: vertical; }
 .ic-row > div { min-width: 0; }
 .ic-row .one-badge-danger { background: var(--one-red-soft); }
 .ic-actions { display: flex; gap: 10px; margin-top: 18px; align-items: flex-start; }
+/* DC-382: "Change name or revoke" opens across the whole row, its fields and button on one line. */
+.ic-row > div:has(> details[open]) { grid-column: 1 / -1; }
+.ic-reason { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-top: 12px; }
+.ic-reason .one-field { flex: 0 1 280px; margin: 0; }
+.ic-reason .one-error, .ic-reason .one-help { flex-basis: 100%; }
 .ic-note { margin-top: 16px; }
 .ic-speakers { margin-top: 28px; }
 .ic-page .one-btn { padding: 11px 20px; min-height: 0; line-height: normal; }

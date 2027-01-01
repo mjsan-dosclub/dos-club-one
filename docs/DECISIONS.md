@@ -110,7 +110,6 @@
 
 - TODO (owner will ask): write a markdown spec for the OSF developer for osf.descienceosclub.com/verify/*: fields to show, outputs, and the One endpoint or table to call. Ready well before 25 Dec 2026.
 
-
 ## DC-078 My skills area takes the One look (2 Dec 2026)
 Owner: the Skills pages must look like the rest of One. The /student pages now sit inside the One student shell (header, main menu, chapter bar); the old separate "Student portal" header is gone. The header shows the DOS Club logo with the ONE tag and a notification bell with the count of open suggestions (max 5); the bell opens Home at the "For you" card. The four pages (My record, My profile, Career plan, Internships) are in a side menu, which becomes a row on narrow screens. Old building blocks are restyled to One by `.m-skills` in one.css; no route or table changed.
 
@@ -770,3 +769,15 @@ DC-376 (owner, chat, 30 Dec 2026, "Yes, build all") Phone navigation: Hackathons
 DC-377 (owner, chat, 30 Dec 2026, "add the three fixes to the existing screens") (1) Every phone form asks "Leave without saving?" when going back with changes, and its Save button stays at the bottom, above the keyboard. (2) Skills and Hackathons reopen on the tab last used. (3) Android Back goes to Home before it closes the app. QR team sharing: discussed, reserved for later (owner), not built.
 
 DC-379 (owner, chat, 31 Dec 2026, "remove the coming in jan. all are active now" and "make the section linked to the respective screens") Phone Home: the "Coming in Jan" pill on the Skills row is removed, and the Skills and Hackathons rows open their tabs. The owner then asked for "a suitable badge" in place of the old one: green "New" (Claude's choice, owner may change). iOS and Android build 9; build 8 is not used. Closes OQ-309.
+
+DC-378 (owner, chat, 31 Dec 2026, "Yes, keep colours") UI-02 and INS-06 skip only the colour contrast rule: the designed green and blue stay (OQ-252 open, as DC-246/247). DSC-29 uses a chapter ending in 45 days (DC-366). DSA-03 measures the second code box; the first is focused on load.
+
+DC-380 (owner, chat, 1 Jan 2027, "pagination missing ... fix it now - we are expecting 80+ list next time") Both certificate pages (the episode list and one episode's student list) use the shared pager, 10 per page with 25 and 50, as Past events does. "Issue certificates" still counts and issues every ready student, on any page. Board 28 shows no pager; this is the owner-approved difference.
+
+DC-382 (owner, chat, 1 Jan 2027, screenshot, "can you fix this ui issue") On the certificate page, "Change name or revoke" opens across the whole row, with each form's fields and button on one line, instead of squeezed into the last column.
+
+DC-383 (owner, chat, 1 Jan 2027, "no need to show absent and partial ... in main list", then "Yes, build tabs") The certificate list of one episode has four groups with counts: Ready to issue (opens first), Waiting on student (not signed in or name not confirmed), Issued (revoked included), Not eligible (under 40 minutes). An empty group says "Nobody in this group." Board 28 shows one list; this is the owner-approved difference.
+
+DC-384 (owner, chat, 1 Jan 2027, screenshot, "on resized browser the header module is getting mis aligned") At 1180px wide or less, the student menu takes its own row below the logo, and the bell and name stay top right. The boards are silent on this width.
+
+DC-385 (owner, chat, 1 Jan 2027, "do the same in super admin as well", "Only DOS Club One") At 1100px wide or less, the Super Admin module menu takes its own row below the logo, and search, bell and name stay top right.
