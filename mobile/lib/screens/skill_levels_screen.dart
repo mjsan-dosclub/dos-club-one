@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/failure_banner.dart';
 import '../core/fields.dart';
+import '../core/unsaved.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../skills/skill_levels_controller.dart';
@@ -24,7 +25,7 @@ class _SkillLevelsScreenState extends ConsumerState<SkillLevelsScreen> {
   bool _formOpen = false, _saving = false;
   String? _code, _name; // the skill being edited or chosen to add
   bool _adding = false;
-  int _level = 1;
+  int _level = 1, _wasLevel = 1;
   ItemFailure _failure = ItemFailure.none;
   String? _message, _notice;
 
@@ -46,6 +47,7 @@ class _SkillLevelsScreenState extends ConsumerState<SkillLevelsScreen> {
         _code = s.code;
         _name = s.name;
         _level = s.self;
+        _wasLevel = s.self;
         _failure = ItemFailure.none;
         _notice = null;
       });
@@ -103,7 +105,7 @@ class _SkillLevelsScreenState extends ConsumerState<SkillLevelsScreen> {
             Padding(padding: const EdgeInsets.only(top: 4), child: Text('Choose the level you have today', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))),
             const SizedBox(height: pageGap),
             if (_formOpen) _form(c, d) else ...[
-              if (_notice != null) ...[InfoBanner(title: 'Done', body: _notice!), const SizedBox(height: pageGap)],
+              if (_notice != null) SavedNotice(_notice!),
               OneCard(
                 child: d.skills.isEmpty
                     ? Text('You have not rated any skills yet. Add one and choose your level.', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))
@@ -138,9 +140,16 @@ class _SkillLevelsScreenState extends ConsumerState<SkillLevelsScreen> {
         ),
       );
     }
-    return Scaffold(
-      backgroundColor: c.bg,
-      body: SafeArea(child: Column(children: [OneTopBar(title: 'Skill levels', onBack: widget.onBack), Expanded(child: body)])),
+    final banner = failureBanner(_failure, message: _message);
+    return LeaveGuard(
+      watch: const [],
+      dirty: () => _formOpen && (_adding ? _code != null : _level != _wasLevel),
+      onLeave: widget.onBack,
+      builder: (context, back) => Scaffold(backgroundColor: c.bg, body: SafeArea(child: Column(children: [
+        OneTopBar(title: 'Skill levels', onBack: back),
+        Expanded(child: body),
+        if (_formOpen && d != null && !(_adding && _code == null)) SaveBar(children: [if (banner != null) ...[banner, const SizedBox(height: 12)], OneButton(_saving ? 'Saving' : 'Save level', kind: OneButtonKind.primary, onPressed: _saving ? null : _save)]),
+      ]))),
     );
   }
 
@@ -174,11 +183,8 @@ class _SkillLevelsScreenState extends ConsumerState<SkillLevelsScreen> {
             child: OneSelect<int>(value: _level, options: [0, ...d.levels.map((l) => l.n)], labelOf: d.levelName, onChanged: (v) => setState(() => _level = v)),
           ),
           const SizedBox(height: 16),
-          OneButton(_saving ? 'Saving' : 'Save level', kind: OneButtonKind.primary, onPressed: _saving ? null : _save),
-          const SizedBox(height: 10),
         ],
         OneButton('Cancel', onPressed: _saving ? null : _close),
-        if (failureBanner(_failure, message: _message) != null) ...[const SizedBox(height: 16), failureBanner(_failure, message: _message)!],
       ]),
     );
   }

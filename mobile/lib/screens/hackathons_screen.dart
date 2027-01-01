@@ -13,6 +13,8 @@ import '../hackathons/hackathons_models.dart';
 import '../hackathons/zing_controller.dart';
 import '../skills/tools_models.dart' show ItemFailure;
 import 'loading_screen.dart';
+import '../core/tab_memory.dart';
+import '../core/unsaved.dart';
 import 'zing_panes.dart';
 
 const _hackSub = 'We find the hackathons and the people.';
@@ -27,7 +29,17 @@ class HackathonsTab extends ConsumerStatefulWidget {
 }
 
 class _HackathonsTabState extends ConsumerState<HackathonsTab> {
-  int _pane = 0;
+  late int _pane = ref.read(tabMemoryProvider)['hackathons'] ?? 0;
+  bool _openInterests = false;
+
+  /// Move to another tab; unsaved profile changes are asked about first (DC-376).
+  Future<void> _go(int pane, {bool interests = false}) async {
+    if (pane == _pane || !await okToLeave(context, ref.read(unsavedProvider)) || !mounted) return;
+    setState(() {
+      _pane = pane;
+      _openInterests = interests;
+    });
+  }
   bool _requests = false;
   final Map<String, bool> _saving = {}; // the bookmark shows the new state while it is being saved
   String? _saveMessage;
@@ -60,6 +72,7 @@ class _HackathonsTabState extends ConsumerState<HackathonsTab> {
           decoration: BoxDecoration(color: c.card, border: Border(bottom: BorderSide(color: c.border))),
           child: const Row(children: [BrandLogo(height: 37), Spacer(), OneBell()]),
         ),
+        TabHeader(title: 'Hackathons', tabs: ZingPills(pane: _pane, onPick: _go)),
         Expanded(
           child: RefreshIndicator(
             onRefresh: () async {
@@ -69,15 +82,12 @@ class _HackathonsTabState extends ConsumerState<HackathonsTab> {
               ref.invalidate(connectProvider);
             },
             child: SingleChildScrollView(
+              key: ValueKey(_pane), // each tab starts at its top
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(pagePadding),
+              padding: const EdgeInsets.fromLTRB(pagePadding, 4, pagePadding, pagePadding),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('Hackathons', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w600, letterSpacing: -0.52)),
-                const SizedBox(height: 4),
                 Text(_subs[_pane], style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted)),
                 const SizedBox(height: pageGap),
-                ZingPills(pane: _pane, onPick: (i) => setState(() => _pane = i)),
-                const SizedBox(height: 2),
                 pane,
               ]),
             ),
@@ -87,6 +97,7 @@ class _HackathonsTabState extends ConsumerState<HackathonsTab> {
 
   @override
   Widget build(BuildContext context) {
+    ref.read(tabMemoryProvider)['hackathons'] = _pane;
     final c = OneColors.of(context);
     if (_requests) {
       return ConnectScreen(
@@ -99,7 +110,7 @@ class _HackathonsTabState extends ConsumerState<HackathonsTab> {
     }
     if (_pane == 1) return _shell(c, TeamPane(onProfile: () => setState(() => _pane = 3), onPicks: () => setState(() => _pane = 0), onRequests: () => setState(() => _requests = true)));
     if (_pane == 2) return _shell(c, SavedPane(onPicks: () => setState(() => _pane = 0)));
-    if (_pane == 3) return _shell(c, const ProfilePane());
+    if (_pane == 3) return _shell(c, ProfilePane(openInterests: _openInterests));
     final data = ref.watch(hackathonsProvider);
     final d = data.value;
     final Widget body;
@@ -110,14 +121,10 @@ class _HackathonsTabState extends ConsumerState<HackathonsTab> {
         onRefresh: ref.read(hackathonsProvider.notifier).refresh,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(pagePadding),
+          padding: const EdgeInsets.fromLTRB(pagePadding, 4, pagePadding, pagePadding),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Hackathons', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w600, letterSpacing: -0.52)),
-            const SizedBox(height: 4),
             Text(_hackSub, style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted)),
             const SizedBox(height: pageGap),
-            ZingPills(pane: _pane, onPick: (i) => setState(() => _pane = i)),
-            const SizedBox(height: 2),
             OneCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const MonoLabel('Your interests'),
@@ -130,7 +137,7 @@ class _HackathonsTabState extends ConsumerState<HackathonsTab> {
                   if (d.interests.isNotEmpty) Text('Suggestions on', style: TextStyle(fontSize: 13, color: c.muted)),
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => setState(() => _pane = 3),
+                    onTap: () => _go(3, interests: true),
                     child: Padding(padding: EdgeInsets.only(top: d.interests.isEmpty ? 8 : 0), child: Text(d.interests.isEmpty ? 'Choose interests' : 'Edit interests', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: c.blue))),
                   ),
                 ]),
@@ -141,10 +148,10 @@ class _HackathonsTabState extends ConsumerState<HackathonsTab> {
             Text('The ones that make you say: this is what I was looking for.', style: TextStyle(fontSize: 13, height: 1.5, color: c.muted)),
             const SizedBox(height: pageGap),
             if (d.interests.isEmpty) ...[
-              _StateCard(label: 'No interests yet', title: 'Tell us what lights you up', body: 'Pick a few interests and we will find hackathons made for you.', button: 'Choose interests', primary: true, onTap: () => setState(() => _pane = 3)),
+              _StateCard(label: 'No interests yet', title: 'Tell us what lights you up', body: 'Pick a few interests and we will find hackathons made for you.', button: 'Choose interests', primary: true, onTap: () => _go(3, interests: true)),
               const SizedBox(height: pageGap),
             ] else if (d.picks.isEmpty) ...[
-              _StateCard(label: 'No match right now', title: 'Nothing fits this week', body: 'We will push you the moment a new hackathon matches. Add more interests to see more.', button: 'Edit interests', primary: false, onTap: () => setState(() => _pane = 3)),
+              _StateCard(label: 'No match right now', title: 'Nothing fits this week', body: 'We will push you the moment a new hackathon matches. Add more interests to see more.', button: 'Edit interests', primary: false, onTap: () => _go(3, interests: true)),
               const SizedBox(height: pageGap),
             ] else ...[
               if (failureBanner(_saveFailure, message: _saveMessage, what: 'Not saved', done: 'changed') != null) ...[failureBanner(_saveFailure, message: _saveMessage, what: 'Not saved', done: 'changed')!, const SizedBox(height: pageGap)],
@@ -181,6 +188,7 @@ class _HackathonsTabState extends ConsumerState<HackathonsTab> {
         decoration: BoxDecoration(color: c.card, border: Border(bottom: BorderSide(color: c.border))),
         child: const Row(children: [BrandLogo(height: 37), Spacer(), OneBell()]),
       ),
+      TabHeader(title: 'Hackathons', tabs: ZingPills(pane: _pane, onPick: _go)),
       Expanded(child: body),
     ]);
   }

@@ -110,7 +110,6 @@
 
 - TODO (owner will ask): write a markdown spec for the OSF developer for osf.descienceosclub.com/verify/*: fields to show, outputs, and the One endpoint or table to call. Ready well before 25 Dec 2026.
 
-
 ## DC-078 My skills area takes the One look (2 Dec 2026)
 Owner: the Skills pages must look like the rest of One. The /student pages now sit inside the One student shell (header, main menu, chapter bar); the old separate "Student portal" header is gone. The header shows the DOS Club logo with the ONE tag and a notification bell with the count of open suggestions (max 5); the bell opens Home at the "For you" card. The four pages (My record, My profile, Career plan, Internships) are in a side menu, which becomes a row on narrow screens. Old building blocks are restyled to One by `.m-skills` in one.css; no route or table changed.
 
@@ -760,6 +759,18 @@ DC-371 (owner, chat in Tamil, 29 Dec 2026) Release 1 (target 1 Jan 2027, Android
 DC-372 (owner, chat, 30 Dec 2026, "Add Sign in with Apple first") The iPhone app gets Sign in with Apple (Apple guideline 4.8). Android and the website keep Google, Microsoft and GitHub. Native iPhone flow: the server checks Apple's signed token against Apple's published keys (no Apple secret); the nonce is the app's PKCE challenge. Same matching rules as the other providers. New value APPLE on one.IdentityProvider: the owner runs prod:migrate before this is used. Button (owner, chat, 30 Dec): full width, above the other three, on the iPhone first screen; the invite screen shows it above its three.
 
 DC-373 (owner, chat, 30 Dec 2026, "add Apple to the privacy page") The /privacy sign-in line reads "You sign in with Google, Microsoft or GitHub, or with Apple in the iPhone app."
+
+DC-374 (owner, chat, 30 Dec 2026, "Yes, answer that") Apple encryption declaration: standard encryption algorithms outside the Apple OS (Flutter HTTPS); not distributed in France. Leave France out when choosing App Store countries.
+
+DC-375 (owner, chat, 30 Dec 2026, "Yes, fix them") Phone usability: a save result shows as a floating message over the bottom of the screen, not a banner at the top of the scroll; Target role marks the chosen row with a green wash and tick and pins Save role at the bottom; on the Zing profile, interests are ticked in place and saved with "Save interests" (other chips and fields still open the editor, replacing that part of DC-337); the empty Events boxes have the page gap. Same on Android. Differs from the boards where they show otherwise.
+
+DC-376 (owner, chat, 30 Dec 2026, "Yes, build all") Phone navigation: Hackathons and Skills show four equal tabs under the title, pinned while scrolling (Picks, Team, Saved, Profile; Record, Profile, Career, Intern). The Zing profile is sections that open one at a time, each with its own Save and a status (Saved, Not saved, N missing; On/Off for privacy); leaving with unsaved changes asks first. The full "Edit Zing profile" screen (DC-337) is removed; the DC-375 in-place interests save is now one of the sections. Same on Android. Replaces the pill rows and the long form on boards M14 to M23.
+
+DC-377 (owner, chat, 30 Dec 2026, "add the three fixes to the existing screens") (1) Every phone form asks "Leave without saving?" when going back with changes, and its Save button stays at the bottom, above the keyboard. (2) Skills and Hackathons reopen on the tab last used. (3) Android Back goes to Home before it closes the app. QR team sharing: discussed, reserved for later (owner), not built.
+
+DC-379 (owner, chat, 31 Dec 2026, "remove the coming in jan. all are active now" and "make the section linked to the respective screens") Phone Home: the "Coming in Jan" pill on the Skills row is removed, and the Skills and Hackathons rows open their tabs. The owner then asked for "a suitable badge" in place of the old one: green "New" (Claude's choice, owner may change). iOS and Android build 9; build 8 is not used. Closes OQ-309.
+
+DC-381 (owner, chat, 1 Jan 2027, "the png preview is not shown in mobile app ... add loader ... and enable cache") The certificate card in the app shows the certificate PNG in place of the "CERTIFICATE PREVIEW" label, with a loader while it is fetched. The picture is kept in the app's temporary folder and downloaded again only on pull-to-refresh or when the system clears it. A revoked card and a failed fetch show the label as before.
 
 DC-378 (owner, chat, 31 Dec 2026, "Yes, keep colours") UI-02 and INS-06 skip only the colour contrast rule: the designed green and blue stay (OQ-252 open, as DC-246/247). DSC-29 uses a chapter ending in 45 days (DC-366). DSA-03 measures the second code box; the first is focused on load.
 

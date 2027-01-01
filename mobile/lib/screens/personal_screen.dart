@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/failure_banner.dart';
 import '../core/fields.dart';
+import '../core/unsaved.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../skills/personal_controller.dart';
@@ -34,6 +35,9 @@ class _PersonalScreenState extends ConsumerState<PersonalScreen> {
   Map<String, String> _errors = {};
   ItemFailure _failure = ItemFailure.none;
 
+  String _was = ''; // the form as it is saved
+  String _now() => [_gender, _dd, _dm, _dy, _city.text, _state.text, _home.text, for (final l in _langs) '${l.name.text} ${l.read} ${l.write} ${l.speak}'].join('\u0001');
+
   @override
   void dispose() {
     for (final x in [_city, _state, _home]) {
@@ -58,6 +62,7 @@ class _PersonalScreenState extends ConsumerState<PersonalScreen> {
     _home.text = d.hometown ?? '';
     final rows = d.languages.isEmpty ? const [LanguageEntry(name: 'English', read: true, write: true, speak: true)] : d.languages;
     _langs.addAll([for (final l in rows) _LangRow(l.name, l.read, l.write, l.speak)]);
+    _was = _now();
   }
 
   Future<void> _save() async {
@@ -94,6 +99,7 @@ class _PersonalScreenState extends ConsumerState<PersonalScreen> {
       if (r.ok) {
         _failure = ItemFailure.none;
         _notice = 'Saved. Your personal details are on your profile.';
+        _was = _now();
       } else {
         _errors = r.fields;
         _message = r.message;
@@ -121,13 +127,23 @@ class _PersonalScreenState extends ConsumerState<PersonalScreen> {
             const Text('Personal details', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w600, letterSpacing: -0.52)),
             Padding(padding: const EdgeInsets.only(top: 4), child: Text('Name, contact, location', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))),
             const SizedBox(height: pageGap),
-            if (_notice != null) ...[InfoBanner(title: 'Done', body: _notice!), const SizedBox(height: pageGap)],
+            if (_notice != null) SavedNotice(_notice!),
             _form(c, d),
           ]),
         ),
       );
     }
-    return Scaffold(backgroundColor: c.bg, body: SafeArea(child: Column(children: [OneTopBar(title: 'Personal details', onBack: widget.onBack), Expanded(child: body)])));
+    final banner = failureBanner(_failure, message: _message, what: 'Not saved', done: 'saved');
+    return LeaveGuard(
+      watch: [_city, _state, _home, for (final l in _langs) l.name],
+      dirty: () => _ready && _now() != _was,
+      onLeave: widget.onBack,
+      builder: (context, back) => Scaffold(backgroundColor: c.bg, body: SafeArea(child: Column(children: [
+        OneTopBar(title: 'Personal details', onBack: back),
+        Expanded(child: body),
+        if (d != null) SaveBar(children: [if (banner != null) ...[banner, const SizedBox(height: 12)], OneButton(_saving ? 'Saving' : 'Save personal details', kind: OneButtonKind.primary, onPressed: _saving ? null : _save)]),
+      ]))),
+    );
   }
 
   Widget _text(String label, TextEditingController ctl, String key) => Padding(
@@ -138,7 +154,6 @@ class _PersonalScreenState extends ConsumerState<PersonalScreen> {
   Widget _form(OneColors c, PersonalData d) {
     final now = DateTime.now().year;
     final langError = _errors.entries.where((e) => e.key.startsWith('languages')).map((e) => e.value).firstOrNull;
-    final banner = failureBanner(_failure, message: _message, what: 'Not saved', done: 'saved');
     return OneCard(
       padding: 18,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -174,8 +189,6 @@ class _PersonalScreenState extends ConsumerState<PersonalScreen> {
           Padding(padding: const EdgeInsets.only(bottom: 16), child: Text('You can add up to 10 here. Remove one first.', style: TextStyle(fontSize: 12.5, color: c.muted)))
         else
           Padding(padding: const EdgeInsets.only(bottom: 16), child: OneButton('Add language', onPressed: () => setState(() => _langs.add(_LangRow('', true, false, true))))),
-        OneButton(_saving ? 'Saving' : 'Save personal details', kind: OneButtonKind.primary, onPressed: _saving ? null : _save),
-        if (banner != null) ...[const SizedBox(height: 16), banner],
       ]),
     );
   }

@@ -46,10 +46,10 @@ void main() {
   }
 
   testWidgets('M15 My profile', (t) async {
-    await start(t, 'My profile');
+    await start(t, 'Profile');
     final h = style(t, 'Skills');
     expect([h.fontSize, h.fontWeight, h.letterSpacing], [26, FontWeight.w600, -0.52]);
-    final on = style(t, 'My profile');
+    final on = style(t, 'Profile');
     expect([on.fontSize, on.fontWeight, on.color], [13, FontWeight.w600, c.green]);
     final row = style(t, 'Personal details');
     expect([row.fontSize, row.fontWeight], [14.5, FontWeight.w600]);
@@ -64,7 +64,7 @@ void main() {
   });
 
   testWidgets('M16 Career plan', (t) async {
-    await start(t, 'Career plan');
+    await start(t, 'Career');
     final role = style(t, 'Data Analyst');
     expect([role.fontSize, role.fontWeight], [20, FontWeight.w600]);
     final change = style(t, 'Change ▾');
@@ -83,7 +83,7 @@ void main() {
   });
 
   testWidgets('M17 Internships', (t) async {
-    await start(t, 'Internships');
+    await start(t, 'Intern');
     final cur = style(t, 'Data Analyst Intern · Sample Company');
     expect([cur.fontSize, cur.fontWeight], [18, FontWeight.w600]);
     final wk = t.widget<Text>(find.textContaining('Week 6 of 12')).style!;
@@ -129,7 +129,7 @@ void main() {
     await start(t, 'Hackathons');
     final h = style(t, 'Hackathons', at: 0);
     expect([h.fontSize, h.fontWeight, h.letterSpacing], [26, FontWeight.w600, -0.52]);
-    final h2 = style(t, 'Aha picks', at: 1);
+    final h2 = style(t, 'Aha picks');
     expect([h2.fontSize, h2.fontWeight], [17, FontWeight.w600]);
     final sub = style(t, 'The ones that make you say: this is what I was looking for.');
     expect([sub.fontSize, sub.height, sub.color], [13, 1.5, c.muted]);

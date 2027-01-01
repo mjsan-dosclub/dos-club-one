@@ -78,19 +78,24 @@ class _TargetRoleScreenState extends ConsumerState<TargetRoleScreen> {
     final data = ref.watch(targetRoleProvider);
     final d = data.value;
     final Widget body;
+    Widget? saveBar; // pinned under the list, so it is never hunted for (DC-375)
     if (d == null) {
       body = data.hasError ? LoadingScreen(offline: true, onRetry: ref.read(targetRoleProvider.notifier).refresh) : const LoadingScreen();
     } else {
       final pickedRole = d.roles.where((r) => r.id == _picked).firstOrNull;
       final canSave = pickedRole != null && pickedRole.id != d.current?.id && !_saving;
       final banner = failureBanner(_failure, message: _message, what: 'Not saved', done: 'saved');
+      saveBar = SaveBar(children: [
+        if (banner != null) ...[banner, const SizedBox(height: 12)],
+        OneButton(_saving ? 'Saving' : 'Save role', kind: OneButtonKind.primary, onPressed: canSave ? () => _save(pickedRole.id, pickedRole.name) : null),
+      ]);
       body = SingleChildScrollView(
         padding: const EdgeInsets.all(pagePadding),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('Target role', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w600, letterSpacing: -0.52)),
           Padding(padding: const EdgeInsets.only(top: 4), child: Text("The job you're aiming for", style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))),
           const SizedBox(height: pageGap),
-          if (_notice != null) ...[InfoBanner(title: 'Done', body: _notice!), const SizedBox(height: pageGap)],
+          if (_notice != null) SavedNotice(_notice!),
           OneCard(
             padding: 18,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -123,8 +128,9 @@ class _TargetRoleScreenState extends ConsumerState<TargetRoleScreen> {
                     behavior: HitTestBehavior.opaque,
                     onTap: _saving ? null : () => setState(() => _picked = r.id),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 11),
-                      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.border))),
+                      key: r.id == _picked ? const ValueKey('role-chosen') : null,
+                      padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 10),
+                      decoration: BoxDecoration(color: r.id == _picked ? c.greenWash : null, border: Border(bottom: BorderSide(color: c.border))),
                       child: Row(children: [
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -132,18 +138,16 @@ class _TargetRoleScreenState extends ConsumerState<TargetRoleScreen> {
                             Text(r.category, style: TextStyle(fontSize: 12.5, color: c.muted)),
                           ]),
                         ),
+                        if (r.id == _picked) ...[Icon(Icons.check_circle, size: 18, color: c.green), const SizedBox(width: 6)],
                         if (r.id == _picked) Text('Chosen', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.green)) else if (r.id == d.current?.id) Text('Now', style: TextStyle(fontSize: 13, color: c.muted)),
                       ]),
                     ),
                   ),
-              const SizedBox(height: 16),
-              OneButton(_saving ? 'Saving' : 'Save role', kind: OneButtonKind.primary, onPressed: canSave ? () => _save(pickedRole.id, pickedRole.name) : null),
-              if (banner != null) ...[const SizedBox(height: 16), banner],
             ]),
           ),
         ]),
       );
     }
-    return Scaffold(backgroundColor: c.bg, body: SafeArea(child: Column(children: [OneTopBar(title: 'Target role', onBack: widget.onBack), Expanded(child: body)])));
+    return Scaffold(backgroundColor: c.bg, body: SafeArea(child: Column(children: [OneTopBar(title: 'Target role', onBack: widget.onBack), Expanded(child: body), ?saveBar])));
   }
 }

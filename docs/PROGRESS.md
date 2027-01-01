@@ -479,6 +479,18 @@
 - 30 Dec 2026 iPhone camera and photo permission text (owner approved in chat), DC-372; APL-7.
 - 30 Dec 2026 App Store Connect entry filled and saved: description, support and privacy URL, copyright, reviewer note, Education, age rating 4+, privacy answers (saved, not published). Nothing submitted.
 - 30 Dec 2026 /privacy names Apple for the iPhone app (DC-373); PRV-2.
+- 30 Dec 2026 iPhone bundle name changed from "one" to "DOS Club ONE" (Apple error 90129), Xcode team set; APL-8.
+- 30 Dec 2026 iPhone build 1.0.0 (4) processed and in TestFlight group "DOS Club team" (DC-374).
+- 30 Dec 2026 Phone usability fixes from the owner's iPhone test (DC-375); UX-1 to UX-4.
+- 30 Dec 2026 iPhone build 1.0.0 (5) with the DC-375 fixes is in TestFlight.
+- 30 Dec 2026 Equal pinned tabs and fold-open Zing profile with per-section Save (DC-376); UX-5, UX-6, M19 tests.
+- 30 Dec 2026 iPhone build 1.0.0 (6) with DC-376 is in TestFlight.
+- 30 Dec 2026 Ask before losing form changes, pinned Save, tab memory, Android Back to Home (DC-377); FRM-*, NAV-1, NAV-2.
+- 30 Dec 2026 iPhone build 1.0.0 (7) with DC-377 is in TestFlight.
+- 31 Dec 2026 Android 1.0.0 (7) with DC-375 to DC-377: published to Play internal testing, then sent for production review at 100% (owner asked). Not tried on an Android device by Claude.
+- 31 Dec 2026 iOS 1.0 (build 7) submitted to Apple for review: Free, India only, automatic release, screenshots iPhone and iPad. Status: Waiting for Review.
+- 31 Dec 2026 DC-379: Home Skills badge now 'New', Skills and Hackathons rows open their tabs. Home test: 2 picture comparisons fail (already failing before), rest pass; flutter analyze clean. Removed 1.0 (build 7) from Apple review, uploaded build 9 and resubmitted. Android build 9 AAB built for Play.
+- 1 Jan 2027 App shows the certificate picture, with loader and on-phone cache (DC-381); certificates_screen_test.dart. Not yet seen on a phone.
 - 31 Dec 2026 Fixed the four browser tests failing in CI (DC-378): DSC-29, DSA-03, INS-06, UI-02. Local run: 136 passed; the 2 WebKit tests need a browser not installed on this Mac.
 - 1 Jan 2027 Certificate pages are paged (DC-380); tests/unit/page-of.test.ts, DSC-16b.
 - 1 Jan 2027 Certificate rename/revoke form no longer squeezed (DC-382); DSC-16c.

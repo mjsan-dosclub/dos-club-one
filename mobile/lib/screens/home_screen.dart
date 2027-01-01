@@ -5,6 +5,7 @@ import '../core/format.dart';
 import '../core/icons.dart';
 import '../core/links.dart';
 import '../core/tokens.dart';
+import '../core/unsaved.dart';
 import '../core/widgets.dart';
 import '../home/home_controller.dart';
 import '../home/home_models.dart';
@@ -115,21 +116,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
         } else if (_certs) {
           _certs = false;
           _tab = _certsFrom;
-        } else {
+        } else if (_eventId != null || _hackId != null) {
           _eventId = null;
           _hackId = null;
+        } else {
+          _tab = 0;
         }
       });
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(bellTapProvider, (_, _) => setState(() => _notes = true));
+    ref.listen(bellTapProvider, (_, _) async {
+      if (await okToLeave(context, ref.read(unsavedProvider)) && mounted) setState(() => _notes = true);
+    });
     final c = OneColors.of(context);
     final shown = _certs || _settings || _profile || _billing || _passport || _community || _renew || _notes ? _tabs.length - 1 : _tab; // M11 shows More selected
     return PopScope(
-      canPop: _eventId == null && _hackId == null && !_appearance && !_certs && !_settings && !_profile && !_billing && !_passport && !_community && !_renew && !_notes,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _back();
+      canPop: _tab == 0 && _eventId == null && _hackId == null && !_appearance && !_certs && !_settings && !_profile && !_billing && !_passport && !_community && !_renew && !_notes,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (!didPop && await okToLeave(context, ref.read(unsavedProvider)) && mounted) _back();
       },
       child: Scaffold(
       body: SafeArea(
@@ -153,7 +158,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                 : _certs
                 ? CertificatesScreen(onBack: _back)
                 : switch (_tab) {
-                    0 => _HomeTab(onCertificates: _openCerts),
+                    0 => _HomeTab(onCertificates: _openCerts, onSkills: () => setState(() => _tab = 2), onHackathons: () => setState(() => _tab = 3)),
                     1 => _eventId == null ? EventsTab(onOpen: (id) => setState(() => _eventId = id)) : EventDetailScreen(id: _eventId!, onBack: _back, onCertificates: _openCerts),
                     2 => SkillsTab(onOpenSession: (id) => setState(() {
                           _tab = 1;
@@ -177,7 +182,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                       label: _tabs[i].$1,
                       excludeSemantics: true,
                       child: InkWell(
-                        onTap: () => setState(() {
+                        onTap: () async {
+                          if (i != shown && !await okToLeave(context, ref.read(unsavedProvider))) return;
+                          if (!mounted) return;
+                          setState(() {
                           _tab = i;
                           _eventId = null;
                           _hackId = null;
@@ -190,7 +198,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                           _community = false;
                           _renew = false;
                           _notes = false;
-                        }),
+                          });
+                        },
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(minHeight: 44),
                           child: Padding(
@@ -227,8 +236,8 @@ class _SoonTab extends StatelessWidget {
 }
 
 class _HomeTab extends ConsumerWidget {
-  const _HomeTab({required this.onCertificates});
-  final VoidCallback onCertificates;
+  const _HomeTab({required this.onCertificates, required this.onSkills, required this.onHackathons});
+  final VoidCallback onCertificates, onSkills, onHackathons;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -255,7 +264,7 @@ class _HomeTab extends ConsumerWidget {
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(pagePadding),
-            child: _HomeBody(data, onCertificates: onCertificates),
+            child: _HomeBody(data, onCertificates: onCertificates, onSkills: onSkills, onHackathons: onHackathons),
           ),
         ),
       ),
@@ -264,9 +273,9 @@ class _HomeTab extends ConsumerWidget {
 }
 
 class _HomeBody extends ConsumerWidget {
-  const _HomeBody(this.d, {required this.onCertificates});
+  const _HomeBody(this.d, {required this.onCertificates, required this.onSkills, required this.onHackathons});
   final HomeData d;
-  final VoidCallback onCertificates;
+  final VoidCallback onCertificates, onSkills, onHackathons;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -339,8 +348,8 @@ class _HomeBody extends ConsumerWidget {
         decoration: BoxDecoration(color: c.card, border: Border.all(color: c.border), borderRadius: BorderRadius.circular(16), boxShadow: oneCardShadow),
         child: Column(children: [
           row(OneIconShape.certificate, 'Certificates', d.certificatesReady == 0 ? 'None yet' : '${d.certificatesReady} ready to download', d.certificatesReady == 0 ? null : OnePill('${d.certificatesReady} new'), onTap: onCertificates),
-          row(OneIconShape.bars, 'Skills', 'Map your skills to roles', const OnePill('Coming in Jan', tone: PillTone.amber)),
-          row(OneIconShape.code, 'Hackathons', 'Picked for your interests', const OnePill('Aha picks', tone: PillTone.blue)),
+          row(OneIconShape.bars, 'Skills', 'Map your skills to roles', const OnePill('New'), onTap: onSkills),
+          row(OneIconShape.code, 'Hackathons', 'Picked for your interests', const OnePill('Aha picks', tone: PillTone.blue), onTap: onHackathons),
         ]),
       ),
       const SizedBox(height: pageGap),

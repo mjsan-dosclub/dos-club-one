@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/failure_banner.dart';
 import '../core/fields.dart';
+import '../core/unsaved.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../skills/accomplishments_controller.dart';
@@ -27,6 +28,9 @@ class _AccomplishmentsScreenState extends ConsumerState<AccomplishmentsScreen> {
   String _dd = '', _dm = '', _dy = ''; // day, month, year ('' when not set)
   Map<String, String> _errors = {};
   ItemFailure _failure = ItemFailure.none;
+
+  String _was = ''; // the form as it was opened
+  String _now() => [_title.text, _issuer.text, _url.text, _desc.text, _type, _dd, _dm, _dy].join('\u0001');
 
   @override
   void dispose() {
@@ -54,6 +58,7 @@ class _AccomplishmentsScreenState extends ConsumerState<AccomplishmentsScreen> {
       _failure = ItemFailure.none;
       _confirmDelete = false;
       _notice = null;
+      _was = _now();
     });
   }
 
@@ -135,7 +140,7 @@ class _AccomplishmentsScreenState extends ConsumerState<AccomplishmentsScreen> {
             Padding(padding: const EdgeInsets.only(top: 4), child: Text('Awards and achievements', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))),
             const SizedBox(height: pageGap),
             if (_formOpen) _form(c, d) else ...[
-              if (_notice != null) ...[InfoBanner(title: 'Done', body: _notice!), const SizedBox(height: pageGap)],
+              if (_notice != null) SavedNotice(_notice!),
               OneCard(
                 child: d.items.isEmpty
                     ? Text('Awards, hackathons, papers, open-source contributions, club or volunteer leadership all count.', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))
@@ -163,7 +168,17 @@ class _AccomplishmentsScreenState extends ConsumerState<AccomplishmentsScreen> {
         ),
       );
     }
-    return Scaffold(backgroundColor: c.bg, body: SafeArea(child: Column(children: [OneTopBar(title: 'Accomplishments', onBack: widget.onBack), Expanded(child: body)])));
+    final banner = failureBanner(_failure, message: _message, what: _deleting ? 'Not deleted' : 'Not saved', done: _deleting ? 'deleted' : 'saved');
+    return LeaveGuard(
+      watch: [_title, _issuer, _url, _desc],
+      dirty: () => _formOpen && _now() != _was,
+      onLeave: widget.onBack,
+      builder: (context, back) => Scaffold(backgroundColor: c.bg, body: SafeArea(child: Column(children: [
+        OneTopBar(title: 'Accomplishments', onBack: back),
+        Expanded(child: body),
+        if (_formOpen && d != null) SaveBar(children: [if (banner != null) ...[banner, const SizedBox(height: 12)], OneButton(_saving && !_deleting ? 'Saving' : 'Save', kind: OneButtonKind.primary, onPressed: _saving ? null : _save)]),
+      ]))),
+    );
   }
 
   /// The web's lines: the type and title, the link, then "organiser · Sept 2026" and the details.
@@ -186,7 +201,6 @@ class _AccomplishmentsScreenState extends ConsumerState<AccomplishmentsScreen> {
       );
 
   Widget _form(OneColors c, AccomplishmentsData d) {
-    final banner = failureBanner(_failure, message: _message, what: _deleting ? 'Not deleted' : 'Not saved', done: _deleting ? 'deleted' : 'saved');
     return OneCard(
       padding: 18,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -202,8 +216,6 @@ class _AccomplishmentsScreenState extends ConsumerState<AccomplishmentsScreen> {
         }))),
         _text('Link', _url, 'url', hint: 'https://…', type: TextInputType.url),
         Padding(padding: const EdgeInsets.only(bottom: 16), child: OneField(label: 'Details', error: _errors['description'], child: OneInput(controller: _desc, lines: 5, maxLength: 1000, invalid: _errors.containsKey('description'), semanticsLabel: 'Details'))),
-        OneButton(_saving && !_deleting ? 'Saving' : 'Save', kind: OneButtonKind.primary, onPressed: _saving ? null : _save),
-        const SizedBox(height: 10),
         OneButton('Cancel', onPressed: _saving ? null : _close),
         if (_editingId != null) ...[
           const SizedBox(height: 16),
@@ -218,7 +230,6 @@ class _AccomplishmentsScreenState extends ConsumerState<AccomplishmentsScreen> {
             OneButton('Keep it', onPressed: _saving ? null : () => setState(() => _confirmDelete = false)),
           ],
         ],
-        if (banner != null) ...[const SizedBox(height: 16), banner],
       ]),
     );
   }

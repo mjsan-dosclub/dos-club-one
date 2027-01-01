@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/failure_banner.dart';
 import '../core/fields.dart';
+import '../core/unsaved.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../skills/certifications_controller.dart';
@@ -27,6 +28,9 @@ class _CertificationsScreenState extends ConsumerState<CertificationsScreen> {
   List<String> _skills = [];
   Map<String, String> _errors = {};
   ItemFailure _failure = ItemFailure.none;
+
+  String _was = ''; // the form as it was opened
+  String _now() => [_name.text, _issuer.text, _credId.text, _url.text, '$_noExpiry', _id, _im, _iy, _xd, _xm, _xy, _skills.join(',')].join('\u0001');
 
   @override
   void dispose() {
@@ -63,6 +67,7 @@ class _CertificationsScreenState extends ConsumerState<CertificationsScreen> {
       _failure = ItemFailure.none;
       _confirmDelete = false;
       _notice = null;
+      _was = _now();
     });
   }
 
@@ -144,7 +149,7 @@ class _CertificationsScreenState extends ConsumerState<CertificationsScreen> {
             Padding(padding: const EdgeInsets.only(top: 4), child: Text('Courses and credentials', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))),
             const SizedBox(height: pageGap),
             if (_formOpen) _form(c, d) else ...[
-              if (_notice != null) ...[InfoBanner(title: 'Done', body: _notice!), const SizedBox(height: pageGap)],
+              if (_notice != null) SavedNotice(_notice!),
               OneCard(
                 child: d.items.isEmpty
                     ? Text('Add courses and certifications (e.g. NPTEL, AWS, Google, Coursera, Microsoft), ideally with a credential link.', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))
@@ -172,7 +177,17 @@ class _CertificationsScreenState extends ConsumerState<CertificationsScreen> {
         ),
       );
     }
-    return Scaffold(backgroundColor: c.bg, body: SafeArea(child: Column(children: [OneTopBar(title: 'Certifications', onBack: widget.onBack), Expanded(child: body)])));
+    final banner = failureBanner(_failure, message: _message, what: _deleting ? 'Not deleted' : 'Not saved', done: _deleting ? 'deleted' : 'saved');
+    return LeaveGuard(
+      watch: [_name, _issuer, _credId, _url],
+      dirty: () => _formOpen && _now() != _was,
+      onLeave: widget.onBack,
+      builder: (context, back) => Scaffold(backgroundColor: c.bg, body: SafeArea(child: Column(children: [
+        OneTopBar(title: 'Certifications', onBack: back),
+        Expanded(child: body),
+        if (_formOpen && d != null) SaveBar(children: [if (banner != null) ...[banner, const SizedBox(height: 12)], OneButton(_saving && !_deleting ? 'Saving' : 'Save', kind: OneButtonKind.primary, onPressed: _saving ? null : _save)]),
+      ]))),
+    );
   }
 
   /// The web's lines: "name · issuer", then "Issued Jun 2026 · No expiry or Expires Jun 2029 · ID abc".
@@ -192,7 +207,6 @@ class _CertificationsScreenState extends ConsumerState<CertificationsScreen> {
       );
 
   Widget _form(OneColors c, CertificationsData d) {
-    final banner = failureBanner(_failure, message: _message, what: _deleting ? 'Not deleted' : 'Not saved', done: _deleting ? 'deleted' : 'saved');
     return OneCard(
       padding: 18,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -214,8 +228,6 @@ class _CertificationsScreenState extends ConsumerState<CertificationsScreen> {
         _text('Credential ID', _credId, 'credentialId'),
         _text('Credential link', _url, 'url', hint: 'https://…', type: TextInputType.url),
         Padding(padding: const EdgeInsets.only(bottom: 16), child: SkillPicker(label: 'Related skills', catalog: d.catalog, selected: _skills, error: _errors['skillCodes'], onChanged: (v) => setState(() => _skills = v))),
-        OneButton(_saving && !_deleting ? 'Saving' : 'Save', kind: OneButtonKind.primary, onPressed: _saving ? null : _save),
-        const SizedBox(height: 10),
         OneButton('Cancel', onPressed: _saving ? null : _close),
         if (_editingId != null) ...[
           const SizedBox(height: 16),
@@ -230,7 +242,6 @@ class _CertificationsScreenState extends ConsumerState<CertificationsScreen> {
             OneButton('Keep it', onPressed: _saving ? null : () => setState(() => _confirmDelete = false)),
           ],
         ],
-        if (banner != null) ...[const SizedBox(height: 16), banner],
       ]),
     );
   }

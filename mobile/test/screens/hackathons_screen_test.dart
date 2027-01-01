@@ -50,7 +50,7 @@ void main() {
   testWidgets('M18 Aha picks: interests, cards with reasons, steps and team match', (t) async {
     await start(t);
     for (final text in [
-      'Hackathons', 'We find the hackathons and the people.', 'Aha picks', 'Find your team', 'Saved and alerts', 'Zing profile', 'YOUR INTERESTS', '✓ Education', '✓ AI and ML', 'Suggestions on', 'Edit interests',
+      'Hackathons', 'We find the hackathons and the people.', 'Picks', 'Team', 'Saved', 'Profile', 'Aha picks', 'YOUR INTERESTS', '✓ Education', '✓ AI and ML', 'Suggestions on', 'Edit interests',
       'The ones that make you say: this is what I was looking for.', 'Sample Hackathon One', 'Sample Organizer', 'Online', 'Open', 'Beginner-friendly', 'WHY IT FITS YOU', 'Built around education, your top interest',
       'Sample Hackathon Two', 'In person', 'Upcoming', 'YOUR FIRST HACKATHON, IN THREE SMALL STEPS', 'STEP 1', 'Save one that excites you', 'Meet your team', 'Practise your pitch', 'People who complement you', 'Open team match',
     ]) {
@@ -64,7 +64,7 @@ void main() {
     await t.tap(find.text('Edit interests'));
     await t.pumpAndSettle();
     expect(find.text('What lights you up?'), findsOneWidget);
-    await t.tap(find.text('Aha picks'));
+    await t.tap(find.byKey(const ValueKey('tab-Picks')));
     await t.pumpAndSettle();
     await t.ensureVisible(find.text('Open team match'));
     await t.tap(find.text('Open team match'));
@@ -75,16 +75,18 @@ void main() {
 
   testWidgets('the bookmark saves and unsaves in the app, and the tile shows the saved state (DC-330)', (t) async {
     await start(t);
-    expect(find.bySemanticsLabel('Saved'), findsOneWidget);
-    expect(find.bySemanticsLabel('Save'), findsOneWidget);
-    await t.tap(find.bySemanticsLabel('Save'));
+    // the bookmarks only: the Saved tab has the same word
+    Finder mark(String l) => find.byWidgetPredicate((w) => w is Semantics && w.properties.label == l);
+    expect(mark('Saved'), findsOneWidget);
+    expect(mark('Save'), findsOneWidget);
+    await t.tap(mark('Save'));
     await t.pumpAndSettle();
     expect(api.savesSent.single, (hackathonId: 'h1', on: true));
-    expect(find.bySemanticsLabel('Saved'), findsNWidgets(2));
-    await t.tap(find.bySemanticsLabel('Saved').first);
+    expect(mark('Saved'), findsNWidgets(2));
+    await t.tap(mark('Saved').first);
     await t.pumpAndSettle();
     expect(api.savesSent.last, (hackathonId: 'h1', on: false));
-    expect(find.bySemanticsLabel('Save'), findsOneWidget);
+    expect(mark('Save'), findsOneWidget);
     expect(opened, isEmpty, reason: 'the website is not opened');
   });
 

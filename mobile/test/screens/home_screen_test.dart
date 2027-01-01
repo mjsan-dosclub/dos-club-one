@@ -59,12 +59,14 @@ void main() {
       'Hello, Meena', 'Here is your week.', 'Active', 'Week 18 of 52', 'Sample College of Engineering', 'Valid until 14 Nov 2027',
       'NEXT SESSION', 'EP 21 · Your First Open Source Contribution', 'Friday 4 Dec · 7:00 PM IST · Zoom', 'Registered', 'Join opens 6:45 PM', 'Join session', 'Opens 15 minutes before',
       'Your join link is personal', 'Do not forward it. A second person using your link is flagged and removed from the call.',
-      'Certificates', '2 ready to download', '2 new', 'Skills', 'Map your skills to roles', 'Coming in Jan', 'Hackathons', 'Picked for your interests', 'Aha picks',
+      'Certificates', '2 ready to download', '2 new', 'Skills', 'Map your skills to roles', 'New', 'Hackathons', 'Picked for your interests', 'Aha picks',
       'RECENT SESSIONS', 'EP 20 · 27 Nov', 'Present', 'EP 19 · 20 Nov', 'Partial', 'EP 18 · 13 Nov', 'Pending',
     ]) {
       // Skills and Hackathons are both a list row and a bottom-bar tab.
       expect(find.text(text), text == 'Skills' || text == 'Hackathons' ? findsNWidgets(2) : findsOneWidget, reason: text);
     }
+    // Skills works now, so the Home row carries no "coming" label (DC-379).
+    expect(find.textContaining('Coming'), findsNothing);
   });
 
   testWidgets('measured values match the board', (t) async {
@@ -172,6 +174,19 @@ void main() {
     await t.tap(find.text('Home'));
     await t.pumpAndSettle();
     expect(find.text('Hello, Meena'), findsOneWidget);
+  });
+
+  testWidgets('the Skills and Hackathons rows on Home open those tabs (DC-379)', (t) async {
+    await open(t);
+    for (final row in [('Map your skills to roles', 'Skills'), ('Picked for your interests', 'Hackathons')]) {
+      await t.ensureVisible(find.text(row.$1));
+      await t.tap(find.text(row.$1));
+      await t.pumpAndSettle();
+      expect(find.text('Hello, Meena'), findsNothing, reason: row.$2);
+      expect(t.widget<Text>(find.text(row.$2).last).style!.color, OneColors.light.green, reason: row.$2);
+      await t.tap(find.text('Home'));
+      await t.pumpAndSettle();
+    }
   });
 
   group('pictures (light and dark)', () {

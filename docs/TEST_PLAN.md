@@ -704,3 +704,7 @@
 - APL-3..6 (DC-372, `mobile/test/screens/apple_sign_in_test.dart`): iPhone only, full width above the three; signs in; closing the sheet is quiet.
 - APL-7 (`mobile/test/ios_permission_text_test.dart`): Info.plist explains the camera and photo use.
 - PRV-2 (`tests/unit/privacy-page.test.ts`): the privacy page names Apple for the iPhone app.
+- APL-8 (`mobile/test/ios_bundle_name_test.dart`): the iPhone bundle name is the full app name.
+- UX-1, UX-2, UX-4 (`mobile/test/screens/ux_feedback_test.dart`), UX-3 (`mobile/test/screens/zing_panes_test.dart`): Save stays visible and the chosen row is coloured; gap on empty Events; interests saved in place; no top-of-scroll saved banner.
+- UX-5 (`mobile/test/screens/ux_feedback_test.dart`), UX-6 and M19 (`mobile/test/screens/zing_panes_test.dart`): tabs all visible and pinned; per-section save; unsaved changes ask before leaving.
+- FRM and NAV-1, NAV-2 (`mobile/test/screens/three_fixes_test.dart`): Save visible and leave question on eight forms; Back goes Home; tab kept.
