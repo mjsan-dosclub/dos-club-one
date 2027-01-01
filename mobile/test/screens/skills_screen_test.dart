@@ -58,7 +58,7 @@ void main() {
   testWidgets('M14 My record shows readiness, suggestions, skills and profile completeness', (t) async {
     await start(t);
     for (final text in [
-      'Skills', 'Your skills, mapped to real roles. Keep them current to see your readiness.', 'My record', 'My profile', 'Career plan', 'Internships', 'NEW THIS WEEK', '3 new roles were added. Check how your skills match.',
+      'Skills', 'Your skills, mapped to real roles. Keep them current to see your readiness.', 'Record', 'Profile', 'Career', 'Intern', 'NEW THIS WEEK', '3 new roles were added. Check how your skills match.',
       'READINESS FOR YOUR TARGET ROLE', 'Data Analyst', '62%', '7 of 12 required skills at the level needed. 5 gaps.', 'Open career plan', 'Suggested for you', 'Because you added a project or internship, or attended a session',
       'SQL', 'Your project "Sales dashboard" maps to this skill', 'Git and GitHub', 'Your skills', 'Python', 'Intermediate', 'Excel', 'Beginner', 'Not added', 'PROFILE', '70% complete', 'Add certifications and tools to reach 100%.',
     ]) {
@@ -91,7 +91,7 @@ void main() {
 
   testWidgets('M15 My profile rows with their status pills and links', (t) async {
     await start(t);
-    await pane(t, 'My profile');
+    await pane(t, 'Profile');
     for (final text in ['Everything here feeds your readiness and the roles we suggest.', 'Personal details', 'Name, contact, location', 'Complete', '9 added', '2 added', 'None yet', 'Missing', 'Add project', 'Upload', 'COMPLETENESS', '70%', 'Every new project or internship you add triggers fresh skill suggestions.']) {
       expect(find.text(text), findsWidgets, reason: text);
     }
@@ -102,7 +102,7 @@ void main() {
 
   testWidgets('M16 Career plan: target, gaps, roadmap and sessions that open the session', (t) async {
     await start(t);
-    await pane(t, 'Career plan');
+    await pane(t, 'Career');
     for (final text in ['TARGET ROLE', 'Data Analyst', 'Change ▾', 'Skill gaps', 'Needed: Intermediate · You: None', 'Needed: Advanced · You: Beginner', 'Update', 'Roadmap', 'Learn spreadsheets', 'Learn SQL basics', 'Recommended sessions', 'EP 24 · Data in the open', 'EP 26 · SQL for everyone']) {
       expect(find.text(text, findRichText: true), findsWidgets, reason: text);
     }
@@ -114,7 +114,7 @@ void main() {
 
   testWidgets('M16 Update on a gap and the target role card open screens in the app, not the website (DC-325)', (t) async {
     await start(t);
-    await pane(t, 'Career plan');
+    await pane(t, 'Career');
     await t.tap(find.text('Update').first);
     await t.pumpAndSettle();
     expect(find.text('The role needs Intermediate. Choose the level you have today.'), findsOneWidget);
@@ -131,7 +131,7 @@ void main() {
 
   testWidgets('M16 with no target role and no gaps', (t) async {
     await start(t, setup: (a) => a.skillsData = copy(a.skillsData!, noTarget: true, gaps: [], sessions: []));
-    await pane(t, 'Career plan');
+    await pane(t, 'Career');
     expect(find.text('No target role yet'), findsOneWidget);
     expect(find.text('Choose ▾'), findsOneWidget);
     expect(find.text('Choose a target role to see which skills to close.'), findsOneWidget);
@@ -140,7 +140,7 @@ void main() {
 
   testWidgets('M17 Internships: assignment, weekly reports, Submit opens the report screen', (t) async {
     await start(t);
-    await pane(t, 'Internships');
+    await pane(t, 'Intern');
     for (final text in ['Your internship program with DOS Club.', 'CURRENT ASSIGNMENT', 'Data Analyst Intern · Sample Company', 'Week 6 of 12 · Mentor: Sample Mentor', 'Weekly reports', 'Week 6', 'Due Friday', 'Week 5', 'Submitted', 'Week 4', 'Reviewed', 'Coordinator feedback: Good work', 'Submit week 6 report', 'When you finish', 'A completed internship adds to your profile and suggests the skills it used.']) {
       expect(find.text(text), findsWidgets, reason: text);
     }
@@ -153,7 +153,7 @@ void main() {
 
   testWidgets('M17 with no internship assigned', (t) async {
     await start(t, setup: (a) => a.skillsData = copy(a.skillsData!, internships: []));
-    await pane(t, 'Internships');
+    await pane(t, 'Intern');
     expect(find.text('No internship assigned yet'), findsOneWidget);
   });
 

@@ -5,6 +5,7 @@ import '../auth/auth_controller.dart';
 import '../core/failure_banner.dart';
 import '../core/fields.dart';
 import '../core/report_picker.dart';
+import '../core/unsaved.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../skills/skills_models.dart';
@@ -97,11 +98,15 @@ class _WeekReportScreenState extends ConsumerState<WeekReportScreen> {
     final c = OneColors.of(context);
     final w = widget.week;
     final banner = failureBanner(_failure, message: _message, what: 'Not sent', done: 'sent');
-    return Scaffold(
+    return LeaveGuard(
+      watch: [_note],
+      dirty: () => !_sent && (_file != null || _note.text.trim().isNotEmpty),
+      onLeave: widget.onBack,
+      builder: (context, back) => Scaffold(
       backgroundColor: c.bg,
       body: SafeArea(
         child: Column(children: [
-          OneTopBar(title: 'Week ${w.weekNo} report', onBack: widget.onBack),
+          OneTopBar(title: 'Week ${w.weekNo} report', onBack: back),
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(pagePadding),
@@ -109,7 +114,7 @@ class _WeekReportScreenState extends ConsumerState<WeekReportScreen> {
                 Text('Week ${w.weekNo} report', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w600, letterSpacing: -0.52)),
                 Padding(padding: const EdgeInsets.only(top: 4), child: Text('PDF, Word, Excel, PowerPoint, CSV, TXT, RTF or OpenDocument · up to 4 MB · no ZIP or compressed files.', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))),
                 const SizedBox(height: pageGap),
-                if (_notice != null) ...[InfoBanner(title: 'Done', body: _notice!), const SizedBox(height: pageGap)],
+                if (_notice != null) SavedNotice(_notice!),
                 if (w.state == 'revision' && (w.feedback ?? '').isNotEmpty && !_sent) ...[InfoBanner(title: 'Needs revision', body: w.feedback!), const SizedBox(height: pageGap)],
                 OneCard(
                   padding: 18,
@@ -126,15 +131,15 @@ class _WeekReportScreenState extends ConsumerState<WeekReportScreen> {
                     const SizedBox(height: 4),
                     OneField(label: 'Note for your coordinator', hint: 'optional', child: OneInput(controller: _note, maxLength: 1000, lines: 3, semanticsLabel: 'Note for your coordinator')),
                     const SizedBox(height: 16),
-                    OneButton(_sending ? 'Uploading…' : 'Submit report', kind: OneButtonKind.primary, onPressed: _sending || _sent ? null : _send),
                     if (_sent) ...[const SizedBox(height: 10), OneButton('Back to Internships', onPressed: widget.onBack)],
-                    if (banner != null) ...[const SizedBox(height: 16), banner],
                   ]),
                 ),
               ]),
             ),
           ),
+          SaveBar(children: [if (banner != null) ...[banner, const SizedBox(height: 12)], OneButton(_sending ? 'Uploading…' : 'Submit report', kind: OneButtonKind.primary, onPressed: _sending || _sent ? null : _send)]),
         ]),
+      ),
       ),
     );
   }

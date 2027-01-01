@@ -57,6 +57,7 @@ class EventsTab extends ConsumerWidget {
                 OneCard(child: Text('No sessions yet. New Friday sessions appear here.', style: TextStyle(fontSize: 14, height: 1.5, color: c.muted)))
               else
                 for (final r in rows) ...[_EventCard(r, onTap: () => onOpen(r.id)), const SizedBox(height: pageGap)],
+              if (rows.isEmpty) const SizedBox(height: pageGap),
               const InfoBanner(
                 title: 'How attendance is counted',
                 body: '40 minutes or more: Present and a certificate. 30 to 39: Present. 10 to 29: Partial. Under 10: Absent. Pending means Zoom has not sent its report yet.',

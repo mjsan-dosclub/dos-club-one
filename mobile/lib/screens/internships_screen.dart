@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/format.dart';
 import '../core/failure_banner.dart';
 import '../core/fields.dart';
+import '../core/unsaved.dart';
 import '../core/tokens.dart';
 import '../core/widgets.dart';
 import '../skills/internships_controller.dart';
@@ -30,6 +31,9 @@ class _InternshipsScreenState extends ConsumerState<InternshipsScreen> {
   List<String> _skills = [];
   Map<String, String> _errors = {};
   ItemFailure _failure = ItemFailure.none;
+
+  String _was = ''; // the form as it was opened
+  String _now() => [_org.text, _role.text, _location.text, _stipend.text, _desc.text, _mode, _sm, _sy, _em, _ey, _skills.join(',')].join('\u0001');
 
   @override
   void dispose() {
@@ -60,6 +64,7 @@ class _InternshipsScreenState extends ConsumerState<InternshipsScreen> {
       _confirmDelete = false;
       _endCleared = false;
       _notice = null;
+      _was = _now();
     });
   }
 
@@ -133,7 +138,7 @@ class _InternshipsScreenState extends ConsumerState<InternshipsScreen> {
             Padding(padding: const EdgeInsets.only(top: 4), child: Text('Where you worked', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))),
             const SizedBox(height: pageGap),
             if (_formOpen) _form(c, d) else ...[
-              if (_notice != null) ...[InfoBanner(title: 'Done', body: _notice!), const SizedBox(height: pageGap)],
+              if (_notice != null) SavedNotice(_notice!),
               OneCard(
                 child: d.items.isEmpty
                     ? Text('Add any internship, including short virtual or college-arranged ones.', style: TextStyle(fontSize: 13.5, height: 1.5, color: c.muted))
@@ -161,7 +166,17 @@ class _InternshipsScreenState extends ConsumerState<InternshipsScreen> {
         ),
       );
     }
-    return Scaffold(backgroundColor: c.bg, body: SafeArea(child: Column(children: [OneTopBar(title: 'Internships', onBack: widget.onBack), Expanded(child: body)])));
+    final banner = failureBanner(_failure, message: _message, what: _deleting ? 'Not deleted' : 'Not saved', done: _deleting ? 'deleted' : 'saved');
+    return LeaveGuard(
+      watch: [_org, _role, _location, _stipend, _desc],
+      dirty: () => _formOpen && _now() != _was,
+      onLeave: widget.onBack,
+      builder: (context, back) => Scaffold(backgroundColor: c.bg, body: SafeArea(child: Column(children: [
+        OneTopBar(title: 'Internships', onBack: back),
+        Expanded(child: body),
+        if (_formOpen && d != null) SaveBar(children: [if (banner != null) ...[banner, const SizedBox(height: 12)], OneButton(_saving && !_deleting ? 'Saving' : 'Save', kind: OneButtonKind.primary, onPressed: _saving ? null : _save)]),
+      ]))),
+    );
   }
 
   Widget _row(OneColors c, InternshipsData d, InternshipEntry i) {
@@ -180,7 +195,6 @@ class _InternshipsScreenState extends ConsumerState<InternshipsScreen> {
       );
 
   Widget _form(OneColors c, InternshipsData d) {
-    final banner = failureBanner(_failure, message: _message, what: _deleting ? 'Not deleted' : 'Not saved', done: _deleting ? 'deleted' : 'saved');
     return OneCard(
       padding: 18,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -209,8 +223,6 @@ class _InternshipsScreenState extends ConsumerState<InternshipsScreen> {
         _text('Stipend per month (₹, optional)', _stipend, 'stipendMonthly', type: TextInputType.number, digits: true, max: 7),
         Padding(padding: const EdgeInsets.only(bottom: 16), child: OneField(label: 'What did you do?', required: true, error: _errors['description'], child: OneInput(controller: _desc, lines: 5, maxLength: 1500, invalid: _errors.containsKey('description'), semanticsLabel: 'What did you do'))),
         Padding(padding: const EdgeInsets.only(bottom: 16), child: SkillPicker(label: 'Skills used', catalog: d.catalog, selected: _skills, error: _errors['skillCodes'], onChanged: (v) => setState(() => _skills = v))),
-        OneButton(_saving && !_deleting ? 'Saving' : 'Save', kind: OneButtonKind.primary, onPressed: _saving ? null : _save),
-        const SizedBox(height: 10),
         OneButton('Cancel', onPressed: _saving ? null : _close),
         if (_editingId != null) ...[
           const SizedBox(height: 16),
@@ -225,7 +237,6 @@ class _InternshipsScreenState extends ConsumerState<InternshipsScreen> {
             OneButton('Keep it', onPressed: _saving ? null : () => setState(() => _confirmDelete = false)),
           ],
         ],
-        if (banner != null) ...[const SizedBox(height: 16), banner],
       ]),
     );
   }

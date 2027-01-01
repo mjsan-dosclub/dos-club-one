@@ -74,9 +74,9 @@ void main() {
   testWidgets('M14 Skills', (t) async {
     await start(t, ['Skills']);
     h1(t, 'Skills', 'Your skills, mapped to real roles. Keep them current to see your readiness.', at: 0);
-    final on = style(t, 'My record');
+    final on = style(t, 'Record');
     expect([on.fontSize, on.fontWeight, on.color], [13, FontWeight.w600, c.green]);
-    final off = style(t, 'My profile');
+    final off = style(t, 'Profile');
     expect([off.fontSize, off.fontWeight, off.color], [13, FontWeight.w500, c.muted]);
     final role = style(t, 'Data Analyst');
     expect([role.fontSize, role.fontWeight], [18, FontWeight.w600]);

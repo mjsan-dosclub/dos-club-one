@@ -8,7 +8,6 @@ import 'package:one/core/links.dart';
 import 'package:one/core/widgets.dart';
 import 'package:one/hackathons/zing_models.dart';
 import 'package:one/screens/accomplishments_screen.dart';
-import 'package:one/screens/zing_panes.dart' show ZingChip;
 import 'package:one/skills/tools_models.dart';
 
 import '../support/fakes.dart';
@@ -45,9 +44,15 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Hackathons').last);
     await t.pumpAndSettle();
-    await t.ensureVisible(find.text(pill));
+    await t.tap(find.byKey(ValueKey('tab-$pill')));
     await t.pumpAndSettle();
-    await t.tap(find.text(pill));
+  }
+
+  Future<void> fold(WidgetTester t, String section) async {
+    final f = find.byKey(ValueKey('fold-$section'));
+    await t.ensureVisible(f);
+    await t.pumpAndSettle();
+    await t.tap(f);
     await t.pumpAndSettle();
   }
 
@@ -59,6 +64,8 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  Finder typed(String v) => find.byWidgetPredicate((w) => w is EditableText && w.controller.text == v);
+
   void seen(Iterable<String> texts) {
     for (final x in texts) {
       expect(find.text(x, findRichText: true), findsWidgets, reason: x);
@@ -66,7 +73,7 @@ void main() {
   }
 
   testWidgets('M21 Find your team: event, masked matches, evidence and safety', (t) async {
-    await start(t, 'Find your team');
+    await start(t, 'Team');
     seen([
       'Hackathons', 'We find the hackathons and the people.', 'LOOKING FOR A TEAM FOR', 'Sample Hackathon One', '12 to 14 Jan 2027 · Online', 'Change event', 'Your best matches',
       'Up to three teammates, shown without names. Your request goes to them for a yes or no.', 'Member A1', 'Name and college hidden', 'Matches 3 of 4 skills', 'CAN TAKE THE ROLE OF', 'Backend', 'Python', 'HOW WE FOUND THEM', 'Member B7', 'Matches 2 of 4 skills',
@@ -92,7 +99,7 @@ void main() {
     ];
     for (final (result, title, body) in cases) {
       await t.pumpWidget(const SizedBox());
-      await start(t, 'Find your team', setup: (a) => a.toolResult = result);
+      await start(t, 'Team', setup: (a) => a.toolResult = result);
       await tapText(t, 'Request to join my team');
       expect(find.text(title), findsWidgets, reason: body);
       expect(find.text(body), findsOneWidget, reason: body);
@@ -102,7 +109,7 @@ void main() {
   });
 
   testWidgets('M21 Change event asks for the other event', (t) async {
-    await start(t, 'Find your team');
+    await start(t, 'Team');
     expect(api.teamAsked, isNull);
     await tapText(t, 'Change event');
     expect(find.text('Sample Hackathon Two'), findsOneWidget);
@@ -111,7 +118,7 @@ void main() {
   });
 
   testWidgets('M21 matching off opens the Zing profile; no match and nothing chosen have their own cards', (t) async {
-    await start(t, 'Find your team', setup: (a) => a.teamData = const TeamData(webUrl: 'https://one.example.test/zing', event: TeamEvent(id: 'h1', title: 'Sample Hackathon One', startsOn: '2027-01-12', endsOn: '2027-01-14', online: true), others: [], off: true, total: 0, picks: []));
+    await start(t, 'Team', setup: (a) => a.teamData = const TeamData(webUrl: 'https://one.example.test/zing', event: TeamEvent(id: 'h1', title: 'Sample Hackathon One', startsOn: '2027-01-12', endsOn: '2027-01-14', online: true), others: [], off: true, total: 0, picks: []));
     seen(['MATCHING IS OFF', 'Team match is switched off', 'Turn it on in your zing profile and add your LinkedIn, GitHub and Discord. Nobody sees you while it is off.']);
     expect(find.textContaining('match this event'), findsNothing);
     await tapText(t, 'Open zing profile');
@@ -119,13 +126,13 @@ void main() {
   });
 
   testWidgets('M21 no match yet', (t) async {
-    await start(t, 'Find your team', setup: (a) => a.teamData = const TeamData(webUrl: 'https://one.example.test/zing', event: TeamEvent(id: 'h1', title: 'Sample Hackathon One', startsOn: '2027-01-12', endsOn: '2027-01-12', online: false), others: [], off: false, total: 0, picks: []));
+    await start(t, 'Team', setup: (a) => a.teamData = const TeamData(webUrl: 'https://one.example.test/zing', event: TeamEvent(id: 'h1', title: 'Sample Hackathon One', startsOn: '2027-01-12', endsOn: '2027-01-12', online: false), others: [], off: false, total: 0, picks: []));
     seen(['NO MATCH YET', 'No one matches this event yet', 'We will tell you the moment someone does. Add skills to widen your matches.', 'Edit skills', '12 Jan 2027']);
     expect(find.textContaining('Online'), findsNothing);
   });
 
   testWidgets('M21 nothing chosen, then Find your zing returns to the picks', (t) async {
-    await start(t, 'Find your team', setup: (a) => a.teamData = const TeamData(webUrl: 'https://one.example.test/zing', others: [], off: false, total: 0, picks: []));
+    await start(t, 'Team', setup: (a) => a.teamData = const TeamData(webUrl: 'https://one.example.test/zing', others: [], off: false, total: 0, picks: []));
     seen(['NO EVENT YET', 'Pick a hackathon first', 'Save one that excites you, then come back to meet your team.']);
     await tapText(t, 'Find your zing');
     expect(find.text('Aha picks').evaluate().isNotEmpty, isTrue);
@@ -133,12 +140,12 @@ void main() {
   });
 
   testWidgets('M21 shows the limit card when three requests are open, and could not load', (t) async {
-    await start(t, 'Find your team', setup: (a) => a.connectData = const ConnectData(webUrl: 'https://one.example.test/zing', openRequests: 3, perDay: 5, expiryDays: 7, limitReached: true, openCount: 3, sent: [], received: [], connected: []));
+    await start(t, 'Team', setup: (a) => a.connectData = const ConnectData(webUrl: 'https://one.example.test/zing', openRequests: 3, perDay: 5, expiryDays: 7, limitReached: true, openCount: 3, sent: [], received: [], connected: []));
     seen(['LIMIT REACHED', 'You have 3 open requests', 'Wait for a reply or cancel one to send another.', 'See my requests']);
   });
 
   testWidgets('M21 could not load, then Try again', (t) async {
-    await start(t, 'Find your team', setup: (a) => a.teamError = const HomeUnavailable());
+    await start(t, 'Team', setup: (a) => a.teamError = const HomeUnavailable());
     seen(['COULD NOT LOAD', 'We could not load this', 'Try again']);
     api.teamError = null;
     await tapText(t, 'Try again');
@@ -146,7 +153,7 @@ void main() {
   });
 
   testWidgets('M22 Requests: sent, deciding, connected, no phone or email, fair use', (t) async {
-    await start(t, 'Find your team');
+    await start(t, 'Team');
     await tapText(t, 'See my requests');
     seen([
       'Requests', 'Requests and connections', 'They say yes or no. Only then do you see each other\'s LinkedIn, GitHub and Discord.', '1. YOU SENT A REQUEST', 'Request to Member B7', 'Sample Hackathon One', 'Waiting', 'Cancel request',
@@ -167,7 +174,7 @@ void main() {
       ('Cancel request', 'cancel', 'Request cancelled.'),
     ]) {
       await t.pumpWidget(const SizedBox());
-      await start(t, 'Find your team');
+      await start(t, 'Team');
       await tapText(t, 'See my requests');
       await tapText(t, label);
       expect(api.requestActions.single, (id: action == 'cancel' ? 's1' : 'r1', action: action), reason: label);
@@ -177,7 +184,7 @@ void main() {
   });
 
   testWidgets('M22 Block and Remove connection ask a second time, naming what happens, and Go back sends nothing', (t) async {
-    await start(t, 'Find your team');
+    await start(t, 'Team');
     await tapText(t, 'See my requests');
     await tapText(t, 'Block');
     expect(find.text('Block this member? They never see you, and you never see them.'), findsOneWidget);
@@ -196,7 +203,7 @@ void main() {
   });
 
   testWidgets('M22 Report this request: choose a reason, Report and block, and the private-report line', (t) async {
-    await start(t, 'Find your team');
+    await start(t, 'Team');
     await tapText(t, 'See my requests');
     await tapText(t, 'Report this request');
     expect(find.text('What went wrong?'), findsOneWidget);
@@ -221,7 +228,7 @@ void main() {
     ];
     for (final (result, body) in cases) {
       await t.pumpWidget(const SizedBox());
-      await start(t, 'Find your team', setup: (a) => a.toolResult = result);
+      await start(t, 'Team', setup: (a) => a.toolResult = result);
       await tapText(t, 'See my requests');
       await tapText(t, 'Accept');
       expect(find.text('Not done'), findsWidgets, reason: body);
@@ -231,26 +238,28 @@ void main() {
   });
 
   testWidgets('M22 Back returns to Find your team; the pills go to their panes', (t) async {
-    await start(t, 'Find your team');
+    await start(t, 'Team');
     await tapText(t, 'See my requests');
     await t.tap(find.bySemanticsLabel('Back'));
     await t.pumpAndSettle();
     expect(find.text('Your best matches'), findsOneWidget);
     await tapText(t, 'See my requests');
-    await tapText(t, 'Saved and alerts');
+    await t.tap(find.byKey(const ValueKey('tab-Saved')));
+    await t.pumpAndSettle();
     expect(find.text('Saved hackathons'), findsOneWidget);
   });
 
   testWidgets('M22 empty and limit states', (t) async {
-    await start(t, 'Find your team', setup: (a) => a.connectData = const ConnectData(webUrl: 'https://one.example.test/zing', openRequests: 3, perDay: 5, expiryDays: 7, limitReached: false, openCount: 0, sent: [], received: [], connected: []));
+    await start(t, 'Team', setup: (a) => a.connectData = const ConnectData(webUrl: 'https://one.example.test/zing', openRequests: 3, perDay: 5, expiryDays: 7, limitReached: false, openCount: 0, sent: [], received: [], connected: []));
     await tapText(t, 'See my requests');
     seen(['NOTHING YET', 'No requests yet', 'Meet your team from Find your team. Requests you send and receive show here.']);
-    await tapText(t, 'Find your team', last: true);
+    await t.tap(find.byKey(const ValueKey('tab-Team')));
+    await t.pumpAndSettle();
     expect(find.text('Your best matches'), findsOneWidget);
   });
 
   testWidgets('M23 Saved and alerts: shortlist, followed interests and switches', (t) async {
-    await start(t, 'Saved and alerts');
+    await start(t, 'Saved');
     seen([
       'We tell you about new ones that fit, never too often.', 'Saved hackathons', 'Your shortlist. We remind you before each deadline.', 'Sample Hackathon One', 'Online · 12 Jan 2027', 'Open', 'Sample Hackathon Four', 'Online · ended', 'Ended',
       'Interests you follow', 'Follow a theme or tech and every new matching hackathon is pushed to you.', 'THEMES', '✓ Social good', 'Health', 'TECH', '✓ AI and ML', 'Push alerts', 'You are in charge. Turn any of these off at any time.',
@@ -266,7 +275,7 @@ void main() {
   });
 
   testWidgets('M23 a switch shows the saved value, and a failed change puts it back and says what to do', (t) async {
-    await start(t, 'Saved and alerts');
+    await start(t, 'Saved');
     bool value(int i) => t.widget<OneSwitch>(find.byType(OneSwitch).at(i)).value;
     final first = value(1);
     await t.ensureVisible(find.byType(OneSwitch).at(1));
@@ -282,7 +291,7 @@ void main() {
   });
 
   testWidgets('M23 tapping an interest follows or unfollows it in the app and shows it (DC-338)', (t) async {
-    await start(t, 'Saved and alerts');
+    await start(t, 'Saved');
     await t.ensureVisible(find.text('Health'));
     await t.tap(find.text('Health'));
     await t.pumpAndSettle();
@@ -302,7 +311,7 @@ void main() {
     ];
     for (final (result, body) in cases) {
       await t.pumpWidget(const SizedBox());
-      await start(t, 'Saved and alerts', setup: (a) => a.toolResult = result);
+      await start(t, 'Saved', setup: (a) => a.toolResult = result);
       await t.ensureVisible(find.text('Health'));
       await t.tap(find.text('Health'));
       await t.pumpAndSettle();
@@ -313,31 +322,41 @@ void main() {
   });
 
   testWidgets('M23 nothing saved, and could not load', (t) async {
-    await start(t, 'Saved and alerts', setup: (a) => a.savedData = const SavedData(webUrl: 'https://one.example.test/zing', saved: [], interests: [], alerts: {}));
+    await start(t, 'Saved', setup: (a) => a.savedData = const SavedData(webUrl: 'https://one.example.test/zing', saved: [], interests: [], alerts: {}));
     seen(['NOTHING SAVED', 'No bookmarks yet', 'Tap the bookmark on any hackathon to keep it here.', 'Find your zing']);
   });
 
   testWidgets('M23 could not load', (t) async {
-    await start(t, 'Saved and alerts', setup: (a) => a.savedError = const HomeUnavailable());
+    await start(t, 'Saved', setup: (a) => a.savedError = const HomeUnavailable());
     seen(['COULD NOT LOAD', 'We could not load this']);
   });
 
-  testWidgets('M19 Zing profile: choices, answers, links and consent are shown', (t) async {
-    await start(t, 'Zing profile');
-    seen([
-      'What lights you up?', 'Pick what you would happily spend a weekend on. This is what finds your hackathons.', 'THEMES', '✓ Social good', 'Health', 'HOW YOU LIKE TO TAKE PART', '✓ Beginner-friendly',
-      'Skills and roles', 'Be specific. It helps us suggest people who fill the gaps in your team.', 'Skills you have', 'React, research, prototyping', 'Tech you are comfortable with', 'TypeScript, Python, Figma', 'Roles you want to play', 'Backend, UI/UX, presenter', 'Roles you want to learn', 'User research',
-      'I can build the interface.', 'Shown on your match card. 8 to 800 characters.', 'Travel', 'Tell us how far you can go.', 'Your city', 'Chennai', 'TRAVEL FLEXIBILITY', 'Remote only', '✓ Near my city', 'Anywhere in India',
-      'Online profiles', 'All three are required to turn on matching. If you do not have one yet, create it first.', 'https://linkedin.com/in/...', 'https://github.com/...', 'yourname', 'Your hackathon history',
-      'We read this from Skills, My profile, Accomplishments. Add every hackathon you took part in there so matches can see what you have done.', 'Open accomplishments', 'Privacy and consent', 'Both are off until you turn them on. You can change them at any time.',
-      'Use my answers to suggest hackathons and teammates', 'The AI sees your interests and skills, never your name, email or phone.', 'Let other members see my masked card in team match', 'Edit profile',
-    ]);
+  testWidgets('M19 Zing profile: each section is closed with what is saved and what is missing (DC-376)', (t) async {
+    await start(t, 'Profile');
+    seen(['What lights you up?', 'Social good, Beginner-friendly', 'Skills and roles', 'React, research, prototyping · Backend, UI/UX, presenter', 'Travel', 'Chennai · Near my city', 'Online profiles', 'LinkedIn, GitHub and Discord', '3 missing', 'Your hackathon history', 'Privacy and consent', 'Both off', 'Off']);
+    expect(find.text('Saved'), findsWidgets);
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('Edit profile'), findsNothing);
+  });
+
+  testWidgets('M19 opening a section shows its choices, fields and hints, one section at a time', (t) async {
+    await start(t, 'Profile');
+    await fold(t, 'interests');
+    seen(['Pick what you would happily spend a weekend on. This is what finds your hackathons.', 'THEMES', '✓ Social good', 'Health', 'HOW YOU LIKE TO TAKE PART', '✓ Beginner-friendly']);
+    await fold(t, 'skills');
+    expect(find.text('Health'), findsNothing);
+    seen(['Be specific. It helps us suggest people who fill the gaps in your team.', 'Skills you have', 'Tech you are comfortable with', 'Roles you want to play', 'Roles you want to learn', 'Shown on your match card. 8 to 800 characters.']);
+    expect(typed('TypeScript, Python, Figma'), findsOneWidget);
+    await fold(t, 'travel');
+    seen(['Tell us how far you can go.', 'Your city', 'Travel flexibility', 'Remote only', '✓ Near my city', 'Anywhere in India']);
+    await fold(t, 'online');
     expect(find.text('Shown to a member only after you accept their request.'), findsNWidgets(3));
-    expect(find.textContaining('What you can contribute'), findsWidgets);
+    await fold(t, 'privacy');
+    seen(['Both are off until you turn them on. You can change them at any time.', 'Use my answers to suggest hackathons and teammates', 'The AI sees your interests and skills, never your name, email or phone.', 'Let other members see my masked card in team match']);
   });
 
   testWidgets('M19 Open accomplishments opens the Accomplishments screen inside the app and Back returns (DC-339)', (t) async {
-    await start(t, 'Zing profile');
+    await start(t, 'Profile');
     await t.ensureVisible(find.text('Open accomplishments'));
     await t.tap(find.text('Open accomplishments'));
     await t.pumpAndSettle();
@@ -349,66 +368,52 @@ void main() {
     expect(find.text('Open accomplishments'), findsOneWidget);
   });
 
-  Finder typed(String v) => find.byWidgetPredicate((w) => w is EditableText && w.controller.text == v);
-
-  testWidgets('M19 Edit profile, a chip and a field open the in-app editor, never the website (DC-337)', (t) async {
-    for (final open in ['Edit profile', '✓ Near my city', 'Chennai', 'Health']) {
-      await t.pumpWidget(const SizedBox());
-      await start(t, 'Zing profile');
-      final n = opened.length;
-      await t.ensureVisible(find.text(open).first);
-      await tapText(t, open);
-      expect(find.text('Edit Zing profile'), findsOneWidget, reason: open);
-      expect(find.text('Save profile'), findsOneWidget, reason: open);
-      expect(opened.length, n, reason: open);
-    }
-  });
-
-  testWidgets('M19 the editor lines every field label up on the same left edge, Travel flexibility included', (t) async {
-    await start(t, 'Zing profile');
-    await tapText(t, 'Edit profile');
-    await t.ensureVisible(find.text('Travel flexibility'));
-    final city = t.getTopLeft(find.text('Your city')).dx;
-    expect(t.getTopLeft(find.text('Travel flexibility')).dx, city, reason: 'the label was pushed to the right of the other fields');
-    final chip = find.ancestor(of: find.text('Remote only'), matching: find.byType(ZingChip));
-    expect(t.getTopLeft(chip).dx, city, reason: 'the first chip starts at the same edge');
-  });
-
-  testWidgets('M19 the editor starts from what is saved, saves every field, and says it is saved', (t) async {
-    await start(t, 'Zing profile');
-    await tapText(t, 'Edit profile');
-    expect(typed('React, research, prototyping'), findsOneWidget);
-    await t.ensureVisible(find.text('Health').first);
-    await t.tap(find.text('Health').first);
-    await t.tap(find.text('✓ Social good').first);
-    await t.pump();
-    await t.ensureVisible(find.text('Anywhere in India').first);
-    await t.tap(find.text('Anywhere in India').first);
+  testWidgets('M19 each section saves only itself, from where you are, never on the website (DC-376)', (t) async {
+    await start(t, 'Profile');
+    final n = opened.length;
+    await fold(t, 'travel');
+    expect(find.text('Save travel'), findsNothing, reason: 'nothing changed yet');
     await t.enterText(typed('Chennai'), 'Madurai');
-    await t.pump();
-    await t.ensureVisible(find.text('Save profile'));
-    await t.tap(find.text('Save profile'));
     await t.pumpAndSettle();
+    await tapText(t, 'Anywhere in India');
+    expect(find.text('Not saved'), findsOneWidget);
+    await tapText(t, 'Save travel');
     final sent = api.zingSaved.single;
-    expect(sent.city, 'Madurai');
-    expect(sent.travel, 'ANYWHERE');
-    expect(sent.interestIds.toSet(), {'i2', 'i9'}, reason: 'Health picked, Social good dropped, the other pick kept');
-    expect(sent.skills, 'React, research, prototyping');
+    expect([sent.city, sent.travel, sent.skills, sent.contribution], ['Madurai', 'ANYWHERE', 'React, research, prototyping', 'I can build the interface.']);
+    expect(sent.interestIds.toSet(), {'i1', 'i9'});
     expect(find.text('Profile saved. Your picks refresh within a minute.'), findsOneWidget);
+    expect(find.text('Not saved'), findsNothing);
+    expect(opened.length, n);
+  });
+
+  testWidgets('M19 what is typed in a closed section is kept, marked Not saved, and not sent with another section', (t) async {
+    await start(t, 'Profile');
+    await fold(t, 'skills');
+    await t.enterText(typed('React, research, prototyping'), 'Flutter');
+    await t.pumpAndSettle();
+    await fold(t, 'online');
+    expect(find.text('Not saved'), findsOneWidget);
+    await t.enterText(find.byType(TextField).first, 'https://linkedin.com/in/x');
+    await t.pumpAndSettle();
+    await tapText(t, 'Save online profiles');
+    final sent = api.zingSaved.single;
+    expect([sent.linkedin, sent.skills], ['https://linkedin.com/in/x', 'React, research, prototyping']);
+    await fold(t, 'skills');
+    expect(typed('Flutter'), findsOneWidget);
   });
 
   testWidgets('M19 a refused save shows the web message on its field, keeps what was typed, and says what to do', (t) async {
-    await start(t, 'Zing profile', setup: (a) => a.toolResult = const ItemSaveResult(ok: false, failure: ItemFailure.fields, fields: {'linkedin': 'LinkedIn profile: use a link like https://linkedin.com/in/yourname'}));
-    await tapText(t, 'Edit profile');
-    await t.ensureVisible(find.text('Save profile'));
-    await t.tap(find.text('Save profile'));
+    await start(t, 'Profile', setup: (a) => a.toolResult = const ItemSaveResult(ok: false, failure: ItemFailure.fields, fields: {'linkedin': 'LinkedIn profile: use a link like https://linkedin.com/in/yourname'}));
+    await fold(t, 'online');
+    await t.enterText(find.byType(TextField).first, 'abc');
     await t.pumpAndSettle();
+    await tapText(t, 'Save online profiles');
     expect(find.text('LinkedIn profile: use a link like https://linkedin.com/in/yourname'), findsOneWidget);
     expect(find.text('Some details need fixing. Check the fields marked in red, then save again. Nothing was changed.'), findsOneWidget);
-    expect(typed('React, research, prototyping'), findsOneWidget, reason: 'typed text stays');
+    expect(typed('abc'), findsOneWidget, reason: 'typed text stays');
   });
 
-  testWidgets('M19 every other kind of failure says what happened, why and what to do', (t) async {
+  testWidgets('M19 every other kind of failure to save says what happened, why and what to do', (t) async {
     final cases = <(ItemSaveResult, String)>[
       (const ItemSaveResult(ok: false, failure: ItemFailure.refused, message: 'Pick interests from the lists.'), 'Pick interests from the lists. Nothing was changed.'),
       (const ItemSaveResult(ok: false, failure: ItemFailure.server), 'Something went wrong on our side. Nothing was changed. Try again in a moment. If it keeps happening, write to DOS Club.'),
@@ -416,17 +421,57 @@ void main() {
     ];
     for (final (result, body) in cases) {
       await t.pumpWidget(const SizedBox());
-      await start(t, 'Zing profile', setup: (a) => a.toolResult = result);
-      await tapText(t, 'Edit profile');
-      await t.ensureVisible(find.text('Save profile'));
-      await t.tap(find.text('Save profile'));
-      await t.pumpAndSettle();
+      await start(t, 'Profile', setup: (a) => a.toolResult = result);
+      await fold(t, 'interests');
+      await tapText(t, 'Health');
+      await tapText(t, 'Save interests');
       expect(find.text(body), findsOneWidget, reason: body);
     }
   });
 
+  testWidgets('UX-3 interests are ticked and saved right there, the rest of the profile is kept (DC-375)', (t) async {
+    await start(t, 'Profile');
+    await fold(t, 'interests');
+    expect(find.text('Save interests'), findsNothing);
+    await tapText(t, 'Health');
+    await tapText(t, '✓ Social good');
+    await tapText(t, 'Save interests');
+    final sent = api.zingSaved.single;
+    expect(sent.interestIds.toSet(), {'i2', 'i9'});
+    expect([sent.skills, sent.city, sent.travel], ['React, research, prototyping', 'Chennai', 'NEAR']);
+    expect(find.descendant(of: find.byType(SnackBar), matching: find.text('Interests saved. Your picks refresh within a minute.')), findsOneWidget);
+  });
+
+  testWidgets('UX-6 leaving with changes not saved asks first, on a tab, the bottom bar and Back (DC-376)', (t) async {
+    await start(t, 'Profile');
+    await fold(t, 'interests');
+    await tapText(t, 'Health');
+    for (final leave in <Future<void> Function()>[
+      () => t.tap(find.byKey(const ValueKey('tab-Picks'))),
+      () => t.tap(find.text('Events').last),
+      () => t.binding.handlePopRoute(),
+    ]) {
+      await leave();
+      await t.pumpAndSettle();
+      expect(find.text('Leave without saving?'), findsOneWidget);
+      await tapText(t, 'Stay');
+      expect(find.text('Save interests'), findsOneWidget, reason: 'the change is still there');
+    }
+    await t.tap(find.byKey(const ValueKey('tab-Picks')));
+    await t.pumpAndSettle();
+    await tapText(t, 'Leave without saving');
+    expect(find.text('Save interests'), findsNothing);
+    expect(api.zingSaved, isEmpty);
+    await t.tap(find.byKey(const ValueKey('tab-Profile')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('tab-Picks')));
+    await t.pumpAndSettle();
+    expect(find.text('Leave without saving?'), findsNothing);
+  });
+
   testWidgets('M19 the two privacy switches save in the app and the screen shows the saved value (DC-331)', (t) async {
-    await start(t, 'Zing profile');
+    await start(t, 'Profile');
+    await fold(t, 'privacy');
     final n = opened.length;
     bool value(int i) => t.widget<OneSwitch>(find.byType(OneSwitch).at(i)).value;
     expect(find.byType(OneSwitch), findsNWidgets(2));
@@ -444,7 +489,8 @@ void main() {
   });
 
   testWidgets('M19 a refused switch goes back and says what to do, in the web words', (t) async {
-    await start(t, 'Zing profile', setup: (a) => a.toolResult = const ItemSaveResult(ok: false, failure: ItemFailure.fields, fields: {'linkedin': 'Add your LinkedIn, GitHub and Discord to turn on matching.'}));
+    await start(t, 'Profile', setup: (a) => a.toolResult = const ItemSaveResult(ok: false, failure: ItemFailure.fields, fields: {'linkedin': 'Add your LinkedIn, GitHub and Discord to turn on matching.'}));
+    await fold(t, 'privacy');
     await t.ensureVisible(find.byType(OneSwitch).at(0));
     await t.tap(find.byType(OneSwitch).at(0));
     await t.pumpAndSettle();
@@ -460,7 +506,8 @@ void main() {
     ];
     for (final (result, body) in cases) {
       await t.pumpWidget(const SizedBox());
-      await start(t, 'Zing profile', setup: (a) => a.toolResult = result);
+      await start(t, 'Profile', setup: (a) => a.toolResult = result);
+    await fold(t, 'privacy');
       await t.ensureVisible(find.byType(OneSwitch).at(1));
       await t.tap(find.byType(OneSwitch).at(1));
       await t.pumpAndSettle();
@@ -470,16 +517,16 @@ void main() {
   });
 
   testWidgets('M19 shows saved profile links and consent already on', (t) async {
-    await start(t, 'Zing profile', setup: (a) => a.zingData = const ZingProfileData(
+    await start(t, 'Profile', setup: (a) => a.zingData = const ZingProfileData(
           webUrl: 'https://one.example.test/zing', interests: [], skills: '', tech: '', rolesHave: '', rolesLearn: '', contribution: '', city: '', travelOptions: [(key: 'REMOTE', label: 'Remote only')],
           linkedin: 'https://linkedin.com/in/x', github: 'https://github.com/x', discord: 'sample_x', useAnswers: true, showCard: true,
         ));
+    await fold(t, 'online');
     seen(['https://linkedin.com/in/x', 'https://github.com/x', 'sample_x']);
-    expect(find.text('https://linkedin.com/in/...'), findsNothing);
   });
 
   testWidgets('M19 could not load', (t) async {
-    await start(t, 'Zing profile', setup: (a) => a.zingError = const HomeUnavailable());
+    await start(t, 'Profile', setup: (a) => a.zingError = const HomeUnavailable());
     seen(['COULD NOT LOAD', 'We could not load this']);
   });
 }

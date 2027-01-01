@@ -794,6 +794,16 @@ class FakeApi implements OneApi {
     return saveResult;
   }
 
+  Uint8List? previewBytes;
+  Completer<void>? previewWait;
+  List<String> certPreviewAsked = [];
+  @override
+  Future<Uint8List?> certificatePreview(String token, String id) async {
+    certPreviewAsked.add(id);
+    await previewWait?.future;
+    return previewBytes;
+  }
+
   @override
   Future<Uri?> certificateLink(String token, String id, String kind) async {
     linkAsked.add('$id/$kind');

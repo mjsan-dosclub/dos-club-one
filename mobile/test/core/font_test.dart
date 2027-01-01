@@ -65,7 +65,7 @@ void main() {
       var s = style(t, 'Remote only');
       expect([s.fontFamily, s.fontSize, s.fontWeight, s.letterSpacing], [appFont, 12.5, FontWeight.w600, 0]);
       await show(t, ZingPills(pane: 0, onPick: (_) {}), b: b);
-      for (final name in ['Aha picks', 'Find your team']) {
+      for (final name in ['Picks', 'Team']) {
         s = style(t, name);
         expect([s.fontFamily, s.fontSize, s.fontWeight, s.letterSpacing], [appFont, 13, FontWeight.w600, 0], reason: name);
       }
