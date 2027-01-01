@@ -260,7 +260,7 @@ test.describe("signed out", () => {
 });
 
 test("DSC-16 Issue certificates matches board 28 at 1280px", async ({ page }) => {
-  await page.goto(`/platform/certificates/${fx.ep20}`);
+  await page.goto(`/platform/certificates/${fx.ep20}?tab=waiting`);
   await expect(page.getByRole("heading", { level: 1, name: "Issue certificates" })).toBeVisible();
   expect.soft(await style(page, ".ic-page h1", ["font-size", "font-weight", "letter-spacing", "margin-top"])).toEqual({ "font-size": "32px", "font-weight": "600", "letter-spacing": "-0.8px", "margin-top": "0px" });
   expect.soft(await style(page, ".ic-page > .one-sub", ["font-size", "color", "margin-top"])).toEqual({ "font-size": "13px", color: MUTED, "margin-top": "6px" });
@@ -270,12 +270,67 @@ test("DSC-16 Issue certificates matches board 28 at 1280px", async ({ page }) =>
   expect.soft(await style(page, ".ic-row:not(.sd-th)", ["padding-top", "padding-left", "font-size", "border-bottom-color", "column-gap"])).toEqual({ "padding-top": "12px", "padding-left": "16px", "font-size": "13.5px", "border-bottom-color": BORDER, "column-gap": "12px" });
   expect.soft(await style(page, ".ic-row .one-badge-ok", ["font-size", "padding-top", "padding-left", "border-radius", "color", "background-color"])).toEqual({ "font-size": "11px", "padding-top": "4px", "padding-left": "10px", "border-radius": "999px", color: GREEN, "background-color": GREEN_TINT });
   expect.soft(await style(page, ".ic-row .one-badge-warn", ["color", "background-color"])).toEqual({ color: "rgb(183, 121, 31)", "background-color": "rgb(251, 241, 221)" });
-  expect.soft(await style(page, ".ic-row .one-badge-danger", ["color", "background-color"])).toEqual({ color: "rgb(192, 57, 43)", "background-color": "rgb(251, 231, 228)" });
-  expect.soft(await style(page, ".ic-row .sd-sub", ["font-size", "color"])).toEqual({ "font-size": "12px", color: MUTED });
   expect.soft(await style(page, ".ic-actions", ["margin-top", "column-gap"])).toEqual({ "margin-top": "18px", "column-gap": "10px" });
   expect.soft(await style(page, ".ic-actions .one-btn", [...BTN_KEYS, "background-color", "color"], 1)).toEqual({ ...BTN, "background-color": WHITE, color: INK });
   expect.soft(await style(page, ".ic-note", ["margin-top", "border-radius", "padding-top", "padding-left", "background-color", "column-gap"])).toEqual({ "margin-top": "16px", "border-radius": "14px", "padding-top": "12px", "padding-left": "14px", "background-color": "rgb(251, 241, 221)", "column-gap": "12px" });
   expect.soft(await style(page, ".ic-note .one-notice-icon", ["width", "height", "background-color"])).toEqual({ width: "22px", height: "22px", "background-color": "rgb(183, 121, 31)" });
   expect.soft(await style(page, ".ic-note b", ["font-size", "font-weight"])).toEqual({ "font-size": "14px", "font-weight": "600" });
   await page.screenshot({ path: "docs/shots/28-built.png", fullPage: true });
+  await page.goto(`/platform/certificates/${fx.ep20}?tab=not_eligible`); // DC-383: absent and partial are their own group
+  expect.soft(await style(page, ".ic-row .one-badge-danger", ["color", "background-color"])).toEqual({ color: "rgb(192, 57, 43)", "background-color": "rgb(251, 231, 228)" });
+  await expect(page.locator(".ic-row .sd-sub").first()).toHaveCSS("color", MUTED); // retries while the fresh page settles
+  await expect(page.locator(".ic-row .sd-sub").first()).toHaveCSS("font-size", "12px");
+});
+
+test("DSC-16b the certificate lists have the shared pager (DC-380)", async ({ page }) => {
+  await page.goto("/platform/certificates");
+  await expect(page.getByRole("navigation", { name: "Pages" })).toContainText("Showing 1–");
+  await page.goto(`/platform/certificates/${fx.ep20}?tab=not_eligible`);
+  const pager = page.getByRole("navigation", { name: "Pages" });
+  await expect(pager).toContainText("Per page");
+  await expect(pager).toContainText("Showing 1–");
+  await page.screenshot({ path: "docs/shots/28-pager-built.png", fullPage: true });
+});
+
+test("DSC-16c Change name or revoke opens as a full-width panel (DC-382)", async ({ page, context }) => {
+  process.env.UI_CERT_MEMBER = "1";
+  try { fx = fixture(); } finally { delete process.env.UI_CERT_MEMBER; }
+  await context.addCookies([{ name: "dos_session", value: fx.token, url: "http://localhost:3100" }]);
+  await page.goto(`/platform/certificates/${fx.ep20}`);
+  await page.getByText("Change name or revoke").click();
+  const row = await page.locator(".ic-row:not(.sd-th)").first().boundingBox();
+  const panel = await page.locator(".ic-row details[open]").boundingBox();
+  expect(panel!.width).toBeGreaterThan(row!.width - 40);
+  const field = await page.locator(".ic-reason .one-input").first().boundingBox();
+  const button = page.locator(".ic-reason .one-btn").first();
+  const b = await button.boundingBox();
+  expect(Math.abs(b!.y + b!.height - (field!.y + field!.height))).toBeLessThan(4); // the button lines up with its fields
+  expect(b!.height).toBeLessThan(50); // one line, not a circle
+  expect.soft(await style(page, ".ic-reason", ["column-gap", "margin-top"])).toEqual({ "column-gap": "12px", "margin-top": "12px" });
+  await page.screenshot({ path: "docs/shots/28-rename-built.png" });
+});
+
+test("DSC-16d the certificate list is grouped (DC-383)", async ({ page }) => {
+  await page.goto(`/platform/certificates/${fx.ep20}`);
+  const tabs = page.getByRole("navigation", { name: "Certificate groups" });
+  await expect(tabs.getByRole("link")).toHaveText(["Ready to issue (0)", "Waiting on student (1)", "Issued (0)", "Not eligible (4)"]);
+  await expect(page.getByText("Nobody in this group.")).toBeVisible();
+  await tabs.getByRole("link", { name: "Not eligible (4)" }).click();
+  await expect(page.locator(".ic-row:not(.sd-th)")).toHaveCount(4);
+  await expect(page.getByRole("navigation", { name: "Pages" })).toContainText("Showing 1–4 of 4");
+  await page.screenshot({ path: "docs/shots/28-tabs-built.png" });
+});
+
+test("DSC-16e on a narrower window the admin search and name stay beside the logo (DC-385)", async ({ page }) => {
+  for (const width of [996, 800]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(`/platform/certificates/${fx.ep20}`);
+    const brand = (await page.locator(".ops-header .one-brand").boundingBox())!;
+    const right = (await page.locator(".ops-header .ops-right").boundingBox())!;
+    const modules = (await page.locator(".ops-header .ops-modules").boundingBox())!;
+    expect(Math.abs(right.y + right.height / 2 - (brand.y + brand.height / 2))).toBeLessThan(4);
+    expect(right.x + right.width).toBeGreaterThan(width - 36);
+    expect(modules.y).toBeGreaterThanOrEqual(right.y + right.height);
+    await page.screenshot({ path: `docs/shots/admin-header-${width}-built.png`, clip: { x: 0, y: 0, width, height: 130 } });
+  }
 });

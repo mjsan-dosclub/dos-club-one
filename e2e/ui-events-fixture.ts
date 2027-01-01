@@ -51,6 +51,10 @@ async function main() {
   await part("d", "Kavya R", 12, { duplicate_of: pid("a"), review_note: "Same person rejoined", reviewed_at: new Date() });
   await db.osfAttendanceAudit.deleteMany({ where: { episode_id: p20.id } });
   await db.osfAttendanceAudit.createMany({ data: [{ episode_id: p20.id, action: "sync", detail: "Zoom sync", created_at: new Date("2026-11-29T15:42:00Z") }, { episode_id: p20.id, action: "adjusted", detail: "Adjusted Student B to Present · reason saved", created_at: new Date("2026-11-29T16:00:00Z") }] });
+  // DSC-16c only: Student A is also a member with a confirmed name, so the row offers "Change name or revoke".
+  const memberEmail = "student.a@ui-events.example.test";
+  await db.member.deleteMany({ where: { emailKey: memberEmail } });
+  if (process.env.UI_CERT_MEMBER) await db.member.create({ data: { name: "Student A", email: memberEmail, emailKey: memberEmail, certificateName: "Student A", certificateNameConfirmedAt: new Date() } });
   const token = randomBytes(32).toString("base64url");
   const now = new Date();
   await db.session.create({ data: { id: createHash("sha256").update(token).digest("hex"), adminId: admin.id, mfaPassed: true, createdAt: now, lastSeenAt: now, expiresAt: new Date(now.getTime() + 3600_000) } });

@@ -8,7 +8,7 @@ type Action = (p: CertState, fd: FormData) => Promise<CertState>;
 export function ReasonForm({ action, label, fields, danger }: { action: Action; label: string; fields: { name: string; label: string; placeholder?: string; defaultValue?: string }[]; danger?: boolean }) {
   const [state, run, pending] = useActionState<CertState, FormData>(action, {});
   return (
-    <form action={run} noValidate className="fl">
+    <form action={run} noValidate className="ic-reason">
       {fields.map((f) => (
         <div className="one-field" key={f.name}>
           <label htmlFor={`${label}-${f.name}`}>{f.label} <span aria-hidden="true">*</span></label>
