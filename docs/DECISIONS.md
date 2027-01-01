@@ -770,6 +770,8 @@ DC-377 (owner, chat, 30 Dec 2026, "add the three fixes to the existing screens")
 
 DC-379 (owner, chat, 31 Dec 2026, "remove the coming in jan. all are active now" and "make the section linked to the respective screens") Phone Home: the "Coming in Jan" pill on the Skills row is removed, and the Skills and Hackathons rows open their tabs. The owner then asked for "a suitable badge" in place of the old one: green "New" (Claude's choice, owner may change). iOS and Android build 9; build 8 is not used. Closes OQ-309.
 
+DC-381 (owner, chat, 1 Jan 2027, "the png preview is not shown in mobile app ... add loader ... and enable cache") The certificate card in the app shows the certificate PNG in place of the "CERTIFICATE PREVIEW" label, with a loader while it is fetched. The picture is kept in the app's temporary folder and downloaded again only on pull-to-refresh or when the system clears it. A revoked card and a failed fetch show the label as before.
+
 DC-378 (owner, chat, 31 Dec 2026, "Yes, keep colours") UI-02 and INS-06 skip only the colour contrast rule: the designed green and blue stay (OQ-252 open, as DC-246/247). DSC-29 uses a chapter ending in 45 days (DC-366). DSA-03 measures the second code box; the first is focused on load.
 
 DC-380 (owner, chat, 1 Jan 2027, "pagination missing ... fix it now - we are expecting 80+ list next time") Both certificate pages (the episode list and one episode's student list) use the shared pager, 10 per page with 25 and 50, as Past events does. "Issue certificates" still counts and issues every ready student, on any page. Board 28 shows no pager; this is the owner-approved difference.
