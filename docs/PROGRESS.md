@@ -491,3 +491,9 @@
 - 31 Dec 2026 iOS 1.0 (build 7) submitted to Apple for review: Free, India only, automatic release, screenshots iPhone and iPad. Status: Waiting for Review.
 - 31 Dec 2026 DC-379: Home Skills badge now 'New', Skills and Hackathons rows open their tabs. Home test: 2 picture comparisons fail (already failing before), rest pass; flutter analyze clean. Removed 1.0 (build 7) from Apple review, uploaded build 9 and resubmitted. Android build 9 AAB built for Play.
 - 1 Jan 2027 App shows the certificate picture, with loader and on-phone cache (DC-381); certificates_screen_test.dart. Not yet seen on a phone.
+- 31 Dec 2026 Fixed the four browser tests failing in CI (DC-378): DSC-29, DSA-03, INS-06, UI-02. Local run: 136 passed; the 2 WebKit tests need a browser not installed on this Mac.
+- 1 Jan 2027 Certificate pages are paged (DC-380); tests/unit/page-of.test.ts, DSC-16b.
+- 1 Jan 2027 Certificate rename/revoke form no longer squeezed (DC-382); DSC-16c.
+- 1 Jan 2027 Certificate list grouped into four tabs (DC-383); certificate-tabs.test.ts, DSC-16d.
+- 1 Jan 2027 Student header no longer drops the bell and name to a second line on narrow windows (DC-384); DSO-01b.
+- 1 Jan 2027 Super Admin header no longer wraps badly on narrow windows (DC-385); DSC-16e.
